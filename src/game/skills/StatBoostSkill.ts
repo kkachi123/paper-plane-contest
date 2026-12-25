@@ -17,7 +17,8 @@ export class StatBoostSkill implements ISkill {
     this.perLevel = num(def, 'perLevel');
   }
 
-  onLevel(level: number): void {
-    this.ctx.stats[this.stat] = 1 + this.perLevel * level;
+  /** 진화와 영구 강화가 올린 값을 지우지 않게, 덮어쓰지 않고 한 단계만큼 더한다. */
+  onLevel(): void {
+    this.ctx.stats[this.stat] += this.perLevel;
   }
 }

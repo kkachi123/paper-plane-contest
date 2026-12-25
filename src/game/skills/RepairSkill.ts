@@ -8,8 +8,8 @@ export class RepairSkill implements ISkill {
     private readonly ctx: SkillContext,
   ) {}
 
-  onLevel(level: number): void {
-    this.ctx.stats.bonusMaxHp = num(this.def, 'maxHp') * level;
+  onLevel(): void {
+    this.ctx.stats.bonusMaxHp += num(this.def, 'maxHp');
     const p = this.ctx.world.player;
     p.health.heal(num(this.def, 'heal'), p.maxHp);
   }
