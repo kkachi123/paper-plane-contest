@@ -1,4 +1,4 @@
-import { SheetPanel } from '../ui/SheetPanel.js';
+import { SheetPanel } from './SheetPanel.js';
 import type { TuningParam } from './TuningParam.js';
 import type { TuningStore } from './TuningStore.js';
 

@@ -31,6 +31,11 @@ export class SceneManager {
     this.current?.update(dt);
   }
 
+  /** 화면이 가려졌음을 지금 씬에 알린다. */
+  hide(): void {
+    this.current?.onHide?.();
+  }
+
   render(r: Renderer): void {
     this.current?.render(r);
   }

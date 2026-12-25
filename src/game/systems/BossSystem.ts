@@ -13,9 +13,10 @@ type Phase = 'cruise' | 'warn' | 'fight';
 export class BossSystem {
   /** 앞으로 나아가는 속도 비율. 보스 앞에서 0으로 잦아든다 */
   pace = 1;
+  /** 지금까지 쓰러뜨린 보스 id. 쓰러뜨린 순서대로 */
+  readonly defeated: string[] = [];
   private phase: Phase = 'cruise';
   private timer = 0;
-  private cleared = 0;
   private boss: Enemy | null = null;
 
   constructor(
@@ -39,11 +40,6 @@ export class BossSystem {
     return this.boss;
   }
 
-  /** 지금까지 쓰러뜨린 보스 수 */
-  get defeated(): number {
-    return this.cleared;
-  }
-
   update(dt: number, distance: number): void {
     const goal = this.active ? 0 : 1;
     this.pace += clamp(goal - this.pace, -this.def.brake * dt, this.def.brake * dt);
@@ -60,6 +56,11 @@ export class BossSystem {
     }
   }
 
+  /** 지나온 풍경의 수. 다음에 만날 보스의 차례이기도 하다 */
+  private get cleared(): number {
+    return this.defeated.length;
+  }
+
   private get bossId(): string {
     return this.journey.encounter(this.cleared).boss;
   }
@@ -67,7 +68,7 @@ export class BossSystem {
   private clear(boss: Enemy): void {
     this.boss = null;
     this.phase = 'cruise';
-    this.cleared++;
+    this.defeated.push(boss.def.id);
     this.world.clearHostile();
     this.events.emit('bossDefeated', { name: boss.def.name });
   }

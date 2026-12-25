@@ -3,7 +3,6 @@ import type { TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
-import type { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { goldLabel } from './goldLabel.js';
 import { label } from './label.js';
 
@@ -19,13 +18,12 @@ export interface HudState {
   boss: { name: string; hpRatio: number } | null;
 }
 
-/** 체력, 날아간 거리, 레벨과 경험치 막대, 조절 버튼을 화면 위쪽에 그린다. */
+/** 체력, 날아간 거리, 레벨과 경험치 막대를 화면 위쪽에 그린다. */
 export class Hud {
   constructor(
     private readonly theme: ThemeDef,
     private readonly text: TextDef,
     private readonly layout: () => LayoutDef,
-    private readonly pauseButton: CanvasButton,
   ) {}
 
   render(r: Renderer, s: HudState): void {
@@ -43,7 +41,6 @@ export class Hud {
     if (boss) this.gauge(r, h.bossBar, boss.hpRatio, t.coral);
     else this.gauge(r, h.xpBar, s.xpProgress, t.gold);
     goldLabel(r, t, this.layout(), s.gold, h.gold.x, h.gold.y, type.label, 'right');
-    this.pauseButton.render(r);
   }
 
   private gauge(r: Renderer, bar: Rect, ratio: number, color: string): void {

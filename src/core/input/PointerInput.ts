@@ -29,8 +29,8 @@ export class PointerInput implements IInput {
     target.addEventListener('pointercancel', this.onCancel);
   }
 
-  get isPointerDown(): boolean {
-    return this.activeId !== null;
+  get pressing(): Vec2 | null {
+    return this.activeId !== null && this.moved <= this.options.tapMaxMove ? this.startPos : null;
   }
 
   consumeDragDelta(): Vec2 {

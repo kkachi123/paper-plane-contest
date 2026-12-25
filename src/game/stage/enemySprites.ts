@@ -64,7 +64,8 @@ const faces: Record<EnemyTier, (g: G, art: EnemyArt) => void> = {
 /** 날갯짓을 몇 장으로 나눠 그려 둘지(한쪽 방향 기준) */
 const FLAPS = 2;
 
-export const enemySprite = (id: string, r: number, wing: number, tier: EnemyTier, flash: boolean): Sprite => {
+/** 적 그림 한 장. flat을 주면 그 색 하나로 칠한 실루엣(번쩍임, 아직 못 만난 보스). */
+export const enemySprite = (id: string, r: number, wing: number, tier: EnemyTier, flat: string | null = null): Sprite => {
   const art = enemyArts[id];
   if (!art) throw new Error(`Unknown enemy art: '${id}'`);
   const w = Math.round(wing * FLAPS);
@@ -75,5 +76,5 @@ export const enemySprite = (id: string, r: number, wing: number, tier: EnemyTier
     art.marks?.(g);
     faces[tier](g, art);
   });
-  return flash ? silhouette(key, s, '#ffffff') : s;
+  return flat ? silhouette(key, s, flat) : s;
 };

@@ -1,27 +1,23 @@
-// 빌드: TypeScript를 모듈 단위 JS로 컴파일(번들·압축 없음)하고, 원본 소스와 페이지를 dist/에 모은다.
+// 빌드: TypeScript를 모듈 단위 JS로 컴파일한다(번들·압축 없음).
+//   npm run build      출시용(dist/). 개발용 도구는 들어가지 않는다
+//   npm run build:dev  수치 조절 판이 있는 개발용(dist-dev/)
 import { execSync } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { copyFileSync, cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
-const dist = join(root, 'dist');
-rmSync(dist, { recursive: true, force: true });
-execSync('npx tsc', { cwd: root, stdio: 'inherit' });
-cpSync(join(root, 'public'), dist, { recursive: true });
+const dev = process.argv.includes('--dev');
+const out = join(root, dev ? 'dist-dev' : 'dist');
 
-const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
-const src = join(root, 'src');
-const files = walk(src).filter((f) => f.endsWith('.ts')).map((f) => relative(src, f)).sort((a, b) => {
-  const da = dirname(a), db = dirname(b);
-  return da === db ? a.localeCompare(b) : da.localeCompare(db);
-});
-for (const f of files) {
-  const out = join(dist, 'source', f + '.txt');
-  mkdirSync(dirname(out), { recursive: true });
-  copyFileSync(join(src, f), out);
+rmSync(out, { recursive: true, force: true });
+execSync(`npx tsc --outDir "${join(out, 'js')}"`, { cwd: root, stdio: 'inherit' });
+cpSync(join(root, 'public'), out, { recursive: true });
+
+if (dev) {
+  copyFileSync(join(root, 'dev/dev.css'), join(out, 'dev.css'));
+  const page = join(out, 'index.html');
+  writeFileSync(page, readFileSync(page, 'utf8').replace('js/main.js', 'js/dev/main.js').replace('</head>', '<link rel="stylesheet" href="dev.css">\n</head>'));
+} else {
+  rmSync(join(out, 'js/dev'), { recursive: true });
 }
-// 빌드 설정도 함께 보관(다른 대화에서 프로젝트를 복원할 때 필요)
-mkdirSync(join(dist, 'source', '_project'), { recursive: true });
-for (const f of ['package.json', 'tsconfig.json', 'scripts/build.mjs']) copyFileSync(join(root, f), join(dist, 'source', '_project', f.replace('/', '__') + '.txt'));
-writeFileSync(join(dist, 'source', 'files.json'), JSON.stringify(files, null, 0));
-console.log(`built ${files.length} source files`);
+console.log(`built ${out}`);

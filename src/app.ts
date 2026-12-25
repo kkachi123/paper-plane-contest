@@ -1,0 +1,139 @@
+import { createConfig } from './config/index.js';
+import { uiFeedback } from './config/feedback.js';
+import { createLayout, type LayoutDef } from './config/layout.js';
+import { look } from './config/look.js';
+import { biomes } from './config/scenery.js';
+import { createSettings } from './config/settings.js';
+import { text } from './config/text.js';
+import type { GameConfig } from './config/types.js';
+import { AudioDevice } from './core/audio/AudioDevice.js';
+import { LoopMusic } from './core/audio/LoopMusic.js';
+import { SynthAudio } from './core/audio/SynthAudio.js';
+import { TrackRenderer } from './core/audio/TrackRenderer.js';
+import { CuePlayer } from './core/feedback/CuePlayer.js';
+import { Game } from './core/Game.js';
+import { BrowserHaptics } from './core/haptics/Haptics.js';
+import { PointerInput } from './core/input/PointerInput.js';
+import { Renderer } from './core/Renderer.js';
+import { SceneManager } from './core/SceneManager.js';
+import { SettingsStore } from './core/settings/SettingsStore.js';
+import { BrowserStorage } from './core/storage/BrowserStorage.js';
+import type { IStorage } from './core/storage/IStorage.js';
+import { WindowStack } from './core/ui/WindowStack.js';
+import { UpgradeService } from './game/economy/UpgradeService.js';
+import { Wallet } from './game/economy/Wallet.js';
+import type { GameContext } from './game/GameContext.js';
+import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
+import { BestRecord } from './game/records/BestRecord.js';
+import { Career } from './game/records/Career.js';
+import { importPlayLog } from './game/records/importPlayLog.js';
+import { RunSettlement } from './game/records/RunSettlement.js';
+import { PlayScene } from './game/scenes/PlayScene.js';
+import { ResultScene } from './game/scenes/ResultScene.js';
+import { SceneKeys } from './game/scenes/SceneKeys.js';
+import { TitleScene } from './game/scenes/TitleScene.js';
+import { UpgradeScene } from './game/scenes/UpgradeScene.js';
+import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
+import { registerShotPatterns, ShotPatternRegistry } from './game/weapons/ShotPatternRegistry.js';
+import { StageView } from './game/stage/StageView.js';
+
+const FONT_WAIT_MS = 1500;
+
+/** 개발용 도구가 끼어드는 자리. 출시용 빌드에는 도구가 들어가지 않는다. */
+export interface DevTools {
+  attach(host: HTMLElement, game: Game): void;
+}
+
+const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
+  const el = document.getElementById(id);
+  if (!(el instanceof type)) throw new Error(`Missing #${id}`);
+  return el;
+};
+
+/** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
+const boot = async (createTools?: (config: GameConfig, storage: IStorage) => DevTools): Promise<void> => {
+  const config = createConfig();
+  const storage = new BrowserStorage('note-pilot:');
+  const tools = createTools?.(config, storage);
+  const host = element('stage', HTMLElement);
+  const canvas = element('ui', HTMLCanvasElement);
+  const { width, minHeight, maxHeight, maxDt } = config.world;
+
+  try {
+    await Promise.race([document.fonts.load(`20px ${config.theme.font}`, `${text.titleTop}${text.titleBottom}`), new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
+  } catch {
+    /* 글꼴을 못 불러와도 기본 글꼴로 진행 */
+  }
+
+  const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
+  const stage = new StageView(element('view', HTMLCanvasElement), config);
+  let layout: LayoutDef = createLayout(renderer.height);
+  renderer.onResize((cssW, cssH, logicalH) => {
+    layout = createLayout(logicalH);
+    stage.resize(cssW, cssH, logicalH);
+  });
+
+  const input = new PointerInput(canvas, (x, y) => renderer.toLogical(x, y), { tapMaxMove: 12, tapMaxSec: 0.4 });
+  const scenes = new SceneManager();
+  const windows = new WindowStack();
+  const game = new Game(scenes, windows, input, renderer, maxDt);
+
+  const device = new AudioDevice(window);
+  const audio = new SynthAudio(config.sound, device);
+  const music = new LoopMusic(config.music, new TrackRenderer(config.music), device);
+  const haptics = new BrowserHaptics(config.haptics);
+  const settings = new SettingsStore(createSettings(config, { haptics: haptics.supported }), storage);
+  settings.onChange(() => music.refreshVolume());
+
+  const wallet = new Wallet(storage);
+  const best = new BestRecord(storage);
+  const career = new Career(storage);
+  const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
+  importPlayLog(storage, career, bossOrder);
+
+  const moves = new MovePatternRegistry();
+  registerMovePatterns(moves);
+  const skills = new SkillRegistry();
+  registerSkills(skills);
+  const shotPatterns = new ShotPatternRegistry();
+  registerShotPatterns(shotPatterns);
+
+  const ctx: GameContext = {
+    renderer,
+    stage,
+    input,
+    audio,
+    music,
+    haptics,
+    cues: new CuePlayer(uiFeedback, audio, haptics),
+    settings,
+    windows,
+    wallet,
+    upgrades: new UpgradeService(config.upgrades, storage, wallet),
+    best,
+    career,
+    settlement: new RunSettlement(best, career, wallet),
+    scenes,
+    config,
+    text,
+    layout: () => layout,
+    moves,
+    skills,
+    shotPatterns,
+  };
+
+  scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx));
+  scenes.change(SceneKeys.title);
+  tools?.attach(host, game);
+  game.start();
+};
+
+/** 게임을 연다. 실패하면 화면에 이유를 보여 준다. */
+export const startApp = (createTools?: (config: GameConfig, storage: IStorage) => DevTools): void => {
+  boot(createTools).catch((err: unknown) => {
+    const box = document.getElementById('error');
+    if (!box) return;
+    box.hidden = false;
+    box.textContent = `게임을 열지 못했어요. 새로고침해도 같으면 다른 브라우저에서 열어 주세요. (${err instanceof Error ? err.message : String(err)})`;
+  });
+};

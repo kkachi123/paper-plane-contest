@@ -1,4 +1,4 @@
-import type { IStorage } from '../core/storage/IStorage.js';
+import type { IStorage } from '../../core/storage/IStorage.js';
 
 const KEY = 'bestMeters';
 

@@ -1,3 +1,5 @@
+import type { Cue } from '../core/feedback/CuePlayer.js';
+
 /** 순간을 느리게 해서 묵직하게 만드는 값. scale은 시간 배율(0에 가까울수록 멈춘 듯하다). */
 export interface SlowDef {
   sec: number;
@@ -5,9 +7,7 @@ export interface SlowDef {
 }
 
 /** 손맛 한 묶음: 소리, 진동(ms), 느려짐. */
-export interface FeedbackCue {
-  sound?: string;
-  buzz?: readonly number[];
+export interface FeedbackCue extends Cue {
   slow?: SlowDef;
 }
 
@@ -27,4 +27,26 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   pick: { sound: 'pick', buzz: [15] },
   evolve: { sound: 'evolve' },
   arrive: { sound: 'arrive' },
+};
+
+export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'count' | 'resume' | 'buy' | 'deny' | 'finish' | 'record';
+
+/** 판 밖에서 화면을 만질 때와 창이 바뀔 때의 신호. */
+export const uiFeedback: Record<UiMoment, Cue> = {
+  tap: { sound: 'tap', buzz: [8] },
+  start: { sound: 'start', buzz: [15] },
+  open: { sound: 'open', buzz: [8] },
+  close: { sound: 'close', buzz: [8] },
+  step: { sound: 'step', buzz: [8] },
+  limit: { sound: 'deny' },
+  switchOn: { sound: 'switchOn', buzz: [12] },
+  switchOff: { sound: 'switchOff' },
+  warn: { sound: 'warn', buzz: [20, 40, 20] },
+  cards: { sound: 'cards' },
+  count: { sound: 'count' },
+  resume: { sound: 'resume', buzz: [15] },
+  buy: { sound: 'buy', buzz: [20] },
+  deny: { sound: 'deny' },
+  finish: { sound: 'finish' },
+  record: { sound: 'record', buzz: [30, 40, 30, 40, 80] },
 };

@@ -7,6 +7,7 @@ export const world: WorldDef = {
   flySpeed: 110,
   pxPerMeter: 10,
   maxDt: 1 / 20,
+  countdownSec: 3,
 };
 
 export const intro: IntroDef = {

@@ -11,6 +11,8 @@ export interface WorldDef {
   maxHeight: number;
   /** 앞으로 나는 속도(px/s) */
   flySpeed: number;
+  /** 일시정지에서 돌아올 때 세는 시간(초) */
+  countdownSec: number;
   /** 기록 1m에 해당하는 거리(px) */
   pxPerMeter: number;
   /** 한 프레임 최대 시간(초). 기기가 멈칫해도 순간이동하지 않게 한다. */

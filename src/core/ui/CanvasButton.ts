@@ -1,5 +1,6 @@
 import { pointInRect, type Rect, type Vec2 } from '../math.js';
 import type { Renderer } from '../Renderer.js';
+import type { IButton } from './ButtonGroup.js';
 
 export interface ButtonStyle {
   fill: string;
@@ -11,12 +12,17 @@ export interface ButtonStyle {
   lift: number;
 }
 
+/** 글자 대신 넣는 그림. (x, y)는 한가운데, size는 글자 크기와 같은 기준이다. */
+export type Icon = (r: Renderer, x: number, y: number, size: number, color: string) => void;
+
+/** 버튼 얼굴. 상태에 따라 바뀌는 글자는 함수로 준다 */
+export type ButtonFace = string | (() => string) | { icon: Icon };
+
 /** 캔버스 위에 그리는 버튼. 탭 위치로 눌림을 판정한다. 화면 크기가 바뀌므로 자리는 매번 물어본다. */
-export class CanvasButton {
+export class CanvasButton implements IButton {
   constructor(
     private readonly rect: () => Rect,
-    /** 상태에 따라 바뀌는 글자와 모양은 함수로 준다 */
-    private readonly label: string | (() => string),
+    private readonly face: ButtonFace,
     private readonly style: ButtonStyle | (() => ButtonStyle),
   ) {}
 
@@ -24,12 +30,14 @@ export class CanvasButton {
     return p !== null && pointInRect(p, this.rect());
   }
 
-  render(r: Renderer): void {
+  render(r: Renderer, pressed = false): void {
     const { x, y, w, h } = this.rect();
     const s = typeof this.style === 'function' ? this.style() : this.style;
-    const label = typeof this.label === 'function' ? this.label() : this.label;
+    const top = pressed ? y + s.lift : y;
     r.roundRect(x, y + s.lift, w, h, s.radius, s.stroke, s.stroke, 3);
-    r.roundRect(x, y, w, h, s.radius, s.fill, s.stroke, 3);
-    r.text(label, x + w / 2, y + h / 2 + 1, { size: s.fontSize, color: s.textColor, align: 'center', baseline: 'middle' });
+    r.roundRect(x, top, w, h, s.radius, s.fill, s.stroke, 3);
+    const { face } = this;
+    if (typeof face === 'object') face.icon(r, x + w / 2, top + h / 2, s.fontSize, s.textColor);
+    else r.text(typeof face === 'function' ? face() : face, x + w / 2, top + h / 2 + 1, { size: s.fontSize, color: s.textColor, align: 'center', baseline: 'middle', maxWidth: w - 12 });
   }
 }

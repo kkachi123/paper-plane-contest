@@ -26,23 +26,19 @@ export const createLayout = (h: number) => {
     /** 살 수 있을 때 눈에 띄는 버튼 */
     goldButton: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 4 } satisfies ButtonStyle,
     mutedButton: { fill: theme.empty, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 0 } satisfies ButtonStyle,
-    smallButton: { fill: theme.white, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 10, lift: 3 } satisfies ButtonStyle,
     title: {
       topY: 66 + spare * 0.12,
       bottomY: 124 + spare * 0.12,
       questionY: 156 + spare * 0.14,
       questionGap: 23,
-      hero: { x: cx, y: h - 252 - spare * 0.12, size: 28 + spare * 0.07 },
+      hero: { x: cx, y: h - 226 - spare * 0.12, size: 28 + spare * 0.07 },
       /** 아이들이 줄지어 서는 범위(발 위치) */
-      crowd: { top: 252 + spare * 0.22, bottom: h - 222 - spare * 0.09 },
-      start: rect(70, h - 212 - spare * 0.08, 220, 60),
-      upgrade: rect(54, h - 138 - spare * 0.05, 122, 40),
-      records: rect(184, h - 138 - spare * 0.05, 122, 40),
-      tuning: rect(54, h - 88 - spare * 0.03, 122, 36),
-      diagram: rect(184, h - 88 - spare * 0.03, 122, 36),
-      sound: rect(284, 12, 64, 32),
-      bestY: h - 30,
-      versionY: h - 11,
+      crowd: { top: 252 + spare * 0.22, bottom: h - 196 - spare * 0.09 },
+      start: rect(70, h - 186 - spare * 0.08, 220, 60),
+      upgrade: rect(54, h - 108 - spare * 0.05, 122, 44),
+      records: rect(184, h - 108 - spare * 0.05, 122, 44),
+      settings: rect(304, 14, 42, 40),
+      bestY: h - 26,
     },
     result: {
       headingY: 56 + spare * 0.1,
@@ -87,9 +83,11 @@ export const createLayout = (h: number) => {
       descY: 84,
       dotR: 4.5,
       dotGap: 14,
+      /** 카드가 아래에서 차례로 올라온다 */
+      enter: { rise: 40, sec: 0.2, gapSec: 0.07 },
     },
     hud: {
-      pause: rect(300, 12, 46, 32),
+      pause: rect(306, 9, 42, 38),
       heartX: 24,
       heartY: 29,
       heartSize: 10,
@@ -105,6 +103,28 @@ export const createLayout = (h: number) => {
       /** 보스전에는 레벨 줄 자리에 보스 이름과 체력 막대가 들어간다 */
       bossBar: rect(116, 53, 230, 15),
     },
+    /** 씬 위에 뜨는 창의 공통 모양 */
+    window: { dim: 0.6, radius: 22, titleY: 40, popSec: 0.16, popFrom: 0.9 },
+    pause: { panel: rect(48, h / 2 - 158, 264, 316), button: { x: 74, y: h / 2 - 98, w: 212, h: 50, gap: 11 } },
+    settings: {
+      panel: { x: 18, y: h / 2, w: 324 },
+      /** 줄은 창 위 끝에서 재고, 조작부는 창 오른쪽 끝에서 잰다 */
+      row: { y: 62, h: 54, padX: 20 },
+      stepper: { button: 40, fontSize: 28, bar: { w: 9, h: 20, gap: 4 }, gap: 9 },
+      switch: { w: 66, h: 34, knob: 13 },
+      footer: 84,
+      close: { w: 130, h: 42 },
+      versionGap: 14,
+    },
+    career: {
+      panel: rect(18, h / 2 - 236, 324, 472),
+      row: { y: 72, gap: 27, padX: 22 },
+      bossTitleY: 172,
+      /** 보스 초상 칸: 한 줄에 셋 */
+      boss: { y: 224, columns: 3, cellW: 100, cellH: 98, size: 21, nameY: 42, timesY: 58 },
+      close: { w: 130, h: 42, bottom: 60 },
+    },
+    countdown: { y: h * 0.4, size: 110, popFrom: 1.6 },
     /** 응원석: 평소 자리(좌하단)와 튀어나오는 자리(좌상단). hide는 숨을 때 움직이는 거리 */
     cheer: {
       corner: { x: 40, y: h - 12, size: 17, hideX: 0, hideY: 90 },

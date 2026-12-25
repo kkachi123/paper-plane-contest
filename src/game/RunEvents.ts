@@ -1,7 +1,7 @@
 import type { Enemy } from './entities/Enemy.js';
 import type { Projectile } from './entities/Projectile.js';
 
-/** 한 판 동안 시스템끼리 주고받는 이벤트. 소리와 플레이 기록도 여기에 귀를 기울인다. */
+/** 한 판 동안 시스템끼리 주고받는 이벤트. 소리와 연출도 여기에 귀를 기울인다. */
 export interface RunEvents {
   enemyKilled: { enemy: Enemy };
   enemyEscaped: { enemy: Enemy };
@@ -11,8 +11,6 @@ export interface RunEvents {
   playerDied: { cause: string };
   levelUp: { level: number };
   goldGained: { amount: number; x: number; y: number };
-  /** 레벨업 카드로 나온 스킬들과 그중 고른 스킬 */
-  skillsOffered: { ids: string[] };
   skillPicked: { id: string };
   /** 비행기가 다음 단계로 진화함 */
   planeEvolved: { stage: number };

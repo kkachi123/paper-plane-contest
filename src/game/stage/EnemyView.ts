@@ -22,7 +22,7 @@ export class EnemyView {
       g.save();
       g.translate(e.x, e.y);
       g.rotate(Math.sin(e.age * 2.4) * 0.1);
-      const draw = (flash: boolean, scale = 1, alpha = 1): void => stamp(g, enemySprite(e.def.shape, e.radius, Math.sin(e.age * 20), e.tier, flash), 0, 0, scale, alpha);
+      const draw = (flash: boolean, scale = 1, alpha = 1): void => stamp(g, enemySprite(e.def.shape, e.radius, Math.sin(e.age * 20), e.tier, flash ? '#ffffff' : null), 0, 0, scale, alpha);
       const scale = e.isFlashing ? look.hitScale[e.tier] : 1;
       draw(false, scale);
       if (e.isFlashing) draw(true, scale, look.hitFlash[e.tier]);

@@ -11,6 +11,4 @@ export interface TuningParam {
   step: number;
   target: Record<string, unknown>;
   key: string;
-  /** 보기, 소리처럼 게임 규칙과 무관한 수치면 true */
-  neutral?: boolean;
 }

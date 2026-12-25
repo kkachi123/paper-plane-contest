@@ -1,0 +1,15 @@
+/* 개발용 빌드에만 들어가는 수치 조절 판의 모양 */
+.sheet{position:absolute;inset:auto 0 0 0;margin:0 auto;max-width:460px;max-height:82%;overflow-y:auto;background:var(--paper);color:var(--soft);border-radius:18px 18px 0 0;border-top:3px solid var(--ink);padding:14px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);-webkit-user-select:auto;user-select:auto}
+.sheet[hidden]{display:none}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet h2{margin:0;font-weight:400;font-size:25px;color:var(--ink)}
+.sheet h3{margin:18px 0 4px;font-weight:400;font-size:18px;color:var(--ink);border-bottom:1px dashed #b9c8d8}
+.sheet .hint{margin:4px 0 0;font-size:16px;line-height:1.35}
+.sheet .slider{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;font-size:18px}
+.sheet output{color:var(--soft)}
+.sheet output.changed{color:var(--red)}
+.sheet input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--ink)}
+.sheet button{font:18px 'Jua',system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.sheet button:focus-visible,.sheet input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sheet .wide{margin-top:16px;width:100%;background:var(--ink);color:#fff}
+.dev-open{position:absolute;left:8px;bottom:8px;opacity:.75;font:14px 'Jua',system-ui,sans-serif;min-height:34px;padding:0 10px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}

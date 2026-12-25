@@ -33,7 +33,6 @@ export class SkillInventory {
       [open[i], open[j]] = [open[j], open[i]];
     }
     const picks = open.slice(0, count);
-    this.ctx.events.emit('skillsOffered', { ids: picks.map((d) => d.id) });
     return picks.map((def) => ({ def, nextLevel: this.levelOf(def.id) + 1 }));
   }
 

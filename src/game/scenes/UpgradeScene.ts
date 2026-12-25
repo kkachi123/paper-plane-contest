@@ -1,7 +1,9 @@
+import type { UiMoment } from '../../config/feedback.js';
 import type { UpgradeDef } from '../../config/types.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
+import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import type { GameContext } from '../GameContext.js';
 import { Scenery } from '../scenery/Scenery.js';
@@ -13,54 +15,39 @@ import { SceneKeys } from './SceneKeys.js';
 /** 모은 골드로 영구 강화를 사는 곳. 목록은 config/upgrades.ts를 그대로 따른다. */
 export class UpgradeScene implements IScene {
   private readonly scenery = new Scenery();
-  private readonly rows: { def: UpgradeDef; buy: CanvasButton }[];
-  private readonly start: CanvasButton;
-  private readonly toTitle: CanvasButton;
+  private readonly buttons: ButtonGroup<UiMoment>;
   private time = 0;
 
   constructor(private readonly ctx: GameContext) {
-    const { layout, text, upgrades } = ctx;
-    this.rows = upgrades.defs.map((def, i) => ({
-      def,
-      buy: new CanvasButton(
-        () => this.buyRect(i),
-        () => (upgrades.isMaxed(def) ? text.upgrade.max : upgrades.cost(def).toLocaleString('ko-KR')),
-        () => (upgrades.canBuy(def) ? layout().goldButton : layout().mutedButton),
+    const { layout, text, upgrades, scenes } = ctx;
+    this.buttons = new ButtonGroup(ctx.cues)
+      .add(new CanvasButton(() => layout().upgrade.start, text.upgrade.start, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play))
+      .add(new CanvasButton(() => layout().upgrade.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
+    upgrades.defs.forEach((def, i) =>
+      this.buttons.add(
+        new CanvasButton(
+          () => this.buyRect(i),
+          () => (upgrades.isMaxed(def) ? text.upgrade.max : upgrades.cost(def).toLocaleString('ko-KR')),
+          () => (upgrades.canBuy(def) ? layout().goldButton : layout().mutedButton),
+        ),
+        'buy',
+        () => (upgrades.buy(def) ? 'buy' : 'deny'),
       ),
-    }));
-    this.start = new CanvasButton(() => layout().upgrade.start, text.upgrade.start, layout().primaryButton);
-    this.toTitle = new CanvasButton(() => layout().upgrade.toTitle, text.toTitle, layout().secondaryButton);
+    );
   }
 
   enter(): void {
     this.ctx.music.play(this.ctx.config.music.home);
-    this.ctx.playLog.shopOpened();
     this.ctx.input.consumeTap();
   }
 
-  exit(): void {
-    this.ctx.playLog.shopClosed();
-  }
+  exit(): void {}
 
   update(dt: number): void {
     this.time += dt;
-    const { input, scenes } = this.ctx;
-    const tap = input.consumeTap();
+    const { input } = this.ctx;
     input.consumeDragDelta();
-    if (this.start.hit(tap)) scenes.change(SceneKeys.play);
-    else if (this.toTitle.hit(tap)) scenes.change(SceneKeys.title);
-    else for (const { def, buy } of this.rows) if (buy.hit(tap)) this.buy(def);
-  }
-
-  private buy(def: UpgradeDef): void {
-    const { upgrades, playLog, audio, haptics } = this.ctx;
-    if (!upgrades.buy(def)) {
-      audio.play('deny');
-      return;
-    }
-    playLog.purchased(def.id, upgrades.level(def));
-    audio.play('buy');
-    haptics.buzz([20]);
+    this.buttons.update(input.consumeTap(), input.pressing);
   }
 
   private cardRect(i: number): Rect {
@@ -82,12 +69,11 @@ export class UpgradeScene implements IScene {
     this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, dim: t.resultDim });
     label(r, t, text.upgrade.title, cx, L.titleY, type.heading, { color: t.gold });
     goldLabel(r, t, all, wallet.gold, L.gold.x, L.gold.y, type.score);
-    this.rows.forEach((row, i) => this.card(r, i, row.def, row.buy));
-    this.start.render(r);
-    this.toTitle.render(r);
+    this.ctx.upgrades.defs.forEach((def, i) => this.card(r, i, def));
+    this.buttons.render(r);
   }
 
-  private card(r: Renderer, i: number, def: UpgradeDef, buy: CanvasButton): void {
+  private card(r: Renderer, i: number, def: UpgradeDef): void {
     const t = this.ctx.config.theme;
     const { upgrade: L, type } = this.ctx.layout();
     const c = this.cardRect(i);
@@ -96,6 +82,5 @@ export class UpgradeScene implements IScene {
     r.text(def.name, c.x + L.padX, c.y + L.nameY, { size: type.emphasis, color: t.navy });
     r.text(def.desc, c.x + L.padX, c.y + L.descY, { size: type.label, color: t.muted });
     for (let k = 0; k < def.maxLevel; k++) r.circle(c.x + L.padX + L.dots.r + k * L.dots.gap, c.y + L.dots.y, L.dots.r, k < level ? t.gold : t.empty, t.navy, 1.5);
-    buy.render(r);
   }
 }

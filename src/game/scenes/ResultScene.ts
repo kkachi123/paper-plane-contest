@@ -1,40 +1,35 @@
+import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
+import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
-import { BestRecord } from '../BestRecord.js';
 import { poses } from '../character/poses.js';
 import type { GameContext } from '../GameContext.js';
+import type { SettledRun } from '../records/RunSettlement.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
 import { label } from '../view/label.js';
-import { SceneKeys, type RunResult } from './SceneKeys.js';
+import { SceneKeys } from './SceneKeys.js';
 
 /** 해냈다는 얼굴로 V를 하며 날아간 거리를 보여 준다. */
 export class ResultScene implements IScene {
   private readonly scenery = new Scenery();
-  private readonly retry: CanvasButton;
-  private readonly toTitle: CanvasButton;
-  private readonly upgrade: CanvasButton;
-  private readonly best: BestRecord;
-  private result!: RunResult;
-  private isNewBest = false;
+  private readonly buttons: ButtonGroup<UiMoment>;
+  private result!: SettledRun;
   private time = 0;
 
   constructor(private readonly ctx: GameContext) {
-    const { layout, text } = ctx;
-    this.retry = new CanvasButton(() => layout().result.retry, text.retry, layout().primaryButton);
-    this.toTitle = new CanvasButton(() => layout().result.toTitle, text.toTitle, layout().secondaryButton);
-    this.upgrade = new CanvasButton(() => layout().result.upgrade, () => (ctx.upgrades.anyAffordable ? text.upgrade.buttonReady : text.upgrade.button), () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton));
-    this.best = new BestRecord(ctx.storage);
+    const { layout, text, scenes, upgrades } = ctx;
+    this.buttons = new ButtonGroup(ctx.cues)
+      .add(new CanvasButton(() => layout().result.retry, text.retry, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play))
+      .add(new CanvasButton(() => layout().result.upgrade, () => (upgrades.anyAffordable ? text.upgrade.buttonReady : text.upgrade.button), () => (upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
+      .add(new CanvasButton(() => layout().result.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
   }
 
   enter(data?: unknown): void {
-    const res = (this.result = data as RunResult);
-    this.isNewBest = this.best.submit(res.meters);
-    this.ctx.wallet.add(res.gold);
-    const { meters, level, kills, gold, bosses, cause, offered, picked } = res;
-    this.ctx.playLog.runEnded({ sec: Math.round(res.time), meters, level, kills, gold, bosses, cause, offered, picked, tuned: this.ctx.ui.isTuned() });
-    this.ctx.audio.play('finish');
+    this.result = data as SettledRun;
+    this.ctx.music.play(null);
+    this.ctx.cues.play(this.result.isNewBest ? 'record' : 'finish');
     this.time = 0;
     this.ctx.input.consumeTap();
   }
@@ -43,11 +38,9 @@ export class ResultScene implements IScene {
 
   update(dt: number): void {
     this.time += dt;
-    const tap = this.ctx.input.consumeTap();
-    this.ctx.input.consumeDragDelta();
-    if (this.retry.hit(tap)) this.ctx.scenes.change(SceneKeys.play);
-    else if (this.upgrade.hit(tap)) this.ctx.scenes.change(SceneKeys.upgrade);
-    else if (this.toTitle.hit(tap)) this.ctx.scenes.change(SceneKeys.title);
+    const { input } = this.ctx;
+    input.consumeDragDelta();
+    this.buttons.update(input.consumeTap(), input.pressing);
   }
 
   render(r: Renderer): void {
@@ -60,7 +53,7 @@ export class ResultScene implements IScene {
     const meters = (m: number): string => `${m.toLocaleString('ko-KR')}${text.meter}`;
     label(r, t, text.finished, cx, L.headingY, type.heading, { color: t.gold });
     label(r, t, meters(res.meters), cx, L.distanceY, type.hero);
-    label(r, t, this.isNewBest ? text.newBest : `${text.best} ${meters(this.best.value)}`, cx, L.bestY, this.isNewBest ? type.emphasis : type.body, { color: this.isNewBest ? t.coral : t.white, ...(this.isNewBest ? { outline: { color: t.white, width: 6 } } : {}) });
+    label(r, t, res.isNewBest ? text.newBest : `${text.best} ${meters(this.ctx.best.value)}`, cx, L.bestY, res.isNewBest ? type.emphasis : type.body, { color: res.isNewBest ? t.coral : t.white, ...(res.isNewBest ? { outline: { color: t.white, width: 6 } } : {}) });
 
     const p = L.panel;
     const lines = Math.max(1, Math.ceil(res.skills.length / L.skillsPerLine));
@@ -73,8 +66,6 @@ export class ResultScene implements IScene {
     for (let i = 0; i * L.skillsPerLine < names.length; i++) {
       row(names.slice(i * L.skillsPerLine, (i + 1) * L.skillsPerLine).join(' · '), L.skillsY + i * L.skillLineGap, type.small, t.muted);
     }
-    this.retry.render(r);
-    this.toTitle.render(r);
-    this.upgrade.render(r);
+    this.buttons.render(r);
   }
 }

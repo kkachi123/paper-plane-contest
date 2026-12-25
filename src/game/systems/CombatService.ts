@@ -14,7 +14,7 @@ export class CombatService {
     if (enemy.takeDamage(amount) && !enemy.alive) this.events.emit('enemyKilled', { enemy });
   }
 
-  /** cause: 플레이 기록에 남길 피격 원인(적 이름). */
+  /** cause: 맞은 원인(적 이름). */
   damagePlayer(player: Player, amount: number, cause: string): boolean {
     if (!player.takeDamage(amount)) return false;
     this.events.emit('playerHit', { hp: player.hp, cause });

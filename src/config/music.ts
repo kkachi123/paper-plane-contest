@@ -18,6 +18,8 @@ const instruments: Record<string, InstrumentDef> = {
   bell: { partials: [{ ratio: 1, gain: 1 }, { ratio: 2, gain: 0.35 }, { ratio: 3, gain: 0.12 }, { ratio: 5.4, gain: 0.05 }], attack: 0.004, release: 0.7, halfLife: 0.45 },
   pad: { partials: [...harmonics(1, 0.3, 0.12), { ratio: 1.004, gain: 0.7 }], attack: 0.35, release: 0.5 },
   synth: { partials: harmonics(1, 0, 0.4, 0, 0.2, 0, 0.1), attack: 0.004, release: 0.08, halfLife: 0.09 },
+  /** 무협 영화의 태평소를 흉내 낸 코맹맹이 나팔 */
+  suona: { partials: harmonics(1, 0.8, 0.9, 0.5, 0.42, 0.24, 0.16), attack: 0.02, release: 0.07, vibrato: { hz: 5.6, depth: 0.009 } },
   theremin: { partials: harmonics(1, 0.22, 0.06), attack: 0.09, release: 0.25, vibrato: { hz: 5.8, depth: 0.011 } },
 };
 
@@ -37,8 +39,37 @@ const drums: Record<string, SoundLayer[]> = {
   whistle: whistle(0, 0.28),
   chirp: [0, 0.11, 0.2].map((at) => ({ wave: 'sine' as const, from: 2300, to: 3300, sec: 0.09, gain: 0.5, at })),
   hoot: [{ wave: 'sine', from: 400, to: 340, sec: 0.3, gain: 0.8 }, { wave: 'sine', from: 390, to: 310, sec: 0.55, gain: 0.9, at: 0.38 }],
+  taiko: [{ wave: 'sine', from: 120, to: 52, sec: 0.42, gain: 1.1 }, { wave: 'noise', from: 320, to: 140, sec: 0.12, gain: 0.8 }],
+  rim: [{ wave: 'noise', from: 1900, sec: 0.04, gain: 0.9 }, { wave: 'sine', from: 820, sec: 0.03, gain: 0.4 }],
+  gong: [{ wave: 'sine', from: 196, to: 188, sec: 2.6, gain: 0.6 }, { wave: 'sine', from: 277, to: 268, sec: 2, gain: 0.35 }, { wave: 'sine', from: 431, sec: 1.4, gain: 0.2 }, { wave: 'noise', from: 900, to: 400, sec: 1.6, gain: 0.5 }],
   surf: [{ wave: 'noise', from: 350, to: 900, sec: 2.6, gain: 0.9 }],
   blip: [{ wave: 'sine', from: 1500, to: 2600, sec: 0.12, gain: 0.5 }, { wave: 'sine', from: 2600, to: 1300, sec: 0.16, gain: 0.4, at: 0.12 }],
+};
+
+/** 첫 화면: 천하제일을 가리러 고수가 걸어 나오는, 쓸데없이 웅장한 입장곡 */
+const grandEntrance: TrackDef = {
+  bpm: 108,
+  beatsPerBar: 4,
+  chords: ['Am', 'Am', 'C', 'G', 'Am', 'F', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'C', 'E7'],
+  parts: [
+    { kind: 'melody', instrument: 'suona', gain: 0.26, bars: [
+      'A4 - - E5 - D5 E5 -', 'A5 - G5 A5 E5 - - .', 'G5 - E5 G5 C5 - D5 E5', 'D5 - - - B4 - D5 .',
+      'A4 - - E5 - D5 E5 -', 'A5 - C6 - A5 - F5 -', 'G5 - A5 G5 D5 - B4 -', 'A4 - - - - - . .',
+      ...Array<string>(4).fill('.'),
+      'A5 - - C6 A5 - F5 -', 'B5 - - D6 B5 - G5 -', 'C6 - G5 - E5 - G5 -', 'E5 - G#5 - B5 - - .',
+    ] },
+    { kind: 'melody', instrument: 'flute', gain: 0.44, bars: [
+      ...Array<string>(8).fill('.'),
+      'C5 - F5 - A5 - - G5', 'G5 - E5 - C5 - - .', 'D5 - G5 - B5 - - A5', 'A5 - E5 - C5 - D5 E5',
+      ...Array<string>(4).fill('.'),
+    ] },
+    { kind: 'chords', instrument: 'pluck', gain: 0.3, octave: 1, patterns: ['. . 0 1 2 . 1 .', '. . 0 1 2 3 2 1'] },
+    { kind: 'chords', instrument: 'brass', gain: 0.09, patterns: ['* . . * . . . .', '* . . * . . * .'] },
+    { kind: 'chords', instrument: 'tuba', gain: 0.5, octave: -1, patterns: ['0 - . 0 2 . . .', '0 - . 0 2 . 1 .'] },
+    { kind: 'drum', drum: 'taiko', gain: 0.6, patterns: ['x..xx...', 'x..xx.xx'] },
+    { kind: 'drum', drum: 'rim', gain: 0.36, patterns: ['..x...x.', '..x..ox.'] },
+    { kind: 'drum', drum: 'gong', gain: 0.55, patterns: ['x.......', ...Array<string>(7).fill('........')] },
+  ],
 };
 
 /** 운동장: 리코더와 실로폰이 통통 튀는 등굣길 */
@@ -198,6 +229,7 @@ const sportsDay: TrackDef = {
 /** 배경음 전체. 새 곡은 악보를 추가하고 config/scenery.ts의 풍경에 이름을 적는다. */
 export const music: MusicConfig = {
   volume: 0.35,
+  duckRatio: 0.35,
   fadeOutSec: 0.8,
   fadeInSec: 0.05,
   sampleRate: 24000,
@@ -205,8 +237,8 @@ export const music: MusicConfig = {
   peak: 0.9,
   instruments,
   drums,
-  tracks: { playground, field, forest, sea, snow, space, sportsDay },
-  home: 'playground',
+  tracks: { grandEntrance, playground, field, forest, sea, snow, space, sportsDay },
+  home: 'grandEntrance',
   boss: 'sportsDay',
   bossDelaySec: 1.4,
   nextDelaySec: 1.8,

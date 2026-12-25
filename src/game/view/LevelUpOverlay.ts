@@ -1,7 +1,7 @@
 import type { LayoutDef } from '../../config/layout.js';
 import type { TextDef } from '../../config/text.js';
 import type { LevelDef, SkillType, ThemeDef } from '../../config/types.js';
-import { pointInRect, type Rect, type Vec2 } from '../../core/math.js';
+import { clamp, pointInRect, type Rect, type Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { poses } from '../character/poses.js';
 import type { SkillOffer } from '../skills/SkillInventory.js';
@@ -72,7 +72,10 @@ export class LevelUpOverlay {
     const ready = this.chosen !== null || this.clock >= this.def.pickDelaySec;
     this.offers.forEach((o, i) => {
       const faded = !ready || (this.chosen !== null && this.chosen !== o);
-      r.withAlpha(faded ? (ready ? 0.25 : 0.6) : 1, () => this.card(r, this.cardRect(i), o));
+      const { rise, sec, gapSec } = L.enter;
+      const u = this.chosen ? 1 : clamp((this.clock - i * gapSec) / sec, 0, 1);
+      const at = this.cardRect(i);
+      r.withAlpha((faded ? (ready ? 0.25 : 0.6) : 1) * u, () => this.card(r, { ...at, y: at.y + rise * (1 - u) ** 2 }, o));
     });
   }
 

@@ -1,17 +1,23 @@
 import { flight } from '../../config/flight.js';
+import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
+import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { Crowd } from '../crowd/Crowd.js';
 import { PlaneMotion } from '../flight/PlaneMotion.js';
 import type { GameContext } from '../GameContext.js';
+import type { RunResult } from '../records/RunSettlement.js';
 import { Run } from '../Run.js';
 import type { Actor, PlaneLook } from '../stage/StageFrame.js';
 import { Banner } from '../view/Banner.js';
 import { CheerView } from '../view/CheerView.js';
 import { Hud } from '../view/Hud.js';
 import { LevelUpOverlay } from '../view/LevelUpOverlay.js';
-import { SceneKeys, type RunResult } from './SceneKeys.js';
+import { CountdownWindow } from '../windows/CountdownWindow.js';
+import { PauseWindow } from '../windows/PauseWindow.js';
+import { pauseIcon } from '../view/icons.js';
+import { SceneKeys } from './SceneKeys.js';
 
 type Phase = 'launch' | 'fly' | 'crash';
 
@@ -22,7 +28,9 @@ export class PlayScene implements IScene {
   private readonly cheerView: CheerView;
   private readonly banner: Banner;
   private readonly crowd: Crowd;
-  private readonly pause: CanvasButton;
+  private readonly buttons: ButtonGroup<UiMoment>;
+  private readonly pauseWindow: PauseWindow;
+  private readonly countdown: CountdownWindow;
   private motion!: PlaneMotion;
   private run!: Run;
   private phase: Phase = 'launch';
@@ -35,8 +43,10 @@ export class PlayScene implements IScene {
 
   constructor(private readonly ctx: GameContext) {
     const { config, layout, text } = ctx;
-    this.pause = new CanvasButton(() => layout().hud.pause, text.pauseButton, layout().smallButton);
-    this.hud = new Hud(config.theme, text, layout, this.pause);
+    this.buttons = new ButtonGroup(ctx.cues).add(new CanvasButton(() => layout().hud.pause, { icon: pauseIcon }, layout().secondaryButton), 'open', () => this.pause());
+    this.pauseWindow = new PauseWindow(ctx, { resume: () => this.resume(), retry: () => this.leave(SceneKeys.play), quit: () => this.leave(SceneKeys.result) });
+    this.countdown = new CountdownWindow(ctx, () => ctx.music.duck(false));
+    this.hud = new Hud(config.theme, text, layout);
     this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level);
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
@@ -55,7 +65,6 @@ export class PlayScene implements IScene {
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
     events.on('bossWarned', ({ name }) => this.banner.show(text.bossWarned, name));
     events.on('bossDefeated', ({ name }) => this.banner.show(`${name} ${text.bossDefeatedSub}`, text.bossDefeated));
-    this.ctx.playLog.runStarted();
     this.threw = false;
     this.overlay.close();
     this.go('launch');
@@ -83,10 +92,7 @@ export class PlayScene implements IScene {
       }
       return;
     }
-    if (this.pause.hit(tap)) {
-      this.ctx.ui.openTuning();
-      return;
-    }
+    if (this.phase === 'fly' && this.buttons.update(tap, input.pressing)) return;
     this.phaseTime += dt;
     this.banner.update(dt);
     if (this.phase === 'launch') this.updateLaunch(dt);
@@ -95,6 +101,32 @@ export class PlayScene implements IScene {
       if (this.run.isOver) this.go('crash');
       else this.openLevelUpIfPending();
     } else this.updateCrash(dt);
+  }
+
+  /** 다른 앱으로 가면 하던 판을 멈춰 둔다. 카드를 고르는 중이면 이미 멈춰 있다. */
+  onHide(): void {
+    if (this.phase !== 'crash' && !this.overlay.isOpen && !this.ctx.windows.has(this.pauseWindow)) this.pause();
+  }
+
+  private pause(): void {
+    const { windows, music } = this.ctx;
+    music.duck(true);
+    windows.clear();
+    windows.open(this.pauseWindow);
+  }
+
+  private resume(): void {
+    const { windows } = this.ctx;
+    windows.clear();
+    windows.open(this.countdown);
+  }
+
+  /** 판을 여기서 끝내고 다른 화면으로 간다. */
+  private leave(to: string): void {
+    const { windows, music, scenes, settlement } = this.ctx;
+    windows.clear();
+    music.duck(false);
+    scenes.change(to, settlement.settle(this.result()));
   }
 
   private get corner(): { x: number; y: number } {
@@ -123,14 +155,14 @@ export class PlayScene implements IScene {
   private updateCrash(dt: number): void {
     const { crashSec } = this.ctx.config.intro;
     this.run.crash(dt, Math.max(0, 1 - this.phaseTime / crashSec), this.corner);
-    if (this.phaseTime >= crashSec) this.ctx.scenes.change(SceneKeys.result, this.result());
+    if (this.phaseTime >= crashSec) this.leave(SceneKeys.result);
   }
 
   private result(): RunResult {
-    const { log, level, evolution, skills, gold, boss, choices } = this.run;
+    const { log, level, evolution, skills, gold, boss } = this.run;
     return {
       meters: log.meters, distance: log.distance, time: log.time, kills: log.kills, gold: gold.total, bosses: boss.defeated,
-      level: level.level, plane: evolution.stage.name, skills: skills.summary(), cause: choices.cause, offered: choices.offered, picked: choices.picked,
+      level: level.level, plane: evolution.stage.name, skills: skills.summary(),
     };
   }
 
@@ -140,6 +172,7 @@ export class PlayScene implements IScene {
       const offers = this.run.skills.offers(this.ctx.config.level.offerCount);
       if (offers.length > 0) {
         this.overlay.open(offers);
+        this.ctx.cues.play('cards');
         return;
       }
     }
@@ -200,6 +233,7 @@ export class PlayScene implements IScene {
     if (this.phase === 'launch') return;
     const boss = run.boss.current;
     this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, boss: boss && { name: boss.def.name, hpRatio: boss.hpRatio } });
+    if (this.phase === 'fly') this.buttons.render(r);
     this.banner.render(r);
     this.cheerView.render(r, run.cheer.state);
   }

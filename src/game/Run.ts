@@ -12,7 +12,6 @@ import { Scenery } from './scenery/Scenery.js';
 import { SkillInventory } from './skills/SkillInventory.js';
 import { BossSystem } from './systems/BossSystem.js';
 import { CheerSystem } from './systems/CheerSystem.js';
-import { ChoiceLog } from './systems/ChoiceLog.js';
 import { CollisionSystem } from './systems/CollisionSystem.js';
 import { CombatService } from './systems/CombatService.js';
 import { EnemyGunSystem } from './systems/EnemyGunSystem.js';
@@ -39,7 +38,6 @@ export class Run {
   readonly fx: FxSystem;
   readonly boss: BossSystem;
   readonly gold: GoldSystem;
-  readonly choices: ChoiceLog;
   readonly feedback: FeedbackSystem;
   private readonly factory: EntityFactory;
   private readonly spawner: SpawnSystem;
@@ -67,7 +65,6 @@ export class Run {
     this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, factory, combat });
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
-    this.choices = new ChoiceLog(events);
     this.fx = new FxSystem(events, config.fx);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
     new MusicSystem(events, this.journey, ctx.music, config.music);

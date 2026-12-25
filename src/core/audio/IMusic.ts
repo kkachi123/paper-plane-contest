@@ -6,6 +6,8 @@ export interface IMusic {
   play(id: string | null, delaySec?: number): void;
   /** 곧 나올 곡을 미리 만들어 둔다 */
   prepare(id: string): void;
+  /** 잠시 작게 튼다(일시정지). false면 원래 크기로 돌아온다 */
+  duck(on: boolean): void;
 }
 
 /** 음색을 이루는 순음 하나. */
@@ -74,6 +76,8 @@ export interface TrackDef {
 export interface MusicConfig {
   /** 전체 크기(0~1). 0이면 끔 */
   volume: number;
+  /** 일시정지 때 줄이는 비율 */
+  duckRatio: number;
   fadeOutSec: number;
   fadeInSec: number;
   /** 만들 때의 음질(초당 표본 수) */

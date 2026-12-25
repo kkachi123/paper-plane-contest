@@ -16,6 +16,7 @@ export class LoopMusic implements IMusic {
   private turn = 0;
   private playing: Playing | null = null;
   private master: GainNode | null = null;
+  private ducked = false;
 
   constructor(
     private readonly def: MusicConfig,
@@ -42,9 +43,14 @@ export class LoopMusic implements IMusic {
     void this.wave(id);
   }
 
-  /** 조절 패널이나 소리 버튼으로 크기가 바뀌면 흐르는 곡에도 바로 반영한다. */
+  duck(on: boolean): void {
+    this.ducked = on;
+    this.refreshVolume();
+  }
+
+  /** 환경설정으로 크기가 바뀌면 흐르는 곡에도 바로 반영한다. */
   refreshVolume(): void {
-    if (this.master) this.master.gain.value = this.def.volume;
+    if (this.master) this.master.gain.value = this.def.volume * (this.ducked ? this.def.duckRatio : 1);
   }
 
   private wave(id: string): Promise<Float32Array<ArrayBuffer>> {

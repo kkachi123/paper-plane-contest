@@ -6,5 +6,6 @@ export interface IInput {
   consumeDragDelta(): Vec2;
   /** 마지막 호출 이후 발생한 탭 위치. 없으면 null. */
   consumeTap(): Vec2 | null;
-  readonly isPointerDown: boolean;
+  /** 손가락이 닿아 있고 아직 탭으로 볼 수 있으면 그 자리(버튼이 눌린 모양을 그리는 데 쓴다). 아니면 null. */
+  readonly pressing: Vec2 | null;
 }

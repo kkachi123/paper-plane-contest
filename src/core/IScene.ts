@@ -6,4 +6,6 @@ export interface IScene {
   exit(): void;
   update(dt: number): void;
   render(r: Renderer): void;
+  /** 다른 앱으로 가거나 화면이 꺼질 때 */
+  onHide?(): void;
 }

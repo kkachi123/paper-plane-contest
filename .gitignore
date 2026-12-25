@@ -1,4 +1,6 @@
 node_modules/
 dist/
 dist-mock/
+dist-dev/
+dist-docs/
 .DS_Store

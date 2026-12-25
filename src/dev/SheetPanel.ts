@@ -45,7 +45,7 @@ export abstract class SheetPanel {
     return e;
   }
 
-  protected static button(text: string, onClick: () => void, className = ''): HTMLButtonElement {
+  static button(text: string, onClick: () => void, className = ''): HTMLButtonElement {
     const b = SheetPanel.el('button', className, text);
     b.type = 'button';
     b.addEventListener('click', onClick);
