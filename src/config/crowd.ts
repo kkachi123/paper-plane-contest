@@ -25,6 +25,10 @@ export const crowd = {
   heroGapX: 2.5,
   heroGapUp: 3.9,
   heroGapDown: 1.2,
+  /** 눌렀다고 보는 크기와 말풍선을 띄우는 높이(머리 반지름 배수) */
+  touchX: 1.15,
+  touchUp: 3.5,
+  speechUp: 4.1,
   skins: ['#ffd9b8', '#ffe3c8', '#f2bd92', '#c98d63'],
   hairs: ['#3a2b2a', '#5a3a28', '#23232e', '#8a5630'],
   suits: ['#ff8a5c', '#ffd046', '#5cc28d', '#a583e8', '#f0729c', '#58b7e6', '#ffffff'],

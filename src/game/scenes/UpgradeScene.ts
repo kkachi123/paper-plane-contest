@@ -8,6 +8,7 @@ import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import type { GameContext } from '../GameContext.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
+import { badge } from '../view/badge.js';
 import { goldLabel } from '../view/goldLabel.js';
 import { label } from '../view/label.js';
 import { SceneKeys } from './SceneKeys.js';
@@ -79,8 +80,10 @@ export class UpgradeScene implements IScene {
     const c = this.cardRect(i);
     const level = this.ctx.upgrades.level(def);
     r.roundRect(c.x, c.y, c.w, c.h, L.card.radius, t.white, t.navy, 3);
-    r.text(def.name, c.x + L.padX, c.y + L.nameY, { size: type.emphasis, color: t.navy });
-    r.text(def.desc, c.x + L.padX, c.y + L.descY, { size: type.label, color: t.muted });
-    for (let k = 0; k < def.maxLevel; k++) r.circle(c.x + L.padX + L.dots.r + k * L.dots.gap, c.y + L.dots.y, L.dots.r, k < level ? t.gold : t.empty, t.navy, 1.5);
+    const left = c.x + L.padX + L.badge.size + L.badge.gap;
+    badge(r, t, def.badge, c.x + L.padX, c.y + (c.h - L.badge.size) / 2, L.badge.size);
+    r.text(def.name, left, c.y + L.nameY, { size: type.emphasis, color: t.navy });
+    r.text(def.desc, left, c.y + L.descY, { size: type.label, color: t.muted });
+    for (let k = 0; k < def.maxLevel; k++) r.circle(left + L.dots.r + k * L.dots.gap, c.y + L.dots.y, L.dots.r, k < level ? t.gold : t.empty, t.navy, 1.5);
   }
 }

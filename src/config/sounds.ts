@@ -38,6 +38,12 @@ export const sound: SoundConfig = {
     count: { layers: [{ wave: 'triangle', from: 587, sec: 0.14, gain: 0.34 }, { wave: 'sine', from: 1174, sec: 0.08, gain: 0.12 }] },
     resume: { layers: [{ wave: 'triangle', from: 1175, sec: 0.28, gain: 0.32 }, { wave: 'noise', from: 800, to: 3000, sec: 0.22, gain: 0.3 }] },
     record: { layers: [...tune('triangle', 0.3, 0.1, 0.22, [523, 523, 523, 698, 880, 784, 880, 1047]), ...tune('square', 0.06, 0.1, 0.2, [262, 262, 262, 349, 440, 392, 440, 523]), { wave: 'noise', from: 3400, to: 2400, sec: 0.9, gain: 0.35, at: 0.7 }, { wave: 'triangle', from: 1397, sec: 0.6, gain: 0.22, at: 0.8 }] },
+    // 캐릭터를 눌렀을 때
+    yelp: { layers: [{ wave: 'square', from: 420, to: 1250, sec: 0.12, gain: 0.12 }, { wave: 'triangle', from: 1250, to: 820, sec: 0.16, gain: 0.26, at: 0.11 }] },
+    grump: { layers: [0, 0.1, 0.2, 0.3].map((at, i): SoundLayer => ({ wave: 'square', from: i % 2 ? 300 : 380, to: i % 2 ? 240 : 300, sec: 0.08, gain: 0.13, at })) },
+    spin: { layers: [{ wave: 'triangle', from: 380, to: 1050, sec: 0.3, gain: 0.24 }, { wave: 'triangle', from: 480, to: 1300, sec: 0.3, gain: 0.24, at: 0.3 }, { wave: 'sine', from: 620, to: 260, sec: 0.55, gain: 0.26, at: 0.75 }] },
+    fall: { layers: [{ wave: 'triangle', from: 950, to: 260, sec: 0.26, gain: 0.26 }, { wave: 'sine', from: 170, to: 55, sec: 0.2, gain: 0.8, at: 0.26 }, { wave: 'noise', from: 700, sec: 0.12, gain: 0.5, at: 0.26 }] },
+    boing: { layers: [{ wave: 'sine', from: 240, to: 720, sec: 0.12, gain: 0.45 }, { wave: 'sine', from: 760, to: 420, sec: 0.16, gain: 0.3, at: 0.1 }] },
     finish: { layers: tune('triangle', 0.28, 0.13, 0.34, [523, 659, 784, 1047]) },
   },
 };

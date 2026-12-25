@@ -3,7 +3,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.5',
+  version: 'v0.5 수정 1',
   howTo: '화면 아무 데나 끌어서 움직이세요',
   start: '던지기',
   records: '내 기록',

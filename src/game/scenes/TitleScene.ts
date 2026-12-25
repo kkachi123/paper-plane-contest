@@ -1,13 +1,16 @@
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
+import type { Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { Crowd } from '../crowd/Crowd.js';
+import { Reactions } from '../crowd/Reactions.js';
 import type { GameContext } from '../GameContext.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
 import { gearIcon } from '../view/icons.js';
+import { SpeechBubble } from '../view/SpeechBubble.js';
 import { label } from '../view/label.js';
 import { CareerWindow } from '../windows/CareerWindow.js';
 import { SettingsWindow } from '../windows/SettingsWindow.js';
@@ -18,6 +21,8 @@ export class TitleScene implements IScene {
   private readonly scenery = new Scenery();
   private readonly buttons: ButtonGroup<UiMoment>;
   private readonly crowd: Crowd;
+  private readonly reactions = new Reactions();
+  private readonly bubble: SpeechBubble;
   private time = 0;
 
   /** bossOrder: "내 기록"에 보여 줄 보스 목록(나오는 순서) */
@@ -33,6 +38,7 @@ export class TitleScene implements IScene {
       .add(new CanvasButton(() => layout().title.upgrade, text.upgrade.button, () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
       .add(new CanvasButton(() => layout().title.records, text.records, layout().secondaryButton), 'open', () => windows.open(career))
       .add(new CanvasButton(() => layout().title.settings, { icon: gearIcon }, layout().secondaryButton), 'open', () => windows.open(settings));
+    this.bubble = new SpeechBubble(ctx.config.theme, layout);
     this.crowd = new Crowd(ctx.config.intro, ctx.config.evolution.stages[0].plane);
   }
 
@@ -42,13 +48,23 @@ export class TitleScene implements IScene {
     this.ctx.input.consumeDragDelta();
   }
 
-  exit(): void {}
+  exit(): void {
+    this.reactions.clear();
+  }
 
   update(dt: number): void {
     this.time += dt;
     const { input } = this.ctx;
     input.consumeDragDelta();
-    this.buttons.update(input.consumeTap(), input.pressing);
+    this.reactions.update(dt);
+    const tap = input.consumeTap();
+    if (!this.buttons.update(tap, input.pressing) && tap) this.poke(tap);
+  }
+
+  private poke(p: Vec2): void {
+    const { hero, crowd } = this.ctx.layout().title;
+    const who = this.crowd.at(p, hero, crowd);
+    if (who) this.ctx.cues.play(this.reactions.poke(who.id, who.hero ? 'hero' : 'kid', this.crowd.ids(hero, crowd)).cue);
   }
 
   render(r: Renderer): void {
@@ -58,12 +74,14 @@ export class TitleScene implements IScene {
     this.ctx.stage.render({
       ...emptyFrame(this.scenery),
       time: this.time,
-      crowd: this.crowd.waiting(this.time, L.hero, L.crowd),
+      crowd: this.crowd.waiting(this.time, L.hero, L.crowd, this.reactions),
+      flock: this.crowd.slipped(L.hero, L.crowd, this.reactions),
     });
     label(r, t, text.titleTop, cx, L.topY, type.title, { color: t.gold });
     label(r, t, text.titleBottom, cx, L.bottomY, type.title);
     text.question.forEach((line, i) => label(r, t, line, cx, L.questionY + i * L.questionGap, type.body));
     this.buttons.render(r);
+    for (const s of this.crowd.speech(L.hero, L.crowd, this.reactions)) this.bubble.above(r, s.line, s.x, s.y);
     const best = this.ctx.best.value;
     label(r, t, best > 0 ? `${text.best} ${best.toLocaleString('ko-KR')}${text.meter}` : text.howTo, cx, L.bestY, type.label);
   }

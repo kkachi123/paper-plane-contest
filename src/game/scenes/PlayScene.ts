@@ -47,7 +47,7 @@ export class PlayScene implements IScene {
     this.pauseWindow = new PauseWindow(ctx, { resume: () => this.resume(), retry: () => this.leave(SceneKeys.play), quit: () => this.leave(SceneKeys.result) });
     this.countdown = new CountdownWindow(ctx, () => ctx.music.duck(false));
     this.hud = new Hud(config.theme, text, layout);
-    this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level);
+    this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, () => ctx.cues.play('pick'));
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
     this.crowd = new Crowd(config.intro, config.evolution.stages[0].plane);

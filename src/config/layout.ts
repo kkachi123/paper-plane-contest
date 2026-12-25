@@ -45,6 +45,8 @@ export const createLayout = (h: number) => {
       distanceY: 118 + spare * 0.12,
       bestY: 146 + spare * 0.13,
       hero: { x: cx, y: 316 + spare * 0.45, size: 43 + spare * 0.12 },
+      /** 말풍선 높이(머리 반지름 배수). 머리카락을 가리지 않게 바로 위에 띄운다 */
+      speechUp: 3.75,
       panel: { x: 24, y: 326 + spare * 0.48, w: 312 },
       statsY: 26,
       planeY: 50,
@@ -59,7 +61,8 @@ export const createLayout = (h: number) => {
       titleY: 50 + spare * 0.12,
       gold: { x: cx, y: 82 + spare * 0.14 },
       card: { x: 18, y: 104 + spare * 0.2, w: 324, h: 78, gap: 10 + spare * 0.05, radius: 16 },
-      padX: 16,
+      padX: 13,
+      badge: { size: 50, gap: 11 },
       nameY: 29,
       descY: 50,
       dots: { y: 66, r: 3.6, gap: 11 },
@@ -78,9 +81,11 @@ export const createLayout = (h: number) => {
       cardGap: 12,
       cardRadius: 18,
       padX: 18,
+      /** 아이콘은 이름 줄 왼쪽에 놓고, 종류와 이름은 그만큼 오른쪽으로 민다 */
+      badge: { y: 13, size: 50, gap: 12 },
       tagY: 26,
       nameY: 56,
-      descY: 84,
+      descY: 87,
       dotR: 4.5,
       dotGap: 14,
       /** 카드가 아래에서 차례로 올라온다 */
@@ -129,7 +134,7 @@ export const createLayout = (h: number) => {
     cheer: {
       corner: { x: 40, y: h - 12, size: 17, hideX: 0, hideY: 90 },
       pop: { x: 34, y: 139, size: 18, hideX: -90, hideY: 0 },
-      bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12 },
+      bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12, margin: 6 },
     },
     /** 진화와 새 풍경을 알리는 큰 글자 */
     banner: { y: h * 0.33, subGap: 32, showSec: 1.7 },

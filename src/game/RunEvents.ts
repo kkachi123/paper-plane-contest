@@ -11,7 +11,6 @@ export interface RunEvents {
   playerDied: { cause: string };
   levelUp: { level: number };
   goldGained: { amount: number; x: number; y: number };
-  skillPicked: { id: string };
   /** 비행기가 다음 단계로 진화함 */
   planeEvolved: { stage: number };
   /** 보스가 곧 나타남. 거리 진행이 멈춘다 */

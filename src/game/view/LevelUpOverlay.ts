@@ -7,6 +7,7 @@ import { poses } from '../character/poses.js';
 import type { SkillOffer } from '../skills/SkillInventory.js';
 import type { Actor } from '../stage/StageFrame.js';
 import { HeadMark } from './HeadMark.js';
+import { badge } from './badge.js';
 import { label } from './label.js';
 
 /**
@@ -24,6 +25,8 @@ export class LevelUpOverlay {
     private readonly text: TextDef,
     private readonly layout: () => LayoutDef,
     private readonly def: LevelDef,
+    /** 카드를 누른 순간 */
+    private readonly onPick: () => void,
   ) {
     this.mark = new HeadMark(theme, layout);
   }
@@ -56,6 +59,7 @@ export class LevelUpOverlay {
     if (i < 0) return null;
     this.chosen = this.offers[i];
     this.clock = 0;
+    this.onPick();
     return null;
   }
 
@@ -90,12 +94,14 @@ export class LevelUpOverlay {
     const { type } = this.layout();
     const isNew = o.nextLevel === 1;
     r.roundRect(rect.x, rect.y, rect.w, rect.h, L.cardRadius, t.white, isNew ? t.coral : t.navy, 4);
-    const left = rect.x + L.padX;
+    const edge = rect.x + L.padX;
+    const left = edge + L.badge.size + L.badge.gap;
+    badge(r, t, o.def.badge, edge, rect.y + L.badge.y, L.badge.size);
     const right = rect.x + rect.w - L.padX;
     r.text(`${this.typeLabel(o.def.type)}${isNew ? ` · ${this.text.newSkill}` : ''}`, left, rect.y + L.tagY, { size: type.small, color: isNew ? t.coral : t.muted });
     r.text(o.def.name, left, rect.y + L.nameY, { size: type.score, color: t.navy });
     r.text(`${this.text.lv} ${o.nextLevel}`, right, rect.y + L.nameY, { size: type.label, color: t.muted, align: 'right' });
-    r.text(o.def.desc, left, rect.y + L.descY, { size: type.label, color: t.muted, maxWidth: right - left });
+    r.text(o.def.desc, edge, rect.y + L.descY, { size: type.label, color: t.muted, maxWidth: right - edge });
     for (let k = 0; k < o.def.maxLevel; k++) {
       const x = right - L.dotR - (o.def.maxLevel - 1 - k) * L.dotGap;
       r.circle(x, rect.y + L.tagY - L.dotR, L.dotR, k < o.nextLevel ? t.gold : t.empty, t.navy, 2);

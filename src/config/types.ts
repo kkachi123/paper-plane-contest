@@ -1,5 +1,6 @@
 /** 설정 데이터의 형태. 수치와 콘텐츠 목록은 모두 이 타입을 따르는 config 파일에만 둔다. */
 import type { SoundConfig } from '../core/audio/IAudio.js';
+import type { BadgeDef } from './badges.js';
 import type { MusicConfig } from '../core/audio/IMusic.js';
 import type { HapticsConfig } from '../core/haptics/Haptics.js';
 import type { StatKey } from '../game/PlayerStats.js';
@@ -70,6 +71,7 @@ export interface EnemyGunDef {
 /** 판이 끝난 뒤 골드로 사는 영구 강화. */
 export interface UpgradeDef {
   id: string;
+  badge: BadgeDef;
   name: string;
   /** 단계당 효과 설명 */
   desc: string;
@@ -215,6 +217,7 @@ export type SkillType = 'stat' | 'projectile' | 'weapon' | 'survival';
 /** 스킬 데이터. kind는 SkillRegistry에 등록된 구현 id. */
 export interface SkillDef {
   id: string;
+  badge: BadgeDef;
   kind: string;
   type: SkillType;
   name: string;

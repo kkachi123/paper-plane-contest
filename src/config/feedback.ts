@@ -11,7 +11,7 @@ export interface FeedbackCue extends Cue {
   slow?: SlowDef;
 }
 
-export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'pick' | 'evolve' | 'arrive';
+export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'evolve' | 'arrive';
 
 /** 판에서 벌어지는 순간마다 어떤 손맛을 줄지 정한 표. */
 export const feedback: Record<FeedbackMoment, FeedbackCue> = {
@@ -24,12 +24,11 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   hurt: { sound: 'hurt', buzz: [70], slow: { sec: 0.1, scale: 0.1 } },
   crash: { sound: 'crash', buzz: [60, 40, 120] },
   levelUp: { sound: 'levelUp', buzz: [20] },
-  pick: { sound: 'pick', buzz: [15] },
   evolve: { sound: 'evolve' },
   arrive: { sound: 'arrive' },
 };
 
-export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'count' | 'resume' | 'buy' | 'deny' | 'finish' | 'record';
+export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'buy' | 'deny' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow';
 
 /** 판 밖에서 화면을 만질 때와 창이 바뀔 때의 신호. */
 export const uiFeedback: Record<UiMoment, Cue> = {
@@ -43,10 +42,17 @@ export const uiFeedback: Record<UiMoment, Cue> = {
   switchOff: { sound: 'switchOff' },
   warn: { sound: 'warn', buzz: [20, 40, 20] },
   cards: { sound: 'cards' },
+  pick: { sound: 'pick', buzz: [15] },
   count: { sound: 'count' },
   resume: { sound: 'resume', buzz: [15] },
   buy: { sound: 'buy', buzz: [20] },
   deny: { sound: 'deny' },
   finish: { sound: 'finish' },
   record: { sound: 'record', buzz: [30, 40, 30, 40, 80] },
+  pokeYelp: { sound: 'yelp', buzz: [12] },
+  pokeGrump: { sound: 'grump', buzz: [10, 30, 10, 30, 10] },
+  pokeSpin: { sound: 'spin', buzz: [12] },
+  pokeFall: { sound: 'fall', buzz: [8, 220, 30] },
+  pokeBoing: { sound: 'boing', buzz: [12] },
+  pokeThrow: { sound: 'launch', buzz: [12] },
 };

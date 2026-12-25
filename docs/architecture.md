@@ -1,18 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.5 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다.
+v0.5 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다.
 
-초록은 v0.5에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.5 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 창이 생김 | WindowStack, GameWindow와 창 4종 | 창이 열리면 씬이 멈추는 규칙을 한곳에 두고, 새 창은 GameWindow를 이어받아 추가 |
-| 환경설정 | SettingsStore, SettingConfig | 항목을 설정 데이터에 한 줄 더하면 창과 저장에 함께 반영 |
-| 누르는 소리 | CuePlayer, UiFeedbackConfig | 순간과 소리의 짝을 표로 관리. 전투 손맛(FeedbackPlayer)도 같은 부품을 사용 |
-| 판 정산 | RunSettlement, Career | 추락하든 그만두든 골드와 기록이 똑같이 남음 |
-| 삭제 | 설문, 기록 복사, 판정 요약, ChoiceLog | 테스트용이라 출시용에서 제거. 수치 조절 판은 개발용 빌드에만 있음 |
+| 캐릭터 반응 | ReactionDirector, ReactionConfig | 누가 눌렸는지(CrowdDirector)와 무엇을 할지(ReactionDirector)를 분리. 새 반응은 데이터에 한 줄 추가 |
+| 카드와 강화소 아이콘 | BadgeConfig, SkillConfig, UpgradeConfig | 아이콘을 스킬과 강화 데이터에 붙여, 화면은 어떤 스킬인지 몰라도 그림 |
+| 카드 소리 시점 | LevelUpView, UiFeedbackConfig | 스킬이 붙을 때(0.6초 뒤)가 아니라 카드를 누를 때 소리 냄. 쓰임이 없어진 SkillPicked 이벤트는 삭제 |
 
 ## 구조 점검
 
@@ -50,7 +48,6 @@ class RunEvents {
   +BossWarned : event
   +BossDefeated : event
   +GoldGained : event
-  +SkillPicked : event
 }
 class EnemySpawner {
   <<MonoBehaviour>>
@@ -206,7 +203,7 @@ LevelSystem ..> RunEvents : EnemyKilled 구독, LevelUp 발행
 HudView ..> FlightLog
 HudView ..> LevelSystem
 HudView ..> Health
-cssClass "RunController,RunEvents,BossSystem" changed
+cssClass "RunEvents" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -295,9 +292,7 @@ SettingsStore ..> MusicPlayer : 음량 바로 반영
 GameWindow --> CuePlayer : 누르는 소리
 CountdownWindow --> CuePlayer : 셋 세는 소리
 CuePlayer --> UiFeedbackConfig
-cssClass "WindowStack,GameWindow,PauseWindow,CountdownWindow,SettingsWindow,CareerWindow,SettingsStore,SettingConfig,CuePlayer,UiFeedbackConfig" added
-classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "RunController,MusicPlayer,TitleView" changed
+cssClass "UiFeedbackConfig,TitleView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -425,7 +420,7 @@ class IHaptics {
   <<interface>>
   +Buzz(pattern)
 }
-FeedbackPlayer ..> RunEvents : 처치, 피격, 보스, 카드 구독
+FeedbackPlayer ..> RunEvents : 처치, 피격, 보스 구독
 FeedbackPlayer --> FeedbackConfig
 FeedbackPlayer --> CuePlayer : 소리와 진동
 CuePlayer --> IAudio
@@ -449,9 +444,32 @@ class JourneySystem {
 MusicPlayer ..> RunEvents : 보스 예고와 처치, 추락 구독
 MusicPlayer --> JourneySystem : 풍경의 곡 읽기
 MusicPlayer --> MusicConfig
-cssClass "CuePlayer" added
+class ReactionDirector {
+  <<C# 클래스>>
+  -pokes : float[]
+  +Poke(actor, set) Reaction
+}
+class ReactionConfig {
+  <<ScriptableObject>>
+  +pose : AnimationClip
+  +cue : UiMoment
+  +lines : string[]
+  +throws : bool
+}
+class TitleView {
+  <<MonoBehaviour>>
+}
+TitleView --> CrowdDirector : 누구를 눌렀는지
+TitleView --> ReactionDirector
+ResultView --> ReactionDirector
+ReactionDirector --> ReactionConfig
+ReactionDirector ..> CharacterActor : 반응 동작
+ReactionDirector ..> SpeechBubbleView : 한마디
+ReactionDirector ..> CuePlayer : 소리와 진동
+LevelUpView ..> CuePlayer : 카드를 누른 순간
+cssClass "ReactionDirector,ReactionConfig" added
 classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "FeedbackPlayer,MusicPlayer" changed
+cssClass "TitleView,ResultView,CrowdDirector,SpeechBubbleView,LevelUpView,FeedbackPlayer" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -560,8 +578,15 @@ RepairSkill ..> PlayerStats
 SplitSkill ..> RunEvents : ProjectileHit 구독
 OrbitSkill ..> Orb : 생성
 HomingSkill ..> HomingMissile : 발사
-SkillInventory ..> RunEvents : SkillPicked 발행
-cssClass "SkillInventory" changed
+class BadgeConfig {
+  <<ScriptableObject>>
+  +art : Sprite
+  +color : Color
+}
+SkillConfig --> BadgeConfig : 카드 아이콘
+cssClass "BadgeConfig" added
+classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
+cssClass "SkillConfig,LevelUpView,SkillInventory" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -876,9 +901,15 @@ BestRecord --> ISaveStore
 Career --> ISaveStore
 UpgradeService --> ISaveStore
 ISaveStore <|.. PlayerPrefsStore
-cssClass "RunSettlement,Career,CareerWindow" added
+class BadgeConfig {
+  <<ScriptableObject>>
+  +art : Sprite
+  +color : Color
+}
+UpgradeConfig --> BadgeConfig : 강화소 아이콘
+cssClass "BadgeConfig" added
 classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "RunController,ResultView,BestRecord" changed
+cssClass "UpgradeConfig,UpgradeView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -905,6 +936,8 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | PlaneView, PlaneMotion | PlaneView (기울기, 진화 때 프리팹 교체) | 구조도 ③ |
 | CharacterView, poses | 캐릭터 프리팹과 Animator 클립 | CharacterActor (클립 재생만) |
 | CheerSystem, CheerView, SpeechBubble | CheerDirector와 말풍선 UI | 구조도 ③ |
+| Reactions, config/reactions | ReactionDirector, ReactionConfig | 구조도 ③ |
+| badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
 | Banner, HeadMark | BannerView, 캐릭터 프리팹의 느낌표·점 오브젝트 | BannerView |
 | CollisionSystem (원 충돌 계산) | Collider2D 트리거, 물리 레이어(적 탄은 비행기만 맞힘) | 충돌 뒤 처리만 Bullet, Enemy, PlayerController, Orb에 |

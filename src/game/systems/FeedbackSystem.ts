@@ -25,7 +25,6 @@ export class FeedbackSystem {
     events.on('enemyKilled', ({ enemy }) => this.play(killMoments[enemy.tier]));
     events.on('playerHit', ({ hp }) => this.play(hp > 0 ? 'hurt' : 'crash'));
     events.on('levelUp', () => this.play('levelUp'));
-    events.on('skillPicked', () => this.play('pick'));
     events.on('planeEvolved', () => this.play('evolve'));
     events.on('biomeEntered', () => this.play('arrive'));
     events.on('bossWarned', () => this.play('bossWarn'));

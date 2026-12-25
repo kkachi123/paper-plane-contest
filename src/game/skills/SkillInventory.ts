@@ -44,7 +44,6 @@ export class SkillInventory {
     }
     entry.level = Math.min(def.maxLevel, entry.level + 1);
     entry.skill.onLevel(entry.level);
-    this.ctx.events.emit('skillPicked', { id: def.id });
   }
 
   /** 결과 화면용: 가진 스킬 이름과 단계. */

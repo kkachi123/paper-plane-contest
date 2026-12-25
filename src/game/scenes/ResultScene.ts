@@ -1,25 +1,34 @@
+import { crowd } from '../../config/crowd.js';
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { poses } from '../character/poses.js';
+import { Reactions } from '../crowd/Reactions.js';
 import type { GameContext } from '../GameContext.js';
 import type { SettledRun } from '../records/RunSettlement.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
+import { SpeechBubble } from '../view/SpeechBubble.js';
 import { label } from '../view/label.js';
 import { SceneKeys } from './SceneKeys.js';
+
+/** 이 화면에는 주인공 한 명뿐이다 */
+const HERO = 0;
 
 /** 해냈다는 얼굴로 V를 하며 날아간 거리를 보여 준다. */
 export class ResultScene implements IScene {
   private readonly scenery = new Scenery();
   private readonly buttons: ButtonGroup<UiMoment>;
+  private readonly reactions = new Reactions();
+  private readonly bubble: SpeechBubble;
   private result!: SettledRun;
   private time = 0;
 
   constructor(private readonly ctx: GameContext) {
     const { layout, text, scenes, upgrades } = ctx;
+    this.bubble = new SpeechBubble(ctx.config.theme, layout);
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().result.retry, text.retry, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play))
       .add(new CanvasButton(() => layout().result.upgrade, () => (upgrades.anyAffordable ? text.upgrade.buttonReady : text.upgrade.button), () => (upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
@@ -34,13 +43,19 @@ export class ResultScene implements IScene {
     this.ctx.input.consumeTap();
   }
 
-  exit(): void {}
+  exit(): void {
+    this.reactions.clear();
+  }
 
   update(dt: number): void {
     this.time += dt;
     const { input } = this.ctx;
     input.consumeDragDelta();
-    this.buttons.update(input.consumeTap(), input.pressing);
+    this.reactions.update(dt);
+    const tap = input.consumeTap();
+    if (this.buttons.update(tap, input.pressing) || !tap) return;
+    const { hero } = this.ctx.layout().result;
+    if (Math.abs(tap.x - hero.x) < hero.size * crowd.touchX && tap.y < hero.y && tap.y > hero.y - hero.size * crowd.touchUp) this.ctx.cues.play(this.reactions.poke(HERO, 'winner').cue);
   }
 
   render(r: Renderer): void {
@@ -48,7 +63,7 @@ export class ResultScene implements IScene {
     const t = this.ctx.config.theme;
     const { result: L, type, centerX: cx } = this.ctx.layout();
     const res = this.result;
-    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, dim: t.resultDim, actor: { ...L.hero, pose: poses.victory(this.time) } });
+    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, dim: t.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
 
     const meters = (m: number): string => `${m.toLocaleString('ko-KR')}${text.meter}`;
     label(r, t, text.finished, cx, L.headingY, type.heading, { color: t.gold });
@@ -67,5 +82,7 @@ export class ResultScene implements IScene {
       row(names.slice(i * L.skillsPerLine, (i + 1) * L.skillsPerLine).join(' · '), L.skillsY + i * L.skillLineGap, type.small, t.muted);
     }
     this.buttons.render(r);
+    const said = this.reactions.of(HERO);
+    if (said) this.bubble.above(r, said.line, L.hero.x, L.hero.y - L.hero.size * L.speechUp);
   }
 }

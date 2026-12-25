@@ -1,5 +1,7 @@
+import { clamp } from '../../core/math.js';
+
 export type FaceId = 'serious' | 'shout' | 'think' | 'bright' | 'smile' | 'shock';
-export type PoseId = 'ready' | 'windup' | 'throw' | 'watch' | 'cheer' | 'hype' | 'think' | 'gotIt' | 'victory' | 'shock';
+export type PoseId = 'ready' | 'windup' | 'throw' | 'watch' | 'cheer' | 'hype' | 'think' | 'gotIt' | 'victory' | 'shock' | 'tantrum' | 'spin' | 'topple' | 'early';
 
 /** 팔 하나: 앞뒤(x, 음수면 앞으로 들어 올림), 좌우(z, 양수면 바깥), 팔꿈치 굽힘(음수면 앞으로), 팔꿈치 안쪽 굽힘. */
 export interface ArmPose {
@@ -39,6 +41,7 @@ const base: Pose = {
 
 const wave = (t: number, speed: number, phase = 0): number => Math.sin(t * speed + phase);
 const BACK = Math.PI;
+const SPIN_SEC = 0.9;
 
 /** 자세 목록: 시간 → 자세. 새 연출은 항목만 추가한다. turn이 0이면 카메라를, π면 하늘을 바라본다. */
 export const poses: Record<PoseId, (t: number) => Pose> = {
@@ -65,4 +68,20 @@ export const poses: Record<PoseId, (t: number) => Pose> = {
   /** 해냈다: 웃으며 V */
   victory: (t) => ({ ...base, face: 'smile', right: arm(-1.75, 0.75, -1.15, -0.35), left: arm(0.35, 0.95, -0.2, 1.7), headTilt: -0.16 + wave(t, 3) * 0.07, tilt: wave(t, 3) * 0.05, hop: Math.abs(wave(t, 3)) * 0.12, squash: 1 + wave(t, 6) * 0.02, vSign: true }),
   shock: (t) => ({ ...base, face: 'shock', right: arm(-2.5 + wave(t, 34) * 0.08, 0.35, -1.5, 0.4), left: arm(-2.5 - wave(t, 34) * 0.08, 0.35, -1.5, 0.4), tilt: wave(t, 38) * 0.03, hop: Math.max(0, 0.4 - t * 2), squash: 1.05 }),
+  /** 떼쓰기: 발을 구르며 팔을 마구 휘두른다 */
+  tantrum: (t) => ({ ...base, face: 'shout', right: arm(-2 + wave(t, 26) * 0.9, 0.5, -0.4), left: arm(-2 - wave(t, 26) * 0.9, 0.5, -0.4), stride: wave(t, 26) * 0.8, headTilt: wave(t, 26) * 0.12, hop: Math.abs(wave(t, 26)) * 0.1, squash: 1 + wave(t, 52) * 0.03 }),
+  /** 두 바퀴 돌고 나서 비틀거린다 */
+  spin: (t) => {
+    const u = Math.min(1, t / SPIN_SEC);
+    const dizzy = u < 1 ? 0 : wave(t - SPIN_SEC, 7);
+    return { ...base, face: u < 1 ? 'bright' : 'shock', turn: (1 - (1 - u) ** 2) * Math.PI * 4, right: arm(0, 1.45 - dizzy * 0.4, 0), left: arm(0, 1.45 + dizzy * 0.4, 0), hop: Math.sin(u * Math.PI) * 0.5, tilt: dizzy * 0.16, headTilt: -dizzy * 0.25, legs: 0.3 };
+  },
+  /** 옆으로 넘어져 버둥거리다 일어난다 */
+  topple: (t) => {
+    const down = Math.min(1, t / 0.28) ** 2 * (1 - clamp((t - 1.3) / 0.3, 0, 1));
+    const kick = down === 1 ? wave(t, 22) : 0;
+    return { ...base, face: 'shock', tilt: down * 1.45, hop: down * 0.35, right: arm(kick * 0.4, 1.5, 0), left: arm(-kick * 0.4, 1.1, 0), stride: kick * 0.7, legs: 0.35 };
+  },
+  /** 얼떨결에 먼저 던지고 멀어지는 비행기를 바라본다 */
+  early: (t) => (t < 0.35 ? poses.throw(t) : { ...poses.watch(t), hop: 0 }),
 };

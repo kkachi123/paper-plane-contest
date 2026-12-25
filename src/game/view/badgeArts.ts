@@ -1,0 +1,161 @@
+import { look } from '../../config/look.js';
+import { disc, inked, poly, TAU, type G, type Piece } from '../stage/sprites.js';
+
+/** 아이콘 그림. 단위는 칸의 절반 = 1, 원점은 칸 한가운데. 새 아이콘은 항목만 추가한다. */
+const LINE = 0.09;
+const WHITE = '#ffffff';
+const RED = '#ff4d63';
+const GOLD = '#ffd84d';
+const PAPER = '#f4f8ff';
+const NAVY = look.ink;
+
+const shape = (...pts: [number, number][]) => (k: G): void => pts.forEach(([x, y], i) => (i ? k.lineTo(x, y) : k.moveTo(x, y)));
+const closed = (...pts: [number, number][]) => (k: G): void => (shape(...pts)(k), k.closePath());
+const circle = (x: number, y: number, r: number) => (k: G): void => k.arc(x, y, r, 0, TAU);
+const box = (x: number, y: number, w: number, h: number, r = 0.06) => (k: G): void => k.roundRect(x, y, w, h, r);
+const ink = (g: G, ...pieces: Piece[]): void => inked(g, pieces, LINE);
+
+const at = (g: G, x: number, y: number, turn: number, scale: number, draw: () => void): void => {
+  g.save();
+  g.translate(x, y);
+  g.rotate(turn);
+  g.scale(scale, scale);
+  draw();
+  g.restore();
+};
+
+const stroke = (g: G, color: string, w: number, path: (k: G) => void): void => {
+  g.strokeStyle = color;
+  g.lineWidth = w;
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  path(g);
+  g.stroke();
+};
+
+/** 위로 날아가는 탄 */
+const bullet = (g: G, x: number, y: number, turn = 0, scale = 1): void =>
+  at(g, x, y, turn, scale, () => ink(g, [(k) => (k.moveTo(-0.15, 0.3), k.lineTo(-0.15, -0.08), k.quadraticCurveTo(-0.13, -0.36, 0, -0.44), k.quadraticCurveTo(0.13, -0.36, 0.15, -0.08), k.lineTo(0.15, 0.3), k.closePath()), WHITE]));
+
+const plane = (g: G, x: number, y: number, scale: number): void =>
+  at(g, x, y, 0, scale, () => {
+    ink(g, [closed([0, -0.5], [0.4, 0.4], [0, 0.18], [-0.4, 0.4]), WHITE]);
+    poly(g, [[0, -0.5], [0.4, 0.4], [0, 0.18]], '#c9d6ea');
+  });
+
+const heart = (x: number, y: number, s: number) => (k: G): void => {
+  k.moveTo(x, y + s * 0.9);
+  k.bezierCurveTo(x - s * 1.6, y - s * 0.2, x - s * 0.6, y - s * 1.3, x, y - s * 0.4);
+  k.bezierCurveTo(x + s * 0.6, y - s * 1.3, x + s * 1.6, y - s * 0.2, x, y + s * 0.9);
+};
+
+const upArrow = (x: number, y: number, s: number): Piece => [closed([x, y - s], [x + s * 0.85, y], [x + s * 0.36, y], [x + s * 0.36, y + s * 0.8], [x - s * 0.36, y + s * 0.8], [x - s * 0.36, y], [x - s * 0.85, y]), RED];
+
+export const badgeArts: Record<string, (g: G) => void> = {
+  /** 화력 강화: 활활 타는 불꽃 */
+  flame: (g) => {
+    ink(g, [(k) => {
+      k.moveTo(0.04, -0.72);
+      k.bezierCurveTo(0.14, -0.36, 0.62, -0.1, 0.52, 0.32);
+      k.bezierCurveTo(0.44, 0.7, -0.44, 0.7, -0.52, 0.3);
+      k.bezierCurveTo(-0.56, 0.02, -0.36, -0.08, -0.32, -0.32);
+      k.bezierCurveTo(-0.16, -0.24, -0.12, -0.14, -0.1, -0.04);
+      k.bezierCurveTo(0.08, -0.22, 0.1, -0.44, 0.04, -0.72);
+    }, RED]);
+    g.fillStyle = GOLD;
+    g.beginPath();
+    g.moveTo(0.04, -0.08);
+    g.bezierCurveTo(0.12, 0.1, 0.32, 0.2, 0.26, 0.38);
+    g.bezierCurveTo(0.2, 0.58, -0.22, 0.58, -0.27, 0.36);
+    g.bezierCurveTo(-0.29, 0.18, 0.02, 0.14, 0.04, -0.08);
+    g.fill();
+  },
+  /** 속사: 줄지어 나가는 탄과 바람 줄기 */
+  rapid: (g) => {
+    for (const x of [-0.5, 0.5]) for (const y of [-0.3, 0.12]) stroke(g, WHITE, 0.1, shape([x, y], [x, y + 0.26]));
+    bullet(g, 0, 0.52, 0, 0.72);
+    bullet(g, 0, 0.02, 0, 0.72);
+    bullet(g, 0, -0.48, 0, 0.72);
+  },
+  /** 멀티샷: 부채꼴로 퍼지는 탄 셋 */
+  fan: (g) => {
+    bullet(g, -0.44, 0.02, -0.5, 0.9);
+    bullet(g, 0.44, 0.02, 0.5, 0.9);
+    bullet(g, 0, -0.16, 0, 0.9);
+    ink(g, [circle(0, 0.56, 0.13), RED]);
+  },
+  /** 관통탄: 과녁을 뚫고 지나가는 화살 */
+  pierce: (g) => {
+    ink(g, [circle(0, 0, 0.46), WHITE]);
+    disc(g, 0, 0, 0.32, RED);
+    disc(g, 0, 0, 0.16, WHITE);
+    ink(g, [closed([0.7, -0.7], [0.62, -0.24], [0.46, -0.36], [-0.5, 0.62], [-0.62, 0.5], [0.36, -0.46], [0.24, -0.62]), GOLD]);
+  },
+  /** 분열탄: 하나가 셋으로 갈라짐 */
+  split: (g) => {
+    stroke(g, NAVY, 0.1, (k) => (shape([0, 0.12], [0, -0.3])(k), k.moveTo(0, 0.12), k.lineTo(-0.36, -0.16), k.moveTo(0, 0.12), k.lineTo(0.36, -0.16)));
+    bullet(g, 0, 0.42, 0, 0.82);
+    bullet(g, -0.48, -0.28, -0.8, 0.56);
+    bullet(g, 0.48, -0.28, 0.8, 0.56);
+    bullet(g, 0, -0.46, 0, 0.56);
+  },
+  /** 회전 구체: 비행기 둘레를 도는 구슬 */
+  orbit: (g) => {
+    stroke(g, WHITE, 0.08, circle(0, 0, 0.6));
+    plane(g, 0, 0.02, 0.78);
+    for (const a of [-0.6, 1.5, 3.6]) ink(g, [circle(Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0.15), '#7fdcff']);
+  },
+  /** 유도 미사일: 조준경을 쫓아가는 미사일 */
+  missile: (g) => {
+    stroke(g, WHITE, 0.09, (k) => (circle(0.36, -0.36, 0.24)(k), k.moveTo(0.36, -0.74), k.lineTo(0.36, -0.5), k.moveTo(0.74, -0.36), k.lineTo(0.5, -0.36)));
+    at(g, -0.14, 0.14, Math.PI / 4, 1.1, () => {
+      ink(g, [closed([-0.1, 0.42], [0, 0.72], [0.1, 0.42]), GOLD]);
+      ink(g, [closed([-0.18, 0.14], [-0.36, 0.44], [0.36, 0.44], [0.18, 0.14]), RED], [(k) => (k.moveTo(-0.18, 0.42), k.lineTo(-0.18, -0.14), k.quadraticCurveTo(-0.14, -0.44, 0, -0.54), k.quadraticCurveTo(0.14, -0.44, 0.18, -0.14), k.lineTo(0.18, 0.42), k.closePath()), WHITE]);
+      poly(g, [[-0.15, -0.24], [0, -0.52], [0.15, -0.24]], RED);
+    });
+  },
+  /** 수리: 반창고를 붙인 하트 */
+  repair: (g) => {
+    ink(g, [heart(0, 0.02, 0.62), RED]);
+    at(g, 0.02, 0.02, -0.6, 1, () => {
+      ink(g, [box(-0.44, -0.14, 0.88, 0.28, 0.14), '#ffe0b8']);
+      g.fillStyle = '#f0b98a';
+      g.fillRect(-0.14, -0.12, 0.28, 0.24);
+    });
+  },
+  /** 빳빳한 종이: 날이 선 종이와 올라가는 화살표 */
+  crispPaper: (g) => {
+    ink(g, [closed([-0.52, -0.6], [0.2, -0.6], [0.44, -0.36], [0.44, 0.62], [-0.52, 0.62]), PAPER]);
+    poly(g, [[0.2, -0.6], [0.44, -0.36], [0.2, -0.36]], '#bccde4');
+    for (const y of [-0.24, 0, 0.24]) stroke(g, '#a9bcd6', 0.06, shape([-0.36, y], [0.02, y]));
+    ink(g, upArrow(0.32, 0.22, 0.42));
+  },
+  /** 두꺼운 종이: 겹겹이 쌓은 종이와 하트 */
+  thickPaper: (g) => {
+    for (const [i, c] of ['#b9cbe6', '#d6e2f3', PAPER].entries()) {
+      const y = 0.4 - i * 0.24;
+      ink(g, [closed([0, y - 0.32], [0.66, y], [0, y + 0.32], [-0.66, y]), c]);
+    }
+    ink(g, [heart(0, -0.34, 0.32), RED]);
+  },
+  /** 클립 자석: 동전을 끌어당기는 말굽자석 */
+  magnet: (g) => {
+    at(g, 0, -0.14, 0, 1, () => {
+      const arch = (k: G): void => (k.moveTo(-0.54, 0.24), k.lineTo(-0.54, -0.06), k.arc(0, -0.06, 0.54, Math.PI, 0), k.lineTo(0.54, 0.24), k.lineTo(0.24, 0.24), k.lineTo(0.24, -0.06), k.arc(0, -0.06, 0.24, 0, Math.PI, true), k.lineTo(-0.24, 0.24), k.closePath());
+      ink(g, [arch, RED]);
+      g.fillStyle = WHITE;
+      for (const x of [-0.54, 0.24]) g.fillRect(x, 0.04, 0.3, 0.2);
+    });
+    ink(g, [circle(0, 0.46, 0.22), GOLD]);
+    stroke(g, '#e0a100', 0.06, shape([0, 0.38], [0, 0.54]));
+  },
+  /** 접기 교본: 종이비행기가 그려진 책 */
+  book: (g) => {
+    ink(g, [box(-0.56, -0.62, 1.12, 1.24, 0.1), '#2f6fd0']);
+    g.fillStyle = WHITE;
+    g.fillRect(-0.44, 0.38, 0.92, 0.14);
+    g.fillStyle = '#1f4f9c';
+    g.fillRect(-0.56, -0.6, 0.18, 1.2);
+    plane(g, 0.08, -0.12, 0.74);
+  },
+};
