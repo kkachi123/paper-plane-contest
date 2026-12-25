@@ -16,6 +16,8 @@ export const fx: FxDef = {
   spark: '#ffb02e',
   smoke: '#5b6474',
   paper: '#ffffff',
+  coin: '#ffcf3f',
+  maxCoins: 9,
   shakeFade: 3,
   hitShake: 0.8,
 };

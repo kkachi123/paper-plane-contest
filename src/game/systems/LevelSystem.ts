@@ -1,5 +1,6 @@
 import type { EventBus } from '../../core/EventBus.js';
 import type { LevelDef } from '../../config/types.js';
+import type { PlayerStats } from '../PlayerStats.js';
 import type { RunEvents } from '../RunEvents.js';
 
 /** 처치 경험치를 모아 레벨을 올리고, 아직 고르지 않은 레벨업 수를 센다. */
@@ -12,8 +13,9 @@ export class LevelSystem {
   constructor(
     private readonly events: EventBus<RunEvents>,
     private readonly def: LevelDef,
+    private readonly stats: PlayerStats,
   ) {
-    this.off = events.on('enemyKilled', ({ enemy }) => this.gain(enemy.def.xp));
+    this.off = events.on('enemyKilled', ({ enemy }) => this.gain(enemy.def.xp * this.stats.xpMul));
   }
 
   /** 다음 레벨까지 필요한 경험치. */

@@ -14,6 +14,7 @@ export class ResultScene implements IScene {
   private readonly scenery = new Scenery();
   private readonly retry: CanvasButton;
   private readonly toTitle: CanvasButton;
+  private readonly upgrade: CanvasButton;
   private readonly best: BestRecord;
   private result!: RunResult;
   private isNewBest = false;
@@ -23,12 +24,17 @@ export class ResultScene implements IScene {
     const { layout, text } = ctx;
     this.retry = new CanvasButton(() => layout().result.retry, text.retry, layout().primaryButton);
     this.toTitle = new CanvasButton(() => layout().result.toTitle, text.toTitle, layout().secondaryButton);
+    this.upgrade = new CanvasButton(() => layout().result.upgrade, () => (ctx.upgrades.anyAffordable ? text.upgrade.buttonReady : text.upgrade.button), () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton));
     this.best = new BestRecord(ctx.storage);
   }
 
   enter(data?: unknown): void {
-    this.result = data as RunResult;
-    this.isNewBest = this.best.submit(this.result.meters);
+    const res = (this.result = data as RunResult);
+    this.isNewBest = this.best.submit(res.meters);
+    this.ctx.wallet.add(res.gold);
+    const { meters, level, kills, gold, bosses, cause, offered, picked } = res;
+    this.ctx.playLog.runEnded({ sec: Math.round(res.time), meters, level, kills, gold, bosses, cause, offered, picked, tuned: this.ctx.ui.isTuned() });
+    this.ctx.audio.play('finish');
     this.time = 0;
     this.ctx.input.consumeTap();
   }
@@ -40,6 +46,7 @@ export class ResultScene implements IScene {
     const tap = this.ctx.input.consumeTap();
     this.ctx.input.consumeDragDelta();
     if (this.retry.hit(tap)) this.ctx.scenes.change(SceneKeys.play);
+    else if (this.upgrade.hit(tap)) this.ctx.scenes.change(SceneKeys.upgrade);
     else if (this.toTitle.hit(tap)) this.ctx.scenes.change(SceneKeys.title);
   }
 
@@ -59,7 +66,7 @@ export class ResultScene implements IScene {
     const lines = Math.max(1, Math.ceil(res.skills.length / L.skillsPerLine));
     r.roundRect(p.x, p.y, p.w, L.skillsY + lines * L.skillLineGap - 8, 16, t.white, t.navy, 3);
     const row = (str: string, y: number, size: number, color: string): void => r.text(str, cx, p.y + y, { size, color, align: 'center', maxWidth: p.w - 24 });
-    row(`${text.survived} ${Math.floor(res.time)}${text.seconds} · ${text.kills} ${res.kills} · ${text.level} ${res.level}`, L.statsY, type.body, t.navy);
+    row(`${text.survived} ${Math.floor(res.time)}${text.seconds} · ${text.kills} ${res.kills} · ${text.level} ${res.level} · ${text.gold} +${res.gold}`, L.statsY, type.body, t.navy);
     row(res.plane, L.planeY, type.label, t.coral);
     const names = res.skills.map((s) => `${s.name} ${s.level}`);
     if (names.length === 0) row(text.noSkills, L.skillsY, type.small, t.muted);
@@ -68,5 +75,6 @@ export class ResultScene implements IScene {
     }
     this.retry.render(r);
     this.toTitle.render(r);
+    this.upgrade.render(r);
   }
 }

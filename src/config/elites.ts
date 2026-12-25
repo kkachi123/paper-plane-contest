@@ -12,7 +12,7 @@ const charge: Record<string, number> = {
   bottomMargin: 40,
 };
 
-const big = { title: '엘리트', hpMul: 5, xpMul: 5 };
+const big = { title: '엘리트', hpMul: 5, xpMul: 5, goldMul: 6 };
 
 /** 역할별 엘리트. 지금 풍경의 적에 배율을 덧씌우고, 아래로 지나가지 않는 이동으로 바꾼다. */
 export const elites: Record<EnemyRole, EliteDef> = {

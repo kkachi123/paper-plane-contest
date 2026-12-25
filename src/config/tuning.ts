@@ -2,6 +2,9 @@ import type { TuningParam } from '../core/tuning/TuningParam.js';
 import { scenery } from './scenery.js';
 import type { GameConfig } from './types.js';
 
+/** 첫 화면의 소리 버튼이 켜고 끄는 수치 */
+export const volumeParam = 'sound.volume';
+
 type Bag = Record<string, unknown>;
 const bag = (o: object): Bag => o as Bag;
 
@@ -19,9 +22,14 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
   const stage = bag(c.stage);
   const charge = bag(c.elites.rusher.moveParams);
   const land = bag(scenery);
+  const sound = bag(c.sound);
+  const haptics = bag(c.haptics);
+  const gold = bag(c.gold);
   return [
-    { id: 'stage.veil', group: '화면', label: '배경 옅게 하기', min: 0, max: 0.8, step: 0.05, target: stage, key: 'veil' },
-    { id: 'stage.dangerScale', group: '화면', label: '적 탄 크기(보이는 것만)', min: 1, max: 2.5, step: 0.1, target: stage, key: 'dangerScale' },
+    { id: volumeParam, group: '소리와 진동', label: '효과음 크기(0이면 끔)', min: 0, max: 1, step: 0.05, target: sound, key: 'volume', neutral: true },
+    { id: 'haptics.strength', group: '소리와 진동', label: '진동 세기(0이면 끔, 아이폰은 지원 안 함)', min: 0, max: 2, step: 0.25, target: haptics, key: 'strength', neutral: true },
+    { id: 'stage.veil', group: '화면', label: '배경 옅게 하기', min: 0, max: 0.8, step: 0.05, target: stage, key: 'veil', neutral: true },
+    { id: 'stage.dangerScale', group: '화면', label: '적 탄 크기(보이는 것만)', min: 1, max: 2.5, step: 0.1, target: stage, key: 'dangerScale', neutral: true },
     { id: 'player.dragSensitivity', group: '조작', label: '드래그 감도(배)', min: 0.5, max: 2.5, step: 0.1, target: P, key: 'dragSensitivity' },
     { id: 'player.verticalSensitivity', group: '조작', label: '세로 이동 배율(0이면 좌우만)', min: 0, max: 1.5, step: 0.1, target: P, key: 'verticalSensitivity' },
     { id: 'player.moveTopRatio', group: '조작', label: '올라갈 수 있는 높이(위에서부터 비율)', min: 0.1, max: 0.85, step: 0.05, target: P, key: 'moveTopRatio' },
@@ -34,6 +42,7 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
     { id: 'level.growth', group: '성장', label: '레벨마다 필요 경험치 증가(배)', min: 1, max: 2, step: 0.05, target: L, key: 'growth' },
     { id: 'evolution.everyLevels', group: '성장', label: '비행기 진화 간격(레벨)', min: 1, max: 10, step: 1, target: V, key: 'everyLevels' },
     { id: 'evolution.damagePerStage', group: '성장', label: '진화마다 탄 피해 증가(배)', min: 0, max: 0.5, step: 0.05, target: V, key: 'damagePerStage' },
+    { id: 'gold.scale', group: '성장', label: '골드 획득 배율', min: 0.2, max: 5, step: 0.1, target: gold, key: 'scale' },
     { id: 'world.flySpeed', group: '난이도', label: '나는 속도(거리가 쌓이는 빠르기)', min: 60, max: 250, step: 10, target: F, key: 'flySpeed' },
     { id: 'world.biomeLength', group: '난이도', label: '맵 하나의 길이(10 = 1m)', min: 1500, max: 12000, step: 500, target: land, key: 'biomeLength' },
     { id: 'boss.hpScale', group: '난이도', label: '보스 체력 배율', min: 0.2, max: 4, step: 0.1, target: boss, key: 'hpScale' },

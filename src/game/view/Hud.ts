@@ -4,6 +4,7 @@ import type { ThemeDef } from '../../config/types.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { CanvasButton } from '../../core/ui/CanvasButton.js';
+import { goldLabel } from './goldLabel.js';
 import { label } from './label.js';
 
 export interface HudState {
@@ -13,6 +14,7 @@ export interface HudState {
   level: number;
   /** 다음 레벨까지 진행도 0~1 */
   xpProgress: number;
+  gold: number;
   /** 보스전일 때만 */
   boss: { name: string; hpRatio: number } | null;
 }
@@ -40,6 +42,7 @@ export class Hud {
     label(r, t, boss ? boss.name : `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });
     if (boss) this.gauge(r, h.bossBar, boss.hpRatio, t.coral);
     else this.gauge(r, h.xpBar, s.xpProgress, t.gold);
+    goldLabel(r, t, this.layout(), s.gold, h.gold.x, h.gold.y, type.label, 'right');
     this.pauseButton.render(r);
   }
 

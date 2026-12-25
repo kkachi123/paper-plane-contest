@@ -15,6 +15,9 @@ export class TitleScene implements IScene {
   private readonly start: CanvasButton;
   private readonly tuning: CanvasButton;
   private readonly diagram: CanvasButton;
+  private readonly upgrade: CanvasButton;
+  private readonly records: CanvasButton;
+  private readonly sound: CanvasButton;
   private readonly best: BestRecord;
   private readonly crowd: Crowd;
   private time = 0;
@@ -24,6 +27,9 @@ export class TitleScene implements IScene {
     this.start = new CanvasButton(() => layout().title.start, text.start, layout().primaryButton);
     this.tuning = new CanvasButton(() => layout().title.tuning, text.tuning, layout().secondaryButton);
     this.diagram = new CanvasButton(() => layout().title.diagram, text.diagram, layout().secondaryButton);
+    this.upgrade = new CanvasButton(() => layout().title.upgrade, text.upgrade.button, () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton));
+    this.records = new CanvasButton(() => layout().title.records, text.records, layout().secondaryButton);
+    this.sound = new CanvasButton(() => layout().title.sound, () => (ctx.ui.soundOn() ? text.soundOn : text.soundOff), layout().smallButton);
     this.best = new BestRecord(ctx.storage);
     this.crowd = new Crowd(ctx.config.intro, ctx.config.evolution.stages[0].plane);
   }
@@ -40,8 +46,16 @@ export class TitleScene implements IScene {
     const tap = this.ctx.input.consumeTap();
     this.ctx.input.consumeDragDelta();
     if (this.start.hit(tap)) this.ctx.scenes.change(SceneKeys.play);
+    else if (this.upgrade.hit(tap)) this.ctx.scenes.change(SceneKeys.upgrade);
+    else if (this.records.hit(tap)) this.ctx.ui.openRecords();
+    else if (this.sound.hit(tap)) this.toggleSound();
     else if (this.tuning.hit(tap)) this.ctx.ui.openTuning();
     else if (this.diagram.hit(tap)) this.ctx.ui.openDiagram();
+  }
+
+  private toggleSound(): void {
+    this.ctx.ui.toggleSound();
+    this.ctx.audio.play('pick');
   }
 
   render(r: Renderer): void {
@@ -57,8 +71,7 @@ export class TitleScene implements IScene {
     label(r, t, text.titleBottom, cx, L.bottomY, type.title);
     text.question.forEach((line, i) => label(r, t, line, cx, L.questionY + i * L.questionGap, type.body));
     this.start.render(r);
-    this.tuning.render(r);
-    this.diagram.render(r);
+    for (const b of [this.upgrade, this.records, this.tuning, this.diagram, this.sound]) b.render(r);
     const best = this.best.value;
     label(r, t, best > 0 ? `${text.best} ${best.toLocaleString('ko-KR')}${text.meter}` : text.howTo, cx, L.bestY, type.label);
     label(r, t, text.version, cx, L.versionY, type.small);

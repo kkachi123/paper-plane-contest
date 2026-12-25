@@ -2,20 +2,28 @@ import { createConfig } from './config/index.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
 import { text } from './config/text.js';
-import { createTuningParams } from './config/tuning.js';
+import { createTuningParams, volumeParam } from './config/tuning.js';
+import { SynthAudio } from './core/audio/SynthAudio.js';
 import { Game } from './core/Game.js';
+import { BrowserHaptics } from './core/haptics/Haptics.js';
 import { PointerInput } from './core/input/PointerInput.js';
 import { Renderer } from './core/Renderer.js';
 import { SceneManager } from './core/SceneManager.js';
 import { BrowserStorage } from './core/storage/BrowserStorage.js';
 import { TuningPanel } from './core/tuning/TuningPanel.js';
 import { TuningStore } from './core/tuning/TuningStore.js';
+import { UpgradeService } from './game/economy/UpgradeService.js';
+import { Wallet } from './game/economy/Wallet.js';
 import type { GameContext } from './game/GameContext.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
+import { PlayLog } from './game/records/PlayLog.js';
+import { RecordsPanel } from './game/records/RecordsPanel.js';
+import { SurveyStore } from './game/records/SurveyStore.js';
 import { PlayScene } from './game/scenes/PlayScene.js';
 import { ResultScene } from './game/scenes/ResultScene.js';
 import { SceneKeys } from './game/scenes/SceneKeys.js';
 import { TitleScene } from './game/scenes/TitleScene.js';
+import { UpgradeScene } from './game/scenes/UpgradeScene.js';
 import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
 import { registerShotPatterns, ShotPatternRegistry } from './game/weapons/ShotPatternRegistry.js';
 import { StageView } from './game/stage/StageView.js';
@@ -54,7 +62,13 @@ const boot = async (): Promise<void> => {
   const input = new PointerInput(canvas, (x, y) => renderer.toLogical(x, y), { tapMaxMove: 12, tapMaxSec: 0.4 });
   const scenes = new SceneManager();
   const game = new Game(scenes, renderer, maxDt);
-  const panel = new TuningPanel(host, tuningStore, text.tuningPanel, (open) => game.setPaused(open));
+  const pause = (open: boolean): void => game.setPaused(open);
+  const panel = new TuningPanel(host, tuningStore, text.tuningPanel, pause);
+  const wallet = new Wallet(storage);
+  const upgrades = new UpgradeService(config.upgrades, storage, wallet);
+  const playLog = new PlayLog(storage);
+  const records = new RecordsPanel(host, { config, text, playLog, surveys: new SurveyStore(storage), wallet, upgrades }, pause);
+  const volume = tuningStore.find(volumeParam);
   const moves = new MovePatternRegistry();
   registerMovePatterns(moves);
   const skills = new SkillRegistry();
@@ -67,6 +81,11 @@ const boot = async (): Promise<void> => {
     stage,
     input,
     storage,
+    audio: new SynthAudio(config.sound, window),
+    haptics: new BrowserHaptics(config.haptics),
+    wallet,
+    upgrades,
+    playLog,
     scenes,
     config,
     text,
@@ -76,13 +95,17 @@ const boot = async (): Promise<void> => {
     shotPatterns,
     ui: {
       openTuning: () => panel.open(),
+      openRecords: () => records.open(),
+      soundOn: () => tuningStore.value(volume) > 0,
+      toggleSound: () => tuningStore.toggle(volume),
+      isTuned: () => tuningStore.rulesChanged,
       openDiagram: () => {
         location.href = 'diagram.html';
       },
     },
   };
 
-  scenes.register(SceneKeys.title, new TitleScene(ctx)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx));
+  scenes.register(SceneKeys.title, new TitleScene(ctx)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx));
   scenes.change(SceneKeys.title);
   game.start();
 };

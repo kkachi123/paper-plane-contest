@@ -1,5 +1,6 @@
 import { cheer as cheerDef } from '../config/cheer.js';
 import { flight as flightCfg } from '../config/flight.js';
+import { feedback as feedbackCues } from '../config/feedback.js';
 import { EventBus } from '../core/EventBus.js';
 import type { Vec2 } from '../core/math.js';
 import { EntityFactory } from './entities/EntityFactory.js';
@@ -11,11 +12,14 @@ import { Scenery } from './scenery/Scenery.js';
 import { SkillInventory } from './skills/SkillInventory.js';
 import { BossSystem } from './systems/BossSystem.js';
 import { CheerSystem } from './systems/CheerSystem.js';
+import { ChoiceLog } from './systems/ChoiceLog.js';
 import { CollisionSystem } from './systems/CollisionSystem.js';
 import { CombatService } from './systems/CombatService.js';
 import { EnemyGunSystem } from './systems/EnemyGunSystem.js';
 import { EvolutionSystem } from './systems/EvolutionSystem.js';
+import { FeedbackSystem } from './systems/FeedbackSystem.js';
 import { FlightLog } from './systems/FlightLog.js';
+import { GoldSystem } from './systems/GoldSystem.js';
 import { JourneySystem } from './systems/JourneySystem.js';
 import { LevelSystem } from './systems/LevelSystem.js';
 import { SpawnSystem } from './systems/SpawnSystem.js';
@@ -33,6 +37,9 @@ export class Run {
   readonly cheer: CheerSystem;
   readonly fx: FxSystem;
   readonly boss: BossSystem;
+  readonly gold: GoldSystem;
+  readonly choices: ChoiceLog;
+  readonly feedback: FeedbackSystem;
   private readonly factory: EntityFactory;
   private readonly spawner: SpawnSystem;
   private readonly guns: EnemyGunSystem;
@@ -44,6 +51,7 @@ export class Run {
     const { config } = ctx;
     const { events } = this;
     const stats = new PlayerStats();
+    ctx.upgrades.applyTo(stats);
     const factory = (this.factory = new EntityFactory(config, ctx.moves, ctx.shotPatterns));
     const world = (this.world = new World(factory.createPlayer(stats, height), { width: config.world.width, height }));
     const combat = new CombatService(events);
@@ -53,11 +61,14 @@ export class Run {
     this.guns = new EnemyGunSystem(world, factory);
     this.collision = new CollisionSystem(world, combat, events);
     this.log = new FlightLog(events, config.world);
-    this.level = new LevelSystem(events, config.level);
+    this.level = new LevelSystem(events, config.level, stats);
     this.evolution = new EvolutionSystem(events, config.evolution, stats);
     this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, factory, combat });
     this.cheer = new CheerSystem(events, cheerDef);
+    this.gold = new GoldSystem(events, stats, config.gold);
+    this.choices = new ChoiceLog(events);
     this.fx = new FxSystem(events, config.fx);
+    this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
   }
 
   get isOver(): boolean {
@@ -69,8 +80,9 @@ export class Run {
     this.world.bounds.height = height;
   }
 
-  /** 비행 중 한 프레임. 비행기가 실제로 움직인 양을 돌려준다. */
-  update(dt: number, drag: Vec2, corner: Vec2): Vec2 {
+  /** 비행 중 한 프레임. realDt는 실제로 흐른 시간이며, 큰 타격 뒤에는 게임만 잠깐 느려진다. 비행기가 실제로 움직인 양을 돌려준다. */
+  update(realDt: number, drag: Vec2, corner: Vec2): Vec2 {
+    const dt = this.feedback.stretch(realDt);
     const { world } = this;
     const p = world.player;
     const before = { x: p.x, y: p.y };

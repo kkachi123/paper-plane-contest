@@ -27,6 +27,23 @@ export class TuningStore {
     return this.read(p) === this.defaults.get(p.id);
   }
 
+  /** 게임 규칙에 영향을 주는 수치 중 하나라도 바뀌었는지. */
+  get rulesChanged(): boolean {
+    return this.params.some((p) => !p.neutral && !this.isDefault(p));
+  }
+
+  /** 0이면 기본값으로, 아니면 0으로. 소리 켜고 끄기에 쓴다. */
+  toggle(p: TuningParam): void {
+    const on = this.read(p) > 0;
+    this.set(p, on ? 0 : (this.defaults.get(p.id) ?? p.max));
+  }
+
+  find(id: string): TuningParam {
+    const p = this.params.find((q) => q.id === id);
+    if (!p) throw new Error(`Unknown tuning param: '${id}'`);
+    return p;
+  }
+
   set(p: TuningParam, v: number): void {
     this.write(p, Math.min(p.max, Math.max(p.min, v)));
     this.save();

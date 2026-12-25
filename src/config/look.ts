@@ -7,6 +7,8 @@ export const look = {
   shakePx: 6,
   /** 맞는 순간 커지는 비율 */
   hitScale: { normal: 1.16, elite: 1.08, boss: 1.03 },
+  /** 맞는 순간 하얗게 덮는 진하기. 계속 맞는 큰 적은 옅게 해서 생김새가 보이게 한다 */
+  hitFlash: { normal: 1, elite: 0.55, boss: 0.28 },
   /** 보스 앞에서 거리가 멈춘 동안 스치는 바람 줄기 */
   wind: { count: 16, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
   /** 돌진 경고 느낌표 */

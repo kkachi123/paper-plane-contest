@@ -1,3 +1,4 @@
+import { SheetPanel } from '../ui/SheetPanel.js';
 import type { TuningParam } from './TuningParam.js';
 import type { TuningStore } from './TuningStore.js';
 
@@ -9,80 +10,36 @@ export interface TuningPanelText {
 }
 
 /** TuningStore의 수치를 슬라이더로 보여 주는 DOM 패널. 어떤 게임이든 재사용한다. */
-export class TuningPanel {
-  private readonly root: HTMLElement;
+export class TuningPanel extends SheetPanel {
   private readonly inputs = new Map<string, { input: HTMLInputElement; out: HTMLOutputElement }>();
-  private openState = false;
 
   constructor(
     host: HTMLElement,
     private readonly store: TuningStore,
-    private readonly text: TuningPanelText,
-    private readonly onToggle: (open: boolean) => void,
+    text: TuningPanelText,
+    onToggle: (open: boolean) => void,
   ) {
-    this.root = document.createElement('aside');
-    this.root.className = 'tuning';
-    this.root.hidden = true;
-    this.root.setAttribute('aria-label', text.title);
-    host.appendChild(this.root);
-    this.build();
-  }
-
-  get isOpen(): boolean {
-    return this.openState;
-  }
-
-  open(): void {
-    this.sync();
-    this.root.hidden = false;
-    this.openState = true;
-    this.onToggle(true);
-  }
-
-  close(): void {
-    this.root.hidden = true;
-    this.openState = false;
-    this.onToggle(false);
-  }
-
-  private build(): void {
-    const head = document.createElement('header');
-    const h = document.createElement('h2');
-    h.textContent = this.text.title;
-    const close = this.button(this.text.close, () => this.close());
-    head.append(h, close);
-
-    const hint = document.createElement('p');
-    hint.className = 'hint';
-    hint.textContent = this.text.hint;
-
-    const body = document.createElement('div');
-    body.className = 'rows';
+    super(host, text, onToggle);
+    const body = SheetPanel.el('div');
     let group = '';
-    for (const p of this.store.params) {
+    for (const p of store.params) {
       if (p.group !== group) {
         group = p.group;
-        const g = document.createElement('h3');
-        g.textContent = group;
-        body.appendChild(g);
+        body.append(SheetPanel.el('h3', '', group));
       }
-      body.appendChild(this.row(p));
+      body.append(this.row(p));
     }
-
-    const reset = this.button(this.text.reset, () => {
-      this.store.resetAll();
-      this.sync();
-    });
-    reset.className = 'reset';
-    this.root.append(head, hint, body, reset);
+    const reset = (): void => {
+      store.resetAll();
+      this.refresh();
+    };
+    this.root.append(SheetPanel.el('p', 'hint', text.hint), body, SheetPanel.button(text.reset, reset, 'wide'));
   }
 
   private row(p: TuningParam): HTMLElement {
-    const label = document.createElement('label');
-    const name = document.createElement('span');
-    name.textContent = p.label;
-    const out = document.createElement('output');
-    const input = document.createElement('input');
+    const label = SheetPanel.el('label', 'slider');
+    const out = SheetPanel.el('output');
+    const input = SheetPanel.el('input');
     input.type = 'range';
     input.id = `tune-${p.id}`;
     input.min = String(p.min);
@@ -90,26 +47,18 @@ export class TuningPanel {
     input.step = String(p.step);
     input.addEventListener('input', () => {
       this.store.set(p, Number(input.value));
-      this.syncRow(p);
+      this.refreshRow(p);
     });
-    label.append(name, out, input);
+    label.append(SheetPanel.el('span', '', p.label), out, input);
     this.inputs.set(p.id, { input, out });
     return label;
   }
 
-  private button(text: string, onClick: () => void): HTMLButtonElement {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = text;
-    b.addEventListener('click', onClick);
-    return b;
+  protected refresh(): void {
+    for (const p of this.store.params) this.refreshRow(p);
   }
 
-  private sync(): void {
-    for (const p of this.store.params) this.syncRow(p);
-  }
-
-  private syncRow(p: TuningParam): void {
+  private refreshRow(p: TuningParam): void {
     const el = this.inputs.get(p.id);
     if (!el) return;
     const v = this.store.value(p);

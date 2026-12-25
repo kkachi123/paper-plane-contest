@@ -11,9 +11,9 @@ export const shot = (over: Pick<EnemyGunDef, 'pattern' | 'params'> & Partial<Ene
   ...over,
 });
 
-const rusher = { hp: 20, xp: 1, contactDamage: 1 };
-const weaver = { hp: 40, xp: 2, contactDamage: 1 };
-const gunner = { hp: 80, speed: 80, xp: 3, contactDamage: 1, move: 'hold', holds: true };
+const rusher = { hp: 20, xp: 1, gold: 1, contactDamage: 1 };
+const weaver = { hp: 40, xp: 2, gold: 1, contactDamage: 1 };
+const gunner = { hp: 80, speed: 80, xp: 3, gold: 2, contactDamage: 1, move: 'hold', holds: true };
 
 /** 적 목록. 새 적은 항목을 추가하고 config/encounters.ts에서 풍경에 배치한다. */
 const list: EnemyDef[] = [

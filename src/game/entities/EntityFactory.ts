@@ -39,6 +39,7 @@ export class EntityFactory {
       hp: base.hp * elite.hpMul,
       radius: base.radius * elite.radiusMul,
       xp: base.xp * elite.xpMul,
+      gold: base.gold * elite.goldMul,
       move: elite.move,
       moveParams: elite.moveParams,
       holds: true,

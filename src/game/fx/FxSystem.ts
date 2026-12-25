@@ -2,7 +2,7 @@ import type { EventBus } from '../../core/EventBus.js';
 import type { FxDef } from '../../config/types.js';
 import type { RunEvents } from '../RunEvents.js';
 
-export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash';
+export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin';
 
 export interface Fx {
   kind: FxKind;
@@ -16,6 +16,9 @@ export interface Fx {
   max: number;
   spin: number;
 }
+
+/** 종류마다 아래로 끌리는 세기(px/s²) */
+const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0 };
 
 /** 처치·명중 효과. 위치와 수명만 계산하고 그리기는 각 화면이 맡는다. */
 export class FxSystem {
@@ -39,6 +42,9 @@ export class FxSystem {
     events.on('projectileHit', ({ projectile: p }) => {
       for (let i = 0; i < c.sparks; i++) this.burst('spark', p.x, p.y, 50 + Math.random() * 130, 2.4, c.spark, 0.22);
     });
+    events.on('goldGained', ({ amount, x, y }) => {
+      for (let i = 0; i < Math.min(c.maxCoins, amount); i++) this.add('coin', x, y, (Math.random() - 0.5) * 130, -90 - Math.random() * 110, 5, c.coin, 0.65);
+    });
     events.on('playerHit', () => (this.shake = Math.max(this.shake, c.hitShake)));
   }
 
@@ -54,7 +60,7 @@ export class FxSystem {
       f.x += f.vx * dt;
       f.y += f.vy * dt;
       f.vx *= 1 - 2.2 * dt;
-      f.vy = f.vy * (1 - 2.2 * dt) + (f.kind === 'scrap' ? 90 * dt : 0);
+      f.vy = f.vy * (1 - 2.2 * dt) + gravity[f.kind] * dt;
     }
     let w = 0;
     for (const f of this.list) if (f.life > 0) this.list[w++] = f;

@@ -1,4 +1,7 @@
 /** 설정 데이터의 형태. 수치와 콘텐츠 목록은 모두 이 타입을 따르는 config 파일에만 둔다. */
+import type { SoundConfig } from '../core/audio/IAudio.js';
+import type { HapticsConfig } from '../core/haptics/Haptics.js';
+import type { StatKey } from '../game/PlayerStats.js';
 
 export interface WorldDef {
   width: number;
@@ -61,6 +64,25 @@ export interface EnemyGunDef {
   warmupSec: number;
 }
 
+/** 판이 끝난 뒤 골드로 사는 영구 강화. */
+export interface UpgradeDef {
+  id: string;
+  name: string;
+  /** 단계당 효과 설명 */
+  desc: string;
+  stat: StatKey;
+  perLevel: number;
+  maxLevel: number;
+  /** 첫 단계 가격과, 단계마다 곱하는 값 */
+  cost: number;
+  costGrowth: number;
+}
+
+export interface GoldDef {
+  /** 조절용 전체 배율 */
+  scale: number;
+}
+
 /** 적의 역할. 난이도 표는 역할만 알고, 실제 적은 풍경의 출연표(EncounterDef)가 정한다. */
 export type EnemyRole = 'rusher' | 'weaver' | 'gunner';
 
@@ -76,6 +98,8 @@ export interface EnemyDef {
   radius: number;
   /** 처치하면 얻는 경험치 */
   xp: number;
+  /** 처치하면 얻는 골드 */
+  gold: number;
   contactDamage: number;
   /** MovePatternRegistry에 등록된 이동 패턴 id */
   move: string;
@@ -127,6 +151,7 @@ export interface EliteDef {
   hpMul: number;
   radiusMul: number;
   xpMul: number;
+  goldMul: number;
   /** 바탕 적의 이동 대신 쓸 이동(엘리트는 아래로 지나가지 않게) */
   move: string;
   moveParams: Record<string, number>;
@@ -246,6 +271,9 @@ export interface FxDef {
   spark: string;
   smoke: string;
   paper: string;
+  coin: string;
+  /** 처치 한 번에 튀는 동전 그림의 최대 수 */
+  maxCoins: number;
   /** 화면 흔들림이 잦아드는 속도(1초에 줄어드는 양) */
   shakeFade: number;
   hitShake: number;
@@ -292,11 +320,15 @@ export interface GameConfig {
   spawn: SpawnDef;
   level: LevelDef;
   evolution: EvolutionDef;
+  upgrades: UpgradeDef[];
+  gold: GoldDef;
   skills: SkillDef[];
   shots: Record<string, ShotDef>;
   hit: HitDef;
   fx: FxDef;
   stage: StageDef;
   intro: IntroDef;
+  sound: SoundConfig;
+  haptics: HapticsConfig;
   theme: ThemeDef;
 }

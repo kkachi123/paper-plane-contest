@@ -29,6 +29,7 @@ export class PlayScene implements IScene {
   /** 지금 단계에 들어선 뒤 지난 시간 */
   private phaseTime = 0;
   private time = 0;
+  private threw = false;
   /** 던지기를 시작한 때 */
   private startedAt = 0;
 
@@ -54,6 +55,8 @@ export class PlayScene implements IScene {
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
     events.on('bossWarned', ({ name }) => this.banner.show(text.bossWarned, name));
     events.on('bossDefeated', ({ name }) => this.banner.show(`${name} ${text.bossDefeatedSub}`, text.bossDefeated));
+    this.ctx.playLog.runStarted();
+    this.threw = false;
     this.overlay.close();
     this.go('launch');
     this.startedAt = this.time;
@@ -105,6 +108,10 @@ export class PlayScene implements IScene {
 
   private updateLaunch(dt: number): void {
     const u = this.motion.launchProgress(this.phaseTime);
+    if (u >= 0 && !this.threw) {
+      this.threw = true;
+      this.run.feedback.play('launch');
+    }
     // 던진 직후에는 힘차게 나아가다 제 속도로 잦아든다
     if (u > 0) this.run.log.advance(dt, 1 + (flight.launch.boost - 1) * (1 - Math.min(1, u)));
     if (u >= 1) {
@@ -120,8 +127,11 @@ export class PlayScene implements IScene {
   }
 
   private result(): RunResult {
-    const { log, level, evolution, skills } = this.run;
-    return { meters: log.meters, distance: log.distance, time: log.time, kills: log.kills, level: level.level, plane: evolution.stage.name, skills: skills.summary() };
+    const { log, level, evolution, skills, gold, boss, choices } = this.run;
+    return {
+      meters: log.meters, distance: log.distance, time: log.time, kills: log.kills, gold: gold.total, bosses: boss.defeated,
+      level: level.level, plane: evolution.stage.name, skills: skills.summary(), cause: choices.cause, offered: choices.offered, picked: choices.picked,
+    };
   }
 
   /** 고를 레벨업이 남았으면 카드를 띄운다. 더 배울 스킬이 없으면 그냥 넘긴다. */
@@ -189,7 +199,7 @@ export class PlayScene implements IScene {
     }
     if (this.phase === 'launch') return;
     const boss = run.boss.current;
-    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, boss: boss && { name: boss.def.name, hpRatio: boss.hpRatio } });
+    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, boss: boss && { name: boss.def.name, hpRatio: boss.hpRatio } });
     this.banner.render(r);
     this.cheerView.render(r, run.cheer.state);
   }

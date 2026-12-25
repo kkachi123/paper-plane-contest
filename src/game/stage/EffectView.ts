@@ -54,6 +54,11 @@ export class EffectView {
       } else if (f.kind === 'spark') {
         g.globalAlpha = Math.min(1, t * 1.6);
         disc(g, f.x, f.y, f.size, f.color);
+      } else if (f.kind === 'coin') {
+        g.globalAlpha = Math.min(1, t * 3);
+        const w = f.size * Math.abs(Math.cos(f.life * f.spin));
+        oval(g, f.x, f.y, w + 1.8, f.size + 1.8, look.ink);
+        oval(g, f.x, f.y, w, f.size, f.color);
       } else if (f.kind === 'ring') {
         g.globalAlpha = t;
         g.strokeStyle = c.ring;

@@ -3,6 +3,7 @@ export const SceneKeys = {
   title: 'title',
   play: 'play',
   result: 'result',
+  upgrade: 'upgrade',
 } as const;
 
 export interface RunResult {
@@ -11,6 +12,11 @@ export interface RunResult {
   distance: number;
   time: number;
   kills: number;
+  gold: number;
+  bosses: number;
+  cause: string;
+  offered: Record<string, number>;
+  picked: Record<string, number>;
   level: number;
   /** 마지막 비행기 이름 */
   plane: string;

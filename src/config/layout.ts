@@ -23,20 +23,26 @@ export const createLayout = (h: number) => {
     centerX: cx,
     primaryButton: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 27, radius: 18, lift: 5 } satisfies ButtonStyle,
     secondaryButton: { fill: theme.white, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 4 } satisfies ButtonStyle,
+    /** 살 수 있을 때 눈에 띄는 버튼 */
+    goldButton: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 4 } satisfies ButtonStyle,
+    mutedButton: { fill: theme.empty, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 0 } satisfies ButtonStyle,
     smallButton: { fill: theme.white, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 10, lift: 3 } satisfies ButtonStyle,
     title: {
       topY: 66 + spare * 0.12,
       bottomY: 124 + spare * 0.12,
       questionY: 156 + spare * 0.14,
       questionGap: 23,
-      hero: { x: cx, y: h - 222 - spare * 0.12, size: 30 + spare * 0.06 },
+      hero: { x: cx, y: h - 252 - spare * 0.12, size: 28 + spare * 0.07 },
       /** 아이들이 줄지어 서는 범위(발 위치) */
-      crowd: { top: 252 + spare * 0.22, bottom: h - 190 - spare * 0.09 },
-      start: rect(70, h - 178 - spare * 0.06, 220, 62),
-      tuning: rect(70, h - 100 - spare * 0.03, 104, 42),
-      diagram: rect(186, h - 100 - spare * 0.03, 104, 42),
-      bestY: h - 34,
-      versionY: h - 13,
+      crowd: { top: 252 + spare * 0.22, bottom: h - 222 - spare * 0.09 },
+      start: rect(70, h - 212 - spare * 0.08, 220, 60),
+      upgrade: rect(54, h - 138 - spare * 0.05, 122, 40),
+      records: rect(184, h - 138 - spare * 0.05, 122, 40),
+      tuning: rect(54, h - 88 - spare * 0.03, 122, 36),
+      diagram: rect(184, h - 88 - spare * 0.03, 122, 36),
+      sound: rect(284, 12, 64, 32),
+      bestY: h - 30,
+      versionY: h - 11,
     },
     result: {
       headingY: 56 + spare * 0.1,
@@ -50,7 +56,20 @@ export const createLayout = (h: number) => {
       skillLineGap: 20,
       skillsPerLine: 3,
       retry: rect(70, h - 138 - spare * 0.08, 220, 60),
-      toTitle: rect(110, h - 62 - spare * 0.05, 140, 42),
+      upgrade: rect(54, h - 62 - spare * 0.05, 122, 42),
+      toTitle: rect(184, h - 62 - spare * 0.05, 122, 42),
+    },
+    upgrade: {
+      titleY: 50 + spare * 0.12,
+      gold: { x: cx, y: 82 + spare * 0.14 },
+      card: { x: 18, y: 104 + spare * 0.2, w: 324, h: 78, gap: 10 + spare * 0.05, radius: 16 },
+      padX: 16,
+      nameY: 29,
+      descY: 50,
+      dots: { y: 66, r: 3.6, gap: 11 },
+      buy: { w: 96, h: 44, right: 14 },
+      start: rect(70, h - 130 - spare * 0.1, 220, 58),
+      toTitle: rect(115, h - 56 - spare * 0.07, 130, 38),
     },
     levelUp: {
       titleY: 46 + spare * 0.14,
@@ -82,6 +101,7 @@ export const createLayout = (h: number) => {
       levelX: 14,
       levelY: 66,
       xpBar: rect(56, 56, 290, 9),
+      gold: { x: 346, y: 84 },
       /** 보스전에는 레벨 줄 자리에 보스 이름과 체력 막대가 들어간다 */
       bossBar: rect(116, 53, 230, 15),
     },
@@ -93,6 +113,7 @@ export const createLayout = (h: number) => {
     },
     /** 진화와 새 풍경을 알리는 큰 글자 */
     banner: { y: h * 0.33, subGap: 32, showSec: 1.7 },
+    coin: { gap: 5, ratio: 0.42 },
     mark: { dotR: 0.13, dotGap: 0.42, above: 3.75, bangAbove: 4.2, bangSize: 1.7 },
   };
 };
