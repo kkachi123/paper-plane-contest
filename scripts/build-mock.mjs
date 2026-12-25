@@ -23,7 +23,7 @@ visit(join(js, 'mock/main.js'));
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 for (const f of walk(js)) if (!used.has(f)) rmSync(f);
 const sources = walk(join(root, 'mock')).filter((f) => f.endsWith('.ts')).concat(join(root, 'tsconfig.mock.json'), join(root, 'scripts/build-mock.mjs'));
-for (const f of [...sources, ...['core/math.ts', 'game/entities/Enemy.ts', 'game/skills/OrbitSkill.ts', 'game/shapes/notebookShapes.ts'].map((x) => join(root, 'src', x))]) {
+for (const f of [...sources, ...['core/math.ts', 'game/entities/Entity.ts', 'game/entities/Projectile.ts', 'game/entities/Enemy.ts', 'game/skills/OrbitSkill.ts', 'game/shapes/notebookShapes.ts'].map((x) => join(root, 'src', x))]) {
   const out = join(dist, 'source', relative(root, f) + '.txt');
   mkdirSync(dirname(out), { recursive: true });
   copyFileSync(f, out);

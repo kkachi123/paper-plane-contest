@@ -62,7 +62,9 @@ export class Projectile extends Entity {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     const m = this.radius * 2;
-    if (this.y < -m || this.y > bounds.height + m || this.x < -m || this.x > bounds.width + m) this.alive = false;
+    const side = m + (bounds.margin?.side ?? 0);
+    const top = m + (bounds.margin?.top ?? 0);
+    if (this.y < -top || this.y > bounds.height + m || this.x < -side || this.x > bounds.width + side) this.alive = false;
   }
 
   render(kit: RenderKit): void {

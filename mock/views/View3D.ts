@@ -16,9 +16,12 @@ const cfg = {
   cloudY: -48,
   fov: 46,
   pitchDeg: 52,
-  ahead: 1000,
+  ahead: 1560,
   behind: 160,
+  /** 가장 높은 물체(산)의 키 */
+  tallest: 130,
   halfW: 760,
+  clouds: 10,
   colW: 38,
   rowD: 34,
   shadowShift: 46,
@@ -104,7 +107,7 @@ export class View3D implements ILookView {
       this.land.add(im);
     }
     const cloudMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.88, emissive: '#8fa9c4', emissiveIntensity: 0.35 });
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < cfg.clouds; i++) {
       const cl = new THREE.Mesh(cloudGeometry(i), cloudMat);
       this.clouds.push(cl);
       s.add(cl);
@@ -113,10 +116,10 @@ export class View3D implements ILookView {
     const blob = new THREE.MeshBasicMaterial({ color: '#0d2a33', transparent: true, opacity: 0.26, depthWrite: false, depthTest: false });
     this.shadows = this.instanced(new THREE.CircleGeometry(1, 18).rotateX(-Math.PI / 2), blob, 60);
     this.shadows.renderOrder = 1;
-    const add = new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false, fog: false });
+    const add = new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false });
     this.glows = this.instanced(new THREE.PlaneGeometry(1, 1), add, cfg.maxGlow);
     this.glows.renderOrder = 3;
-    this.cores = this.instanced(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ fog: false }), cfg.maxGlow);
+    this.cores = this.instanced(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial(), cfg.maxGlow);
     this.scraps = this.instanced(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), cfg.maxScrap);
     s.add(this.shadows, this.glows, this.cores, this.scraps);
 
@@ -180,8 +183,10 @@ export class View3D implements ILookView {
       if (fits(dist, z).ok) break;
     }
     this.camHome.copy(this.cam.position);
-    this.fog.near = dist * 1.05;
-    this.fog.far = dist * 1.05 + 760;
+    // 안개는 카메라가 보는 방향의 깊이로 계산된다. 땅이 끝나기 전에 하늘색으로 완전히 덮이게 맞춘다
+    const depth = (y: number, zz: number): number => -v.set(0, y, zz).applyMatrix4(this.cam.matrixWorldInverse).z;
+    this.fog.near = depth(0, -this.h * 0.8);
+    this.fog.far = depth(cfg.groundY + cfg.tallest, -cfg.ahead) * 0.97;
   }
 
   render(run: DemoRun): void {
@@ -293,9 +298,9 @@ export class View3D implements ILookView {
   }
 
   private placeClouds(run: DemoRun): void {
-    const list = run.scenery.clouds(run.distance, this.h);
+    const list = run.scenery.clouds(run.distance, this.h, cfg.ahead);
     this.clouds.forEach((m, i) => {
-      const cl = list.find((q) => ((q.seed % 6) + 6) % 6 === i);
+      const cl = list.find((q) => ((q.seed % cfg.clouds) + cfg.clouds) % cfg.clouds === i);
       m.visible = !!cl;
       if (cl) {
         m.position.set((cl.x - 180) * 1.35, cfg.cloudY, -cl.up);
@@ -361,9 +366,10 @@ export class View3D implements ILookView {
       const node = this.nodes.get(e.id) ?? this.makeEnemy(e);
       const x = e.x - 180;
       const z = this.z(e.y);
-      if (n < 60) shade(x, z, e.radius);
+      if (n < 60) shade(x, z, e.radius * smooth(-look.approach.depth, 0, e.y));
       node.root.position.set(x, 0, z);
-      node.root.scale.setScalar(e.radius * (e.isFlashing ? 1.14 : 1));
+      const seen = smooth(-look.approach.depth, -look.approach.depth * 0.6, e.y);
+      node.root.scale.setScalar(Math.max(0.01, e.radius * seen * (e.isFlashing ? 1.14 : 1)));
       node.root.rotation.set(e.def.shape === 'crumpledBall' ? Math.sin(e.age * 3) * 0.3 : 0.15, 0, Math.sin(e.age * 2.4) * 0.22);
       node.mat.emissiveIntensity = e.isFlashing ? 0.8 : 0.08;
       node.wings.forEach((w, i) => (w.rotation.z = (i ? -1 : 1) * (0.25 + Math.sin(e.age * 30) * 0.6)));
@@ -384,7 +390,7 @@ export class View3D implements ILookView {
   private makeEnemy(e: Enemy): EnemyNode {
     let model = this.models.get(e.def.shape);
     if (!model) this.models.set(e.def.shape, (model = enemyModels[e.def.shape]()));
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: 0.08, fog: false });
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: '#ffffff', emissiveIntensity: 0.08 });
     const root = new THREE.Group();
     root.add(new THREE.Mesh(model.body, mat));
     const wings: THREE.Mesh[] = [];
@@ -408,7 +414,13 @@ export class View3D implements ILookView {
     return node;
   }
 
-  private static readonly ringMat = new THREE.MeshBasicMaterial({ color: c.elite, fog: false });
+  private static readonly ringMat = new THREE.MeshBasicMaterial({ color: c.elite });
+
+  /** 판 밖으로 멀어질수록 1 → 0으로 줄어, 탄이 갑자기 사라지지 않게 한다. */
+  private fade(x: number, y: number): number {
+    const m = look.shotMargin;
+    return Math.min(1 - smooth(0, m.top, -y), 1 - smooth(0, m.side, Math.max(-x, x - 360)));
+  }
 
   private placeShots(run: DemoRun): void {
     let g = 0;
@@ -436,7 +448,7 @@ export class View3D implements ILookView {
     for (const p of run.world.projectiles) {
       const x = p.x - 180;
       const z = this.z(p.y);
-      const r = Math.max(4.5, p.radius);
+      const r = Math.max(4.5, p.radius) * this.fade(p.x, p.y);
       const color = p.hostile ? c.hostile : p.spec.tag === 'missile' ? c.missile : c.shot;
       glow(x, z, r * 6.5, color, 0.85);
       core(x, z, p.hostile ? r * 1.15 : r * 0.6, p.hostile ? 1 : 2.8, Math.atan2(p.vx, p.vy), p.hostile ? color : '#fff6d8');

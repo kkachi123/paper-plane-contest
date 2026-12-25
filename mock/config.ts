@@ -50,6 +50,10 @@ export const look = {
   xMax: 880,
   cloudCellH: 300,
   cloudSpeedMul: 1.45,
+  /** 적이 나타나는 거리(판 위쪽 끝 기준)와 다가오는 속도 */
+  approach: { depth: 640, speed: 520, slowZone: 220 },
+  /** 탄이 판 밖으로 날아가며 옅어지는 거리 */
+  shotMargin: { top: 320, side: 220 },
   launchSec: 1.1,
   playerRestRatio: 0.7,
   minHeight: 540,

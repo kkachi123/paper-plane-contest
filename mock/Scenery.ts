@@ -82,11 +82,11 @@ export class Scenery {
     return out;
   }
 
-  clouds(distance: number, height: number): Cloud[] {
+  clouds(distance: number, height: number, ahead = 200): Cloud[] {
     const pos = distance * look.cloudSpeedMul;
     const out: Cloud[] = [];
     const h = look.cloudCellH;
-    for (let k = Math.floor((pos - 200) / h); k <= Math.floor((pos + height + 500) / h); k++) {
+    for (let k = Math.floor((pos - 200) / h); k <= Math.floor((pos + height + ahead) / h); k++) {
       const side = seeded(k, 1) > 0.5 ? 1 : 0;
       out.push({ x: side ? 300 + seeded(k, 2) * 150 : 60 - seeded(k, 2) * 150, up: k * h + seeded(k, 3) * h - pos, size: 60 + seeded(k, 4) * 50, seed: k });
     }

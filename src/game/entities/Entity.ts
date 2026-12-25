@@ -13,6 +13,8 @@ export interface RenderKit {
 export interface Bounds {
   width: number;
   height: number;
+  /** 탄이 경계 밖으로 더 날아갈 수 있는 거리. 화면에 판 바깥까지 보일 때 쓴다 */
+  margin?: { top: number; side: number };
 }
 
 /** 위치와 충돌 반경을 가진 모든 게임 오브젝트의 공통 부모. */
