@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>노트 파일럿 구조도</title>
-<meta name="claude:search" content="노트 파일럿 프로토타입의 구조도 페이지다. 버전별 변경 내역, 이번 버전의 확인 포인트, 구조 점검 결과, 확대해서 볼 수 있는 클래스 다이어그램, TypeScript 원본 소스 보기가 들어 있다. 공책 느낌의 미색 바탕에 파란 볼펜색으로 꾸몄다.">
+<title>천하제일 비행기 대회 구조도</title>
+<meta name="claude:search" content="천하제일 비행기 대회 프로토타입의 구조도 페이지다. 버전별 변경 내역, 이번 버전의 확인 포인트, 구조 점검 결과, 확대해서 볼 수 있는 유니티 기준 클래스 다이어그램 네 개, 웹과 유니티 대응표, TypeScript 원본 소스 보기가 들어 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf7ea,#141a26);--ink:light-dark(#1f2430,#ece7d8);--quiet:light-dark(#5b606b,#a9b0bf);--pen:light-dark(#2457c5,#8fb1ff);--red:light-dark(#c62d33,#ff8a8f);--rule:light-dark(#d5e3f1,#273349);--card:light-dark(#fffdf6,#1b2333);--new:light-dark(#e3f3e1,#1f3a26);--newb:light-dark(#3f8f45,#7fd187);--chg:light-dark(#fdebd3,#3d2a12);--chgb:light-dark(#c77712,#f0b25c)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f8fc,#101a2a);--ink:light-dark(#1b2a41,#e6eef7);--quiet:light-dark(#52657f,#a5b4c8);--pen:light-dark(#1d3557,#a9cdf5);--bar:#1d3557;--red:light-dark(#c62d33,#ff8a8f);--rule:light-dark(#d3e0ec,#26364f);--card:light-dark(#ffffff,#18253a);--new:light-dark(#e3f3e1,#1f3a26);--newb:light-dark(#3f8f45,#7fd187);--chg:light-dark(#fdebd3,#3d2a12);--chgb:light-dark(#c77712,#f0b25c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
-header{background:var(--pen);color:#fff;padding:20px 16px 18px}
+header{background:var(--bar);color:#fff;padding:20px 16px 18px}
 header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
-h1{font:700 40px/1.05 'Gaegu',system-ui,sans-serif;margin:0}
+h1{font:400 36px/1.1 'Jua',system-ui,sans-serif;margin:0}
 header p{margin:6px 0 0;opacity:.9}
 header a{color:#fff;font-weight:600;border:2px solid #fff;border-radius:12px;padding:8px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .wrap{max-width:1100px;margin:0 auto}
@@ -26,7 +26,7 @@ nav a{flex:none;color:var(--pen);text-decoration:none;font-weight:600;padding:8p
 nav a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 main{padding:8px 16px 48px}
 section{padding:20px 0;border-bottom:1px dashed var(--rule)}
-h2{font:700 30px/1.1 'Gaegu',system-ui,sans-serif;color:var(--pen);margin:0 0 10px}
+h2{font:400 26px/1.15 'Jua',system-ui,sans-serif;color:var(--pen);margin:0 0 10px}
 h3{font-size:17px;margin:16px 0 6px}
 p{margin:6px 0;max-width:70ch}
 ul{margin:6px 0;padding-left:20px}
@@ -50,7 +50,7 @@ th{color:var(--quiet);font-weight:600}
 .files h3{width:100%;margin:10px 0 0;font-size:14px;color:var(--quiet)}
 #code{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;max-height:70vh;overflow:auto;margin:0}
 .copy{min-height:40px;padding:0 12px;border-radius:8px;border:2px solid var(--pen);background:transparent;color:var(--pen);font-weight:600;cursor:pointer}
-@media(max-width:600px){table{font-size:13px}h1{font-size:34px}}
+@media(max-width:600px){table{font-size:13px}h1{font-size:29px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 </head>
@@ -58,34 +58,34 @@ th{color:var(--quiet);font-weight:600}
 <header>
   <div class="wrap">
     <div>
-      <h1>노트 파일럿 구조도</h1>
-      <p>v0.2 수정 1 · 스킬 고르기 검증 · 유니티 기준 구조도</p>
+      <h1>천하제일 비행기 대회 구조도</h1>
+      <p>v0.3 · 컨셉 입히기 · 유니티 기준 구조도</p>
     </div>
     <a href="index.html">게임으로 돌아가기</a>
   </div>
 </header>
 <nav aria-label="목차"><div class="wrap">
-  <a href="#check">확인 포인트</a><a href="#changes">변경 내역</a><a href="#review">구조 점검</a><a href="#runtime">유니티 ① 전투</a><a href="#skills">유니티 ② 스킬</a><a href="#data">유니티 ③ 데이터</a><a href="#map">대응표</a><a href="#source">웹 소스</a>
+  <a href="#check">확인 포인트</a><a href="#changes">변경 내역</a><a href="#review">구조 점검</a><a href="#runtime">유니티 ① 전투</a><a href="#show">유니티 ② 연출</a><a href="#skills">유니티 ③ 스킬</a><a href="#data">유니티 ④ 데이터</a><a href="#map">대응표</a><a href="#source">웹 소스</a>
 </div></nav>
 <main class="wrap">
 
 <section id="check">
   <h2>이번 버전 확인 포인트</h2>
-  <p><b>수정 1 (v0.2 수정 2회 중 1회)</b>: 지우개 포탑과 엘리트가 아래로 지나가지 않고 위쪽에 머물러서, 쓰러뜨려야만 사라져요. 쏘지 않는 엘리트(큰 종이공, 큰 낙서 벌레)는 위에서 좌우로 오가다가 머리 위에 빨간 <b>!</b>가 뜬 뒤 기체가 있던 곳으로 돌진하고 제자리로 돌아가요. 머무는 적은 동시에 4마리까지만 나와요. 클리어 조건은 두지 않고 끝없이 버티는 구조를 유지해요.</p>
-  <p><b>확인할 가설(H2)</b>: 레벨업 때 스킬 3개 중 하나를 고르는 게 재미있는가? 고를 때 고민되고, 고른 뒤 강해진 게 느껴지는가?</p>
+  <p>규칙, 스킬, 조작은 v0.2 그대로 두고 컨셉과 화면만 새로 입혔어요. 천하제일 비행기 대회에 나간 주인공이 종이비행기를 던지고, 그 비행기가 얼마나 멀리 가는지가 기록이 돼요.</p>
+  <p><b>확인할 것</b>: 병맛 컨셉이 실제로 웃긴가? 2.5D 화면에서도 조작감과 고르는 재미가 그대로인가?</p>
   <table>
     <thead><tr><th>살펴볼 것</th><th>통과 신호</th><th>다시 볼 신호</th></tr></thead>
     <tbody>
-      <tr><td>카드를 고를 때</td><td>세 장 사이에서 잠깐 고민한다</td><td>늘 같은 것만 고르거나 아무거나 누른다 → 스킬 효과 차이를 키우기</td></tr>
-      <tr><td>고른 뒤 체감</td><td>멀티샷, 회전 구체, 미사일을 고르면 화면이 바로 달라진다</td><td>골랐는데 차이를 모르겠다 → 해당 스킬 수치 올리기</td></tr>
-      <tr><td>레벨업 빈도</td><td>흐름이 끊기지 않으면서 자주 고른다</td><td>너무 자주 멈춘다 / 너무 드물다 → 조절 패널의 성장 수치</td></tr>
-      <tr><td>적 3종 차이</td><td>지그재그는 맞히기 까다롭고, 지우개 포탑 탄은 피해야 한다</td><td>세 종류가 다 비슷하게 느껴진다</td></tr>
-      <tr><td>엘리트(90초쯤부터, 빨간 테두리)</td><td>돌진을 보고 피할 수 있고, 잡으면 레벨이 확 오른다</td><td>경고를 보고도 못 피한다 → 엘리트 돌진 간격 늘리기 / 안 잡혀서 답답하다 → 적 체력 배율</td></tr>
-      <tr><td>머무는 적(포탑, 엘리트)</td><td>먼저 처리할 적을 고르게 된다</td><td>쌓여서 화면이 막힌다 → 위쪽에 머무는 적 최대 수 줄이기</td></tr>
-      <tr><td>한 판 길이</td><td>대략 60~90초 (영구 업그레이드가 없는 지금 기준)</td><td>너무 짧거나 김 → 난이도 수치</td></tr>
+      <tr><td>캐릭터</td><td>한 판에 한 번은 피식 웃는다</td><td>금방 질리거나 눈에 거슬린다 → 대사와 등장 횟수</td></tr>
+      <tr><td>던지는 시작 장면(약 2초)</td><td>던지는 손맛이 있고, 다시 할 때도 지루하지 않다</td><td>빨리 시작하고 싶다 → 다시 던질 때는 짧게</td></tr>
+      <tr><td>좌상단 호들갑</td><td>적을 가리지 않으면서 눈에 들어온다</td><td>적이나 탄이 가려진다 → 크기와 자리</td></tr>
+      <tr><td>2.5D 조작감</td><td>v0.2만큼 원하는 곳으로 움직이고 피한다</td><td>거리감이 헷갈린다 → 카메라 각도</td></tr>
+      <tr><td>적과 배경 구분</td><td>어느 풍경에서나 적과 탄이 바로 보인다</td><td>천막이나 나무에 묻힌다 → 풍경 물체 줄이기</td></tr>
+      <tr><td>비행기 진화</td><td>모양이 바뀔 때 반갑고 다음 단계가 궁금하다</td><td>다음 진화가 너무 멀다 → 진화 간격</td></tr>
+      <tr><td>부드러움</td><td>끊김 없이 움직인다</td><td>폰이 뜨겁거나 끊긴다 → 풍경 양과 해상도</td></tr>
     </tbody>
   </table>
-  <p>계획서의 참고 기준은 <b>고르는 재미 4점 이상</b>이에요. 판단은 직접 해 주세요. 조절 패널에 성장과 적 수치가 추가됐어요(총 19개).</p>
+  <p>참고 기준은 <b>한 번은 웃겼는지</b>, 그리고 <b>v0.2의 조작감과 고르는 재미가 떨어지지 않았는지</b>예요. 판단은 직접 해 주세요. 조절 패널에 진화 간격, 진화마다 피해 증가, 나는 속도가 추가됐어요(총 22개).</p>
 </section>
 
 <section id="changes">
@@ -93,6 +93,7 @@ th{color:var(--quiet);font-weight:600}
   <table>
     <thead><tr><th>버전</th><th>바뀐 점</th><th>클래스 변화</th></tr></thead>
     <tbody>
+      <tr><td>v0.3</td><td>이름과 컨셉을 천하제일 비행기 대회로 변경, 2.5D 화면, 머리띠를 두른 주인공(던지기, 응원, 고민, 알겠다, V), 풍경 6곳을 지나 지구 한 바퀴, 비행기 진화 5단계(레벨 5마다, 탄 피해 +10%), 적을 비둘기·꿀벌·먹구름으로 교체하고 엘리트는 선글라스 착용, 기록을 점수에서 날아간 거리(m)로 변경, 추락 장면과 화면 흔들림, 조절 수치 3개 추가</td><td>신규: FlightLog, EvolutionSystem, JourneySystem, CheerDirector, CharacterActor, LaunchDirector, PlaneView, LandscapeStreamer, FxPlayer, BannerView, 관련 설정 데이터. 변경: RunController(던지기·추락 단계), RunEvents(진화·풍경 이벤트), HudView, ResultView, LevelUpView, BestRecord(BestScore 대체), EnemyConfig·EliteConfig(점수 제거). 삭제: ScoreKeeper, ScoreConfig</td></tr>
       <tr><td>v0.2 수정 1</td><td>지우개 포탑과 엘리트가 위쪽에 머물며 쓰러뜨려야만 사라짐, 쏘지 않는 엘리트는 경고 후 돌진, 머무는 적 동시 4마리 상한, 조절 수치 2개 추가</td><td>신규: Hold, HoldCharge 이동 패턴(HoverStop 대체). 변경: EnemySpawner(머무는 적 상한), Enemy(돌진 경고 표시), EliteConfig(이동 덮어쓰기), IMovePattern(기체 위치를 받음)</td></tr>
       <tr><td>v0.2</td><td>처치 경험치와 레벨업, 스킬 8종 중 3장 제시(최대 단계 제외), 적 2종 추가(낙서 벌레 지그재그, 지우개 포탑 사격), 엘리트 3종(60초부터 30초마다, 120초부터 20초마다), 시간 구간별 난이도 표, HUD에 레벨·경험치 막대, 결과 화면에 레벨과 고른 스킬</td><td>신규: LevelSystem, SkillInventory, 스킬 7종(동작 기준), PlayerStats, EnemyGun, ZigZag·HoverStop(수정 1에서 Hold로 대체) 패턴, LevelUpView, EliteConfig, LevelConfig, SkillConfig. 변경: RunController, RunEvents, Enemy, EnemySpawner, AutoWeapon, Bullet, Health, HudView, ResultView, EnemyConfig, SpawnConfig</td></tr>
       <tr><td>v0.1 수정 1</td><td>위아래 이동 추가, 조절 수치 2개 추가, 구조도를 유니티 기준으로 다시 그림</td><td>Health 신설, PlayerMover·PlayerConfig 변경</td></tr>
@@ -106,10 +107,11 @@ th{color:var(--quiet);font-weight:600}
   <table>
     <thead><tr><th>항목</th><th>결과</th><th>근거</th></tr></thead>
     <tbody>
-      <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="ok">통과</td><td>스킬 8종의 이름·설명·수치, 적·엘리트·난이도 표, 레벨 곡선, 카드 배치까지 모두 설정 데이터. v0.1에서 모양 코드에 남아 있던 색 하나도 테마로 옮김</td></tr>
-      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>스킬 8종을 동작 7가지로 구현(화력 강화·속사는 같은 StatBoost를 수치만 달리 재사용). 새 스킬은 데이터 항목 하나, 새 동작일 때만 스킬 클래스 하나. 엘리트는 클래스 없이 배율 데이터. 새 적은 데이터 + 필요하면 이동 패턴 하나</td></tr>
-      <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>경험치(LevelSystem), 스킬 보유·제시(SkillInventory), 카드 화면(LevelUpView), 적 사격(EnemyGun)을 분리. 분열탄은 탄 코드를 고치지 않고 명중 이벤트를 구독</td></tr>
-      <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>피해와 처치 알림을 한곳(웹: CombatService, 유니티: Health)에 모아 탄·구체·미사일·몸통 충돌이 같은 경로를 씀</td></tr>
+      <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="warn">일부 예외</td><td>규칙 수치, 문구, 대사, 풍경, 진화 단계, 배치, 화면 색은 모두 설정 데이터. 예외는 적·풍경·캐릭터 모형의 도형 치수와 색, 조명, 자세의 각도와 흔들림 값. 유니티에서는 프리팹과 애니메이션 클립이 될 부분이라 모형 파일 안에 둠</td></tr>
+      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>풍경, 진화 단계, 비행기 모양, 응원 대사, 탄 모양은 데이터 항목 하나로 추가. 자세와 표정, 적 모형은 목록에 함수 하나 추가</td></tr>
+      <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>규칙(Run과 각 시스템), 연출 계산(PlaneMotion, Thrower, CheerSystem), 그리기(stage 폴더)를 분리. 화면은 판의 상태를 읽기만 하고 규칙에 손대지 않음</td></tr>
+      <tr><td>구체 기술에 매이지 않음</td><td class="ok">통과</td><td>씬은 IStageView 계약만 알고 three.js는 stage 폴더 안에서만 씀. 그래서 화면을 통째로 바꾼 이번에도 스킬과 레벨 규칙은 그대로</td></tr>
+      <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>비행기 모형 하나를 손에 든 비행기, 나는 비행기, 그림자가 나눠 씀. 엘리트 선글라스와 테두리는 어떤 적에게나 같은 코드로 적용</td></tr>
       <tr><td>구조도와 코드 일치</td><td class="ok">통과</td><td>웹 코드의 게임 로직 클래스는 모두 대응표에서 유니티 클래스나 엔진 기능에 대응</td></tr>
       <tr><td>TypeScript 타입 검사</td><td class="ok">통과</td><td>strict 모드, 오류 0</td></tr>
     </tbody>
@@ -119,21 +121,28 @@ th{color:var(--quiet);font-weight:600}
 <section id="runtime">
   <h2>유니티 구조도 ① 판 진행과 전투</h2>
   <p>유니티로 만든다고 가정한 구조예요. 그리기, 게임 루프, 충돌 감지, 씬 전환, 오브젝트 목록 관리처럼 엔진이 해 주는 부분은 뺐어요(아래 대응표 참고).</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.2 신규</span><span><span class="chip chg">주황</span> v0.2에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.3 신규</span><span><span class="chip chg">주황</span> v0.3에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="runtime"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
+<section id="show">
+  <h2>유니티 구조도 ② 캐릭터와 연출</h2>
+  <p>연출 쪽은 이벤트를 듣기만 하고 규칙을 바꾸지 않아요. 자세와 표정은 유니티에서 Animator 클립이 되고, 카메라 흔들림은 Cinemachine Impulse, 조각과 불꽃은 파티클 프리팹이 맡아요.</p>
+  <div class="legend"><span><span class="chip">초록</span> v0.3 신규</span><span><span class="chip chg">주황</span> v0.3에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="dia" data-dia="show"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
+</section>
+
 <section id="skills">
-  <h2>유니티 구조도 ② 스킬</h2>
+  <h2>유니티 구조도 ③ 스킬</h2>
   <p>스킬 종류마다 SkillConfig를 상속한 ScriptableObject가 있고, 그 에셋이 실제 동작 객체(ISkill)를 만들어요. 그래서 레지스트리 없이 에셋만 목록에 넣으면 카드에 나와요. 탄 변형 스킬은 AutoWeapon에 IProjectileModifier로 붙고, 분열탄은 명중 이벤트만 구독해요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.2 신규</span><span><span class="chip chg">주황</span> v0.2에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.3 신규</span><span><span class="chip chg">주황</span> v0.3에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="skills"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
 <section id="data">
-  <h2>유니티 구조도 ③ 설정 데이터</h2>
+  <h2>유니티 구조도 ④ 설정 데이터</h2>
   <p>모든 수치는 ScriptableObject 에셋에 들어가요. 웹의 조절 패널 역할은 유니티에서는 플레이 중 인스펙터에서 에셋 값을 바꾸는 것으로 대신해요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.2 신규</span><span><span class="chip chg">주황</span> v0.2에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.3 신규</span><span><span class="chip chg">주황</span> v0.3에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="data"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
@@ -144,29 +153,38 @@ th{color:var(--quiet);font-weight:600}
     <thead><tr><th>웹 코드</th><th>유니티에서</th><th>구조도</th></tr></thead>
     <tbody>
       <tr><td>Game (루프)</td><td>MonoBehaviour의 Update</td><td>생략</td></tr>
-      <tr><td>Renderer, 모양 그리기, ShapeRegistry</td><td>SpriteRenderer, 스프라이트, 프리팹</td><td>생략</td></tr>
-      <tr><td>NotebookBackground</td><td>머티리얼 텍스처 오프셋 스크롤</td><td>생략</td></tr>
+      <tr><td>StageView, StageCamera, geometry</td><td>URP 3D 렌더러, 기울인 카메라(Cinemachine), 안개</td><td>생략</td></tr>
+      <tr><td>enemyModels, propModels, planes, faces</td><td>모델과 프리팹, 표정 텍스처</td><td>생략</td></tr>
+      <tr><td>EnemyView, EffectView, FxSystem</td><td>MeshRenderer, 파티클 프리팹, Cinemachine Impulse</td><td>FxPlayer (이벤트 연결만)</td></tr>
+      <tr><td>LandView, Scenery</td><td>풍경 조각 프리팹을 이어 붙이는 LandscapeStreamer</td><td>구조도 ②</td></tr>
+      <tr><td>PlaneView, PlaneMotion</td><td>PlaneView (기울기, 진화 때 프리팹 교체)</td><td>구조도 ②</td></tr>
+      <tr><td>CharacterView, poses</td><td>캐릭터 프리팹과 Animator 클립</td><td>CharacterActor (클립 재생만)</td></tr>
+      <tr><td>CheerSystem, CheerView, SpeechBubble</td><td>CheerDirector와 말풍선 UI</td><td>구조도 ②</td></tr>
+      <tr><td>Thrower</td><td>LaunchDirector (Timeline 재생)</td><td>구조도 ②</td></tr>
+      <tr><td>Banner, HeadMark</td><td>BannerView, 캐릭터 프리팹의 느낌표·점 오브젝트</td><td>BannerView</td></tr>
+      <tr><td>Renderer, CanvasButton, label, layout</td><td>uGUI, TextMeshPro, RectTransform 앵커</td><td>HudView, ResultView, LevelUpView (값 연결만)</td></tr>
       <tr><td>SceneManager, TitleScene</td><td>SceneManagement, UI Button의 OnClick</td><td>생략</td></tr>
-      <tr><td>CollisionSystem (원 충돌 계산)</td><td>Collider2D 트리거, 물리 레이어(적 탄은 기체만 맞힘)</td><td>충돌 뒤 처리만 Bullet, Enemy, PlayerController, Orb에</td></tr>
+      <tr><td>CollisionSystem (원 충돌 계산)</td><td>Collider2D 트리거, 물리 레이어(적 탄은 비행기만 맞힘)</td><td>충돌 뒤 처리만 Bullet, Enemy, PlayerController, Orb에</td></tr>
       <tr><td>CombatService</td><td>Health.TakeDamage와 Died 이벤트</td><td>Health</td></tr>
       <tr><td>World (엔티티 목록·정리)</td><td>씬 계층과 ObjectPool</td><td>생략</td></tr>
       <tr><td>Registry, MovePatternRegistry, SkillRegistry</td><td>인스펙터에서 에셋 참조 연결, SkillConfig 하위 클래스</td><td>생략</td></tr>
       <tr><td>EntityFactory (엘리트 배율 적용 포함)</td><td>프리팹과 오브젝트 풀, EliteConfig.Resolve</td><td>EnemySpawner, EliteConfig</td></tr>
-      <tr><td>EnemyGunSystem, EnemyGun</td><td>포탑 프리팹에 붙은 EnemyGun 컴포넌트</td><td>EnemyGun</td></tr>
+      <tr><td>Approach (멀리서 다가오기)</td><td>Enemy 프리팹의 등장 구간</td><td>Enemy</td></tr>
+      <tr><td>EnemyGunSystem, EnemyGun</td><td>먹구름 프리팹에 붙은 EnemyGun 컴포넌트</td><td>EnemyGun</td></tr>
       <tr><td>Projectile의 steer(유도)</td><td>미사일 프리팹의 HomingMissile 컴포넌트</td><td>HomingMissile</td></tr>
-      <tr><td>CanvasButton, Hud 그리기, LevelUpOverlay 그리기</td><td>uGUI, TextMeshPro</td><td>HudView, ResultView, LevelUpView (값 연결만)</td></tr>
       <tr><td>TuningPanel, TuningStore</td><td>플레이 중 인스펙터 수정</td><td>생략</td></tr>
       <tr><td>PointerInput, IInput</td><td>Input System 터치</td><td>DragInput (이동량 전달만)</td></tr>
       <tr><td>BrowserStorage, IStorage</td><td>PlayerPrefs</td><td>ISaveStore, PlayerPrefsStore</td></tr>
       <tr><td>EventBus, RunEvents</td><td>ScriptableObject 이벤트 채널</td><td>RunEvents</td></tr>
-      <tr><td>config/*.ts</td><td>ScriptableObject 에셋</td><td>구조도 ③</td></tr>
-      <tr><td>PlayScene</td><td>RunController</td><td>구조도 ①</td></tr>
+      <tr><td>config/*.ts</td><td>ScriptableObject 에셋</td><td>구조도 ④</td></tr>
+      <tr><td>PlayScene, Run</td><td>RunController</td><td>구조도 ①</td></tr>
       <tr><td>Player</td><td>PlayerController, PlayerMover, Health, AutoWeapon</td><td>구조도 ①</td></tr>
       <tr><td>Enemy, Projectile, Weapon</td><td>Enemy, Bullet, AutoWeapon</td><td>구조도 ①</td></tr>
-      <tr><td>SpawnSystem, ScoreSystem, LevelSystem</td><td>EnemySpawner, ScoreKeeper, LevelSystem</td><td>구조도 ①</td></tr>
-      <tr><td>Health, BestScore, ResultScene</td><td>Health, BestScore, ResultView</td><td>구조도 ①</td></tr>
-      <tr><td>SkillInventory, PlayerStats, 스킬 7종</td><td>같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀)</td><td>구조도 ②</td></tr>
-      <tr><td>IMovePattern, StraightDown, ZigZag, Hold, HoldCharge</td><td>MovePattern (ScriptableObject)와 하위 클래스</td><td>구조도 ③</td></tr>
+      <tr><td>SpawnSystem, LevelSystem, FlightLog</td><td>EnemySpawner, LevelSystem, FlightLog</td><td>구조도 ①</td></tr>
+      <tr><td>EvolutionSystem, JourneySystem</td><td>같은 이름</td><td>구조도 ①</td></tr>
+      <tr><td>Health, BestRecord, ResultScene</td><td>Health, BestRecord, ResultView</td><td>구조도 ①</td></tr>
+      <tr><td>SkillInventory, PlayerStats, 스킬 7종</td><td>같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀)</td><td>구조도 ③</td></tr>
+      <tr><td>IMovePattern, StraightDown, ZigZag, Hold, HoldCharge</td><td>MovePattern (ScriptableObject)와 하위 클래스</td><td>구조도 ④</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -185,7 +203,7 @@ classDiagram
 direction TB
 class RunController {
   <<MonoBehaviour>>
-  -elapsed : float
+  -phase : Launch, Fly, Crash
   +StartRun()
   -OnLevelUp()
   -OnPlayerDied()
@@ -197,6 +215,8 @@ class RunEvents {
   +PlayerHit : event
   +PlayerDied : event
   +LevelUp : event
+  +PlaneEvolved : event
+  +BiomeEntered : event
 }
 class EnemySpawner {
   <<MonoBehaviour>>
@@ -206,10 +226,24 @@ class EnemySpawner {
   +CurrentPhase(elapsed) SpawnPhase
   +GetDifficulty(elapsed) Difficulty
 }
-class ScoreKeeper {
+class FlightLog {
   <<MonoBehaviour>>
-  +Score : int
+  +Meters : int
   +Kills : int
+  +Time : float
+  +Advance(dt, power)
+}
+class EvolutionSystem {
+  <<MonoBehaviour>>
+  +Stage : EvolutionStage
+}
+class JourneySystem {
+  <<MonoBehaviour>>
+  +Biome : BiomeConfig
+}
+class PlayerStats {
+  <<C# 클래스>>
+  +damageMul : float
 }
 class LevelSystem {
   <<MonoBehaviour>>
@@ -276,10 +310,10 @@ class ResultView {
   <<MonoBehaviour>>
   +Show(result)
 }
-class BestScore {
+class BestRecord {
   <<C# 클래스>>
   +Value : int
-  +Submit(score) bool
+  +Submit(meters) bool
 }
 class ISaveStore {
   <<interface>>
@@ -288,7 +322,9 @@ class PlayerPrefsStore {
   <<C# 클래스>>
 }
 RunController --> EnemySpawner
-RunController --> ScoreKeeper
+RunController --> FlightLog
+RunController --> EvolutionSystem
+RunController --> JourneySystem
 RunController --> LevelSystem
 RunController --> ResultView
 RunController ..> RunEvents : 구독
@@ -308,16 +344,107 @@ Bullet ..> IDamageable : 맞히면
 Bullet ..> RunEvents : ProjectileHit 발행
 AutoWeapon ..> Bullet : 풀에서 꺼내 발사
 EnemySpawner ..> Enemy : 풀에서 꺼내 Init
-ScoreKeeper ..> RunEvents : EnemyKilled 구독
+FlightLog ..> RunEvents : EnemyKilled 구독
+EvolutionSystem ..> RunEvents : LevelUp 구독, PlaneEvolved 발행
+EvolutionSystem ..> PlayerStats : 피해 배율 올림
+AutoWeapon ..> PlayerStats : 배율 읽기
+JourneySystem ..> FlightLog : 거리 읽기
+JourneySystem ..> RunEvents : BiomeEntered 발행
 LevelSystem ..> RunEvents : EnemyKilled 구독, LevelUp 발행
-HudView ..> ScoreKeeper
+HudView ..> FlightLog
 HudView ..> LevelSystem
 HudView ..> Health
-ResultView --> BestScore
-BestScore --> ISaveStore
+ResultView --> BestRecord
+BestRecord --> ISaveStore
 ISaveStore <|.. PlayerPrefsStore
-cssClass "LevelSystem,EnemyGun" added
-cssClass "RunController,RunEvents,EnemySpawner,PlayerController,Health,AutoWeapon,Bullet,Enemy,HudView,ResultView,IMovePattern" changed
+cssClass "FlightLog,EvolutionSystem,JourneySystem" added
+cssClass "RunController,RunEvents,HudView,ResultView,BestRecord,Enemy" changed
+</script>
+
+<script type="text/plain" id="dia-show">
+classDiagram
+direction TB
+class RunEvents {
+  <<ScriptableObject>>
+}
+class RunController {
+  <<MonoBehaviour>>
+}
+class CheerDirector {
+  <<MonoBehaviour>>
+  -priority : int
+  -popLeft : float
+  +Say(cheerEvent)
+  -PickLine(lines) string
+}
+class CharacterActor {
+  <<MonoBehaviour>>
+  +Play(pose)
+  +Hold(planePrefab)
+}
+class SpeechBubbleView {
+  <<MonoBehaviour>>
+  +Show(line, tone)
+}
+class LaunchDirector {
+  <<MonoBehaviour>>
+  +Play()
+  +Released : event
+  +Finished : event
+}
+class PlaneView {
+  <<MonoBehaviour>>
+  -bank, climb : float
+  +Lean(moved, dt)
+  +Wear(stage)
+  +Launch()
+  +Crash()
+}
+class LandscapeStreamer {
+  <<MonoBehaviour>>
+  -chunks : ObjectPool
+  +Scroll(distance)
+}
+class FxPlayer {
+  <<MonoBehaviour>>
+  -OnEnemyKilled(enemy)
+  -OnPlayerHit()
+}
+class BannerView {
+  <<MonoBehaviour>>
+  +Show(sub, main)
+}
+class LevelUpView {
+  <<MonoBehaviour>>
+  +Show(offers)
+  +Picked : event
+}
+class ResultView {
+  <<MonoBehaviour>>
+  +Show(result)
+}
+class FlightLog {
+  <<MonoBehaviour>>
+}
+class CheerConfig {
+  <<ScriptableObject>>
+}
+RunController --> LaunchDirector : 시작할 때
+RunController --> PlaneView : 기울기, 추락
+LaunchDirector --> CharacterActor : 던지는 동작
+LaunchDirector --> PlaneView : 손에서 떠남
+CheerDirector ..> RunEvents : 처치, 피격, 진화, 풍경 구독
+CheerDirector --> CharacterActor : 응원, 호들갑
+CheerDirector --> SpeechBubbleView
+CheerDirector --> CheerConfig
+LevelUpView --> CharacterActor : 고민, 알겠다
+ResultView --> CharacterActor : V
+PlaneView ..> RunEvents : PlaneEvolved 구독
+BannerView ..> RunEvents : 진화, 풍경 구독
+FxPlayer ..> RunEvents : 처치, 명중, 피격 구독
+LandscapeStreamer ..> FlightLog : 거리 읽기
+cssClass "CheerDirector,CharacterActor,SpeechBubbleView,LaunchDirector,PlaneView,LandscapeStreamer,FxPlayer,BannerView,CheerConfig,FlightLog" added
+cssClass "RunEvents,RunController,LevelUpView,ResultView" changed
 </script>
 
 <script type="text/plain" id="dia-skills">
@@ -419,8 +546,7 @@ RepairSkill ..> PlayerStats
 SplitSkill ..> RunEvents : ProjectileHit 구독
 OrbitSkill ..> Orb : 생성
 HomingSkill ..> HomingMissile : 발사
-cssClass "LevelUpView,SkillInventory,SkillConfig,ISkill,SkillContext,PlayerStats,StatBoostSkill,MultiShotSkill,PierceSkill,SplitSkill,OrbitSkill,HomingSkill,RepairSkill,Orb,HomingMissile" added
-cssClass "AutoWeapon,RunEvents" changed
+cssClass "LevelUpView,RunEvents" changed
 </script>
 
 <script type="text/plain" id="dia-data">
@@ -445,7 +571,6 @@ class EnemyConfig {
   +holds : bool
   +hp : int
   +speed : float
-  +score : int
   +xp : int
   +contactDamage : int
   +movePattern : MovePattern
@@ -463,7 +588,7 @@ class EliteConfig {
   +baseEnemy : EnemyConfig
   +hpMul : float
   +radiusMul : float
-  +scoreMul, xpMul : float
+  +xpMul : float
   +movePattern : MovePattern
   +Resolve() EnemyStats
 }
@@ -488,6 +613,7 @@ class LevelConfig {
   +firstXp : int
   +growth : float
   +offerCount : int
+  +decidedSec : float
 }
 class SkillConfig {
   <<abstract ScriptableObject>>
@@ -515,9 +641,49 @@ class HoldChargePattern {
   +windupSec : float
   +chargeSpeed : float
 }
-class ScoreConfig {
+class FlightConfig {
   <<ScriptableObject>>
-  +perSecond : float
+  +flySpeed : float
+  +unitsPerMeter : float
+  +releaseSec, flySec, crashSec : float
+}
+class EvolutionConfig {
+  <<ScriptableObject>>
+  +everyLevels : int
+  +damagePerStage : float
+  +stages : EvolutionStage[]
+}
+class EvolutionStage {
+  <<Serializable>>
+  +displayName : string
+  +planePrefab : GameObject
+}
+class JourneyConfig {
+  <<ScriptableObject>>
+  +biomes : BiomeConfig[]
+  +biomeLength : float
+  +blend : float
+}
+class BiomeConfig {
+  <<ScriptableObject>>
+  +displayName : string
+  +colors : BiomeColors
+  +riverWidth, hill : float
+  +density : float
+  +props : PropWeight[]
+}
+class CheerConfig {
+  <<ScriptableObject>>
+  +idleLines : string[]
+  +popSec : float
+  +cues : CheerCue[]
+}
+class CheerCue {
+  <<Serializable>>
+  +trigger : CheerEvent
+  +mood : CheerMood
+  +priority : int
+  +lines : string[]
 }
 EnemyConfig *-- EnemyGunData
 EnemyConfig --> MovePattern
@@ -530,8 +696,11 @@ MovePattern <|-- StraightDownPattern
 MovePattern <|-- ZigZagPattern
 MovePattern <|-- HoldPattern
 HoldPattern <|-- HoldChargePattern
-cssClass "EnemyGunData,SpawnPhase,LevelConfig,SkillConfig,ZigZagPattern,HoldPattern,HoldChargePattern" added
-cssClass "EnemyConfig,SpawnConfig,EliteConfig,MovePattern" changed
+EvolutionConfig *-- EvolutionStage
+JourneyConfig --> BiomeConfig
+CheerConfig *-- CheerCue
+cssClass "FlightConfig,EvolutionConfig,EvolutionStage,JourneyConfig,BiomeConfig,CheerConfig,CheerCue" added
+cssClass "EnemyConfig,EliteConfig,LevelConfig" changed
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -555,11 +724,11 @@ cssClass "EnemyConfig,SpawnConfig,EliteConfig,MovePattern" changed
       themeVariables: {
         fontFamily: "'Noto Sans KR', system-ui, sans-serif",
         fontSize: '14px',
-        primaryColor: d ? '#1b2333' : '#fffdf6',
-        primaryBorderColor: d ? '#8fb1ff' : '#2457c5',
-        primaryTextColor: d ? '#ece7d8' : '#1f2430',
+        primaryColor: d ? '#18253a' : '#ffffff',
+        primaryBorderColor: d ? '#a9cdf5' : '#1d3557',
+        primaryTextColor: d ? '#e6eef7' : '#1b2a41',
         lineColor: d ? '#a9b0bf' : '#5b606b',
-        textColor: d ? '#ece7d8' : '#1f2430',
+        textColor: d ? '#e6eef7' : '#1b2a41',
       },
       themeCSS: `.added > rect, g.added rect, .added .basic.label-container { fill: ${d ? '#1f3a26' : '#e3f3e1'} !important; stroke: ${d ? '#7fd187' : '#3f8f45'} !important; } .changed > rect, g.changed rect, .changed .basic.label-container { fill: ${d ? '#3d2a12' : '#fdebd3'} !important; stroke: ${d ? '#f0b25c' : '#c77712'} !important; }`,
       classDiagram: { useMaxWidth: false },
