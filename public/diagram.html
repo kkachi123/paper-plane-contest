@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf7ea,#141a26);--ink:light-dark(#1f2430,#ece7d8);--quiet:light-dark(#5b606b,#a9b0bf);--pen:light-dark(#2457c5,#8fb1ff);--red:light-dark(#c62d33,#ff8a8f);--rule:light-dark(#d5e3f1,#273349);--card:light-dark(#fffdf6,#1b2333);--new:light-dark(#e3f3e1,#1f3a26);--newb:light-dark(#3f8f45,#7fd187)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ea,#141a26);--ink:light-dark(#1f2430,#ece7d8);--quiet:light-dark(#5b606b,#a9b0bf);--pen:light-dark(#2457c5,#8fb1ff);--red:light-dark(#c62d33,#ff8a8f);--rule:light-dark(#d5e3f1,#273349);--card:light-dark(#fffdf6,#1b2333);--new:light-dark(#e3f3e1,#1f3a26);--newb:light-dark(#3f8f45,#7fd187);--chg:light-dark(#fdebd3,#3d2a12);--chgb:light-dark(#c77712,#f0b25c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
@@ -37,6 +37,7 @@ th{color:var(--quiet);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--quiet);margin:6px 0 10px}
 .chip{display:inline-block;padding:1px 8px;border-radius:6px;border:1.5px solid var(--newb);background:var(--new);color:var(--ink)}
 .chip.same{border-color:var(--quiet);background:transparent}
+.chip.chg{border-color:var(--chgb);background:var(--chg)}
 .dia{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:8px}
 .tools{display:flex;gap:8px;align-items:center;margin-bottom:6px}
 .tools button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--pen);background:transparent;color:var(--pen);font:700 20px system-ui,sans-serif;cursor:pointer}
@@ -58,38 +59,40 @@ th{color:var(--quiet);font-weight:600}
   <div class="wrap">
     <div>
       <h1>노트 파일럿 구조도</h1>
-      <p>v0.1 · 조작감 검증 버전</p>
+      <p>v0.1 수정 1 · 조작감 검증 · 유니티 기준 구조도</p>
     </div>
     <a href="index.html">게임으로 돌아가기</a>
   </div>
 </header>
 <nav aria-label="목차"><div class="wrap">
-  <a href="#check">확인 포인트</a><a href="#changes">변경 내역</a><a href="#review">구조 점검</a><a href="#core">core 구조</a><a href="#game">게임 구조</a><a href="#source">소스 보기</a>
+  <a href="#check">확인 포인트</a><a href="#changes">변경 내역</a><a href="#review">구조 점검</a><a href="#runtime">유니티 ① 실행</a><a href="#data">유니티 ② 데이터</a><a href="#map">대응표</a><a href="#source">웹 소스</a>
 </div></nav>
 <main class="wrap">
 
 <section id="check">
   <h2>이번 버전 확인 포인트</h2>
-  <p><b>확인할 가설(H1)</b>: 좌우 드래그만으로도 피하고 맞히는 조작이 답답하지 않고 기분 좋은가?</p>
+  <p><b>수정 1 (v0.1 수정 2회 중 1회)</b>: 좌우만 움직이는 게 답답하다는 의견을 반영해 위아래로도 움직이게 바꿨어요. 화면 아무 데나 끌면 끈 만큼 기체가 따라와서, 손가락이 기체를 가리지 않아요.</p>
+  <p><b>확인할 가설(H1)</b>: 드래그만으로도 피하고 맞히는 조작이 답답하지 않고 기분 좋은가?</p>
   <table>
     <thead><tr><th>살펴볼 것</th><th>통과 신호</th><th>다시 볼 신호</th></tr></thead>
     <tbody>
-      <tr><td>기체가 손가락을 따라오는 느낌</td><td>원하는 위치에 바로 멈춘다</td><td>미끄럽거나 굼뜨다 → 드래그 감도 조절</td></tr>
-      <tr><td>손가락에 화면이 가리는지</td><td>기체와 적이 잘 보인다</td><td>손가락이 기체를 덮는다 → 기체 위치(세로) 조정 필요</td></tr>
+      <tr><td>위아래 이동</td><td>피할 길이 보이고 답답하지 않다</td><td>너무 자유로워 긴장감이 없다 → 올라갈 수 있는 높이를 낮추기, 세로 이동 배율 줄이기</td></tr>
+      <tr><td>기체가 손가락을 따라오는 느낌</td><td>원하는 위치에 바로 멈춘다</td><td>미끄럽거나 굼뜨다 → 드래그 감도</td></tr>
       <tr><td>피격이 억울한지</td><td>맞은 이유가 납득된다</td><td>안 닿은 것 같은데 맞는다 → 피격 판정 크기 축소</td></tr>
-      <tr><td>한 판 길이</td><td>대략 1분 안팎에 끝난다</td><td>너무 금방 또는 너무 오래 → 난이도 수치 조절</td></tr>
+      <tr><td>한 판 길이</td><td>대략 1분 안팎에 끝난다</td><td>너무 금방 또는 너무 오래 → 난이도 수치</td></tr>
       <tr><td>다시 하기까지</td><td>게임 오버 후 바로 누르게 된다</td><td>결과 화면에서 머뭇거린다</td></tr>
     </tbody>
   </table>
-  <p>참고 기준이에요. 판단은 직접 해 주세요. 수치는 게임 화면의 <b>조절</b> 버튼에서 바로 바꿔 볼 수 있어요.</p>
+  <p>참고 기준이에요. 판단은 직접 해 주세요. 게임 화면의 <b>조절</b> 버튼에서 <b>세로 이동 배율</b>(0이면 예전처럼 좌우만)과 <b>올라갈 수 있는 높이</b>를 바로 바꿔 볼 수 있어요.</p>
 </section>
 
 <section id="changes">
   <h2>변경 내역</h2>
   <table>
-    <thead><tr><th>버전</th><th>추가된 기능</th><th>클래스 변화</th></tr></thead>
+    <thead><tr><th>버전</th><th>바뀐 점</th><th>클래스 변화</th></tr></thead>
     <tbody>
-      <tr><td>v0.1</td><td>좌우 드래그 이동, 자동 사격, 적 1종(종이공), 체력 3과 피격 무적, 시간에 따라 오르는 난이도, 게임 오버와 재시작, 최고 기록, 수치 조절 패널(14개 수치)</td><td>모두 신규. 계획서 구조 중 v0.1 범위만 구현했고, LevelSystem·UpgradeService·PlayLogger·스킬은 이후 버전에서 추가</td></tr>
+      <tr><td>v0.1 수정 1</td><td>위아래 이동 추가(올라갈 수 있는 높이 제한, 세로 배율 조절), 조절 수치 2개 추가(총 16개). 구조도를 유니티 기준으로 다시 그림</td><td>Health 컴포넌트 신설(기체와 적의 체력 처리를 하나로 합침), PlayerMover·PlayerConfig 변경</td></tr>
+      <tr><td>v0.1</td><td>좌우 드래그 이동, 자동 사격, 적 1종(종이공), 체력 3과 피격 무적, 시간에 따라 오르는 난이도, 게임 오버와 재시작, 최고 기록, 수치 조절 패널</td><td>모두 신규. 레벨, 업그레이드, 플레이 기록, 스킬은 이후 버전에서 추가</td></tr>
     </tbody>
   </table>
 </section>
@@ -99,235 +102,252 @@ th{color:var(--quiet);font-weight:600}
   <table>
     <thead><tr><th>항목</th><th>결과</th><th>근거</th></tr></thead>
     <tbody>
-      <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="ok">통과</td><td>게임 수치는 config/, 화면 좌표와 글자 크기는 config/layout.ts, 문구는 config/text.ts. 예외: 초·분 단위 변환(1000, 60)과 모양 그리기 비율(shapes 내부)은 동작 규칙이라 코드에 둠</td></tr>
-      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>적은 enemies.ts 항목, 이동은 IMovePattern 구현 + 등록, 모양은 ShapeRegistry 등록, 조절 수치는 tuning.ts 항목만 추가하면 됨</td></tr>
-      <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>생성(SpawnSystem), 충돌(CollisionSystem), 점수(ScoreSystem), 엔티티 보관(World), 생성 규칙(EntityFactory)을 분리. PlayScene은 순서대로 실행만 함</td></tr>
-      <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>레지스트리는 Registry&lt;T&gt; 하나로 공유, 버튼은 CanvasButton 하나로 세 화면이 공유</td></tr>
-      <tr><td>구조도와 코드 일치</td><td class="ok">통과</td><td>아래 다이어그램은 v0.1 소스 기준</td></tr>
-      <tr><td>TypeScript 타입 검사</td><td class="ok">통과</td><td>strict 모드, 사용하지 않는 변수·인자 검사 포함, 오류 0</td></tr>
+      <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="ok">통과</td><td>게임 수치는 설정 데이터(유니티에서는 ScriptableObject), 화면 배치와 문구는 별도 파일. 예외: 초·분 단위 변환과 모양 그리기 비율</td></tr>
+      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>새 적은 EnemyConfig 에셋 하나, 새 움직임은 MovePattern을 상속한 클래스 하나, 탄 변형은 IProjectileModifier 구현 하나만 추가</td></tr>
+      <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>기체는 이동(PlayerMover), 체력(Health), 사격(AutoWeapon), 충돌 반응(PlayerController)을 컴포넌트로 나눔. 생성, 점수, 판 진행도 각각 분리</td></tr>
+      <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>이번 수정에서 기체와 적에 따로 있던 체력 처리를 Health 하나로 합침</td></tr>
+      <tr><td>구조도와 코드 일치</td><td class="ok">통과</td><td>웹 코드의 게임 로직 클래스는 모두 아래 대응표에서 유니티 클래스나 엔진 기능에 대응</td></tr>
+      <tr><td>TypeScript 타입 검사</td><td class="ok">통과</td><td>strict 모드, 오류 0</td></tr>
     </tbody>
   </table>
 </section>
 
-<section id="core">
-  <h2>core 구조 (세 게임 공통)</h2>
-  <p>입력, 저장, 루프, 씬 전환, 조절 패널처럼 어떤 게임에서도 쓰는 부분이에요. 게임은 인터페이스(IInput, IStorage, IScene)만 알고 구현은 main.ts에서 주입해요.</p>
-  <div class="legend"><span><span class="chip">초록</span> 이번 버전 신규</span><span><span class="chip same">회색</span> 이전 버전 그대로</span></div>
-  <div class="dia" data-dia="core"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
+<section id="runtime">
+  <h2>유니티 구조도 ① 게임 실행</h2>
+  <p>유니티로 만든다고 가정한 구조예요. 그리기, 게임 루프, 충돌 감지, 씬 전환, 오브젝트 목록 관리처럼 엔진이 해 주는 부분은 뺐어요(아래 대응표 참고). 기체는 한 게임오브젝트에 컴포넌트 4개를 붙이는 구성이에요.</p>
+  <div class="legend"><span><span class="chip">초록</span> v0.1 신규</span><span><span class="chip chg">주황</span> 이번 수정에서 바뀜</span></div>
+  <div class="dia" data-dia="runtime"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
-<section id="game">
-  <h2>게임 구조 (노트 파일럿)</h2>
-  <p>PlayScene은 시스템을 정해진 순서로 실행만 하고, 규칙은 각 시스템이 가져요. 적의 움직임(IMovePattern)과 탄 변형(IProjectileModifier)은 구현을 추가하는 것만으로 늘어나요.</p>
-  <div class="legend"><span><span class="chip">초록</span> 이번 버전 신규</span><span><span class="chip same">회색</span> 이전 버전 그대로</span></div>
-  <div class="dia" data-dia="game"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
+<section id="data">
+  <h2>유니티 구조도 ② 설정 데이터</h2>
+  <p>모든 수치는 ScriptableObject 에셋에 들어가요. 웹의 조절 패널 역할은 유니티에서는 플레이 중 인스펙터에서 에셋 값을 바꾸는 것으로 대신해요.</p>
+  <div class="legend"><span><span class="chip">초록</span> v0.1 신규</span><span><span class="chip chg">주황</span> 이번 수정에서 바뀜</span></div>
+  <div class="dia" data-dia="data"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
+</section>
+
+<section id="map">
+  <h2>웹 프로토타입과 유니티 대응표</h2>
+  <p>웹 프로토타입에는 엔진이 없어서 직접 만든 부분이 있어요. 유니티로 옮길 때 그 부분은 엔진 기능으로 바뀌고 구조도에서는 빠져요.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>웹 코드</th><th>유니티에서</th><th>구조도</th></tr></thead>
+    <tbody>
+      <tr><td>Game (루프)</td><td>MonoBehaviour의 Update</td><td>생략</td></tr>
+      <tr><td>Renderer, 모양 그리기, ShapeRegistry</td><td>SpriteRenderer, 스프라이트, 프리팹</td><td>생략</td></tr>
+      <tr><td>NotebookBackground</td><td>머티리얼 텍스처 오프셋 스크롤</td><td>생략</td></tr>
+      <tr><td>SceneManager, TitleScene</td><td>SceneManagement, UI Button의 OnClick</td><td>생략</td></tr>
+      <tr><td>CollisionSystem (원 충돌 계산)</td><td>Collider2D 트리거와 OnTriggerEnter2D</td><td>충돌 뒤 처리만 Bullet, Enemy, PlayerController에</td></tr>
+      <tr><td>World (엔티티 목록·정리)</td><td>씬 계층과 ObjectPool</td><td>생략</td></tr>
+      <tr><td>Registry, MovePatternRegistry</td><td>인스펙터에서 에셋 참조 연결</td><td>생략</td></tr>
+      <tr><td>EntityFactory</td><td>프리팹과 오브젝트 풀</td><td>EnemySpawner, AutoWeapon이 풀에서 꺼냄</td></tr>
+      <tr><td>CanvasButton, Hud 그리기</td><td>uGUI, TextMeshPro</td><td>HudView, ResultView (값 연결만)</td></tr>
+      <tr><td>TuningPanel, TuningStore</td><td>플레이 중 인스펙터 수정</td><td>생략</td></tr>
+      <tr><td>PointerInput, IInput</td><td>Input System 터치</td><td>DragInput (이동량 전달만)</td></tr>
+      <tr><td>BrowserStorage, IStorage</td><td>PlayerPrefs</td><td>ISaveStore, PlayerPrefsStore</td></tr>
+      <tr><td>EventBus, RunEvents</td><td>ScriptableObject 이벤트 채널</td><td>RunEvents</td></tr>
+      <tr><td>config/*.ts</td><td>ScriptableObject 에셋</td><td>구조도 ②</td></tr>
+      <tr><td>PlayScene</td><td>RunController</td><td>구조도 ①</td></tr>
+      <tr><td>Player</td><td>PlayerController, PlayerMover, Health, AutoWeapon</td><td>구조도 ①</td></tr>
+      <tr><td>Enemy, Projectile, Weapon</td><td>Enemy, Bullet, AutoWeapon</td><td>구조도 ①</td></tr>
+      <tr><td>SpawnSystem, ScoreSystem</td><td>EnemySpawner, ScoreKeeper</td><td>구조도 ①</td></tr>
+      <tr><td>Health, BestScore, ResultScene</td><td>Health, BestScore, ResultView</td><td>구조도 ①</td></tr>
+      <tr><td>IMovePattern, StraightDown</td><td>MovePattern (ScriptableObject), StraightDownPattern</td><td>구조도 ②</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
 <section id="source">
-  <h2>소스 보기</h2>
-  <p>TypeScript 원본이에요. 파일을 누르면 아래에 열려요.</p>
+  <h2>웹 소스 보기</h2>
+  <p>지금 폰에서 돌아가는 웹 프로토타입의 TypeScript 원본이에요. 파일을 누르면 아래에 열려요.</p>
   <div class="files" id="files"><p>파일 목록을 불러오는 중…</p></div>
   <div class="tools"><button type="button" class="copy" id="copy" hidden>복사</button><span id="fname"></span></div>
   <pre id="code" hidden></pre>
 </section>
 </main>
 
-<script type="text/plain" id="dia-core">
+<script type="text/plain" id="dia-runtime">
 classDiagram
 direction TB
-class Game {
-  -paused : boolean
-  +start()
-  +setPaused(paused)
+class RunController {
+  <<MonoBehaviour>>
+  -elapsed : float
+  +StartRun()
+  -OnPlayerDied()
 }
-class SceneManager {
-  +register(key, scene)
-  +change(key, data)
-  +update(dt)
-  +render(r)
+class RunEvents {
+  <<ScriptableObject>>
+  +EnemyKilled : event
+  +PlayerHit : event
+  +PlayerDied : event
 }
-class IScene {
-  <<interface>>
-  +enter(data)
-  +exit()
-  +update(dt)
-  +render(r)
+class EnemySpawner {
+  <<MonoBehaviour>>
+  -timer : float
+  +Interval(elapsed) float
+  +GetDifficulty(elapsed) Difficulty
 }
-class Renderer {
-  +width : number
-  +height : number
-  +toLogical(x, y) Vec2
-  +circle()
-  +polygon()
-  +text()
+class ScoreKeeper {
+  <<MonoBehaviour>>
+  +Score : int
+  +Kills : int
 }
-class IInput {
-  <<interface>>
-  +consumeDragDelta() Vec2
-  +consumeTap() Vec2
+class DragInput {
+  <<MonoBehaviour>>
+  +Delta : Vector2
 }
-class PointerInput
-class IStorage {
-  <<interface>>
-  +get(key, fallback)
-  +set(key, value)
+class PlayerController {
+  <<MonoBehaviour>>
+  -OnTriggerEnter2D(other)
 }
-class BrowserStorage
-class EventBus~Events~ {
-  +on(type, handler)
-  +emit(type, payload)
+class PlayerMover {
+  <<MonoBehaviour>>
+  +Move(delta)
 }
-class Registry~T~ {
-  +register(id, item)
-  +get(id) T
-}
-class TuningParam {
-  <<data>>
-  +id : string
-  +min, max, step
-  +target, key
-}
-class TuningStore {
-  +params : TuningParam[]
-  +set(param, value)
-  +resetAll()
-}
-class TuningPanel {
-  +open()
-  +close()
-}
-class CanvasButton {
-  +hit(point) boolean
-  +render(r)
-}
-Game --> SceneManager
-Game --> Renderer
-SceneManager o-- IScene
-SceneManager ..> Registry : 사용
-IInput <|.. PointerInput
-IStorage <|.. BrowserStorage
-TuningPanel --> TuningStore
-TuningStore --> IStorage
-TuningStore o-- TuningParam
-CanvasButton ..> Renderer
-cssClass "Game,SceneManager,IScene,Renderer,IInput,PointerInput,IStorage,BrowserStorage,EventBus,Registry,TuningParam,TuningStore,TuningPanel,CanvasButton" added
-</script>
-
-<script type="text/plain" id="dia-game">
-classDiagram
-direction TB
-class IScene {
-  <<interface>>
-}
-class TitleScene
-class ResultScene
-class PlayScene {
-  -world : World
-  -over : boolean
-  +update(dt)
-  +render(r)
-}
-class GameContext {
-  <<interface>>
-  +renderer, input, storage
-  +config, shapes, moves, ui
-}
-class World {
-  +player : Player
-  +enemies : Enemy[]
-  +projectiles : Projectile[]
-  +update(dt)
-  +cleanup()
-}
-class Entity {
-  <<abstract>>
-  +x, y, radius
-  +alive : boolean
-  +update(dt, bounds)*
-  +render(kit)*
+class Health {
+  <<MonoBehaviour>>
+  +Hp : int
+  +TakeDamage(amount) bool
+  +Died : event
 }
 class IDamageable {
   <<interface>>
-  +takeDamage(n) boolean
+  +TakeDamage(amount) bool
 }
-class Player {
-  +hp : number
-  +moveBy(dx, bounds)
-}
-class Enemy {
-  +hp : number
-  +speed : number
-  +escaped : boolean
-}
-class Projectile {
-  +damage : number
-  +onHit(id)
-}
-class Weapon {
-  +update(dt, origin, fire)
-  +addModifier(m)
+class AutoWeapon {
+  <<MonoBehaviour>>
+  -cooldown : float
+  +AddModifier(m)
 }
 class IProjectileModifier {
   <<interface>>
-  +apply(specs) specs
+  +Apply(specs) specs
+}
+class Bullet {
+  <<MonoBehaviour>>
+  +Launch(spec)
+  -OnTriggerEnter2D(other)
+}
+class Enemy {
+  <<MonoBehaviour>>
+  +Init(config, difficulty)
+  -OnTriggerEnter2D(other)
 }
 class IMovePattern {
   <<interface>>
-  +update(m, dt)
+  +Tick(enemy, dt)
 }
-class StraightDown
-class MovePatternRegistry
-class ShapeRegistry
-class EntityFactory {
-  +createPlayer()
-  +createEnemy(id, x, difficulty)
-  +createProjectile(spec)
+class HudView {
+  <<MonoBehaviour>>
 }
-class SpawnSystem {
-  +update(dt, elapsed)
+class ResultView {
+  <<MonoBehaviour>>
+  +Show(score, time, kills)
 }
-class CollisionSystem {
-  +update()
+class BestScore {
+  <<C# 클래스>>
+  +Value : int
+  +Submit(score) bool
 }
-class ScoreSystem {
-  +score : number
-  +kills : number
+class ISaveStore {
+  <<interface>>
+  +Get(key, fallback)
+  +Set(key, value)
 }
-class RunEvents {
-  <<events>>
-  enemyKilled, enemyEscaped
-  playerHit, playerDied
+class PlayerPrefsStore {
+  <<C# 클래스>>
 }
-class GameConfig {
-  <<data>>
-  world, player, weapon
-  enemies, spawn, theme
-}
-IScene <|.. TitleScene
-IScene <|.. PlayScene
-IScene <|.. ResultScene
-PlayScene ..> GameContext
-PlayScene --> World
-PlayScene --> SpawnSystem
-PlayScene --> CollisionSystem
-PlayScene --> ScoreSystem
-SpawnSystem --> EntityFactory
-EntityFactory ..> GameConfig
-EntityFactory --> MovePatternRegistry
-World o-- Entity
-Entity <|-- Player
-Entity <|-- Enemy
-Entity <|-- Projectile
-IDamageable <|.. Player
-IDamageable <|.. Enemy
-Player *-- Weapon
-Weapon o-- IProjectileModifier
+RunController --> EnemySpawner
+RunController --> ScoreKeeper
+RunController --> ResultView
+RunController ..> RunEvents : PlayerDied 구독
+DragInput --> PlayerMover : 이동량
+PlayerController *-- PlayerMover
+PlayerController *-- Health
+PlayerController *-- AutoWeapon
+PlayerController ..> RunEvents : PlayerHit, Died 발행
+Enemy *-- Health
 Enemy --> IMovePattern
-IMovePattern <|.. StraightDown
-CollisionSystem ..> RunEvents : 발행
-ScoreSystem ..> RunEvents : 구독
-Entity ..> ShapeRegistry : 그리기
-cssClass "IScene,TitleScene,ResultScene,PlayScene,GameContext,World,Entity,IDamageable,Player,Enemy,Projectile,Weapon,IProjectileModifier,IMovePattern,StraightDown,MovePatternRegistry,ShapeRegistry,EntityFactory,SpawnSystem,CollisionSystem,ScoreSystem,RunEvents,GameConfig" added
+Enemy ..> IDamageable : 기체에 닿으면
+Enemy ..> RunEvents : EnemyKilled 발행
+IDamageable <|.. Health
+Bullet ..> IDamageable : 맞히면
+AutoWeapon o-- IProjectileModifier
+AutoWeapon ..> Bullet : 풀에서 꺼내 발사
+EnemySpawner ..> Enemy : 풀에서 꺼내 Init
+ScoreKeeper ..> RunEvents : EnemyKilled 구독
+HudView ..> ScoreKeeper
+HudView ..> Health
+ResultView --> BestScore
+BestScore --> ISaveStore
+ISaveStore <|.. PlayerPrefsStore
+cssClass "RunController,RunEvents,EnemySpawner,ScoreKeeper,DragInput,PlayerController,IDamageable,AutoWeapon,IProjectileModifier,Bullet,Enemy,IMovePattern,HudView,ResultView,BestScore,ISaveStore,PlayerPrefsStore" added
+cssClass "PlayerMover,Health" changed
+</script>
+
+<script type="text/plain" id="dia-data">
+classDiagram
+direction LR
+class PlayerConfig {
+  <<ScriptableObject>>
+  +maxHp : int
+  +invincibleSec : float
+  +hitRadius : float
+  +dragSensitivity : float
+  +verticalSensitivity : float
+  +moveTopRatio : float
+}
+class WeaponConfig {
+  <<ScriptableObject>>
+  +fireRate : float
+  +bulletSpeed : float
+  +damage : int
+  +bulletPrefab : Bullet
+}
+class EnemyConfig {
+  <<ScriptableObject>>
+  +hp : int
+  +speed : float
+  +score : int
+  +contactDamage : int
+  +movePattern : MovePattern
+  +prefab : Enemy
+}
+class SpawnConfig {
+  <<ScriptableObject>>
+  +startInterval : float
+  +minInterval : float
+  +rampSec : float
+  +hpGrowthPerMin : float
+  +speedGrowthPerMin : float
+  +entries : SpawnEntry[]
+}
+class SpawnEntry {
+  <<Serializable>>
+  +enemy : EnemyConfig
+  +weight : float
+  +fromSec : float
+}
+class ScoreConfig {
+  <<ScriptableObject>>
+  +perSecond : float
+}
+class MovePattern {
+  <<abstract ScriptableObject>>
+  +Tick(enemy, dt)*
+}
+class IMovePattern {
+  <<interface>>
+}
+class StraightDownPattern {
+  <<ScriptableObject>>
+}
+SpawnConfig *-- SpawnEntry
+SpawnEntry --> EnemyConfig
+EnemyConfig --> MovePattern
+IMovePattern <|.. MovePattern
+MovePattern <|-- StraightDownPattern
+cssClass "WeaponConfig,EnemyConfig,SpawnConfig,SpawnEntry,ScoreConfig,MovePattern,IMovePattern,StraightDownPattern" added
+cssClass "PlayerConfig" changed
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -357,7 +377,7 @@ cssClass "IScene,TitleScene,ResultScene,PlayScene,GameContext,World,Entity,IDama
         lineColor: d ? '#a9b0bf' : '#5b606b',
         textColor: d ? '#ece7d8' : '#1f2430',
       },
-      themeCSS: `.added > rect, g.added rect, .added .basic.label-container { fill: ${d ? '#1f3a26' : '#e3f3e1'} !important; stroke: ${d ? '#7fd187' : '#3f8f45'} !important; }`,
+      themeCSS: `.added > rect, g.added rect, .added .basic.label-container { fill: ${d ? '#1f3a26' : '#e3f3e1'} !important; stroke: ${d ? '#7fd187' : '#3f8f45'} !important; } .changed > rect, g.changed rect, .changed .basic.label-container { fill: ${d ? '#3d2a12' : '#fdebd3'} !important; stroke: ${d ? '#f0b25c' : '#c77712'} !important; }`,
       classDiagram: { useMaxWidth: false },
     });
     for (const box of document.querySelectorAll('.dia')) {
