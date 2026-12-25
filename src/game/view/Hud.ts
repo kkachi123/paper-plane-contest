@@ -28,7 +28,12 @@ export class Hud {
     const h = this.layout.hud;
     const type = this.layout.type;
     r.fillRect(0, 0, r.width, h.bandH, t.overlay);
-    for (let i = 0; i < s.maxHp; i++) this.heart(r, h.heartX + i * h.heartGap, h.heartY, i < s.hp);
+    if (s.maxHp <= h.heartsMax) {
+      for (let i = 0; i < s.maxHp; i++) this.heart(r, h.heartX + i * h.heartGap, h.heartY, i < s.hp);
+    } else {
+      this.heart(r, h.heartX, h.heartY, s.hp > 0);
+      r.text(`${s.hp} / ${s.maxHp}`, h.heartX + h.heartGap * 0.8, h.heartY, { size: type.label, color: t.red, baseline: 'middle', weight: 700 });
+    }
     r.text(`${this.text.lv} ${s.level}  ·  ${Math.floor(s.time)}${this.text.seconds}`, h.timeX, h.timeY, { size: type.label, color: t.pencilDark });
     r.text(String(s.score), h.scoreX, h.scoreY, { size: type.score, color: t.ink, align: 'right', weight: 700 });
     const bar = h.xpBar;

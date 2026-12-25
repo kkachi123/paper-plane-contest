@@ -73,6 +73,8 @@ export const layout = {
     heartY: 30,
     heartSize: 9,
     heartGap: 24,
+    /** 이보다 최대 체력이 많으면 하트 하나와 숫자로 줄여 그린다 */
+    heartsMax: 7,
     timeX: 20,
     timeY: 58,
     scoreX: 284,

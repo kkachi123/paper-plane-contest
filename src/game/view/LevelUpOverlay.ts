@@ -67,7 +67,7 @@ export class LevelUpOverlay {
     r.text(tag, left, rect.y + L.tagY, { size: type.small, color: isNew ? t.red : t.pencilDark });
     r.text(o.def.name, left, rect.y + L.nameY, { size: type.score, color: t.ink, weight: 700 });
     r.text(`${this.text.lv} ${o.nextLevel}`, right, rect.y + L.nameY, { size: type.label, color: t.inkDark, align: 'right', weight: 700 });
-    r.text(o.def.desc, left, rect.y + L.descY, { size: type.label, color: t.pencilDark });
+    r.text(o.def.desc, left, rect.y + L.descY, { size: type.label, color: t.pencilDark, maxWidth: right - left });
     for (let k = 0; k < o.def.maxLevel; k++) {
       const x = right - (o.def.maxLevel - 1 - k) * L.dotGap;
       const filled = k < o.nextLevel;

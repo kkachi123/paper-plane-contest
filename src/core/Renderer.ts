@@ -6,6 +6,8 @@ export interface TextStyle {
   align?: CanvasTextAlign;
   baseline?: CanvasTextBaseline;
   weight?: number;
+  /** 이 폭을 넘으면 글자를 좁혀 맞춘다 */
+  maxWidth?: number;
 }
 
 /**
@@ -125,7 +127,8 @@ export class Renderer {
     c.fillStyle = style.color;
     c.textAlign = style.align ?? 'left';
     c.textBaseline = style.baseline ?? 'alphabetic';
-    c.fillText(str, x, y);
+    if (style.maxWidth !== undefined) c.fillText(str, x, y, style.maxWidth);
+    else c.fillText(str, x, y);
   }
 
   withAlpha(alpha: number, draw: () => void): void {
