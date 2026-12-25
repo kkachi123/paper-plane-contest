@@ -40,7 +40,7 @@ export class Player extends Entity implements IDamageable {
 
   render(kit: RenderKit): void {
     const blinking = this.invincible > 0 && Math.floor(this.invincible / this.hitDef.playerBlinkSec) % 2 === 0;
-    const draw = () => kit.shapes.get(this.def.shape)(kit.r, this.x, this.y, 14, kit.theme, { flash: blinking, seed: 0 });
+    const draw = () => kit.shapes.get(this.def.shape)(kit.r, this.x, this.y, this.def.drawSize, kit.theme, { flash: blinking, seed: 0 });
     if (blinking) kit.r.withAlpha(0.5, draw);
     else draw();
   }

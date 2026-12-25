@@ -12,7 +12,10 @@ export interface WorldDef {
 export interface PlayerDef {
   maxHp: number;
   invincibleSec: number;
+  /** 피격 판정 반경 */
   radius: number;
+  /** 그려지는 크기(판정과 별개) */
+  drawSize: number;
   /** 화면 높이 대비 기체의 세로 위치(0~1) */
   yRatio: number;
   /** 손가락 이동량 대비 기체 이동 배율 */
