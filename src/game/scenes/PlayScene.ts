@@ -160,10 +160,9 @@ export class PlayScene implements IScene {
   }
 
   private result(): RunResult {
-    const { log, level, evolution, skills, gold, boss } = this.run;
+    const { log, skills, gold, boss } = this.run;
     return {
-      meters: log.meters, distance: log.distance, time: log.time, kills: log.kills, gold: gold.total, bosses: boss.defeated,
-      level: level.level, plane: evolution.stage.name, skills: skills.summary(),
+      meters: log.meters, distance: log.distance, kills: log.kills, gold: gold.total, bosses: boss.defeated, skills: skills.summary(),
     };
   }
 

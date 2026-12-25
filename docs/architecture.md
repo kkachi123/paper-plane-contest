@@ -1,17 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.6 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다.
+v0.6 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.6에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.6 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 돌진 예고 | ChargeWarning, ChargeLaneView, HoldChargePattern | 이동 규칙은 어디로 언제 가는지만 알리고, 띠를 그리는 일은 화면이 맡음. 엘리트와 보스가 같은 부품을 씀 |
-| 빛줄기 탄 | ShotConfig, BulletView | 색, 크기, 꼬리 길이를 탄 데이터에 두어 새 탄은 한 줄로 추가 |
-| 쏘는 순간의 연출 | RunEvents(ShotFired), FxPlayer, PlaneView | 무기는 쐈다고 알리기만 하고 섬광과 반동은 듣는 쪽이 처리 |
-| 적이 기운 모으기 | EnemyGun(Gathering), EnemyView | 다음 발사까지 남은 시간을 공개해 예고를 그림. 발사 규칙은 그대로 |
+| 행동 패턴 구조도 | EnemyConfig, MovePattern, ShotPattern | 전이도의 수치와 출연표를 설정에서 읽어 만듦. 설정을 바꾸면 문서도 같이 바뀜 |
+| 적의 탄도 빛줄기 | BulletView | 내 탄과 같은 꼬리를 쓰고 머리만 다르게 함 |
+| 결과창 정리 | ResultView, RunSettlement | 결과를 그리는 일을 화면 흐름에서 떼어 냄. 쓰지 않게 된 값(비행 시간, 레벨, 비행기 이름)은 결과에서도 뺌 |
 
 ## 구조 점검
 
@@ -163,6 +162,9 @@ class HudView {
 class ResultView {
   <<MonoBehaviour>>
   +Show(result)
+  -DrawDistance(result)
+  -DrawCells(result)
+  -DrawSkills(result)
 }
 RunController --> EnemySpawner
 RunController --> FlightLog
@@ -214,9 +216,7 @@ class ChargeWarning {
 Enemy o-- ChargeWarning : 돌진 직전에만
 IMovePattern ..> ChargeWarning : 켜고 끔
 AutoWeapon ..> RunEvents : ShotFired 발행
-cssClass "ChargeWarning" added
-classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "RunEvents,Enemy,EnemyGun,AutoWeapon,Bullet" changed
+cssClass "ResultView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -502,9 +502,7 @@ EnemyView --> ChargeLaneView : 돌진 예고
 BulletView --> ShotConfig
 FxPlayer --> ShotConfig : 명중 불꽃의 색
 PlaneView ..> RunEvents : ShotFired 구독, 반동
-cssClass "ChargeLaneView,BulletView,ShotConfig" added
-classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "EnemyView,FxPlayer,PlaneView" changed
+cssClass "BulletView,ResultView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -838,8 +836,6 @@ MovePattern <|-- BouncePattern
 MovePattern <|-- ChasePattern
 MovePattern <|-- PlungePattern
 MovePattern <|-- HopPattern
-cssClass "HoldChargePattern" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록

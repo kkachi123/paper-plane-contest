@@ -40,5 +40,5 @@ export const shots: Record<string, ShotDef> = {
   pierceShot: { color: '#0aa38c', light: '#b6f7e6', size: 1, tail: 74 },
   shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 32 },
   missile: { color: '#7a4be0', light: '#dccbff', size: 1.15, tail: 64 },
-  lightning: { color: look.colors.danger, light: '#ffffff', size: 1, tail: 34 },
+  lightning: { color: look.colors.danger, light: '#ffb3c0', size: 1, tail: 58 },
 };

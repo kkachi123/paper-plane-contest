@@ -4,14 +4,14 @@ import type { Vec2 } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
 import type { Fx } from '../fx/FxSystem.js';
-import { drawHostileTail, drawShot } from './ShotView.js';
+import { drawHostileShot, drawShot } from './ShotView.js';
 import { disc, halo, oval, poly, stamp, starPoints, TAU, type G } from './sprites.js';
 
 const c = look.colors;
 /** 불꽃 줄기는 이 시간 동안 날아간 만큼 길다 */
 const STREAK_SEC = 0.045;
 
-/** 탄, 구체, 처치 효과. 내 탄은 빛줄기, 적의 탄은 테두리를 두른 빨간 동그라미라 한눈에 갈린다. */
+/** 탄, 구체, 처치 효과. 탄은 모두 빛줄기이고, 빨강은 적의 탄에만 쓴다. */
 export class EffectView {
   constructor(
     private readonly shots: Record<string, ShotDef>,
@@ -41,16 +41,8 @@ export class EffectView {
   }
 
   /** 적의 탄. 다른 모든 것 위에 그린다. */
-  hostile(g: G, projectiles: readonly Projectile[], time: number): void {
-    for (const p of projectiles) {
-      if (!p.hostile) continue;
-      const r = p.radius * this.def.dangerScale;
-      drawHostileTail(g, p, this.shots[p.spec.shape], r * 2);
-      disc(g, p.x, p.y, r + 4, look.ink);
-      disc(g, p.x, p.y, r + 2.4, '#ffffff');
-      disc(g, p.x, p.y, r, c.danger);
-      disc(g, p.x, p.y, r * (0.4 + Math.sin(time * 18) * 0.08), c.dangerCore);
-    }
+  hostile(g: G, projectiles: readonly Projectile[]): void {
+    for (const p of projectiles) if (p.hostile) drawHostileShot(g, p, this.shots[p.spec.shape], p.radius * this.def.dangerScale);
   }
 
   orbs(g: G, orbs: readonly Vec2[]): void {

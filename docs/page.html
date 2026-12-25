@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>천하제일 비행기 대회 구조도</title>
-<meta name="claude:search" content="천하제일 비행기 대회 게임의 클래스 구조도 페이지다. 유니티로 만든다고 가정한 다이어그램 여섯 개(전투, 화면과 환경설정, 연출, 스킬, 설정 데이터, 성장과 기록)를 확대해서 볼 수 있고, 이번 버전에서 바뀐 구조, 구조 점검, 웹 코드와 유니티 대응표가 들어 있다.">
+<meta name="claude:search" content="천하제일 비행기 대회 게임의 구조도 페이지다. 유니티로 만든다고 가정한 클래스 다이어그램 여섯 개(전투, 화면과 환경설정, 연출, 스킬, 설정 데이터, 성장과 기록)와 몬스터 18종, 엘리트, 보스 6종의 행동 패턴 상태 전이도를 확대해서 볼 수 있고, 이번 버전에서 바뀐 구조, 구조 점검, 웹 코드와 유니티 대응표가 들어 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
@@ -81,10 +81,16 @@ th{color:var(--quiet);font-weight:600}
         primaryTextColor: d ? '#e6eef7' : '#1b2a41',
         lineColor: d ? '#a9b0bf' : '#5b606b',
         textColor: d ? '#e6eef7' : '#1b2a41',
+        compositeBackground: d ? '#101a2a' : '#f3f8fc',
+        altBackground: d ? '#101a2a' : '#f3f8fc',
+        compositeTitleBackground: d ? '#26364f' : '#d3e0ec',
+        labelBackgroundColor: d ? '#101a2a' : '#f3f8fc',
+        edgeLabelBackground: d ? '#18253a' : '#ffffff',
       },
       // 문서의 색은 밝은 화면(깃허브) 기준이라 어두운 화면에서만 바꾼다
       themeCSS: d ? '.added path, .added rect { fill: #1f3a26 !important; stroke: #7fd187 !important; } .changed path, .changed rect { fill: #3d2a12 !important; stroke: #f0b25c !important; } .added .nodeLabel, .changed .nodeLabel { color: #e6eef7 !important; }' : '',
       classDiagram: { useMaxWidth: false },
+      state: { useMaxWidth: false },
     });
     for (const box of document.querySelectorAll('.dia')) {
       const key = box.dataset.dia;

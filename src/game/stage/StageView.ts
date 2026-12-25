@@ -62,7 +62,7 @@ export class StageView implements IStageView {
     effects.orbs(g, f.orbs);
     effects.bursts(g, f.fx);
     effects.gathers(g, f.enemies);
-    effects.hostile(g, f.projectiles, f.time);
+    effects.hostile(g, f.projectiles);
 
     if (f.dim === 0) return;
     g.globalAlpha = f.dim;

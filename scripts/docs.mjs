@@ -1,4 +1,4 @@
-// 구조도 문서(docs/architecture.md)를 확대해서 볼 수 있는 페이지(dist-docs/index.html)로 만든다. 내용은 문서 한 곳에만 둔다.
+// 구조도 문서(docs/architecture.md, docs/behavior.md)를 확대해서 볼 수 있는 페이지(dist-docs/index.html)로 만든다. 내용은 문서 한 곳에만 둔다.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -26,6 +26,7 @@ const block = (b) => {
     nav.push(`<a href="#${slug(name)}">${inline(name)}</a>`);
     return `<h2 id="${slug(name)}">${inline(name)}</h2>`;
   }
+  if (b.startsWith('### ')) return `<h3>${inline(b.slice(4))}</h3>`;
   if (b.startsWith('```mermaid')) {
     const source = b.split('\n').slice(1, -1).join('\n');
     return `<div class="dia" data-dia="${++diagrams}"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div><script type="text/plain">\n${source}\n</script></div>`;
@@ -37,7 +38,10 @@ const block = (b) => {
   return `<p>${inline(b)}</p>`;
 };
 
-const content = read('architecture.md').trim().split(/\n{2,}/).map(block).join('\n');
+/** 행동 패턴 문서는 마지막 장이 된다: 제목을 한 단계씩 낮추고, 문서끼리의 링크는 글자만 남긴다. */
+const chapter = (md) => md.replace(/^(#{1,2}) /gm, '#$1 ').replace(/\[([^\]]+)\]\(architecture\.md\)/g, '$1');
+
+const content = `${read('architecture.md').trim()}\n\n${chapter(read('behavior.md')).trim()}`.split(/\n{2,}/).map(block).join('\n');
 const fill = { title, nav: nav.join(''), content };
 mkdirSync(join(root, 'dist-docs'), { recursive: true });
 writeFileSync(join(root, 'dist-docs/index.html'), read('page.html').replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k]));

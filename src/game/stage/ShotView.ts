@@ -5,6 +5,7 @@ import type { Projectile } from '../entities/Projectile.js';
 import { fading, halo, oval, poly, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
 
 const S = look.shot;
+const H = look.hostileShot;
 
 /** 앞이 넓고 끝이 뾰족한 꼬리. 정사각형에 그려 두고 길이에 맞춰 늘여 쓴다. 원점은 위쪽 가운데가 탄 쪽 */
 const tailSprite = (color: string, light: string): Sprite =>
@@ -28,6 +29,14 @@ const headSprite = (color: string): Sprite =>
     oval(g, 0, -1, S.core.w, S.core.h, '#ffffff');
   });
 
+const hostileHead = (color: string, r: number): Sprite =>
+  sprite(`hostile:${color}:${r}`, r * H.halo * 2, (g) => {
+    stamp(g, halo(color, r * H.halo), 0, 0, 1, S.haloAlpha);
+    oval(g, 0, 0, r + H.rim, r * H.long + H.rim, '#ffffff');
+    oval(g, 0, 0, r, r * H.long, color);
+    oval(g, 0, -1, r * H.core, r * H.long * H.core, '#ffffff');
+  });
+
 /** 빛줄기 탄 하나. 곧게 나는 탄은 그려 둔 꼬리를 늘여 쓰고, 휘는 탄만 지나온 길을 따라 새로 그린다. */
 export const drawShot = (g: G, p: Projectile, def: ShotDef): void => {
   if (p.trail.length > 0) ribbon(g, p, def);
@@ -39,13 +48,13 @@ export const drawShot = (g: G, p: Projectile, def: ShotDef): void => {
   g.restore();
 };
 
-/** 적 탄 뒤의 옅은 꼬리. 어디서 날아오는지만 알려 준다. */
-export const drawHostileTail = (g: G, p: Projectile, def: ShotDef, width: number): void => {
+/** 적의 빛줄기 탄. 내 탄과 같은 꼬리에, 부딪히는 크기가 보이도록 둥글고 큰 머리를 얹는다. */
+export const drawHostileShot = (g: G, p: Projectile, def: ShotDef, r: number): void => {
   g.save();
   g.translate(p.x, p.y);
   g.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
-  g.globalAlpha = S.hostileTailAlpha;
-  straightTail(g, tailSprite(def.color, def.color), width, Math.min(p.travelled, def.tail));
+  straightTail(g, tailSprite(def.color, def.light), r * H.tailWidth, Math.min(p.travelled, def.tail));
+  stamp(g, hostileHead(def.color, r), 0, 0);
   g.restore();
 };
 

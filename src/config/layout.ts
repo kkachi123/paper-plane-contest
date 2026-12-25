@@ -4,7 +4,7 @@ import { theme } from './theme.js';
 import { world } from './world.js';
 
 /** 글자 크기(논리 px). */
-const type = { hero: 60, title: 56, heading: 40, distance: 30, score: 25, emphasis: 22, body: 18, label: 16, small: 14 } as const;
+const type = { record: 76, hero: 60, title: 56, heading: 40, distance: 30, score: 25, emphasis: 22, body: 18, label: 16, small: 14 } as const;
 
 const outline = 7;
 const rect = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h });
@@ -41,18 +41,19 @@ export const createLayout = (h: number) => {
       bestY: h - 26,
     },
     result: {
-      headingY: 56 + spare * 0.1,
-      distanceY: 118 + spare * 0.12,
-      bestY: 146 + spare * 0.13,
-      hero: { x: cx, y: 316 + spare * 0.45, size: 43 + spare * 0.12 },
+      headingY: 42 + spare * 0.08,
+      distanceY: 114 + spare * 0.12,
+      /** 최고 기록에 얼마나 다가갔는지 */
+      bestBar: rect(60, 130 + spare * 0.14, 240, 13),
+      bestY: 168 + spare * 0.15,
+      hero: { x: cx, y: 316 + spare * 0.42, size: 36 + spare * 0.07 },
       /** 말풍선 높이(머리 반지름 배수). 머리카락을 가리지 않게 바로 위에 띄운다 */
       speechUp: 3.75,
-      panel: { x: 24, y: 326 + spare * 0.48, w: 312 },
-      statsY: 26,
-      planeY: 50,
-      skillsY: 75,
-      skillLineGap: 20,
-      skillsPerLine: 3,
+      panel: { x: 20, y: 322 + spare * 0.45, w: 320, radius: 18, pad: 9 },
+      /** 골드, 처치, 보스 칸 */
+      cell: { h: 58, gap: 7, radius: 12, valueY: 29, labelY: 48 },
+      /** 배운 스킬: 아이콘과 그 아래 단계 */
+      skills: { size: 29, gap: 7, top: 9, levelY: 44, h: 50 },
       retry: rect(70, h - 138 - spare * 0.08, 220, 60),
       upgrade: rect(54, h - 62 - spare * 0.05, 122, 42),
       toTitle: rect(184, h - 62 - spare * 0.05, 122, 42),

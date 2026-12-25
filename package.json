@@ -1,13 +1,13 @@
 {
   "name": "paper-plane-contest",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
-    "build:docs": "node scripts/docs.mjs"
+    "build:docs": "npm run -s build && node scripts/behavior.mjs && node scripts/docs.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3"

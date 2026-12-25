@@ -1,7 +1,13 @@
+import type { BadgeDef } from '../../config/badges.js';
 import type { SkillDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { ISkill, SkillContext } from './ISkill.js';
 import type { SkillRegistry } from './SkillRegistry.js';
+
+export interface SkillSummary {
+  badge: BadgeDef;
+  level: number;
+}
 
 /** 레벨업 카드 한 장. */
 export interface SkillOffer {
@@ -46,9 +52,9 @@ export class SkillInventory {
     entry.skill.onLevel(entry.level);
   }
 
-  /** 결과 화면용: 가진 스킬 이름과 단계. */
-  summary(): { name: string; level: number }[] {
-    return [...this.owned.values()].map((e) => ({ name: e.skill.def.name, level: e.level }));
+  /** 결과 화면용: 가진 스킬의 아이콘과 단계. */
+  summary(): SkillSummary[] {
+    return [...this.owned.values()].map((e) => ({ badge: e.skill.def.badge, level: e.level }));
   }
 
   update(dt: number): void {
