@@ -111,7 +111,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     settings,
     windows,
     wallet,
-    upgrades: new UpgradeService(config.upgrades, storage, wallet),
+    upgrades: new UpgradeService(config.upgrades, config.enhanceRule, storage, wallet),
     best,
     career,
     settlement: new RunSettlement(best, career, wallet),

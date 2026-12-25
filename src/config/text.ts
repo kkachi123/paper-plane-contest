@@ -3,7 +3,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.7 수정 1',
+  version: 'v0.8',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   start: '던지기',
@@ -33,6 +33,18 @@ export const text = {
     buttonReady: '강화하기!',
     start: '던지러 가기',
     max: '최고 단계',
+    chance: '성공',
+    sureAfter: '번 안에 확정',
+    sureNow: '이번에 확정!',
+  },
+  enhance: {
+    success: '성공!',
+    fail: '실패',
+    stage: '단계',
+    kept: '단계는 그대로',
+    nextOdds: '다음 성공 확률',
+    again: '한 번 더',
+    done: '확인',
   },
   confirmAgain: '한 번 더 누르면 끝나요',
   pause: {

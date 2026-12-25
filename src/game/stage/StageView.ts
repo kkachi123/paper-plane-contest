@@ -1,7 +1,7 @@
 import { look } from '../../config/look.js';
 import type { GameConfig } from '../../config/types.js';
 import { drawCharacter } from './CharacterView.js';
-import { EffectView } from './EffectView.js';
+import { drawBursts, EffectView } from './EffectView.js';
 import { EnemyView } from './EnemyView.js';
 import { LandView } from './LandView.js';
 import { PlaneView } from './PlaneView.js';
@@ -63,7 +63,7 @@ export class StageView implements IStageView {
     if (f.plane) plane.main(g, f.plane, f.time);
     else plane.hide();
     effects.orbs(g, f.orbs);
-    effects.bursts(g, f.fx);
+    drawBursts(g, f.fx);
     effects.gathers(g, f.enemies);
     effects.hostile(g, f.projectiles);
     drawScreenFx(g, f.screen, this.w, this.h);

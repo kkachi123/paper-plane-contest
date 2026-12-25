@@ -1,15 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.7 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.8 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.7 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.8에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 빛살 대신 종이비행기 | HeroSwarmView, LevelUpView, ResultView | 오해받을 수 있는 무늬를 없앰. 주인공 둘레를 도는 연출을 두 화면이 함께 씀 |
-| 조작 안내는 던질 때마다 | GuideView | 첫 판인지 따지던 조건을 없앰 |
+| 확률 강화 | UpgradeService, UpgradeStep, EnhanceRule, Attempt | 단계마다 확률, 가격, 연출을 데이터로 둠. 실패하면 확률이 오르고 정해진 횟수 안에 확정 |
+| 강화 연출 | EnhanceView, EnhanceAct와 네 연출, ShowConfig | 접기, 두들기기, 부품 합체, 최종 합체를 따로 끼우는 부품으로 나눔. 새 연출은 클래스 하나와 데이터 하나를 추가 |
+| 강화 카드 | UpgradeView | 성공 확률, 실패로 오른 확률, 확정까지 남은 횟수를 표시 |
 
 ## 구조 점검
 
@@ -560,10 +561,6 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
-cssClass "HeroSwarmView" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "GuideView,LevelUpView,ResultView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -964,21 +961,60 @@ class Career {
 class UpgradeService {
   <<C# 클래스>>
   +Level(config) int
-  +Cost(config) int
-  +Buy(config) bool
+  +Next(config) UpgradeStep
+  +Odds(config) Odds
+  +Attempt(config) Attempt
   +ApplyTo(stats)
+}
+class EnhanceRule {
+  <<ScriptableObject>>
+  +failBonus : float
+  +sureAfter : float
+}
+class UpgradeStep {
+  <<Serializable>>
+  +chance : float
+  +cost : int
+  +show : ShowKind
+}
+class Attempt {
+  <<C# 클래스>>
+  +success : bool
+  +level : int
+  +odds : Odds
+}
+class EnhanceView {
+  <<MonoBehaviour>>
+  +Open(attempt)
+  -Strike(beat)
+  -Reveal(attempt)
+}
+class ShowConfig {
+  <<ScriptableObject>>
+  +sec, holdSec : float
+  +beats : Beat[]
+  +failWord : string
+}
+class EnhanceAct {
+  <<abstract>>
+  +Play(state)*
+}
+class FoldAct
+class HammerAct
+class AssembleAct {
+  +parts : PartConfig[]
 }
 class UpgradeConfig {
   <<ScriptableObject>>
   +displayName : string
   +stat : StatKey
   +perLevel : float
-  +maxLevel : int
-  +cost, costGrowth : float
+  +unit : Percent | Count
+  +steps : UpgradeStep[]
 }
 class UpgradeView {
   <<MonoBehaviour>>
-  -OnBuy(config)
+  -OnAttempt(config)
 }
 class ResultView {
   <<MonoBehaviour>>
@@ -1019,6 +1055,20 @@ class BadgeConfig {
   +color : Color
 }
 UpgradeConfig --> BadgeConfig : 강화소 아이콘
+UpgradeConfig *-- UpgradeStep
+UpgradeService --> EnhanceRule
+UpgradeService ..> Attempt : 결과를 먼저 저장
+UpgradeView --> EnhanceView : 결과를 보여 줌
+EnhanceView ..> Attempt
+EnhanceView --> ShowConfig : 구간별 박자
+EnhanceView --> EnhanceAct : 구간별 그림
+EnhanceAct <|-- FoldAct
+EnhanceAct <|-- HammerAct
+EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
+cssClass "EnhanceRule,UpgradeStep,Attempt,EnhanceView,ShowConfig,EnhanceAct,FoldAct,HammerAct,AssembleAct" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "UpgradeService,UpgradeConfig,UpgradeView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -1052,6 +1102,7 @@ UpgradeConfig --> BadgeConfig : 강화소 아이콘
 | Reactions, config/reactions | ReactionDirector, ReactionConfig | 구조도 ③ |
 | badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
+| EnhanceShow, enhance/acts | 강화 화면 프리팹과 연출별 Timeline | EnhanceView, EnhanceAct (구조도 ⑥) |
 | SwarmView | 주인공 둘레를 도는 프리팹과 Animator 클립 | HeroSwarmView (구조도 ③) |
 | GuideView | 손가락 그림과 Animator 클립 | 구조도 ③ |
 | Banner, HeadMark | BannerView, 캐릭터 프리팹의 느낌표·점 오브젝트 | BannerView |

@@ -97,6 +97,12 @@ const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => vo
   },
 };
 
+/** 효과 조각들을 그린다. 무대 밖(강화 화면)에서도 쓴다. */
+export const drawBursts = (g: G, list: readonly Fx[]): void => {
+  for (const f of list) kinds[f.kind](g, f, f.life / f.max, f.x + (f.anchor?.x ?? 0), f.y + (f.anchor?.y ?? 0));
+  g.globalAlpha = 1;
+};
+
 /** 탄, 구체, 처치 효과. 탄은 모두 빛줄기이고, 빨강은 적의 탄에만 쓴다. */
 export class EffectView {
   constructor(
@@ -137,10 +143,5 @@ export class EffectView {
       disc(g, o.x, o.y, 7.4, c.orb);
       disc(g, o.x - 1.6, o.y - 1.8, 3.2, c.orbCore);
     }
-  }
-
-  bursts(g: G, list: readonly Fx[]): void {
-    for (const f of list) kinds[f.kind](g, f, f.life / f.max, f.x + (f.anchor?.x ?? 0), f.y + (f.anchor?.y ?? 0));
-    g.globalAlpha = 1;
   }
 }

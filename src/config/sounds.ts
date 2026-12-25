@@ -23,7 +23,6 @@ export const sound: SoundConfig = {
     evolve: { layers: tune('triangle', 0.3, 0.09, 0.3, [392, 523, 659, 784, 1047, 1319]) },
     pick: { layers: tune('sine', 0.4, 0.08, 0.16, [784, 1175]) },
     arrive: { layers: tune('sine', 0.28, 0.12, 0.3, [659, 988]) },
-    buy: { layers: tune('square', 0.12, 0.07, 0.18, [988, 1319, 1568]) },
     deny: { layers: tune('square', 0.12, 0.1, 0.1, [196, 165]) },
     // 화면을 만질 때: 종이를 톡 건드리고, 넘기고, 접는 소리
     tap: { layers: [{ wave: 'triangle', from: 620, to: 820, sec: 0.06, gain: 0.28 }, { wave: 'noise', from: 2600, sec: 0.025, gain: 0.25 }] },
@@ -38,6 +37,15 @@ export const sound: SoundConfig = {
     count: { layers: [{ wave: 'triangle', from: 587, sec: 0.14, gain: 0.34 }, { wave: 'sine', from: 1174, sec: 0.08, gain: 0.12 }] },
     resume: { layers: [{ wave: 'triangle', from: 1175, sec: 0.28, gain: 0.32 }, { wave: 'noise', from: 800, to: 3000, sec: 0.22, gain: 0.3 }] },
     record: { layers: [...tune('triangle', 0.3, 0.1, 0.22, [523, 523, 523, 698, 880, 784, 880, 1047]), ...tune('square', 0.06, 0.1, 0.2, [262, 262, 262, 349, 440, 392, 440, 523]), { wave: 'noise', from: 3400, to: 2400, sec: 0.9, gain: 0.35, at: 0.7 }, { wave: 'triangle', from: 1397, sec: 0.6, gain: 0.22, at: 0.8 }] },
+    // 강화: 접고, 누르고, 두들기고, 붙는 소리와 결과
+    fold: { layers: [{ wave: 'noise', from: 3400, to: 1200, sec: 0.09, gain: 0.55 }, { wave: 'triangle', from: 900, to: 500, sec: 0.05, gain: 0.2 }] },
+    press: { layers: [{ wave: 'noise', from: 900, to: 300, sec: 0.16, gain: 0.7 }, { wave: 'sine', from: 180, to: 80, sec: 0.16, gain: 0.7 }] },
+    clang: { layers: [{ wave: 'square', from: 1480, to: 1400, sec: 0.32, gain: 0.1 }, { wave: 'triangle', from: 2230, to: 2150, sec: 0.42, gain: 0.2 }, { wave: 'sine', from: 210, to: 70, sec: 0.18, gain: 0.8 }, { wave: 'noise', from: 5000, sec: 0.05, gain: 0.5 }] },
+    clank: { layers: [{ wave: 'square', from: 620, to: 540, sec: 0.07, gain: 0.14 }, { wave: 'noise', from: 2600, sec: 0.05, gain: 0.5 }, { wave: 'square', from: 420, to: 300, sec: 0.1, gain: 0.14, at: 0.07 }, { wave: 'noise', from: 1300, sec: 0.08, gain: 0.5, at: 0.07 }] },
+    suspense: { layers: [0, 0.09, 0.18, 0.27, 0.36, 0.45].map((at, i): SoundLayer => ({ wave: 'triangle', from: 196 + i * 26, sec: 0.08, gain: 0.26 + i * 0.03, at })) },
+    enhanceOk: { layers: [...tune('triangle', 0.32, 0.08, 0.3, [523, 659, 784, 1047, 1319]), ...tune('square', 0.07, 0.08, 0.2, [1047, 1319, 1568]), { wave: 'noise', from: 2600, to: 5000, sec: 0.35, gain: 0.25 }] },
+    enhanceGrand: { layers: [{ wave: 'sine', from: 120, to: 32, sec: 1, gain: 1 }, { wave: 'noise', from: 3000, to: 300, sec: 0.8, gain: 0.7 }, ...tune('triangle', 0.32, 0.11, 0.4, [523, 523, 523, 659, 784, 1047, 1319, 1568]), ...tune('square', 0.08, 0.11, 0.34, [262, 262, 262, 330, 392, 523, 659, 784]), { wave: 'triangle', from: 2093, sec: 0.8, gain: 0.2, at: 0.95 }] },
+    enhanceFail: { layers: [{ wave: 'triangle', from: 440, to: 200, sec: 0.28, gain: 0.26 }, { wave: 'triangle', from: 330, to: 110, sec: 0.42, gain: 0.26, at: 0.24 }, { wave: 'noise', from: 1200, to: 300, sec: 0.35, gain: 0.35 }] },
     // 캐릭터를 눌렀을 때
     yelp: { layers: [{ wave: 'square', from: 420, to: 1250, sec: 0.12, gain: 0.12 }, { wave: 'triangle', from: 1250, to: 820, sec: 0.16, gain: 0.26, at: 0.11 }] },
     grump: { layers: [0, 0.1, 0.2, 0.3].map((at, i): SoundLayer => ({ wave: 'square', from: i % 2 ? 300 : 380, to: i % 2 ? 240 : 300, sec: 0.08, gain: 0.13, at })) },

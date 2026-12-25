@@ -80,19 +80,35 @@ export interface EnemyGunDef {
   warmupSec: number;
 }
 
-/** 판이 끝난 뒤 골드로 사는 영구 강화. */
+/** 강화 연출의 종류. 그리는 법은 game/enhance에 종류별로 있다. */
+export type ShowKind = 'fold' | 'hammer' | 'parts' | 'fusion';
+
+/** 강화 한 단계: 처음 성공 확률(0~1), 가격, 연출. */
+export interface UpgradeStep {
+  chance: number;
+  cost: number;
+  show: ShowKind;
+}
+
+/** 실패를 달래는 규칙. */
+export interface EnhanceRule {
+  /** 실패할 때마다 더해지는 확률(처음 확률의 비율) */
+  failBonus: number;
+  /** 이 값을 처음 확률로 나눈 횟수째에는 반드시 성공한다 */
+  sureAfter: number;
+}
+
+/** 판이 끝난 뒤 골드로 하는 영구 강화. 단계 수는 steps의 길이다. */
 export interface UpgradeDef {
   id: string;
   badge: BadgeDef;
   name: string;
-  /** 단계당 효과 설명 */
-  desc: string;
+  /** 오르는 능력의 이름과, 값을 적는 법(+30% 또는 +3) */
+  effect: string;
+  unit: 'percent' | 'count';
   stat: StatKey;
   perLevel: number;
-  maxLevel: number;
-  /** 첫 단계 가격과, 단계마다 곱하는 값 */
-  cost: number;
-  costGrowth: number;
+  steps: readonly UpgradeStep[];
 }
 
 export interface GoldDef {
@@ -364,6 +380,7 @@ export interface GameConfig {
   level: LevelDef;
   evolution: EvolutionDef;
   upgrades: UpgradeDef[];
+  enhanceRule: EnhanceRule;
   gold: GoldDef;
   skills: SkillDef[];
   shots: Record<string, ShotDef>;

@@ -29,7 +29,7 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   arrive: { sound: 'arrive' },
 };
 
-export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'buy' | 'deny' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow';
+export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'deny' | 'fold' | 'press' | 'clang' | 'clank' | 'suspense' | 'enhanceOk' | 'enhanceGrand' | 'enhanceFail' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow';
 
 /** 판 밖에서 화면을 만질 때와 창이 바뀔 때의 신호. */
 export const uiFeedback: Record<UiMoment, Cue> = {
@@ -46,8 +46,15 @@ export const uiFeedback: Record<UiMoment, Cue> = {
   pick: { sound: 'pick', buzz: [15] },
   count: { sound: 'count' },
   resume: { sound: 'resume', buzz: [15] },
-  buy: { sound: 'buy', buzz: [20] },
   deny: { sound: 'deny' },
+  fold: { sound: 'fold', buzz: [8] },
+  press: { sound: 'press', buzz: [30] },
+  clang: { sound: 'clang', buzz: [35] },
+  clank: { sound: 'clank', buzz: [20] },
+  suspense: { sound: 'suspense', buzz: [15, 60, 15, 60, 15] },
+  enhanceOk: { sound: 'enhanceOk', buzz: [30, 40, 70] },
+  enhanceGrand: { sound: 'enhanceGrand', buzz: [60, 40, 60, 40, 200] },
+  enhanceFail: { sound: 'enhanceFail', buzz: [15] },
   finish: { sound: 'finish' },
   record: { sound: 'record', buzz: [30, 40, 30, 40, 80] },
   pokeYelp: { sound: 'yelp', buzz: [12] },
