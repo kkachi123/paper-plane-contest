@@ -40,6 +40,11 @@ export class Enemy extends Entity implements IDamageable, Movable {
     return this.health.hp;
   }
 
+  /** 방금 맞아서 번쩍이는 중인지 */
+  get isFlashing(): boolean {
+    return this.flash > 0;
+  }
+
   get isElite(): boolean {
     return this.def.elite === true;
   }

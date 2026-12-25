@@ -42,7 +42,8 @@ export class OrbitSkill implements ISkill {
     for (const o of this.orbs()) draw(kit.r, o.x, o.y, r, kit.theme, { flash: false, seed: 0 });
   }
 
-  private orbs(): { x: number; y: number }[] {
+  /** 구체들의 현재 위치. */
+  orbs(): { x: number; y: number }[] {
     const p = this.ctx.world.player;
     const dist = num(this.def, 'distance');
     return Array.from({ length: this.count }, (_, i) => {

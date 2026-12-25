@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>종이비행기 화면 시안</title>
+<meta name="claude:search" content="세로 휴대폰 화면에서 종이비행기를 끌어 움직이며 들판, 숲, 바다, 노을 설산 위를 얼마나 멀리 나는지 보는 슈팅 게임 화면 시안이다. 아래 버튼으로 같은 장면을 2D와 2.5D(3D 모형) 화면으로 바꿔 비교한다. 드래곤 플라이트 같은 세로 슈팅의 그래픽 비교용 데모다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1d3557;--coral:#ff5d73}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#16475a;font:17px/1.35 'Jua',system-ui,sans-serif;color:var(--navy);display:grid;place-items:center;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:relative;overflow:hidden;touch-action:none;background:#bfe2ec}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas[hidden]{display:none}
+.hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:12px}
+h1{margin:0;font-size:44px;line-height:1;font-weight:400;font-variant-numeric:tabular-nums;color:#fff;-webkit-text-stroke:7px var(--navy);paint-order:stroke fill}
+h1 small{font-size:24px}
+#biome{margin-top:6px;padding:3px 14px;border-radius:99px;background:var(--navy);color:#fff}
+#guide,#note{margin:auto 0 12px;padding:7px 16px;border-radius:99px;background:#fff;transition:opacity .4s}
+#note{margin-top:0}#note:empty{display:none}
+#guide.gone{opacity:0}
+.bar{display:flex;gap:6px;width:100%;max-width:400px;padding:6px;border-radius:20px;background:var(--navy);pointer-events:auto}
+button{flex:1;min-height:46px;border:0;border-radius:15px;background:transparent;color:#fff;font:inherit;font-size:18px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:#fff;color:var(--navy)}
+#skip{background:#35537c}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
+#fps{position:absolute;top:14px;right:12px;font-size:14px;padding:2px 9px;border-radius:99px;background:#fff}
+@media(prefers-reduced-motion:reduce){#guide{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<main id="stage">
+  <canvas id="flat" aria-label="2D 게임 화면"></canvas>
+  <canvas id="depth" aria-label="2.5D 게임 화면" hidden></canvas>
+  <div class="hud">
+    <h1><span id="distance">0</span><small> m</small></h1>
+    <div id="biome">들판</div>
+    <div id="fps"></div>
+    <div id="guide">화면을 끌어서 움직여 보세요</div>
+    <div id="note" role="status"></div>
+    <div class="bar">
+      <button id="btn-flat" type="button" aria-pressed="true">2D</button>
+      <button id="btn-depth" type="button" aria-pressed="false">2.5D</button>
+      <button id="skip" type="button">다음 풍경</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="js/mock/main.js"></script>
+</body>
+</html>

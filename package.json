@@ -8,6 +8,8 @@
     "build": "node scripts/build.mjs"
   },
   "devDependencies": {
+    "@types/three": "^0.170.0",
+    "three": "^0.170.0",
     "typescript": "5.9.3"
   }
 }

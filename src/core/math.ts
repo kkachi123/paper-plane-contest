@@ -24,3 +24,9 @@ export const circlesOverlap = (ax: number, ay: number, ar: number, bx: number, b
 };
 
 export const pointInRect = (p: Vec2, r: Rect): boolean => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+
+/** 시드로 0~1 난수를 만든다(같은 시드면 항상 같은 값). */
+export const seeded = (seed: number, i: number): number => {
+  const s = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};

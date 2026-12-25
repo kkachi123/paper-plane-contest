@@ -1,11 +1,5 @@
-import type { Vec2 } from '../../core/math.js';
+import { seeded, type Vec2 } from '../../core/math.js';
 import type { ShapeDrawer, ShapeRegistry } from './ShapeRegistry.js';
-
-/** 시드로 0~1 난수를 만든다(같은 시드면 항상 같은 값). */
-const seeded = (seed: number, i: number): number => {
-  const s = Math.sin(seed * 127.1 + i * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 
 /** 점들을 (x, y) 기준으로 angle만큼 돌린다. */
 const rotate = (pts: Vec2[], x: number, y: number, angle: number): Vec2[] => {
