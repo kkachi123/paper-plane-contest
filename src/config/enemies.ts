@@ -34,7 +34,7 @@ export const enemies: Record<string, EnemyDef> = {
     hp: 80,
     speed: 80,
     radius: 18,
-    xp: 4,
+    xp: 3,
     contactDamage: 1,
     move: 'hold',
     moveParams: { stopY: 150, sway: 18, swayFrequency: 0.25 },
