@@ -59,31 +59,31 @@ th{color:var(--quiet);font-weight:600}
   <div class="wrap">
     <div>
       <h1>노트 파일럿 구조도</h1>
-      <p>v0.1 수정 1 · 조작감 검증 · 유니티 기준 구조도</p>
+      <p>v0.2 · 스킬 고르기 검증 · 유니티 기준 구조도</p>
     </div>
     <a href="index.html">게임으로 돌아가기</a>
   </div>
 </header>
 <nav aria-label="목차"><div class="wrap">
-  <a href="#check">확인 포인트</a><a href="#changes">변경 내역</a><a href="#review">구조 점검</a><a href="#runtime">유니티 ① 실행</a><a href="#data">유니티 ② 데이터</a><a href="#map">대응표</a><a href="#source">웹 소스</a>
+  <a href="#check">확인 포인트</a><a href="#changes">변경 내역</a><a href="#review">구조 점검</a><a href="#runtime">유니티 ① 전투</a><a href="#skills">유니티 ② 스킬</a><a href="#data">유니티 ③ 데이터</a><a href="#map">대응표</a><a href="#source">웹 소스</a>
 </div></nav>
 <main class="wrap">
 
 <section id="check">
   <h2>이번 버전 확인 포인트</h2>
-  <p><b>수정 1 (v0.1 수정 2회 중 1회)</b>: 좌우만 움직이는 게 답답하다는 의견을 반영해 위아래로도 움직이게 바꿨어요. 화면 아무 데나 끌면 끈 만큼 기체가 따라와서, 손가락이 기체를 가리지 않아요.</p>
-  <p><b>확인할 가설(H1)</b>: 드래그만으로도 피하고 맞히는 조작이 답답하지 않고 기분 좋은가?</p>
+  <p><b>확인할 가설(H2)</b>: 레벨업 때 스킬 3개 중 하나를 고르는 게 재미있는가? 고를 때 고민되고, 고른 뒤 강해진 게 느껴지는가?</p>
   <table>
     <thead><tr><th>살펴볼 것</th><th>통과 신호</th><th>다시 볼 신호</th></tr></thead>
     <tbody>
-      <tr><td>위아래 이동</td><td>피할 길이 보이고 답답하지 않다</td><td>너무 자유로워 긴장감이 없다 → 올라갈 수 있는 높이를 낮추기, 세로 이동 배율 줄이기</td></tr>
-      <tr><td>기체가 손가락을 따라오는 느낌</td><td>원하는 위치에 바로 멈춘다</td><td>미끄럽거나 굼뜨다 → 드래그 감도</td></tr>
-      <tr><td>피격이 억울한지</td><td>맞은 이유가 납득된다</td><td>안 닿은 것 같은데 맞는다 → 피격 판정 크기 축소</td></tr>
-      <tr><td>한 판 길이</td><td>대략 1분 안팎에 끝난다</td><td>너무 금방 또는 너무 오래 → 난이도 수치</td></tr>
-      <tr><td>다시 하기까지</td><td>게임 오버 후 바로 누르게 된다</td><td>결과 화면에서 머뭇거린다</td></tr>
+      <tr><td>카드를 고를 때</td><td>세 장 사이에서 잠깐 고민한다</td><td>늘 같은 것만 고르거나 아무거나 누른다 → 스킬 효과 차이를 키우기</td></tr>
+      <tr><td>고른 뒤 체감</td><td>멀티샷, 회전 구체, 미사일을 고르면 화면이 바로 달라진다</td><td>골랐는데 차이를 모르겠다 → 해당 스킬 수치 올리기</td></tr>
+      <tr><td>레벨업 빈도</td><td>흐름이 끊기지 않으면서 자주 고른다</td><td>너무 자주 멈춘다 / 너무 드물다 → 조절 패널의 성장 수치</td></tr>
+      <tr><td>적 3종 차이</td><td>지그재그는 맞히기 까다롭고, 지우개 포탑 탄은 피해야 한다</td><td>세 종류가 다 비슷하게 느껴진다</td></tr>
+      <tr><td>엘리트(60초부터, 빨간 테두리)</td><td>나오면 긴장되고 잡으면 레벨이 확 오른다</td><td>안 잡혀서 억울하다 → 적 체력 배율</td></tr>
+      <tr><td>한 판 길이</td><td>대략 60~90초 (영구 업그레이드가 없는 지금 기준)</td><td>너무 짧거나 김 → 난이도 수치</td></tr>
     </tbody>
   </table>
-  <p>참고 기준이에요. 판단은 직접 해 주세요. 게임 화면의 <b>조절</b> 버튼에서 <b>세로 이동 배율</b>(0이면 예전처럼 좌우만)과 <b>올라갈 수 있는 높이</b>를 바로 바꿔 볼 수 있어요.</p>
+  <p>계획서의 참고 기준은 <b>고르는 재미 4점 이상</b>이에요. 판단은 직접 해 주세요. 조절 패널에 성장과 적 수치가 추가됐어요(총 17개).</p>
 </section>
 
 <section id="changes">
@@ -91,8 +91,9 @@ th{color:var(--quiet);font-weight:600}
   <table>
     <thead><tr><th>버전</th><th>바뀐 점</th><th>클래스 변화</th></tr></thead>
     <tbody>
-      <tr><td>v0.1 수정 1</td><td>위아래 이동 추가(올라갈 수 있는 높이 제한, 세로 배율 조절), 조절 수치 2개 추가(총 16개). 구조도를 유니티 기준으로 다시 그림</td><td>Health 컴포넌트 신설(기체와 적의 체력 처리를 하나로 합침), PlayerMover·PlayerConfig 변경</td></tr>
-      <tr><td>v0.1</td><td>좌우 드래그 이동, 자동 사격, 적 1종(종이공), 체력 3과 피격 무적, 시간에 따라 오르는 난이도, 게임 오버와 재시작, 최고 기록, 수치 조절 패널</td><td>모두 신규. 레벨, 업그레이드, 플레이 기록, 스킬은 이후 버전에서 추가</td></tr>
+      <tr><td>v0.2</td><td>처치 경험치와 레벨업, 스킬 8종 중 3장 제시(최대 단계 제외), 적 2종 추가(낙서 벌레 지그재그, 지우개 포탑 사격), 엘리트 3종(60초부터 30초마다, 120초부터 20초마다), 시간 구간별 난이도 표, HUD에 레벨·경험치 막대, 결과 화면에 레벨과 고른 스킬</td><td>신규: LevelSystem, SkillInventory, 스킬 7종(동작 기준), PlayerStats, EnemyGun, ZigZag·HoverStop 패턴, LevelUpView, EliteConfig, LevelConfig, SkillConfig. 변경: RunController, RunEvents, Enemy, EnemySpawner, AutoWeapon, Bullet, Health, HudView, ResultView, EnemyConfig, SpawnConfig</td></tr>
+      <tr><td>v0.1 수정 1</td><td>위아래 이동 추가, 조절 수치 2개 추가, 구조도를 유니티 기준으로 다시 그림</td><td>Health 신설, PlayerMover·PlayerConfig 변경</td></tr>
+      <tr><td>v0.1</td><td>좌우 드래그 이동, 자동 사격, 적 1종, 체력과 피격 무적, 난이도 상승, 게임 오버와 재시작, 최고 기록, 수치 조절 패널</td><td>모두 신규</td></tr>
     </tbody>
   </table>
 </section>
@@ -102,27 +103,34 @@ th{color:var(--quiet);font-weight:600}
   <table>
     <thead><tr><th>항목</th><th>결과</th><th>근거</th></tr></thead>
     <tbody>
-      <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="ok">통과</td><td>게임 수치는 설정 데이터(유니티에서는 ScriptableObject), 화면 배치와 문구는 별도 파일. 예외: 초·분 단위 변환과 모양 그리기 비율</td></tr>
-      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>새 적은 EnemyConfig 에셋 하나, 새 움직임은 MovePattern을 상속한 클래스 하나, 탄 변형은 IProjectileModifier 구현 하나만 추가</td></tr>
-      <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>기체는 이동(PlayerMover), 체력(Health), 사격(AutoWeapon), 충돌 반응(PlayerController)을 컴포넌트로 나눔. 생성, 점수, 판 진행도 각각 분리</td></tr>
-      <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>이번 수정에서 기체와 적에 따로 있던 체력 처리를 Health 하나로 합침</td></tr>
-      <tr><td>구조도와 코드 일치</td><td class="ok">통과</td><td>웹 코드의 게임 로직 클래스는 모두 아래 대응표에서 유니티 클래스나 엔진 기능에 대응</td></tr>
+      <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="ok">통과</td><td>스킬 8종의 이름·설명·수치, 적·엘리트·난이도 표, 레벨 곡선, 카드 배치까지 모두 설정 데이터. v0.1에서 모양 코드에 남아 있던 색 하나도 테마로 옮김</td></tr>
+      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>스킬 8종을 동작 7가지로 구현(화력 강화·속사는 같은 StatBoost를 수치만 달리 재사용). 새 스킬은 데이터 항목 하나, 새 동작일 때만 스킬 클래스 하나. 엘리트는 클래스 없이 배율 데이터. 새 적은 데이터 + 필요하면 이동 패턴 하나</td></tr>
+      <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>경험치(LevelSystem), 스킬 보유·제시(SkillInventory), 카드 화면(LevelUpView), 적 사격(EnemyGun)을 분리. 분열탄은 탄 코드를 고치지 않고 명중 이벤트를 구독</td></tr>
+      <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>피해와 처치 알림을 한곳(웹: CombatService, 유니티: Health)에 모아 탄·구체·미사일·몸통 충돌이 같은 경로를 씀</td></tr>
+      <tr><td>구조도와 코드 일치</td><td class="ok">통과</td><td>웹 코드의 게임 로직 클래스는 모두 대응표에서 유니티 클래스나 엔진 기능에 대응</td></tr>
       <tr><td>TypeScript 타입 검사</td><td class="ok">통과</td><td>strict 모드, 오류 0</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="runtime">
-  <h2>유니티 구조도 ① 게임 실행</h2>
-  <p>유니티로 만든다고 가정한 구조예요. 그리기, 게임 루프, 충돌 감지, 씬 전환, 오브젝트 목록 관리처럼 엔진이 해 주는 부분은 뺐어요(아래 대응표 참고). 기체는 한 게임오브젝트에 컴포넌트 4개를 붙이는 구성이에요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.1 신규</span><span><span class="chip chg">주황</span> 이번 수정에서 바뀜</span></div>
+  <h2>유니티 구조도 ① 판 진행과 전투</h2>
+  <p>유니티로 만든다고 가정한 구조예요. 그리기, 게임 루프, 충돌 감지, 씬 전환, 오브젝트 목록 관리처럼 엔진이 해 주는 부분은 뺐어요(아래 대응표 참고).</p>
+  <div class="legend"><span><span class="chip">초록</span> v0.2 신규</span><span><span class="chip chg">주황</span> v0.2에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="runtime"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
+<section id="skills">
+  <h2>유니티 구조도 ② 스킬</h2>
+  <p>스킬 종류마다 SkillConfig를 상속한 ScriptableObject가 있고, 그 에셋이 실제 동작 객체(ISkill)를 만들어요. 그래서 레지스트리 없이 에셋만 목록에 넣으면 카드에 나와요. 탄 변형 스킬은 AutoWeapon에 IProjectileModifier로 붙고, 분열탄은 명중 이벤트만 구독해요.</p>
+  <div class="legend"><span><span class="chip">초록</span> v0.2 신규</span><span><span class="chip chg">주황</span> v0.2에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="dia" data-dia="skills"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
+</section>
+
 <section id="data">
-  <h2>유니티 구조도 ② 설정 데이터</h2>
+  <h2>유니티 구조도 ③ 설정 데이터</h2>
   <p>모든 수치는 ScriptableObject 에셋에 들어가요. 웹의 조절 패널 역할은 유니티에서는 플레이 중 인스펙터에서 에셋 값을 바꾸는 것으로 대신해요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.1 신규</span><span><span class="chip chg">주황</span> 이번 수정에서 바뀜</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.2 신규</span><span><span class="chip chg">주황</span> v0.2에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="data"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
@@ -136,22 +144,26 @@ th{color:var(--quiet);font-weight:600}
       <tr><td>Renderer, 모양 그리기, ShapeRegistry</td><td>SpriteRenderer, 스프라이트, 프리팹</td><td>생략</td></tr>
       <tr><td>NotebookBackground</td><td>머티리얼 텍스처 오프셋 스크롤</td><td>생략</td></tr>
       <tr><td>SceneManager, TitleScene</td><td>SceneManagement, UI Button의 OnClick</td><td>생략</td></tr>
-      <tr><td>CollisionSystem (원 충돌 계산)</td><td>Collider2D 트리거와 OnTriggerEnter2D</td><td>충돌 뒤 처리만 Bullet, Enemy, PlayerController에</td></tr>
+      <tr><td>CollisionSystem (원 충돌 계산)</td><td>Collider2D 트리거, 물리 레이어(적 탄은 기체만 맞힘)</td><td>충돌 뒤 처리만 Bullet, Enemy, PlayerController, Orb에</td></tr>
+      <tr><td>CombatService</td><td>Health.TakeDamage와 Died 이벤트</td><td>Health</td></tr>
       <tr><td>World (엔티티 목록·정리)</td><td>씬 계층과 ObjectPool</td><td>생략</td></tr>
-      <tr><td>Registry, MovePatternRegistry</td><td>인스펙터에서 에셋 참조 연결</td><td>생략</td></tr>
-      <tr><td>EntityFactory</td><td>프리팹과 오브젝트 풀</td><td>EnemySpawner, AutoWeapon이 풀에서 꺼냄</td></tr>
-      <tr><td>CanvasButton, Hud 그리기</td><td>uGUI, TextMeshPro</td><td>HudView, ResultView (값 연결만)</td></tr>
+      <tr><td>Registry, MovePatternRegistry, SkillRegistry</td><td>인스펙터에서 에셋 참조 연결, SkillConfig 하위 클래스</td><td>생략</td></tr>
+      <tr><td>EntityFactory (엘리트 배율 적용 포함)</td><td>프리팹과 오브젝트 풀, EliteConfig.Resolve</td><td>EnemySpawner, EliteConfig</td></tr>
+      <tr><td>EnemyGunSystem, EnemyGun</td><td>포탑 프리팹에 붙은 EnemyGun 컴포넌트</td><td>EnemyGun</td></tr>
+      <tr><td>Projectile의 steer(유도)</td><td>미사일 프리팹의 HomingMissile 컴포넌트</td><td>HomingMissile</td></tr>
+      <tr><td>CanvasButton, Hud 그리기, LevelUpOverlay 그리기</td><td>uGUI, TextMeshPro</td><td>HudView, ResultView, LevelUpView (값 연결만)</td></tr>
       <tr><td>TuningPanel, TuningStore</td><td>플레이 중 인스펙터 수정</td><td>생략</td></tr>
       <tr><td>PointerInput, IInput</td><td>Input System 터치</td><td>DragInput (이동량 전달만)</td></tr>
       <tr><td>BrowserStorage, IStorage</td><td>PlayerPrefs</td><td>ISaveStore, PlayerPrefsStore</td></tr>
       <tr><td>EventBus, RunEvents</td><td>ScriptableObject 이벤트 채널</td><td>RunEvents</td></tr>
-      <tr><td>config/*.ts</td><td>ScriptableObject 에셋</td><td>구조도 ②</td></tr>
+      <tr><td>config/*.ts</td><td>ScriptableObject 에셋</td><td>구조도 ③</td></tr>
       <tr><td>PlayScene</td><td>RunController</td><td>구조도 ①</td></tr>
       <tr><td>Player</td><td>PlayerController, PlayerMover, Health, AutoWeapon</td><td>구조도 ①</td></tr>
       <tr><td>Enemy, Projectile, Weapon</td><td>Enemy, Bullet, AutoWeapon</td><td>구조도 ①</td></tr>
-      <tr><td>SpawnSystem, ScoreSystem</td><td>EnemySpawner, ScoreKeeper</td><td>구조도 ①</td></tr>
+      <tr><td>SpawnSystem, ScoreSystem, LevelSystem</td><td>EnemySpawner, ScoreKeeper, LevelSystem</td><td>구조도 ①</td></tr>
       <tr><td>Health, BestScore, ResultScene</td><td>Health, BestScore, ResultView</td><td>구조도 ①</td></tr>
-      <tr><td>IMovePattern, StraightDown</td><td>MovePattern (ScriptableObject), StraightDownPattern</td><td>구조도 ②</td></tr>
+      <tr><td>SkillInventory, PlayerStats, 스킬 7종</td><td>같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀)</td><td>구조도 ②</td></tr>
+      <tr><td>IMovePattern, StraightDown, ZigZag, HoverStop</td><td>MovePattern (ScriptableObject)와 하위 클래스</td><td>구조도 ③</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -172,18 +184,22 @@ class RunController {
   <<MonoBehaviour>>
   -elapsed : float
   +StartRun()
+  -OnLevelUp()
   -OnPlayerDied()
 }
 class RunEvents {
   <<ScriptableObject>>
   +EnemyKilled : event
+  +ProjectileHit : event
   +PlayerHit : event
   +PlayerDied : event
+  +LevelUp : event
 }
 class EnemySpawner {
   <<MonoBehaviour>>
   -timer : float
-  +Interval(elapsed) float
+  -eliteTimer : float
+  +CurrentPhase(elapsed) SpawnPhase
   +GetDifficulty(elapsed) Difficulty
 }
 class ScoreKeeper {
@@ -191,12 +207,20 @@ class ScoreKeeper {
   +Score : int
   +Kills : int
 }
+class LevelSystem {
+  <<MonoBehaviour>>
+  +Level : int
+  +Xp : int
+  +Need : int
+  +TakePending() bool
+}
 class DragInput {
   <<MonoBehaviour>>
   +Delta : Vector2
 }
 class PlayerController {
   <<MonoBehaviour>>
+  +MaxHp : int
   -OnTriggerEnter2D(other)
 }
 class PlayerMover {
@@ -207,6 +231,7 @@ class Health {
   <<MonoBehaviour>>
   +Hp : int
   +TakeDamage(amount) bool
+  +Heal(amount, max)
   +Died : event
 }
 class IDamageable {
@@ -218,19 +243,22 @@ class AutoWeapon {
   -cooldown : float
   +AddModifier(m)
 }
-class IProjectileModifier {
-  <<interface>>
-  +Apply(specs) specs
-}
 class Bullet {
   <<MonoBehaviour>>
+  +Tag : BulletTag
   +Launch(spec)
   -OnTriggerEnter2D(other)
 }
 class Enemy {
   <<MonoBehaviour>>
+  +IsElite : bool
   +Init(config, difficulty)
   -OnTriggerEnter2D(other)
+}
+class EnemyGun {
+  <<MonoBehaviour>>
+  -cooldown : float
+  +Target : Transform
 }
 class IMovePattern {
   <<interface>>
@@ -241,7 +269,7 @@ class HudView {
 }
 class ResultView {
   <<MonoBehaviour>>
-  +Show(score, time, kills)
+  +Show(result)
 }
 class BestScore {
   <<C# 클래스>>
@@ -250,16 +278,15 @@ class BestScore {
 }
 class ISaveStore {
   <<interface>>
-  +Get(key, fallback)
-  +Set(key, value)
 }
 class PlayerPrefsStore {
   <<C# 클래스>>
 }
 RunController --> EnemySpawner
 RunController --> ScoreKeeper
+RunController --> LevelSystem
 RunController --> ResultView
-RunController ..> RunEvents : PlayerDied 구독
+RunController ..> RunEvents : 구독
 DragInput --> PlayerMover : 이동량
 PlayerController *-- PlayerMover
 PlayerController *-- Health
@@ -267,21 +294,128 @@ PlayerController *-- AutoWeapon
 PlayerController ..> RunEvents : PlayerHit, Died 발행
 Enemy *-- Health
 Enemy --> IMovePattern
+Enemy o-- EnemyGun : 포수만
+EnemyGun ..> Bullet : 적 탄 발사
 Enemy ..> IDamageable : 기체에 닿으면
 Enemy ..> RunEvents : EnemyKilled 발행
 IDamageable <|.. Health
 Bullet ..> IDamageable : 맞히면
-AutoWeapon o-- IProjectileModifier
+Bullet ..> RunEvents : ProjectileHit 발행
 AutoWeapon ..> Bullet : 풀에서 꺼내 발사
 EnemySpawner ..> Enemy : 풀에서 꺼내 Init
 ScoreKeeper ..> RunEvents : EnemyKilled 구독
+LevelSystem ..> RunEvents : EnemyKilled 구독, LevelUp 발행
 HudView ..> ScoreKeeper
+HudView ..> LevelSystem
 HudView ..> Health
 ResultView --> BestScore
 BestScore --> ISaveStore
 ISaveStore <|.. PlayerPrefsStore
-cssClass "RunController,RunEvents,EnemySpawner,ScoreKeeper,DragInput,PlayerController,IDamageable,AutoWeapon,IProjectileModifier,Bullet,Enemy,IMovePattern,HudView,ResultView,BestScore,ISaveStore,PlayerPrefsStore" added
-cssClass "PlayerMover,Health" changed
+cssClass "LevelSystem,EnemyGun" added
+cssClass "RunController,RunEvents,EnemySpawner,PlayerController,Health,AutoWeapon,Bullet,Enemy,HudView,ResultView" changed
+</script>
+
+<script type="text/plain" id="dia-skills">
+classDiagram
+direction TB
+class LevelUpView {
+  <<MonoBehaviour>>
+  +Show(offers)
+  +Picked : event
+}
+class SkillInventory {
+  <<MonoBehaviour>>
+  +LevelOf(id) int
+  +Offers(count) SkillOffer[]
+  +Learn(config)
+}
+class SkillConfig {
+  <<abstract ScriptableObject>>
+  +displayName : string
+  +description : string
+  +maxLevel : int
+  +CreateRuntime(ctx) ISkill*
+}
+class ISkill {
+  <<interface>>
+  +OnLevel(level)
+  +Tick(dt)
+  +Dispose()
+}
+class SkillContext {
+  <<C# 클래스>>
+  +player, stats
+  +events, pools
+}
+class PlayerStats {
+  <<C# 클래스>>
+  +damageMul : float
+  +fireRateMul : float
+  +bonusMaxHp : int
+}
+class IProjectileModifier {
+  <<interface>>
+  +Apply(specs) specs
+}
+class AutoWeapon {
+  <<MonoBehaviour>>
+}
+class StatBoostSkill {
+  <<C# 클래스>>
+}
+class MultiShotSkill {
+  <<C# 클래스>>
+}
+class PierceSkill {
+  <<C# 클래스>>
+}
+class SplitSkill {
+  <<C# 클래스>>
+}
+class OrbitSkill {
+  <<C# 클래스>>
+}
+class HomingSkill {
+  <<C# 클래스>>
+}
+class RepairSkill {
+  <<C# 클래스>>
+}
+class Orb {
+  <<MonoBehaviour>>
+  -OnTriggerStay2D(other)
+}
+class HomingMissile {
+  <<MonoBehaviour>>
+  +turnRate : float
+}
+class RunEvents {
+  <<ScriptableObject>>
+}
+LevelUpView ..> SkillInventory : 고른 카드 전달
+SkillInventory ..> SkillConfig : 카드 후보
+SkillConfig ..> ISkill : 생성
+SkillInventory o-- ISkill
+ISkill ..> SkillContext
+SkillContext --> PlayerStats
+ISkill <|.. StatBoostSkill
+ISkill <|.. MultiShotSkill
+ISkill <|.. PierceSkill
+ISkill <|.. SplitSkill
+ISkill <|.. OrbitSkill
+ISkill <|.. HomingSkill
+ISkill <|.. RepairSkill
+IProjectileModifier <|.. MultiShotSkill
+IProjectileModifier <|.. PierceSkill
+AutoWeapon o-- IProjectileModifier
+AutoWeapon ..> PlayerStats : 배율 읽기
+StatBoostSkill ..> PlayerStats
+RepairSkill ..> PlayerStats
+SplitSkill ..> RunEvents : ProjectileHit 구독
+OrbitSkill ..> Orb : 생성
+HomingSkill ..> HomingMissile : 발사
+cssClass "LevelUpView,SkillInventory,SkillConfig,ISkill,SkillContext,PlayerStats,StatBoostSkill,MultiShotSkill,PierceSkill,SplitSkill,OrbitSkill,HomingSkill,RepairSkill,Orb,HomingMissile" added
+cssClass "AutoWeapon,RunEvents" changed
 </script>
 
 <script type="text/plain" id="dia-data">
@@ -291,7 +425,6 @@ class PlayerConfig {
   <<ScriptableObject>>
   +maxHp : int
   +invincibleSec : float
-  +hitRadius : float
   +dragSensitivity : float
   +verticalSensitivity : float
   +moveTopRatio : float
@@ -301,53 +434,88 @@ class WeaponConfig {
   +fireRate : float
   +bulletSpeed : float
   +damage : int
-  +bulletPrefab : Bullet
 }
 class EnemyConfig {
   <<ScriptableObject>>
   +hp : int
   +speed : float
   +score : int
+  +xp : int
   +contactDamage : int
   +movePattern : MovePattern
+  +gun : EnemyGunData
   +prefab : Enemy
+}
+class EnemyGunData {
+  <<Serializable>>
+  +interval : float
+  +bulletSpeed : float
+  +warmupSec : float
+}
+class EliteConfig {
+  <<ScriptableObject>>
+  +baseEnemy : EnemyConfig
+  +hpMul : float
+  +radiusMul : float
+  +scoreMul, xpMul : float
+  +Resolve() EnemyStats
 }
 class SpawnConfig {
   <<ScriptableObject>>
-  +startInterval : float
-  +minInterval : float
-  +rampSec : float
-  +hpGrowthPerMin : float
-  +speedGrowthPerMin : float
-  +entries : SpawnEntry[]
+  +phases : SpawnPhase[]
+  +lateEverySec : float
+  +lateHpMul : float
 }
-class SpawnEntry {
+class SpawnPhase {
   <<Serializable>>
-  +enemy : EnemyConfig
-  +weight : float
   +fromSec : float
+  +interval : float
+  +hpMul, speedMul : float
+  +weights : EnemyWeight[]
+  +elites : EliteConfig[]
+  +eliteEverySec : float
 }
-class ScoreConfig {
+class LevelConfig {
   <<ScriptableObject>>
-  +perSecond : float
+  +firstXp : int
+  +growth : float
+  +offerCount : int
+}
+class SkillConfig {
+  <<abstract ScriptableObject>>
 }
 class MovePattern {
   <<abstract ScriptableObject>>
   +Tick(enemy, dt)*
 }
-class IMovePattern {
-  <<interface>>
-}
 class StraightDownPattern {
   <<ScriptableObject>>
 }
-SpawnConfig *-- SpawnEntry
-SpawnEntry --> EnemyConfig
+class ZigZagPattern {
+  <<ScriptableObject>>
+  +amplitude : float
+  +frequency : float
+}
+class HoverStopPattern {
+  <<ScriptableObject>>
+  +stopY : float
+  +staySec : float
+}
+class ScoreConfig {
+  <<ScriptableObject>>
+  +perSecond : float
+}
+EnemyConfig *-- EnemyGunData
 EnemyConfig --> MovePattern
-IMovePattern <|.. MovePattern
+EliteConfig --> EnemyConfig
+SpawnConfig *-- SpawnPhase
+SpawnPhase --> EnemyConfig
+SpawnPhase --> EliteConfig
 MovePattern <|-- StraightDownPattern
-cssClass "WeaponConfig,EnemyConfig,SpawnConfig,SpawnEntry,ScoreConfig,MovePattern,IMovePattern,StraightDownPattern" added
-cssClass "PlayerConfig" changed
+MovePattern <|-- ZigZagPattern
+MovePattern <|-- HoverStopPattern
+cssClass "EnemyGunData,EliteConfig,SpawnPhase,LevelConfig,SkillConfig,ZigZagPattern,HoverStopPattern" added
+cssClass "EnemyConfig,SpawnConfig" changed
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
