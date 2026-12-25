@@ -1,9 +1,7 @@
-import type { EventBus } from '../../core/EventBus.js';
 import type { Vec2 } from '../../core/math.js';
-import type { FxDef, ShotDef } from '../../config/types.js';
-import type { RunEvents } from '../RunEvents.js';
+import type { FxDef } from '../../config/types.js';
 
-export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak';
+export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak' | 'puff' | 'star' | 'rays';
 
 export interface Fx {
   kind: FxKind;
@@ -20,79 +18,85 @@ export interface Fx {
   anchor?: Vec2;
 }
 
-/** 종류마다 아래로 끌리는 세기(px/s²) */
-const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0 };
+export type FxSpec = Pick<Fx, 'kind' | 'x' | 'y' | 'size' | 'color'> & { sec: number; vx?: number; vy?: number; anchor?: Vec2 };
 
-/** 처치·명중 효과. 위치와 수명만 계산하고 그리기는 각 화면이 맡는다. */
+/** 화면 전체에 걸리는 효과의 세기. 저절로 잦아든다. */
+export interface ScreenFx {
+  shake: number;
+  /** 가장자리의 붉은빛(0~1) */
+  edge: number;
+  /** 하얀 번쩍임(0~1) */
+  white: number;
+  /** 골드 숫자가 튀는 정도(0~1) */
+  goldPop: number;
+}
+
+/** 종류마다 아래로 끌리는 세기(px/s²) */
+const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0, puff: -26, star: 60, rays: 0 };
+
+/** 효과 조각의 위치와 수명만 계산한다. 언제 무엇을 터뜨릴지는 FxDirector가, 그리기는 각 화면이 맡는다. */
 export class FxSystem {
   readonly list: Fx[] = [];
-  /** 화면 흔들림 세기(0~1) */
-  shake = 0;
+  readonly screen: ScreenFx = { shake: 0, edge: 0, white: 0, goldPop: 0 };
+  private queue: { left: number; run: () => void }[] = [];
 
+  /** coinTo는 동전이 빨려 드는 자리(골드 표시) */
   constructor(
-    events: EventBus<RunEvents>,
     private readonly def: FxDef,
-    shots: Record<string, ShotDef>,
-  ) {
-    const c = def;
-    events.on('enemyKilled', ({ enemy: e }) => {
-      this.add('flash', e.x, e.y, 0, 0, e.radius * 2.6, c.spark, 0.18);
-      const { scraps, rings, shake } = c.kill[e.tier];
-      for (let i = 0; i < rings; i++) this.add('ring', e.x, e.y, 0, 0, e.radius * (2.8 + i * 1.3), c.paper, 0.4 + i * 0.14);
-      const reach = 1 + e.radius / 60;
-      for (let i = 0; i < scraps; i++) this.burst('scrap', e.x, e.y, (60 + Math.random() * 170) * reach, 4 + Math.random() * 5, i % 3 ? e.def.scrapColor : c.paper, 0.5 + Math.random() * 0.5);
-      this.shake = Math.max(this.shake, shake);
-    });
-    events.on('projectileHit', ({ projectile: p }) => {
-      const h = c.hit;
-      const { color, light } = shots[p.spec.shape];
-      this.add('glow', p.x, p.y, 0, 0, h.glow, color, h.glowSec);
-      if (this.list.length > c.busy) return;
-      this.add('ring', p.x, p.y, 0, 0, h.ring, c.paper, h.ringSec);
-      const back = Math.atan2(-p.vy, -p.vx);
-      for (let i = 0; i < h.streaks; i++) {
-        const a = back + (Math.random() - 0.5) * h.spread;
-        const v = h.streakSpeed * (0.5 + Math.random());
-        this.add('streak', p.x, p.y, Math.cos(a) * v, Math.sin(a) * v, h.streakSize, i % 2 ? color : light, h.streakSec);
-      }
-    });
-    events.on('shotFired', ({ from, shape }) => {
-      const m = c.muzzle;
-      const { color, light } = shots[shape];
-      this.add('glow', 0, -m.ahead, 0, 0, m.glow, color, m.sec, from);
-      this.add('flare', 0, -m.ahead, 0, 0, m.flare, light, m.sec, from);
-    });
-    events.on('goldGained', ({ amount, x, y }) => {
-      for (let i = 0; i < Math.min(c.maxCoins, amount); i++) this.add('coin', x, y, (Math.random() - 0.5) * 130, -90 - Math.random() * 110, 5, c.coin, 0.65);
-    });
-    events.on('playerHit', () => (this.shake = Math.max(this.shake, c.hitShake)));
+    private readonly coinTo: Vec2,
+  ) {}
+
+  add(s: FxSpec): void {
+    this.list.push({ kind: s.kind, x: s.x, y: s.y, vx: s.vx ?? 0, vy: s.vy ?? 0, size: s.size, color: s.color, life: s.sec, max: s.sec, spin: Math.random() * 14 - 7, anchor: s.anchor });
   }
 
-  /** 추락하는 비행기에서 피어오르는 연기. */
-  smoke(x: number, y: number): void {
-    this.burst('spark', x, y, 20 + Math.random() * 40, 5 + Math.random() * 4, this.def.smoke, 0.7);
+  /** 사방 아무 쪽으로나 튄다. */
+  burst(speed: number, s: FxSpec): void {
+    const a = Math.random() * Math.PI * 2;
+    this.add({ ...s, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed });
+  }
+
+  /** 화면 전체 효과는 겹치면 센 쪽을 따른다. */
+  hitScreen(key: keyof ScreenFx, power: number): void {
+    this.screen[key] = Math.max(this.screen[key], power);
+  }
+
+  /** sec초 뒤에 실행한다. */
+  later(sec: number, run: () => void): void {
+    this.queue.push({ left: sec, run });
   }
 
   update(dt: number): void {
-    this.shake = Math.max(0, this.shake - dt * this.def.shakeFade);
+    const { screen: s, def } = this;
+    s.shake = Math.max(0, s.shake - dt * def.shakeFade);
+    s.edge = Math.max(0, s.edge - dt * def.edgeFade);
+    s.white = Math.max(0, s.white - dt * def.whiteFade);
+    s.goldPop = Math.max(0, s.goldPop - dt * def.goldPopFade);
+    for (const q of this.queue) if ((q.left -= dt) <= 0) q.run();
+    this.queue = this.queue.filter((q) => q.left > 0);
     for (const f of this.list) {
       f.life -= dt;
-      f.x += f.vx * dt;
-      f.y += f.vy * dt;
-      f.vx *= 1 - 2.2 * dt;
-      f.vy = f.vy * (1 - 2.2 * dt) + gravity[f.kind] * dt;
+      if (f.kind === 'coin' && f.max - f.life > def.coinFly.scatterSec) this.collect(f, dt);
+      else {
+        f.vy = f.vy * (1 - 2.2 * dt) + gravity[f.kind] * dt;
+        f.vx *= 1 - 2.2 * dt;
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+      }
     }
     let w = 0;
     for (const f of this.list) if (f.life > 0) this.list[w++] = f;
     this.list.length = w;
   }
 
-  private burst(kind: FxKind, x: number, y: number, speed: number, size: number, color: string, life: number): void {
-    const a = Math.random() * Math.PI * 2;
-    this.add(kind, x, y, Math.cos(a) * speed, Math.sin(a) * speed, size, color, life);
-  }
-
-  private add(kind: FxKind, x: number, y: number, vx: number, vy: number, size: number, color: string, life: number, anchor?: Vec2): void {
-    this.list.push({ kind, x, y, vx, vy, size, color, life, max: life, spin: Math.random() * 14 - 7, anchor });
+  /** 흩어진 동전이 점점 빠르게 골드 표시로 빨려 든다. */
+  private collect(f: Fx, dt: number): void {
+    const { scatterSec, pull, reach } = this.def.coinFly;
+    const k = Math.min(1, (f.max - f.life - scatterSec) * pull * dt);
+    f.x += (this.coinTo.x - f.x) * k;
+    f.y += (this.coinTo.y - f.y) * k;
+    if (Math.hypot(this.coinTo.x - f.x, this.coinTo.y - f.y) > reach) return;
+    f.life = 0;
+    this.screen.goldPop = 1;
   }
 }

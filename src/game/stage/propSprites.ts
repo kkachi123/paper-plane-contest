@@ -1,4 +1,4 @@
-import type { PropKind } from '../../config/scenery.js';
+import type { BiomeDef, PropKind } from '../../config/scenery.js';
 import { seeded } from '../../core/math.js';
 import { disc, oval, poly, sprite, TAU, type G, type Sprite } from './sprites.js';
 
@@ -40,6 +40,7 @@ const planet = (g: G, s: number, r: number): void => {
 /** 풍경 물체 그리기 목록. 새 물체는 여기에 추가한다. */
 const props: Record<PropKind, (g: G, seed: number) => void> = {
   tree: (g, s) => canopy(g, s, 18, s % 5 === 0 ? ['#c98a56', '#e0a868', '#efc48b'] : ['#6fa765', '#8bc07a', '#a9d592']),
+  blossom: (g, s) => canopy(g, s, 16, s % 3 === 0 ? ['#e8c8d8', '#f4dfe9', '#ffffff'] : ['#e79ab4', '#f5b9cc', '#ffd9e4']),
   bush: (g, s) => canopy(g, s, 10, ['#79b070', '#97c985', '#b6dc9d']),
   flower: (g, s) => {
     for (let i = 0; i < 7; i++) {
@@ -109,7 +110,15 @@ const props: Record<PropKind, (g: G, seed: number) => void> = {
 /** 종류마다 그려 두는 가짓수 */
 const VARIANTS = 10;
 
-export const propSprite = (kind: PropKind, seed: number): Sprite => {
+export const propSprite = (kind: PropKind, seed: number, tint?: BiomeDef['tint']): Sprite => {
   const v = seed % VARIANTS;
-  return sprite(`${kind}${v}`, 100, (g) => props[kind](g, v));
+  return sprite(`${kind}${v}${tint?.color ?? ''}`, 100, (g) => {
+    props[kind](g, v);
+    if (!tint) return;
+    // 그림이 있는 자리에만 빛깔을 덧입힌다
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = tint.amount;
+    g.fillStyle = tint.color;
+    g.fillRect(-50, -50, 100, 100);
+  });
 };

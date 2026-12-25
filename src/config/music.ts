@@ -157,7 +157,7 @@ const sea: TrackDef = {
   ],
 };
 
-/** 노을 설산: 종소리와 썰매 방울이 울리는 아련한 저녁 */
+/** 눈 내리는 설산: 종소리와 썰매 방울이 울리는 아련한 겨울 */
 const snow: TrackDef = {
   bpm: 100,
   beatsPerBar: 4,

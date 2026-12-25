@@ -9,9 +9,10 @@ import { PlaneMotion } from '../flight/PlaneMotion.js';
 import type { GameContext } from '../GameContext.js';
 import type { RunResult } from '../records/RunSettlement.js';
 import { Run } from '../Run.js';
-import type { Actor, PlaneLook } from '../stage/StageFrame.js';
+import { calmScreen, type Actor, type PlaneLook } from '../stage/StageFrame.js';
 import { Banner } from '../view/Banner.js';
 import { CheerView } from '../view/CheerView.js';
+import { GuideView } from '../view/GuideView.js';
 import { Hud } from '../view/Hud.js';
 import { LevelUpOverlay } from '../view/LevelUpOverlay.js';
 import { CountdownWindow } from '../windows/CountdownWindow.js';
@@ -27,6 +28,7 @@ export class PlayScene implements IScene {
   private readonly overlay: LevelUpOverlay;
   private readonly cheerView: CheerView;
   private readonly banner: Banner;
+  private readonly guide: GuideView;
   private readonly crowd: Crowd;
   private readonly buttons: ButtonGroup<UiMoment>;
   private readonly pauseWindow: PauseWindow;
@@ -50,6 +52,7 @@ export class PlayScene implements IScene {
     this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, () => ctx.cues.play('pick'));
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
+    this.guide = new GuideView(config.theme, text, layout);
     this.crowd = new Crowd(config.intro, config.evolution.stages[0].plane);
   }
 
@@ -59,13 +62,9 @@ export class PlayScene implements IScene {
     this.motion = new PlaneMotion(config.intro);
     const { events } = this.run;
     events.on('shotFired', () => this.motion.kick());
-    events.on('planeEvolved', ({ stage }) => {
-      this.motion.evolve();
-      this.banner.show(text.evolved, config.evolution.stages[stage].name);
-    });
+    events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
-    events.on('bossWarned', ({ name }) => this.banner.show(text.bossWarned, name));
-    events.on('bossDefeated', ({ name }) => this.banner.show(`${name} ${text.bossDefeatedSub}`, text.bossDefeated));
+    this.guide.start(this.ctx.career.isEmpty);
     this.threw = false;
     this.overlay.close();
     this.go('launch');
@@ -90,15 +89,19 @@ export class PlayScene implements IScene {
       if (chosen) {
         this.run.skills.learn(chosen.def);
         this.openLevelUpIfPending();
+        if (!this.overlay.isOpen) this.run.cruise.dash();
       }
       return;
     }
     if (this.phase === 'fly' && this.buttons.update(tap, input.pressing)) return;
     this.phaseTime += dt;
     this.banner.update(dt);
+    this.guide.update(dt);
     if (this.phase === 'launch') this.updateLaunch(dt);
     else if (this.phase === 'fly') {
-      this.motion.lean(this.run.update(dt, drag), dt);
+      const moved = this.run.update(dt, drag);
+      this.motion.lean(moved, dt);
+      this.guide.moved(moved);
       if (this.run.isOver) this.go('crash');
       else this.openLevelUpIfPending();
     } else this.updateCrash(dt);
@@ -217,8 +220,9 @@ export class PlayScene implements IScene {
       projectiles: run.world.projectiles,
       orbs: this.phase === 'fly' ? run.skills.orbs() : [],
       fx: run.fx.list,
-      shake: this.overlay.isOpen ? 0 : run.fx.shake,
-      wind: 1 - run.boss.pace,
+      screen: this.overlay.isOpen ? calmScreen : run.fx.screen,
+      wind: run.wind,
+      rays: this.overlay.isOpen ? this.overlay.rays : 0,
       dim: this.overlay.isOpen ? this.ctx.config.theme.dim : 0,
       actor: this.actor(),
     });
@@ -226,9 +230,10 @@ export class PlayScene implements IScene {
       this.overlay.render(r);
       return;
     }
+    this.guide.render(r);
     if (this.phase === 'launch') return;
     const boss = run.boss.current;
-    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, boss: boss && { name: boss.def.name, hpRatio: boss.hpRatio } });
+    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, boss: boss && { name: boss.def.name, hpRatio: boss.hpRatio }, speed: this.phase === 'fly' ? run.speed : null, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop });
     if (this.phase === 'fly') this.buttons.render(r);
     this.banner.render(r);
     this.cheerView.render(r, run.cheer.state);

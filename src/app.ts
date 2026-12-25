@@ -2,6 +2,7 @@ import { createConfig } from './config/index.js';
 import { uiFeedback } from './config/feedback.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
+import { transition } from './config/transition.js';
 import { biomes } from './config/scenery.js';
 import { createSettings } from './config/settings.js';
 import { text } from './config/text.js';
@@ -35,6 +36,7 @@ import { TitleScene } from './game/scenes/TitleScene.js';
 import { UpgradeScene } from './game/scenes/UpgradeScene.js';
 import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
 import { registerShotPatterns, ShotPatternRegistry } from './game/weapons/ShotPatternRegistry.js';
+import { PaperCurtain } from './game/view/PaperCurtain.js';
 import { StageView } from './game/stage/StageView.js';
 
 const FONT_WAIT_MS = 1500;
@@ -74,7 +76,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   });
 
   const input = new PointerInput(canvas, (x, y) => renderer.toLogical(x, y), { tapMaxMove: 12, tapMaxSec: 0.4 });
-  const scenes = new SceneManager();
+  const scenes = new SceneManager(new PaperCurtain(config.theme), transition);
   const windows = new WindowStack();
   const game = new Game(scenes, windows, input, renderer, maxDt);
 

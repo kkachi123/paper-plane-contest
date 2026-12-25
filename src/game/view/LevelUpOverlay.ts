@@ -67,18 +67,25 @@ export class LevelUpOverlay {
     return { ...this.layout().levelUp.hero, pose: poses[this.chosen ? 'gotIt' : 'think'](this.clock) };
   }
 
+  /** 주인공 뒤 빛살의 세기(0~1). 고르는 순간 가장 밝다 */
+  get rays(): number {
+    return this.chosen ? 1 : 0.45 * Math.min(1, this.clock * 3);
+  }
+
   render(r: Renderer): void {
     const L = this.layout().levelUp;
     const { type, centerX } = this.layout();
     if (!this.chosen) label(r, this.theme, this.text.levelUp, centerX, L.titleY, type.heading, { color: this.theme.gold });
     this.mark.render(r, this.actor(), this.clock);
-    label(r, this.theme, this.chosen ? this.text.decided : this.text.levelUpHint, centerX, L.hintY, this.chosen ? type.emphasis : type.body);
+    if (this.chosen) label(r, this.theme, this.text.decided, centerX, L.hintY, type.emphasis);
     const ready = this.chosen !== null || this.clock >= this.def.pickDelaySec;
     this.offers.forEach((o, i) => {
       const faded = !ready || (this.chosen !== null && this.chosen !== o);
       const { rise, sec, gapSec } = L.enter;
       const u = this.chosen ? 1 : clamp((this.clock - i * gapSec) / sec, 0, 1);
-      const at = this.cardRect(i);
+      const grow = this.chosen === o ? Math.sin(clamp(this.clock / L.chosen.sec, 0, 1) * Math.PI) * L.chosen.grow : 0;
+      const base = this.cardRect(i);
+      const at = { x: base.x - grow, y: base.y - grow, w: base.w + grow * 2, h: base.h + grow * 2 };
       r.withAlpha((faded ? (ready ? 0.25 : 0.6) : 1) * u, () => this.card(r, { ...at, y: at.y + rise * (1 - u) ** 2 }, o));
     });
   }
@@ -93,7 +100,7 @@ export class LevelUpOverlay {
     const L = this.layout().levelUp;
     const { type } = this.layout();
     const isNew = o.nextLevel === 1;
-    r.roundRect(rect.x, rect.y, rect.w, rect.h, L.cardRadius, t.white, isNew ? t.coral : t.navy, 4);
+    r.roundRect(rect.x, rect.y, rect.w, rect.h, L.cardRadius, t.white, this.chosen === o ? t.gold : isNew ? t.coral : t.navy, this.chosen === o ? 7 : 4);
     const edge = rect.x + L.padX;
     const left = edge + L.badge.size + L.badge.gap;
     badge(r, t, o.def.badge, edge, rect.y + L.badge.y, L.badge.size);

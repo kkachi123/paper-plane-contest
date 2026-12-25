@@ -14,11 +14,16 @@ export interface HudState {
   /** 다음 레벨까지 진행도 0~1 */
   xpProgress: number;
   gold: number;
+  /** 초속(m). 거리가 멈춘 보스전에는 null */
+  speed: number | null;
+  /** 방금 맞은 정도, 골드가 들어온 정도(0~1) */
+  hurt: number;
+  goldPop: number;
   /** 보스전일 때만 */
   boss: { name: string; hpRatio: number } | null;
 }
 
-/** 체력, 날아간 거리, 레벨과 경험치 막대를 화면 위쪽에 그린다. */
+/** 체력, 날아간 거리와 속도, 레벨과 경험치 막대를 화면 위쪽에 그린다. */
 export class Hud {
   constructor(
     private readonly theme: ThemeDef,
@@ -30,17 +35,23 @@ export class Hud {
     const t = this.theme;
     const { hud: h, type } = this.layout();
     if (s.maxHp <= h.heartsMax) {
-      for (let i = 0; i < s.maxHp; i++) this.heart(r, h.heartX + i * h.heartGap, h.heartY, i < s.hp);
+      const jolt = Math.sin(s.hurt * 40) * h.heartShake * s.hurt;
+      for (let i = 0; i < s.maxHp; i++) this.heart(r, h.heartX + i * h.heartGap + jolt, h.heartY, i < s.hp);
     } else {
       this.heart(r, h.heartX, h.heartY, s.hp > 0);
       label(r, t, `${s.hp}/${s.maxHp}`, h.heartX + h.heartGap * 0.75, h.heartY + 1, type.body, { align: 'left', baseline: 'middle' });
     }
-    label(r, t, `${s.meters.toLocaleString('ko-KR')}${this.text.meter}`, h.distanceX, h.distanceY, type.distance);
+    const distance = `${s.meters.toLocaleString('ko-KR')}${this.text.meter}`;
+    label(r, t, distance, h.distanceX, h.distanceY, type.distance);
+    if (s.speed !== null) {
+      const x = h.distanceX + r.measure(distance, type.distance) / 2 + h.speed.gap;
+      label(r, t, `${this.text.perSecond} ${s.speed.toFixed(1)}${this.text.meter}`, x, h.distanceY, type.small, { align: 'left', maxWidth: h.speed.right - x });
+    }
     const { boss } = s;
     label(r, t, boss ? boss.name : `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });
     if (boss) this.gauge(r, h.bossBar, boss.hpRatio, t.coral);
     else this.gauge(r, h.xpBar, s.xpProgress, t.gold);
-    goldLabel(r, t, this.layout(), s.gold, h.gold.x, h.gold.y, type.label, 'right');
+    goldLabel(r, t, this.layout(), s.gold, h.gold.x, h.gold.y, type.label, 'right', s.goldPop);
   }
 
   private gauge(r: Renderer, bar: Rect, ratio: number, color: string): void {

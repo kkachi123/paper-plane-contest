@@ -7,7 +7,7 @@ export const flight = {
   launch: { rise: 210, grow: 0.7, roll: Math.PI * 2, boost: 4 },
   /** 쏠 때 뒤로 밀리는 폭(px)과 돌아오는 빠르기(px/s) */
   recoil: { px: 3, back: 30 },
-  evolvePopSec: 0.5,
+  evolvePopSec: 0.8,
   evolvePopScale: 0.55,
   crash: { roll: 11, scale: 0.55, smokeEverySec: 0.05, driftX: 26 },
 } as const;

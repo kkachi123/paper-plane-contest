@@ -37,10 +37,13 @@ export class Game {
     this.renderer.beginFrame();
     this.scenes.render(this.renderer);
     this.windows.render(this.renderer);
+    this.scenes.renderCurtain(this.renderer);
     requestAnimationFrame(this.frame);
   };
 
   private update(dt: number): void {
+    this.scenes.advance(dt);
+    if (this.scenes.isCovering) return;
     if (this.windows.isOpen) this.windows.update(dt, this.input);
     else this.scenes.update(dt);
   }

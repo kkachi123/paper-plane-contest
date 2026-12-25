@@ -29,7 +29,7 @@ export class ResultView {
     const { theme: t, text } = this;
     const { result: L, type, centerX: cx } = this.layout();
     const m = (n: number): string => `${count(n)}${text.meter}`;
-    label(r, t, text.finished, cx, L.headingY, type.distance, { color: t.gold });
+    if (isNewBest) label(r, t, text.finished, cx, L.headingY, type.distance, { color: t.gold });
     label(r, t, m(meters), cx, L.distanceY, type.record, { maxWidth: r.width - 24 });
 
     const b = L.bestBar;

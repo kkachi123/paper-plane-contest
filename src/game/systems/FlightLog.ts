@@ -21,7 +21,12 @@ export class FlightLog {
     return Math.floor(this.distance / this.def.pxPerMeter);
   }
 
-  /** 앞으로 나아간다. power는 속도 비율(던진 직후와 추락 때 1보다 작다). */
+  /** 이 속도 비율일 때의 초속(m) */
+  speed(power: number): number {
+    return (this.def.flySpeed * power) / this.def.pxPerMeter;
+  }
+
+  /** 앞으로 나아간다. power는 속도 비율(레벨과 질주로 커지고, 보스 앞과 추락 때 작아진다). */
   advance(dt: number, power = 1): void {
     this.distance += this.def.flySpeed * power * dt;
   }

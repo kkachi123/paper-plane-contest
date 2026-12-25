@@ -77,14 +77,14 @@ export const planeSprite = (id: string, tint?: string): Sprite => sprite(`plane:
 export class PlaneView {
   private readonly trail: { x: number; y: number }[] = [];
 
-  shadow(g: G, p: PlaneLook, scale: number): void {
+  shadow(g: G, p: PlaneLook, scale: number, strength: number): void {
     // 땅에 가까울수록 그림자가 비행기 밑으로 모인다
     const high = Math.max(0, 1 + p.lift);
     const s = look.shadow;
     g.save();
     g.translate(p.x + s.x * high, p.y + s.y * high);
     g.scale(Math.max(0.2, Math.abs(Math.cos(p.roll))), 1);
-    stamp(g, silhouette(`plane:${p.model}`, planeSprite(p.model), s.color), 0, 0, scale * p.scale * s.scale, s.alpha * (p.alpha ?? 1));
+    stamp(g, silhouette(`plane:${p.model}`, planeSprite(p.model), s.color), 0, 0, scale * p.scale * s.scale, s.alpha * strength * (p.alpha ?? 1));
     g.restore();
   }
 

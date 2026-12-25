@@ -1,11 +1,14 @@
 import { crowd } from '../../config/crowd.js';
 import type { UiMoment } from '../../config/feedback.js';
+import { look } from '../../config/look.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { poses } from '../character/poses.js';
 import { Reactions } from '../crowd/Reactions.js';
+import { confetti } from '../fx/confetti.js';
+import { FxSystem } from '../fx/FxSystem.js';
 import type { GameContext } from '../GameContext.js';
 import type { SettledRun } from '../records/RunSettlement.js';
 import { Scenery } from '../scenery/Scenery.js';
@@ -26,6 +29,7 @@ export class ResultScene implements IScene {
   private readonly resultView: ResultView;
   private result!: SettledRun;
   private time = 0;
+  private fx!: FxSystem;
 
   constructor(private readonly ctx: GameContext) {
     const { layout, text, scenes, upgrades } = ctx;
@@ -42,6 +46,9 @@ export class ResultScene implements IScene {
     this.ctx.music.play(null);
     this.ctx.cues.play(this.result.isNewBest ? 'record' : 'finish');
     this.time = 0;
+    const { config, layout } = this.ctx;
+    this.fx = new FxSystem(config.fx, layout().hud.coinTo);
+    if (this.result.isNewBest) confetti(this.fx, config.fx, config.world.width);
     this.ctx.input.consumeTap();
   }
 
@@ -51,6 +58,7 @@ export class ResultScene implements IScene {
 
   update(dt: number): void {
     this.time += dt;
+    this.fx.update(dt);
     const { input } = this.ctx;
     input.consumeDragDelta();
     this.reactions.update(dt);
@@ -63,7 +71,7 @@ export class ResultScene implements IScene {
   render(r: Renderer): void {
     const { result: L } = this.ctx.layout();
     const res = this.result;
-    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
+    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, rays: res.isNewBest ? look.rays.onRecord : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
     this.resultView.render(r, res);
     this.buttons.render(r);
     const said = this.reactions.of(HERO);

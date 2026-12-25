@@ -20,6 +20,18 @@ export interface WorldDef {
   maxDt: number;
 }
 
+/** 나는 속도가 오르는 방식. */
+export interface CruiseDef {
+  /** 레벨마다 더해지는 비율 */
+  perLevel: number;
+  /** 레벨로 오를 수 있는 가장 큰 배율 */
+  maxMul: number;
+  /** 스킬을 고른 직후의 질주: 시간(초)과 시작할 때의 배율 */
+  dash: { sec: number; boost: number };
+  /** 바람 줄기의 세기(0~1): 진화 단계마다, 질주할 때 */
+  wind: { perEvolution: number; dash: number };
+}
+
 export interface PlayerDef {
   maxHp: number;
   invincibleSec: number;
@@ -278,8 +290,23 @@ export interface HitDef {
 
 /** 처치·명중 효과의 양. */
 export interface FxDef {
-  /** 등급마다 흩날리는 조각 수, 고리 수, 화면 흔들림 */
-  kill: Record<EnemyTier, { scraps: number; rings: number; shake: number }>;
+  /** 등급마다 흩날리는 조각, 고리, 연기, 별의 수와 화면 흔들림 */
+  kill: Record<EnemyTier, { scraps: number; rings: number; puffs: number; stars: number; shake: number }>;
+  /** 보스를 쓰러뜨린 자리에서 잇달아 터지는 연출과 색종이 */
+  bossBlast: { pops: number; gapSec: number; spread: number; white: number };
+  confetti: { count: number; colors: readonly string[]; size: number; sec: number };
+  /** 보스가 오고 있음을 알리는 붉은 가장자리: 세기, 횟수, 간격 */
+  bossWarn: { edge: number; times: number; gapSec: number };
+  bossArriveShake: number;
+  hurt: { scraps: number; edge: number };
+  evolve: { rays: number; raysSec: number; rings: number; stars: number; white: number; shake: number };
+  dash: { ring: number; streaks: number };
+  /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
+  coinFly: { scatterSec: number; pull: number; reach: number };
+  /** 가장자리 붉은빛, 하얀 번쩍임, 골드 숫자가 튀는 것이 잦아드는 속도 */
+  edgeFade: number;
+  whiteFade: number;
+  goldPopFade: number;
   muzzle: { glow: number; flare: number; sec: number; ahead: number };
   hit: { glow: number; glowSec: number; ring: number; ringSec: number; streaks: number; streakSpeed: number; streakSize: number; streakSec: number; spread: number };
   busy: number;
@@ -341,6 +368,7 @@ export interface GameConfig {
   shots: Record<string, ShotDef>;
   hit: HitDef;
   fx: FxDef;
+  cruise: CruiseDef;
   stage: StageDef;
   intro: IntroDef;
   sound: SoundConfig;

@@ -91,6 +91,8 @@ export const createLayout = (h: number) => {
       dotGap: 14,
       /** 카드가 아래에서 차례로 올라온다 */
       enter: { rise: 40, sec: 0.2, gapSec: 0.07 },
+      /** 고른 카드가 커졌다 돌아오는 폭(px)과 시간 */
+      chosen: { grow: 9, sec: 0.28 },
     },
     hud: {
       pause: rect(306, 9, 42, 38),
@@ -102,10 +104,16 @@ export const createLayout = (h: number) => {
       heartsMax: 4,
       distanceX: cx,
       distanceY: 39,
+      /** 거리 글자 오른쪽에 붙는 속도 */
+      speed: { gap: 10, right: 300 },
+      /** 맞은 순간 하트가 떨리는 폭(px) */
+      heartShake: 4,
       levelX: 14,
       levelY: 66,
       xpBar: rect(56, 56, 290, 9),
       gold: { x: 346, y: 84 },
+      /** 튀어나온 동전이 빨려 드는 자리 */
+      coinTo: { x: 322, y: 79 },
       /** 보스전에는 레벨 줄 자리에 보스 이름과 체력 막대가 들어간다 */
       bossBar: rect(116, 53, 230, 15),
     },
@@ -136,9 +144,11 @@ export const createLayout = (h: number) => {
       spot: { x: 34, y: 139, size: 18, hideX: -90, hideY: 0 },
       bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12, margin: 6 },
     },
-    /** 진화와 새 풍경을 알리는 큰 글자 */
+    /** 첫 판에만 나오는 조작 안내. 손가락이 좌우로 reach만큼 오간다 */
+    guide: { x: cx, y: h - 78, handY: h - 50, reach: 58, size: 32 },
+    /** 새 풍경을 알리는 큰 글자 */
     banner: { y: h * 0.33, subGap: 32, showSec: 1.7 },
-    coin: { gap: 5, ratio: 0.42 },
+    coin: { gap: 5, ratio: 0.42, pop: 0.7 },
     mark: { dotR: 0.13, dotGap: 0.42, above: 3.75, bangAbove: 4.2, bangSize: 1.7 },
   };
 };

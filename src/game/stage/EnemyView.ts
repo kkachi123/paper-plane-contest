@@ -13,9 +13,9 @@ export class EnemyView {
     for (const e of enemies) if (e.warning) drawChargeLane(g, e, e.warning);
   }
 
-  shadows(g: G, enemies: readonly Enemy[]): void {
+  shadows(g: G, enemies: readonly Enemy[], strength: number): void {
     const s = look.shadow;
-    g.globalAlpha = s.alpha;
+    g.globalAlpha = s.alpha * strength;
     for (const e of enemies) oval(g, e.x + s.x, e.y + s.y, e.radius * s.scale, e.radius * s.scale * 0.8, s.color);
     g.globalAlpha = 1;
   }

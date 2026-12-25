@@ -32,7 +32,7 @@ const list: EnemyDef[] = [
   { ...rusher, id: 'flyingFish', name: '날치', speed: 125, radius: 15, move: 'bounce', moveParams: { sideSpeed: 75 }, shape: 'flyingFish', scrapColor: '#5aa9e6' },
   { ...weaver, id: 'gull', name: '갈매기', speed: 85, radius: 17, move: 'zigzag', moveParams: { amplitude: 95, frequency: 1.7 }, shape: 'gull', scrapColor: '#f4f7fb' },
   { ...gunner, id: 'puffer', name: '복어', radius: 18, moveParams: { stopY: 150, sway: 30, swayFrequency: 0.18 }, shape: 'puffer', scrapColor: '#ffd866', guns: [shot({ shape: 'spike', pattern: 'ring', params: { count: 8, turnDeg: 22 }, interval: 2.7, bulletSpeed: 125 })] },
-  // 노을 설산
+  // 눈 내리는 설산
   { ...rusher, id: 'snowball', name: '눈덩이', speed: 130, radius: 17, move: 'plunge', moveParams: { stopY: 60, waitSec: 0.2, acceleration: 260 }, shape: 'snowball', scrapColor: '#e6f1ff' },
   { ...weaver, id: 'penguin', name: '펭귄', speed: 105, radius: 16, move: 'bounce', moveParams: { sideSpeed: 175 }, shape: 'penguin', scrapColor: '#3f4d70' },
   { ...gunner, id: 'snowman', name: '눈사람', radius: 19, moveParams: { stopY: 145, sway: 14, swayFrequency: 0.22 }, shape: 'snowman', scrapColor: '#dcebff', guns: [shot({ shape: 'snowball', pattern: 'fan', params: { count: 2, spreadDeg: 26 }, burst: { count: 2, gapSec: 0.3 }, interval: 2.5, bulletSpeed: 160 })] },

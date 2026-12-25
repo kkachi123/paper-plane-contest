@@ -53,6 +53,7 @@ export class BossSystem {
       const hpMul = this.def.hpScale * this.def.hpPerLap ** this.journey.laps(this.cleared);
       this.boss = this.factory.createEnemy(this.bossId, this.world.bounds.width / 2, { hpMul, speedMul: 1 }, this.world.player);
       this.world.addEnemy(this.boss);
+      this.events.emit('bossArrived', { name: this.boss.def.name });
     }
   }
 

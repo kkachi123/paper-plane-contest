@@ -3,7 +3,7 @@ import type { Vec2 } from '../../core/math.js';
 import type { Pose } from '../character/poses.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
-import type { Fx } from '../fx/FxSystem.js';
+import type { Fx, ScreenFx } from '../fx/FxSystem.js';
 import type { Scenery } from '../scenery/Scenery.js';
 
 /** 비행기 하나의 지금 모습. */
@@ -53,11 +53,14 @@ export interface StageFrame {
   projectiles: readonly Projectile[];
   orbs: readonly Vec2[];
   fx: readonly Fx[];
-  shake: number;
-  /** 스치는 바람의 세기(0~1). 거리가 멈춘 보스전에서도 날고 있어 보이게 한다 */
+  /** 화면 흔들림, 붉은 가장자리, 하얀 번쩍임 */
+  screen: ScreenFx;
+  /** 스치는 바람의 세기(0~1) */
   wind: number;
   /** 무대를 어둡게 덮는 정도(0~1). 캐릭터는 덮지 않는다 */
   dim: number;
+  /** 주인공(actor) 뒤에서 도는 빛살의 세기(0~1). 레벨업과 최고 기록 */
+  rays: number;
   /** 화면에 붙어 있는 주인공(응원, 고민, 결과). 비행 중에는 적과 탄이 그 위에 그려진다 */
   actor: Actor | null;
 }
@@ -68,7 +71,9 @@ export interface IStageView {
   render(frame: StageFrame): void;
 }
 
+export const calmScreen: ScreenFx = { shake: 0, edge: 0, white: 0, goldPop: 0 };
+
 /** 아무도 없는 무대. 씬은 필요한 칸만 덮어쓴다. */
 export const emptyFrame = (scenery: Scenery): StageFrame => ({
-  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], fx: [], shake: 0, wind: 0, dim: 0, actor: null,
+  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], fx: [], screen: calmScreen, wind: 0, dim: 0, rays: 0, actor: null,
 });

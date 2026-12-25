@@ -4,6 +4,7 @@ import { feedback as feedbackCues } from '../config/feedback.js';
 import { EventBus } from '../core/EventBus.js';
 import type { Vec2 } from '../core/math.js';
 import { EntityFactory } from './entities/EntityFactory.js';
+import { FxDirector } from './fx/FxDirector.js';
 import { FxSystem } from './fx/FxSystem.js';
 import type { GameContext } from './GameContext.js';
 import { PlayerStats } from './PlayerStats.js';
@@ -14,6 +15,7 @@ import { BossSystem } from './systems/BossSystem.js';
 import { CheerSystem } from './systems/CheerSystem.js';
 import { CollisionSystem } from './systems/CollisionSystem.js';
 import { CombatService } from './systems/CombatService.js';
+import { CruiseSystem } from './systems/CruiseSystem.js';
 import { EnemyGunSystem } from './systems/EnemyGunSystem.js';
 import { EvolutionSystem } from './systems/EvolutionSystem.js';
 import { FeedbackSystem } from './systems/FeedbackSystem.js';
@@ -38,7 +40,9 @@ export class Run {
   readonly fx: FxSystem;
   readonly boss: BossSystem;
   readonly gold: GoldSystem;
+  readonly cruise: CruiseSystem;
   readonly feedback: FeedbackSystem;
+  private readonly effects: FxDirector;
   private readonly factory: EntityFactory;
   private readonly spawner: SpawnSystem;
   private readonly guns: EnemyGunSystem;
@@ -65,13 +69,25 @@ export class Run {
     this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, factory, combat });
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
-    this.fx = new FxSystem(events, config.fx, config.shots);
+    this.cruise = new CruiseSystem(events, config.cruise);
+    this.fx = new FxSystem(config.fx, ctx.layout().hud.coinTo);
+    this.effects = new FxDirector(events, this.fx, config.fx, config.shots, world.player, config.world.width);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
     new MusicSystem(events, this.journey, ctx.music, config.music);
   }
 
   get isOver(): boolean {
     return !this.world.player.alive;
+  }
+
+  /** 스치는 바람. 거리가 멈춘 보스전에서도 날고 있어 보이게 한다. */
+  get wind(): number {
+    return Math.max(1 - this.boss.pace, this.cruise.wind);
+  }
+
+  /** 지금 초속(m). 보스 앞에서 멈추면 null */
+  get speed(): number | null {
+    return this.boss.active ? null : this.log.speed(this.cruise.power);
   }
 
   /** 화면 비율이 바뀌면 판의 높이도 맞춘다. */
@@ -85,6 +101,8 @@ export class Run {
     const { world } = this;
     const p = world.player;
     const before = { x: p.x, y: p.y };
+    this.evolution.update();
+    this.cruise.update(dt);
     p.moveBy(drag, world.bounds);
     const moved = { x: p.x - before.x, y: p.y - before.y };
     p.weapon.update(dt, p, (volley) => {
@@ -99,7 +117,7 @@ export class Run {
     this.collision.update();
     world.cleanup();
     this.log.tick(dt);
-    this.log.advance(dt, this.boss.pace);
+    this.log.advance(dt, this.boss.pace * this.cruise.power);
     this.journey.update(this.log.distance + world.bounds.height * 0.4);
     this.cheer.update(dt);
     this.fx.update(dt);
@@ -112,7 +130,7 @@ export class Run {
     this.smokeTimer += dt;
     while (this.smokeTimer > flightCfg.crash.smokeEverySec) {
       this.smokeTimer -= flightCfg.crash.smokeEverySec;
-      this.fx.smoke(p.x, p.y);
+      this.effects.smoke(p.x, p.y);
     }
     this.log.advance(dt, power);
     this.cheer.update(dt);

@@ -3,13 +3,89 @@ import type { ShotDef, StageDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
-import type { Fx } from '../fx/FxSystem.js';
+import type { Fx, FxKind } from '../fx/FxSystem.js';
+import { drawRays } from './rays.js';
 import { drawHostileShot, drawShot } from './ShotView.js';
 import { disc, halo, oval, poly, stamp, starPoints, TAU, type G } from './sprites.js';
 
 const c = look.colors;
 /** 불꽃 줄기는 이 시간 동안 날아간 만큼 길다 */
 const STREAK_SEC = 0.045;
+
+/** 효과 종류마다 그리는 법. t는 남은 수명(1→0). 새 종류는 여기에 추가한다. */
+const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => void> = {
+  flash: (g, f, t, x, y) => {
+    g.globalAlpha = t * 0.7;
+    disc(g, x, y, f.size * (1.1 - t * 0.4), '#ffffff');
+  },
+  glow: (g, f, t, x, y) => {
+    g.globalAlpha = 1;
+    stamp(g, halo(f.color, look.gather.glow), x, y, (f.size / look.gather.glow) * (0.7 + 0.3 * t), t);
+  },
+  flare: (g, f, t, x, y) => {
+    g.globalAlpha = Math.min(1, t * 2);
+    const s = f.size * (0.6 + 0.4 * t);
+    g.save();
+    g.translate(x, y);
+    poly(g, starPoints(4, s, s * 0.22), f.color);
+    poly(g, starPoints(4, s * 0.55, s * 0.18), '#ffffff');
+    g.restore();
+  },
+  streak: (g, f, t, x, y) => {
+    g.globalAlpha = Math.min(1, t * 2);
+    g.strokeStyle = f.color;
+    g.lineWidth = f.size * t;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x - f.vx * STREAK_SEC, y - f.vy * STREAK_SEC);
+    g.stroke();
+  },
+  spark: (g, f, t, x, y) => {
+    g.globalAlpha = Math.min(1, t * 1.6);
+    disc(g, x, y, f.size, f.color);
+  },
+  /** 뭉게뭉게 부풀었다 사라지는 종이 먼지 */
+  puff: (g, f, t, x, y) => {
+    g.globalAlpha = 0.8 * t;
+    disc(g, x, y, f.size * (1.25 - t * 0.6), f.color);
+  },
+  star: (g, f, t, x, y) => {
+    g.globalAlpha = Math.min(1, t * 2.5);
+    g.save();
+    g.translate(x, y);
+    g.rotate(f.life * f.spin);
+    const s = f.size * (0.5 + 0.5 * t);
+    poly(g, starPoints(5, s + 2.4, s * 0.5 + 2.4), look.ink);
+    poly(g, starPoints(5, s, s * 0.5), f.color);
+    g.restore();
+  },
+  rays: (g, f, t, x, y) => drawRays(g, x, y, f.size * (1.1 - t * 0.3), f.color, Math.min(1, t * 1.8), f.life * 5),
+  coin: (g, f, _t, x, y) => {
+    g.globalAlpha = 1;
+    const w = f.size * Math.abs(Math.cos(f.life * f.spin));
+    oval(g, x, y, w + 1.8, f.size + 1.8, look.ink);
+    oval(g, x, y, w, f.size, f.color);
+  },
+  ring: (g, f, t, x, y) => {
+    g.globalAlpha = t;
+    g.strokeStyle = f.color;
+    g.lineWidth = 5 * t;
+    g.beginPath();
+    g.arc(x, y, f.size * (1 - t * t), 0, TAU);
+    g.stroke();
+  },
+  scrap: (g, f, t, x, y) => {
+    g.save();
+    g.globalAlpha = Math.min(1, t * 2);
+    g.translate(x, y);
+    g.rotate(f.life * f.spin);
+    g.scale(1, Math.cos(f.life * f.spin * 1.7));
+    g.fillStyle = f.color;
+    g.fillRect(-f.size / 2, -f.size / 2, f.size, f.size);
+    g.restore();
+  },
+};
 
 /** 탄, 구체, 처치 효과. 탄은 모두 빛줄기이고, 빨강은 적의 탄에만 쓴다. */
 export class EffectView {
@@ -54,59 +130,7 @@ export class EffectView {
   }
 
   bursts(g: G, list: readonly Fx[]): void {
-    for (const f of list) {
-      const t = f.life / f.max;
-      const x = f.x + (f.anchor?.x ?? 0);
-      const y = f.y + (f.anchor?.y ?? 0);
-      if (f.kind === 'flash') {
-        g.globalAlpha = t * 0.7;
-        disc(g, f.x, f.y, f.size * (1.1 - t * 0.4), '#ffffff');
-      } else if (f.kind === 'glow') {
-        g.globalAlpha = 1;
-        stamp(g, halo(f.color, look.gather.glow), x, y, (f.size / look.gather.glow) * (0.7 + 0.3 * t), t);
-      } else if (f.kind === 'flare') {
-        g.globalAlpha = Math.min(1, t * 2);
-        const s = f.size * (0.6 + 0.4 * t);
-        g.save();
-        g.translate(x, y);
-        poly(g, starPoints(4, s, s * 0.22), f.color);
-        poly(g, starPoints(4, s * 0.55, s * 0.18), '#ffffff');
-        g.restore();
-      } else if (f.kind === 'streak') {
-        g.globalAlpha = Math.min(1, t * 2);
-        g.strokeStyle = f.color;
-        g.lineWidth = f.size * t;
-        g.lineCap = 'round';
-        g.beginPath();
-        g.moveTo(f.x, f.y);
-        g.lineTo(f.x - f.vx * STREAK_SEC, f.y - f.vy * STREAK_SEC);
-        g.stroke();
-      } else if (f.kind === 'spark') {
-        g.globalAlpha = Math.min(1, t * 1.6);
-        disc(g, f.x, f.y, f.size, f.color);
-      } else if (f.kind === 'coin') {
-        g.globalAlpha = Math.min(1, t * 3);
-        const w = f.size * Math.abs(Math.cos(f.life * f.spin));
-        oval(g, f.x, f.y, w + 1.8, f.size + 1.8, look.ink);
-        oval(g, f.x, f.y, w, f.size, f.color);
-      } else if (f.kind === 'ring') {
-        g.globalAlpha = t;
-        g.strokeStyle = c.ring;
-        g.lineWidth = 5 * t;
-        g.beginPath();
-        g.arc(f.x, f.y, f.size * (1 - t * t), 0, Math.PI * 2);
-        g.stroke();
-      } else {
-        g.save();
-        g.globalAlpha = Math.min(1, t * 2);
-        g.translate(f.x, f.y);
-        g.rotate(f.life * f.spin);
-        g.scale(1, Math.cos(f.life * f.spin * 1.7));
-        g.fillStyle = f.color;
-        g.fillRect(-f.size / 2, -f.size / 2, f.size, f.size);
-        g.restore();
-      }
-    }
+    for (const f of list) kinds[f.kind](g, f, f.life / f.max, f.x + (f.anchor?.x ?? 0), f.y + (f.anchor?.y ?? 0));
     g.globalAlpha = 1;
   }
 }

@@ -5,11 +5,13 @@ import { EffectView } from './EffectView.js';
 import { EnemyView } from './EnemyView.js';
 import { LandView } from './LandView.js';
 import { PlaneView } from './PlaneView.js';
+import { drawRays } from './rays.js';
+import { drawScreenFx } from './ScreenFxView.js';
 import type { IStageView, StageFrame } from './StageFrame.js';
 import type { G } from './sprites.js';
 import { drawWind } from './wind.js';
 
-/** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 돌진 예고 → 내 탄 → 적 → 비행기 → 적의 탄. */
+/** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 돌진 예고 → 내 탄 → 적 → 비행기 → 적의 탄 → 화면 전체 효과. */
 export class StageView implements IStageView {
   private readonly g: G;
   private readonly land: LandView;
@@ -43,7 +45,7 @@ export class StageView implements IStageView {
 
   render(f: StageFrame): void {
     const { g, plane, enemies, effects } = this;
-    const k = f.shake * look.shakePx;
+    const k = f.screen.shake * look.shakePx;
     g.setTransform(this.scale, 0, 0, this.scale, Math.sin(f.time * 71) * k * this.scale, Math.cos(f.time * 83) * k * this.scale);
     this.land.render(g, f.scenery, f.distance, this.h, f.time);
     for (const a of f.crowd) drawCharacter(g, a);
@@ -51,9 +53,10 @@ export class StageView implements IStageView {
     if (f.actor && f.dim === 0) drawCharacter(g, f.actor);
 
     enemies.lanes(g, f.enemies);
-    enemies.shadows(g, f.enemies);
-    for (const p of f.flock) plane.shadow(g, p, look.flock.scale);
-    if (f.plane) plane.shadow(g, f.plane, look.plane.scale);
+    const shade = f.scenery.shadow(f.distance + this.h / 2);
+    enemies.shadows(g, f.enemies, shade);
+    for (const p of f.flock) plane.shadow(g, p, look.flock.scale, shade);
+    if (f.plane) plane.shadow(g, f.plane, look.plane.scale, shade);
     for (const p of f.flock) plane.small(g, p);
     effects.mine(g, f.projectiles);
     enemies.render(g, f.enemies, f.time);
@@ -63,12 +66,20 @@ export class StageView implements IStageView {
     effects.bursts(g, f.fx);
     effects.gathers(g, f.enemies);
     effects.hostile(g, f.projectiles);
+    drawScreenFx(g, f.screen, this.w, this.h);
 
     if (f.dim === 0) return;
     g.globalAlpha = f.dim;
     g.fillStyle = this.config.theme.curtain;
     g.fillRect(-look.shakePx, -look.shakePx, this.w + look.shakePx * 2, this.h + look.shakePx * 2);
     g.globalAlpha = 1;
-    if (f.actor) drawCharacter(g, f.actor);
+    if (!f.actor) return;
+    const { x, y, size } = f.actor;
+    if (f.rays > 0) {
+      g.globalCompositeOperation = 'lighter';
+      drawRays(g, x, y - size * 1.4, look.rays.size, look.rays.color, f.rays, f.time);
+      g.globalCompositeOperation = 'source-over';
+    }
+    drawCharacter(g, f.actor);
   }
 }

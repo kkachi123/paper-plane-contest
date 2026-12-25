@@ -9,8 +9,8 @@ export const look = {
   hitScale: { normal: 1.16, elite: 1.08, boss: 1.03 },
   /** 맞는 순간 하얗게 덮는 진하기. 계속 맞는 큰 적은 옅게 해서 생김새가 보이게 한다 */
   hitFlash: { normal: 1, elite: 0.55, boss: 0.28 },
-  /** 보스 앞에서 거리가 멈춘 동안 스치는 바람 줄기 */
-  wind: { count: 16, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
+  /** 스치는 바람 줄기. 세기가 1이면 count만큼 나온다 */
+  wind: { count: 18, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
   /** 빛줄기 탄의 생김새(px). 꼬리의 밝은 심은 폭의 비율 */
   shot: { body: { w: 4.4, h: 10 }, core: { w: 2.6, h: 7.4 }, halo: 15, haloAlpha: 0.75, tailWidth: 10, tailCore: 0.45, tailAlpha: 0.8 },
   /** 적의 탄. 머리 그림은 몬스터마다 다르고, 흰 띠와 빨간 띠(px)를 똑같이 둘러 위험하다는 것을 알린다. 크기는 탄 반지름의 비율 */
@@ -25,6 +25,10 @@ export const look = {
     /** 출발하기 직전 몸을 떠는 폭(px)과 빠르기 */
     shiver: { px: 2.2, speed: 70 },
   },
+  /** 주인공 뒤의 빛살: 갈래 수, 한 갈래 폭의 절반(라디안), 도는 빠르기. color와 size는 어둡게 덮은 막 위에 빛을 더하듯 그릴 때 쓴다 */
+  rays: { count: 12, half: 0.13, turn: 0.35, alpha: 0.8, color: '#e8a72a', size: 300, onRecord: 0.6 },
+  /** 맞았을 때 붉어지는 가장자리. 시작과 끝은 화면 높이의 비율 */
+  screen: { edgeFrom: 0.28, edgeTo: 0.62, edgeAlpha: 0.62 },
   /** 하늘에 뜬 물체의 그림자가 땅에 떨어지는 위치 */
   shadow: { x: 20, y: 34, scale: 0.8, alpha: 0.2, color: '#0d2a33' },
   /** 위에서 비스듬히 본 각도(pitch)와 크기 */

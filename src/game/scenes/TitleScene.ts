@@ -34,7 +34,7 @@ export class TitleScene implements IScene {
     const settings = new SettingsWindow(ctx);
     const career = new CareerWindow(ctx, bossOrder);
     this.buttons = new ButtonGroup(ctx.cues)
-      .add(new CanvasButton(() => layout().title.start, text.start, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play))
+      .add(new CanvasButton(() => layout().title.start, text.start, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play, undefined, { cover: false }))
       .add(new CanvasButton(() => layout().title.upgrade, text.upgrade.button, () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
       .add(new CanvasButton(() => layout().title.records, text.records, layout().secondaryButton), 'open', () => windows.open(career))
       .add(new CanvasButton(() => layout().title.settings, { icon: gearIcon }, layout().secondaryButton), 'open', () => windows.open(settings));
@@ -83,6 +83,6 @@ export class TitleScene implements IScene {
     this.buttons.render(r);
     for (const s of this.crowd.speech(L.hero, L.crowd, this.reactions)) this.bubble.above(r, s.line, s.x, s.y);
     const best = this.ctx.best.value;
-    label(r, t, best > 0 ? `${text.best} ${best.toLocaleString('ko-KR')}${text.meter}` : text.howTo, cx, L.bestY, type.label);
+    if (best > 0) label(r, t, `${text.best} ${best.toLocaleString('ko-KR')}${text.meter}`, cx, L.bestY, type.label);
   }
 }

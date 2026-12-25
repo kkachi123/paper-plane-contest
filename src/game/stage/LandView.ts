@@ -4,6 +4,7 @@ import { lerp, seeded } from '../../core/math.js';
 import { css, type Scenery } from '../scenery/Scenery.js';
 import { propSprite } from './propSprites.js';
 import { stamp, type G } from './sprites.js';
+import { drawWeather } from './weatherArts.js';
 
 /** 땅의 색을 나눠 칠하는 띠 높이와, 물가를 잇는 점 사이의 거리(px) */
 const BAND = 40;
@@ -11,7 +12,7 @@ const STEP = 12;
 /** 흔들릴 때 빈틈이 보이지 않게 더 그리는 폭 */
 const BLEED = 20;
 
-/** 위에서 내려다본 땅: 바탕, 물길, 운동장, 나무와 바위. 마지막에 옅은 막을 덮어 적과 탄이 도드라지게 한다. */
+/** 위에서 내려다본 땅: 바탕, 물길, 운동장, 나무와 바위. 그 위에 옅은 막을 덮어 적과 탄이 도드라지게 하고, 날씨를 얹는다. 날씨도 적과 탄보다 아래라 무엇도 가리지 않는다. */
 export class LandView {
   constructor(
     private readonly w: number,
@@ -29,8 +30,10 @@ export class LandView {
     this.ripples(g, s, low, top, y, time);
     const start = distance - (distance % s.lap);
     for (const at of [start, start + s.lap]) this.playground(g, (d) => y(d + at), h);
-    for (const p of s.props(distance - 60, distance + h + 60)) stamp(g, propSprite(p.kind, p.seed), p.x, y(p.d), p.size);
+    for (const p of s.props(distance - 60, distance + h + 60)) stamp(g, propSprite(p.kind, p.seed, p.tint), p.x, y(p.d), p.size);
     this.veil(g, s, distance, h);
+    const sky = { time, distance, w: this.w, h, bleed: BLEED, riverX: (d: number) => s.riverX(d) };
+    for (const w of s.weather(distance + h / 2)) drawWeather(g, w.kind, { ...sky, power: w.power });
   }
 
   private ground(g: G, s: Scenery, low: number, top: number, y: (d: number) => number): void {

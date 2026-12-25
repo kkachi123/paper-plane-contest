@@ -9,10 +9,21 @@ export const hit: HitDef = {
 
 export const fx: FxDef = {
   kill: {
-    normal: { scraps: 7, rings: 1, shake: 0 },
-    elite: { scraps: 22, rings: 2, shake: 1 },
-    boss: { scraps: 70, rings: 4, shake: 1.8 },
+    normal: { scraps: 8, rings: 1, puffs: 4, stars: 0, shake: 0 },
+    elite: { scraps: 24, rings: 2, puffs: 8, stars: 6, shake: 1 },
+    boss: { scraps: 70, rings: 4, puffs: 14, stars: 12, shake: 1.8 },
   },
+  bossBlast: { pops: 7, gapSec: 0.12, spread: 58, white: 0.75 },
+  confetti: { count: 60, colors: ['#ff5d73', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0', '#ffffff'], size: 9, sec: 2.6 },
+  bossWarn: { edge: 0.8, times: 3, gapSec: 0.5 },
+  bossArriveShake: 0.9,
+  hurt: { scraps: 10, edge: 1 },
+  evolve: { rays: 150, raysSec: 1.3, rings: 3, stars: 12, white: 0.6, shake: 0.6 },
+  dash: { ring: 74, streaks: 12 },
+  coinFly: { scatterSec: 0.3, pull: 26, reach: 16 },
+  edgeFade: 1.7,
+  whiteFade: 2.4,
+  goldPopFade: 6,
   /** 쏠 때 비행기 앞의 섬광 */
   muzzle: { glow: 22, flare: 15, sec: 0.08, ahead: 20 },
   /** 맞을 때: 번짐, 고리, 탄이 온 쪽으로 튀는 불꽃 */

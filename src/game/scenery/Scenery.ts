@@ -1,4 +1,4 @@
-import { biomes, scenery as cfg, type BiomeDef, type PropKind } from '../../config/scenery.js';
+import { biomes, scenery as cfg, type BiomeDef, type PropKind, type WeatherKind } from '../../config/scenery.js';
 import { clamp, lerp, seeded } from '../../core/math.js';
 
 export interface Prop {
@@ -8,6 +8,8 @@ export interface Prop {
   d: number;
   size: number;
   seed: number;
+  /** 이 자리의 빛깔(밤) */
+  tint?: BiomeDef['tint'];
 }
 
 export type RGB = readonly [number, number, number];
@@ -59,6 +61,22 @@ export class Scenery {
     return mix(palette[a.i][key], palette[a.next][key], a.t);
   }
 
+  /** 하늘에 뜬 것들의 그림자 진하기 */
+  shadow(d: number): number {
+    const a = this.at(d);
+    return lerp(biomes[a.i].shadow, biomes[a.next].shadow, a.t);
+  }
+
+  /** 거리 d의 날씨. 다음 풍경으로 넘어갈 때는 잦아드는 것과 시작하는 것을 함께 돌려준다. */
+  weather(d: number): { kind: WeatherKind; power: number }[] {
+    const a = this.at(d);
+    const into = (Math.max(0, d) % cfg.biomeLength) / (cfg.biomeLength - cfg.blend);
+    return [
+      ...biomes[a.i].weather.map((w) => ({ kind: w.kind, power: lerp(w.from, w.to, Math.min(1, into)) * (1 - a.t) })),
+      ...biomes[a.next].weather.map((w) => ({ kind: w.kind, power: w.from * a.t })),
+    ].filter((w) => w.power > 0);
+  }
+
   riverX(d: number): number {
     return cfg.riverMid + Math.sin(d * 0.0031) * 95 + Math.sin(d * 0.0073 + 1) * 34;
   }
@@ -96,7 +114,7 @@ export class Scenery {
       const likesWater = kind === 'island' || def.riverWidth > 1000;
       if (wet !== likesWater) continue;
       if (this.nearStart(d)) continue;
-      list.push({ kind, x, d, size, seed: Math.floor(r(5) * 1000) });
+      list.push({ kind, x, d, size, seed: Math.floor(r(5) * 1000), tint: def.tint });
     }
     list.sort((p, q) => q.d - p.d);
     this.cells.set(k, list);

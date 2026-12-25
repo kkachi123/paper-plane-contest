@@ -14,10 +14,14 @@ export interface RunEvents {
   playerDied: { cause: string };
   levelUp: { level: number };
   goldGained: { amount: number; x: number; y: number };
+  /** 스킬을 고르고 질주를 시작함 */
+  dashed: Record<string, never>;
   /** 비행기가 다음 단계로 진화함 */
   planeEvolved: { stage: number };
   /** 보스가 곧 나타남. 거리 진행이 멈춘다 */
   bossWarned: { name: string };
+  /** 예고가 끝나고 보스가 날아 들어옴 */
+  bossArrived: { name: string };
   bossDefeated: { name: string };
   /** 새 풍경에 들어섬. home이면 지구를 한 바퀴 돌아 출발 풍경으로 온 것 */
   biomeEntered: { name: string; home: boolean };

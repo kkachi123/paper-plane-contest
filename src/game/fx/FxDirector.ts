@@ -1,0 +1,120 @@
+import type { FxDef, ShotDef } from '../../config/types.js';
+import type { EventBus } from '../../core/EventBus.js';
+import type { Vec2 } from '../../core/math.js';
+import type { Enemy } from '../entities/Enemy.js';
+import type { RunEvents } from '../RunEvents.js';
+import { confetti } from './confetti.js';
+import type { FxSystem } from './FxSystem.js';
+
+/** 판에서 벌어지는 일마다 어떤 효과를 터뜨릴지 정한다. 수치는 config/effects.ts에 있다. */
+export class FxDirector {
+  constructor(
+    events: EventBus<RunEvents>,
+    private readonly fx: FxSystem,
+    private readonly def: FxDef,
+    shots: Record<string, ShotDef>,
+    /** 비행기의 위치(살아 있는 참조) */
+    private readonly plane: Vec2,
+    width: number,
+  ) {
+    events.on('enemyKilled', ({ enemy }) => this.kill(enemy));
+    events.on('projectileHit', ({ projectile: p }) => this.hit(p.x, p.y, Math.atan2(-p.vy, -p.vx), shots[p.spec.shape]));
+    events.on('shotFired', ({ from, shape }) => {
+      const { ahead: y, glow, flare, sec } = def.muzzle;
+      fx.add({ kind: 'glow', x: 0, y: -y, size: glow, color: shots[shape].color, sec, anchor: from });
+      fx.add({ kind: 'flare', x: 0, y: -y, size: flare, color: shots[shape].light, sec, anchor: from });
+    });
+    events.on('goldGained', ({ amount, x, y }) => {
+      for (let i = 0; i < Math.min(def.maxCoins, amount); i++) fx.add({ kind: 'coin', x, y, vx: (Math.random() - 0.5) * 150, vy: -90 - Math.random() * 110, size: 5, color: def.coin, sec: 1.4 + i * 0.03 });
+    });
+    events.on('playerHit', () => {
+      fx.hitScreen('shake', def.hitShake);
+      fx.hitScreen('edge', def.hurt.edge);
+      this.scraps(plane, def.hurt.scraps, 1, def.paper);
+    });
+    events.on('bossWarned', () => {
+      for (let i = 0; i < def.bossWarn.times; i++) fx.later(i * def.bossWarn.gapSec, () => fx.hitScreen('edge', def.bossWarn.edge));
+    });
+    events.on('bossArrived', () => fx.hitScreen('shake', def.bossArriveShake));
+    events.on('bossDefeated', () => confetti(fx, def, width));
+    events.on('dashed', () => this.dash());
+    events.on('planeEvolved', () => this.evolve());
+  }
+
+  /** 추락하는 비행기에서 피어오르는 연기. */
+  smoke(x: number, y: number): void {
+    this.fx.burst(20 + Math.random() * 40, { kind: 'spark', x, y, size: 5 + Math.random() * 4, color: this.def.smoke, sec: 0.7 });
+  }
+
+  private kill(e: Enemy): void {
+    const { fx, def } = this;
+    this.pop(e, e.radius, def.kill[e.tier], e.def.scrapColor);
+    if (e.tier !== 'boss') return;
+    const b = def.bossBlast;
+    fx.hitScreen('white', b.white);
+    for (let i = 1; i <= b.pops; i++) {
+      const at = { x: e.x + (Math.random() - 0.5) * b.spread * 2, y: e.y + (Math.random() - 0.5) * b.spread * 2 };
+      fx.later(i * b.gapSec, () => {
+        this.pop(at, e.radius * 0.6, def.kill.elite, e.def.scrapColor);
+      });
+    }
+  }
+
+  /** 한 번 터진다: 섬광, 고리, 연기, 별, 종잇조각. */
+  private pop(at: Vec2, radius: number, k: FxDef['kill']['normal'], color: string): void {
+    const { fx, def } = this;
+    const { x, y } = at;
+    fx.add({ kind: 'flash', x, y, size: radius * 2.6, color: def.spark, sec: 0.18 });
+    for (let i = 0; i < k.rings; i++) fx.add({ kind: 'ring', x, y, size: radius * (2.8 + i * 1.3), color: def.paper, sec: 0.4 + i * 0.14 });
+    const reach = 1 + radius / 60;
+    if (fx.list.length < def.busy) {
+      for (let i = 0; i < k.puffs; i++) fx.burst((30 + Math.random() * 60) * reach, { kind: 'puff', x, y, size: radius * (0.45 + Math.random() * 0.35), color: def.paper, sec: 0.35 + Math.random() * 0.25 });
+    }
+    this.stars(at, k.stars, reach);
+    this.scraps(at, k.scraps, reach, color);
+    fx.hitScreen('shake', k.shake);
+  }
+
+  private scraps({ x, y }: Vec2, count: number, reach: number, color: string): void {
+    const { paper } = this.def;
+    for (let i = 0; i < count; i++) this.fx.burst((60 + Math.random() * 170) * reach, { kind: 'scrap', x, y, size: 4 + Math.random() * 5, color: i % 3 ? color : paper, sec: 0.5 + Math.random() * 0.5 });
+  }
+
+  private stars({ x, y }: Vec2, count: number, reach: number): void {
+    for (let i = 0; i < count; i++) this.fx.burst((110 + Math.random() * 130) * reach, { kind: 'star', x, y, size: 7 + Math.random() * 5, color: this.def.coin, sec: 0.6 + Math.random() * 0.4 });
+  }
+
+  /** 명중: 번짐, 고리, 탄이 온 쪽(back)으로 튀는 불꽃. */
+  private hit(x: number, y: number, back: number, { color, light }: ShotDef): void {
+    const { fx, def } = this;
+    const h = def.hit;
+    fx.add({ kind: 'glow', x, y, size: h.glow, color, sec: h.glowSec });
+    if (fx.list.length > def.busy) return;
+    fx.add({ kind: 'ring', x, y, size: h.ring, color: def.paper, sec: h.ringSec });
+    for (let i = 0; i < h.streaks; i++) {
+      const a = back + (Math.random() - 0.5) * h.spread;
+      const v = h.streakSpeed * (0.5 + Math.random());
+      fx.add({ kind: 'streak', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: h.streakSize, color: i % 2 ? color : light, sec: h.streakSec });
+    }
+  }
+
+  /** 질주: 고리를 남기고 바람을 가른다. */
+  private dash(): void {
+    const { fx, def, plane } = this;
+    fx.add({ kind: 'ring', x: plane.x, y: plane.y, size: def.dash.ring, color: def.paper, sec: 0.45 });
+    for (let i = 0; i < def.dash.streaks; i++) {
+      fx.add({ kind: 'streak', x: plane.x + (Math.random() - 0.5) * 70, y: plane.y + Math.random() * 20, vy: 420 + Math.random() * 380, size: 3.5, color: def.paper, sec: 0.35 + Math.random() * 0.3 });
+    }
+  }
+
+  /** 진화: 빛살이 돌고 별이 터진다. */
+  private evolve(): void {
+    const { fx, def, plane } = this;
+    const e = def.evolve;
+    fx.add({ kind: 'rays', x: 0, y: 0, size: e.rays, color: def.coin, sec: e.raysSec, anchor: plane });
+    for (let i = 0; i < e.rings; i++) fx.later(i * 0.12, () => fx.add({ kind: 'ring', x: plane.x, y: plane.y, size: 70 + i * 34, color: def.paper, sec: 0.5 }));
+    this.stars(plane, e.stars, 1.2);
+    fx.hitScreen('white', e.white);
+    fx.hitScreen('shake', e.shake);
+  }
+}
