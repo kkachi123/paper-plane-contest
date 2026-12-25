@@ -2,7 +2,7 @@
 
 버전마다 해 보고 느낀 점과 그에 따라 고친 내용을 적습니다. 버전 옆 링크를 누르면 그때의 소스를 볼 수 있습니다.
 
-## v0.9 ([`bc8b8f4`](https://github.com/kkachi123/paper-plane-contest/tree/1ebe2af))
+## v0.9 ([`1ebe2af`](https://github.com/kkachi123/paper-plane-contest/tree/1ebe2af01431d842cb28ad7f09284790f0d7bfc9))
 
 **느낀 점**: 레벨이 오를 때 비행기가 통째로 바뀌면 코디한 비행기가 사라진다. 비행기마다 특수 능력이 있으면 재밌겠다.
 
