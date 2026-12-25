@@ -1,12 +1,19 @@
 import type { TuningParam } from '../core/tuning/TuningParam.js';
 import type { GameConfig } from './types.js';
 
+type Bag = Record<string, unknown>;
+const bag = (o: object): Bag => o as Bag;
+
 /** 조절 패널에 노출할 수치 목록. 항목을 추가하면 패널에 자동으로 나타난다. */
 export const createTuningParams = (c: GameConfig): TuningParam[] => {
-  const ball = c.enemies.paperBall as unknown as Record<string, unknown>;
-  const P = c.player as unknown as Record<string, unknown>;
-  const W = c.weapon as unknown as Record<string, unknown>;
-  const S = c.spawn as unknown as Record<string, unknown>;
+  const P = bag(c.player);
+  const W = bag(c.weapon);
+  const S = bag(c.spawn);
+  const L = bag(c.level);
+  const ball = bag(c.enemies.paperBall);
+  const bug = bag(c.enemies.doodleBug);
+  const turret = bag(c.enemies.eraserTurret);
+  const gun = bag(c.enemies.eraserTurret.gun ?? {});
   return [
     { id: 'player.dragSensitivity', group: '조작', label: '드래그 감도(배)', min: 0.5, max: 2.5, step: 0.1, target: P, key: 'dragSensitivity' },
     { id: 'player.verticalSensitivity', group: '조작', label: '세로 이동 배율(0이면 좌우만)', min: 0, max: 1.5, step: 0.1, target: P, key: 'verticalSensitivity' },
@@ -15,14 +22,15 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
     { id: 'player.invincibleSec', group: '기체', label: '피격 후 무적(초)', min: 0, max: 3, step: 0.1, target: P, key: 'invincibleSec' },
     { id: 'player.radius', group: '기체', label: '피격 판정 크기', min: 4, max: 20, step: 1, target: P, key: 'radius' },
     { id: 'weapon.fireRate', group: '공격', label: '초당 발사 수', min: 1, max: 20, step: 0.5, target: W, key: 'fireRate' },
-    { id: 'weapon.bulletSpeed', group: '공격', label: '탄 속도', min: 200, max: 1000, step: 20, target: W, key: 'bulletSpeed' },
     { id: 'weapon.damage', group: '공격', label: '탄 피해', min: 1, max: 50, step: 1, target: W, key: 'damage' },
-    { id: 'enemy.paperBall.hp', group: '적: 종이공', label: '체력', min: 5, max: 100, step: 5, target: ball, key: 'hp' },
-    { id: 'enemy.paperBall.speed', group: '적: 종이공', label: '하강 속도', min: 30, max: 300, step: 10, target: ball, key: 'speed' },
-    { id: 'spawn.startInterval', group: '난이도', label: '처음 생성 간격(초)', min: 0.2, max: 3, step: 0.05, target: S, key: 'startInterval' },
-    { id: 'spawn.minInterval', group: '난이도', label: '최소 생성 간격(초)', min: 0.1, max: 2, step: 0.05, target: S, key: 'minInterval' },
-    { id: 'spawn.rampSec', group: '난이도', label: '최소 간격까지 걸리는 시간(초)', min: 20, max: 300, step: 10, target: S, key: 'rampSec' },
-    { id: 'spawn.hpGrowthPerMin', group: '난이도', label: '분당 적 체력 증가(배)', min: 0, max: 2, step: 0.05, target: S, key: 'hpGrowthPerMin' },
-    { id: 'spawn.speedGrowthPerMin', group: '난이도', label: '분당 적 속도 증가(배)', min: 0, max: 1, step: 0.05, target: S, key: 'speedGrowthPerMin' },
+    { id: 'level.firstXp', group: '성장', label: '레벨 2까지 경험치', min: 1, max: 30, step: 1, target: L, key: 'firstXp' },
+    { id: 'level.growth', group: '성장', label: '레벨마다 필요 경험치 증가(배)', min: 1, max: 2, step: 0.05, target: L, key: 'growth' },
+    { id: 'spawn.intervalScale', group: '난이도', label: '생성 간격 배율(작을수록 많이)', min: 0.3, max: 2, step: 0.05, target: S, key: 'intervalScale' },
+    { id: 'spawn.hpScale', group: '난이도', label: '적 체력 배율', min: 0.3, max: 3, step: 0.1, target: S, key: 'hpScale' },
+    { id: 'enemy.paperBall.speed', group: '적', label: '종이공 하강 속도', min: 30, max: 300, step: 10, target: ball, key: 'speed' },
+    { id: 'enemy.doodleBug.speed', group: '적', label: '낙서 벌레 하강 속도', min: 30, max: 300, step: 10, target: bug, key: 'speed' },
+    { id: 'enemy.eraserTurret.hp', group: '적', label: '지우개 포탑 체력', min: 20, max: 300, step: 10, target: turret, key: 'hp' },
+    { id: 'enemy.eraserTurret.gun.interval', group: '적', label: '지우개 포탑 발사 간격(초)', min: 0.5, max: 5, step: 0.1, target: gun, key: 'interval' },
+    { id: 'enemy.eraserTurret.gun.bulletSpeed', group: '적', label: '지우개 포탑 탄 속도', min: 60, max: 400, step: 10, target: gun, key: 'bulletSpeed' },
   ];
 };

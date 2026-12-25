@@ -11,4 +11,12 @@ export interface IMovePattern {
   update(m: Movable, dt: number): void;
 }
 
-export type MovePatternFactory = () => IMovePattern;
+/** 적 하나마다 새 패턴을 만든다(패턴이 자기 상태를 가질 수 있게). params는 EnemyDef.moveParams. */
+export type MovePatternFactory = (params: Record<string, number>) => IMovePattern;
+
+/** 필수 값이 빠진 설정을 일찍 알아채기 위한 도우미. */
+export const param = (params: Record<string, number>, key: string): number => {
+  const v = params[key];
+  if (v === undefined) throw new Error(`Missing move param '${key}'`);
+  return v;
+};

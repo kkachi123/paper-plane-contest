@@ -37,12 +37,33 @@ export const layout = {
   result: {
     /** 결과 화면에서 배경이 흐르는 속도 배율 */
     bgSpeed: 0.3,
-    headingY: 150,
-    scoreY: 236,
-    bestY: 274,
-    statsY: 330,
-    retry: { x: 80, y: 420, w: 200, h: 60 } satisfies Rect,
-    toTitle: { x: 80, y: 496, w: 200, h: 48 } satisfies Rect,
+    headingY: 120,
+    scoreY: 200,
+    bestY: 238,
+    statsY: 286,
+    skillsTitleY: 330,
+    skillsY: 358,
+    skillLineGap: 26,
+    skillsPerLine: 2,
+    retry: { x: 80, y: 486, w: 200, h: 60 } satisfies Rect,
+    toTitle: { x: 80, y: 560, w: 200, h: 48 } satisfies Rect,
+  },
+  levelUp: {
+    titleY: 132,
+    hintY: 166,
+    cardX: 28,
+    cardW: 304,
+    cardH: 108,
+    firstCardY: 196,
+    cardGap: 14,
+    cardRadius: 14,
+    padX: 16,
+    tagY: 26,
+    nameY: 56,
+    descY: 88,
+    /** 레벨 점 크기와 간격 */
+    dotR: 4,
+    dotGap: 12,
   },
   hud: {
     /** 점수·체력 뒤에 까는 띠의 높이 */
@@ -53,9 +74,10 @@ export const layout = {
     heartSize: 9,
     heartGap: 24,
     timeX: 20,
-    timeY: 64,
+    timeY: 58,
     scoreX: 284,
     scoreY: 38,
+    xpBar: { x: 20, y: 70, w: 320, h: 5 } satisfies Rect,
   },
 } as const;
 

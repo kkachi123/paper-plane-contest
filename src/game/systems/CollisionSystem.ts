@@ -2,46 +2,54 @@ import type { EventBus } from '../../core/EventBus.js';
 import { circlesOverlap } from '../../core/math.js';
 import type { RunEvents } from '../RunEvents.js';
 import type { World } from '../World.js';
+import type { CombatService } from './CombatService.js';
 
-/** 탄과 적, 적과 기체의 충돌을 판정하고 결과를 이벤트로 알린다. */
+/** 충돌을 판정하고 피해는 CombatService에 맡긴다. */
 export class CollisionSystem {
   constructor(
     private readonly world: World,
+    private readonly combat: CombatService,
     private readonly events: EventBus<RunEvents>,
   ) {}
 
   update(): void {
-    this.projectilesVsEnemies();
-    this.enemiesVsPlayer();
+    this.playerShots();
+    this.hostileShots();
+    this.bodies();
     for (const e of this.world.enemies) if (e.escaped) this.events.emit('enemyEscaped', { enemy: e });
   }
 
-  private projectilesVsEnemies(): void {
+  private playerShots(): void {
     for (const p of this.world.projectiles) {
-      if (!p.alive) continue;
+      if (!p.alive || p.hostile) continue;
       for (const e of this.world.enemies) {
         if (!e.alive || p.hasHit(e.id)) continue;
         if (!circlesOverlap(p.x, p.y, p.radius, e.x, e.y, e.radius)) continue;
-        e.takeDamage(p.damage);
         p.onHit(e.id);
-        if (!e.alive) this.events.emit('enemyKilled', { enemy: e });
+        this.events.emit('projectileHit', { projectile: p, enemy: e });
+        this.combat.damageEnemy(e, p.damage);
         if (!p.alive) break;
       }
     }
   }
 
-  private enemiesVsPlayer(): void {
+  private hostileShots(): void {
     const pl = this.world.player;
-    if (!pl.alive) return;
+    for (const p of this.world.projectiles) {
+      if (!p.alive || !p.hostile || !pl.alive) continue;
+      if (!circlesOverlap(p.x, p.y, p.radius, pl.x, pl.y, pl.radius)) continue;
+      p.alive = false;
+      this.combat.damagePlayer(pl, p.damage, p.spec.tag);
+    }
+  }
+
+  private bodies(): void {
+    const pl = this.world.player;
     for (const e of this.world.enemies) {
+      if (!pl.alive) return;
       if (!e.alive || !circlesOverlap(pl.x, pl.y, pl.radius, e.x, e.y, e.radius)) continue;
-      if (!pl.takeDamage(e.def.contactDamage)) continue;
-      e.alive = false;
-      this.events.emit('playerHit', { hp: pl.hp, by: e });
-      if (!pl.alive) {
-        this.events.emit('playerDied', { by: e });
-        return;
-      }
+      if (!this.combat.damagePlayer(pl, e.def.contactDamage, e.def.id)) continue;
+      if (!e.isElite) e.alive = false;
     }
   }
 }

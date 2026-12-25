@@ -1,5 +1,6 @@
 import type { EnemyDef, HitDef } from '../../config/types.js';
 import type { IMovePattern, Movable } from '../movement/IMovePattern.js';
+import type { EnemyGun } from '../weapons/EnemyGun.js';
 import type { Bounds, IDamageable, RenderKit } from './Entity.js';
 import { Entity } from './Entity.js';
 import { Health } from '../components/Health.js';
@@ -23,6 +24,8 @@ export class Enemy extends Entity implements IDamageable, Movable {
     private readonly hitDef: HitDef,
     hpMul: number,
     speedMul: number,
+    /** 쏘는 적만 가진다 */
+    readonly gun: EnemyGun | null,
   ) {
     super(x, y, def.radius);
     this.health = new Health(def.hp * hpMul);
@@ -31,6 +34,10 @@ export class Enemy extends Entity implements IDamageable, Movable {
 
   get hp(): number {
     return this.health.hp;
+  }
+
+  get isElite(): boolean {
+    return this.def.elite === true;
   }
 
   takeDamage(amount: number): boolean {
@@ -52,5 +59,6 @@ export class Enemy extends Entity implements IDamageable, Movable {
 
   render(kit: RenderKit): void {
     kit.shapes.get(this.def.shape)(kit.r, this.x, this.y, this.radius, kit.theme, { flash: this.flash > 0, seed: this.id });
+    if (this.isElite) kit.r.circle(this.x, this.y, this.radius + this.hitDef.eliteOutlineGap, null, kit.theme.red, this.hitDef.eliteOutlineWidth);
   }
 }

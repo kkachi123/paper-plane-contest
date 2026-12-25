@@ -12,7 +12,10 @@ export const theme: ThemeDef = {
   pencilDark: '#4b4e55',
   red: '#d8343a',
   white: '#ffffff',
+  paperShade: '#efeadb',
+  eraser: '#f4b6bf',
   overlay: 'rgba(251, 247, 234, 0.86)',
+  dim: 'rgba(31, 36, 48, 0.55)',
   ruleGap: 32,
   marginX: 44,
 };

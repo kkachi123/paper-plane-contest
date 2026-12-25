@@ -1,9 +1,9 @@
 /** 화면에 나오는 문구. 코드에 문자열을 박지 않는다. */
 export const text = {
   title: '노트 파일럿',
-  version: 'v0.1 프로토타입 (수정 1)',
+  version: 'v0.2 프로토타입',
   howTo: '화면 아무 데나 끌어서 움직이세요',
-  howTo2: '사격은 자동이에요',
+  howTo2: '적을 잡아 레벨업하면 스킬을 골라요',
   start: '시작',
   tuning: '수치 조절',
   diagram: '구조도 보기',
@@ -19,6 +19,14 @@ export const text = {
   toTitle: '처음으로',
   seconds: '초',
   pauseButton: '조절',
+  level: '레벨',
+  lv: 'Lv',
+  levelUp: '레벨 업!',
+  levelUpHint: '하나를 골라 주세요',
+  newSkill: '새 스킬',
+  skills: '스킬',
+  noSkills: '고른 스킬 없음',
+  skillTypes: { stat: '능력치', projectile: '탄 변형', weapon: '추가 무기', survival: '생존' },
   tuningPanel: {
     title: '수치 조절',
     reset: '기본값으로',

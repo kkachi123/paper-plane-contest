@@ -17,6 +17,7 @@ import { SceneKeys } from './game/scenes/SceneKeys.js';
 import { TitleScene } from './game/scenes/TitleScene.js';
 import { registerNotebookShapes } from './game/shapes/notebookShapes.js';
 import { ShapeRegistry } from './game/shapes/ShapeRegistry.js';
+import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
 
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
 const boot = async (): Promise<void> => {
@@ -43,6 +44,8 @@ const boot = async (): Promise<void> => {
   registerNotebookShapes(shapes);
   const moves = new MovePatternRegistry();
   registerMovePatterns(moves);
+  const skills = new SkillRegistry();
+  registerSkills(skills);
 
   const ctx: GameContext = {
     renderer,
@@ -54,6 +57,7 @@ const boot = async (): Promise<void> => {
     layout,
     shapes,
     moves,
+    skills,
     ui: {
       openTuning: () => panel.open(),
       openDiagram: () => {

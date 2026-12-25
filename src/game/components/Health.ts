@@ -28,6 +28,11 @@ export class Health {
     return true;
   }
 
+  /** 최대치를 넘지 않게 회복한다. */
+  heal(amount: number, max: number): void {
+    this.hp = Math.min(max, this.hp + amount);
+  }
+
   update(dt: number): void {
     this.cooldown = Math.max(0, this.cooldown - dt);
   }

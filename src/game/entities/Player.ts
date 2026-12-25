@@ -4,6 +4,7 @@ import { Health } from '../components/Health.js';
 import type { Bounds, IDamageable, RenderKit } from './Entity.js';
 import { Entity } from './Entity.js';
 import type { Weapon } from '../weapons/Weapon.js';
+import type { PlayerStats } from '../PlayerStats.js';
 
 export class Player extends Entity implements IDamageable {
   readonly health: Health;
@@ -14,13 +15,19 @@ export class Player extends Entity implements IDamageable {
     private readonly def: PlayerDef,
     private readonly hitDef: HitDef,
     readonly weapon: Weapon,
+    private readonly stats: PlayerStats,
   ) {
     super(x, y, def.radius);
-    this.health = new Health(def.maxHp, () => this.def.invincibleSec);
+    this.health = new Health(this.maxHp, () => this.def.invincibleSec);
   }
 
   get hp(): number {
     return this.health.hp;
+  }
+
+  /** 기본 최대 체력 + 스킬로 늘어난 만큼. */
+  get maxHp(): number {
+    return this.def.maxHp + this.stats.bonusMaxHp;
   }
 
   /**

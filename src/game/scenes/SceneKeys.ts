@@ -9,4 +9,6 @@ export interface RunResult {
   score: number;
   time: number;
   kills: number;
+  level: number;
+  skills: { name: string; level: number }[];
 }
