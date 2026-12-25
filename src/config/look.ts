@@ -5,6 +5,8 @@ export const look = {
   ink: '#1d3557',
   outline: 2.6,
   shakePx: 6,
+  /** 돌진 경고 느낌표 */
+  alert: { size: 46, gap: 6 },
   /** 하늘에 뜬 물체의 그림자가 땅에 떨어지는 위치 */
   shadow: { x: 20, y: 34, scale: 0.8, alpha: 0.2, color: '#0d2a33' },
   /** 위에서 비스듬히 본 각도(pitch)와 크기 */

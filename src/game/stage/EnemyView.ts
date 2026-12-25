@@ -39,9 +39,10 @@ export class EnemyView {
     g.stroke();
   }
 
+  /** 위쪽 표시와 말풍선에 가리지 않게, 돌진해 올 방향인 아래쪽에 띄운다. */
   private alert(g: G, e: Enemy): void {
-    const y = e.y - e.radius - 14;
-    g.font = `46px ${this.font}`;
+    const y = e.y + e.radius * 1.5 + look.alert.gap + look.alert.size * 0.75;
+    g.font = `${look.alert.size}px ${this.font}`;
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
     g.lineJoin = 'round';
