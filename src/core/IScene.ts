@@ -1,0 +1,9 @@
+import type { Renderer } from './Renderer.js';
+
+/** 씬(타이틀, 플레이, 결과 등)이 지켜야 하는 계약. */
+export interface IScene {
+  enter(data?: unknown): void;
+  exit(): void;
+  update(dt: number): void;
+  render(r: Renderer): void;
+}
