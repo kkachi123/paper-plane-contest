@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노트 파일럿 구조도</title>
+<meta name="claude:search" content="노트 파일럿 프로토타입의 구조도 페이지다. 버전별 변경 내역, 이번 버전의 확인 포인트, 구조 점검 결과, 확대해서 볼 수 있는 클래스 다이어그램, TypeScript 원본 소스 보기가 들어 있다. 공책 느낌의 미색 바탕에 파란 볼펜색으로 꾸몄다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ea,#141a26);--ink:light-dark(#1f2430,#ece7d8);--quiet:light-dark(#5b606b,#a9b0bf);--pen:light-dark(#2457c5,#8fb1ff);--red:light-dark(#c62d33,#ff8a8f);--rule:light-dark(#d5e3f1,#273349);--card:light-dark(#fffdf6,#1b2333);--new:light-dark(#e3f3e1,#1f3a26);--newb:light-dark(#3f8f45,#7fd187)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header{background:var(--pen);color:#fff;padding:20px 16px 18px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font:700 40px/1.05 'Gaegu',system-ui,sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.9}
+header a{color:#fff;font-weight:600;border:2px solid #fff;border-radius:12px;padding:8px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.wrap{max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px 16px}
+nav a{flex:none;color:var(--pen);text-decoration:none;font-weight:600;padding:8px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{padding:20px 0;border-bottom:1px dashed var(--rule)}
+h2{font:700 30px/1.1 'Gaegu',system-ui,sans-serif;color:var(--pen);margin:0 0 10px}
+h3{font-size:17px;margin:16px 0 6px}
+p{margin:6px 0;max-width:70ch}
+ul{margin:6px 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--quiet);font-weight:600}
+.ok{color:var(--newb);font-weight:600}.warn{color:var(--red);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--quiet);margin:6px 0 10px}
+.chip{display:inline-block;padding:1px 8px;border-radius:6px;border:1.5px solid var(--newb);background:var(--new);color:var(--ink)}
+.chip.same{border-color:var(--quiet);background:transparent}
+.dia{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:8px}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.tools button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--pen);background:transparent;color:var(--pen);font:700 20px system-ui,sans-serif;cursor:pointer}
+.tools span{color:var(--quiet);font-size:14px}
+.canvas{overflow:auto;max-height:78vh;-webkit-overflow-scrolling:touch}
+.canvas svg{display:block;height:auto}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.files button{font:14px ui-monospace,Menlo,monospace;min-height:40px;padding:4px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink);cursor:pointer}
+.files button[aria-pressed=true]{border-color:var(--pen);color:var(--pen)}
+.files h3{width:100%;margin:10px 0 0;font-size:14px;color:var(--quiet)}
+#code{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;max-height:70vh;overflow:auto;margin:0}
+.copy{min-height:40px;padding:0 12px;border-radius:8px;border:2px solid var(--pen);background:transparent;color:var(--pen);font-weight:600;cursor:pointer}
+@media(max-width:600px){table{font-size:13px}h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>노트 파일럿 구조도</h1>
+      <p>v0.1 · 조작감 검증 버전</p>
+    </div>
+    <a href="index.html">게임으로 돌아가기</a>
+  </div>
+</header>
+<nav aria-label="목차"><div class="wrap">
+  <a href="#check">확인 포인트</a><a href="#changes">변경 내역</a><a href="#review">구조 점검</a><a href="#core">core 구조</a><a href="#game">게임 구조</a><a href="#source">소스 보기</a>
+</div></nav>
+<main class="wrap">
+
+<section id="check">
+  <h2>이번 버전 확인 포인트</h2>
+  <p><b>확인할 가설(H1)</b>: 좌우 드래그만으로도 피하고 맞히는 조작이 답답하지 않고 기분 좋은가?</p>
+  <table>
+    <thead><tr><th>살펴볼 것</th><th>통과 신호</th><th>다시 볼 신호</th></tr></thead>
+    <tbody>
+      <tr><td>기체가 손가락을 따라오는 느낌</td><td>원하는 위치에 바로 멈춘다</td><td>미끄럽거나 굼뜨다 → 드래그 감도 조절</td></tr>
+      <tr><td>손가락에 화면이 가리는지</td><td>기체와 적이 잘 보인다</td><td>손가락이 기체를 덮는다 → 기체 위치(세로) 조정 필요</td></tr>
+      <tr><td>피격이 억울한지</td><td>맞은 이유가 납득된다</td><td>안 닿은 것 같은데 맞는다 → 피격 판정 크기 축소</td></tr>
+      <tr><td>한 판 길이</td><td>대략 1분 안팎에 끝난다</td><td>너무 금방 또는 너무 오래 → 난이도 수치 조절</td></tr>
+      <tr><td>다시 하기까지</td><td>게임 오버 후 바로 누르게 된다</td><td>결과 화면에서 머뭇거린다</td></tr>
+    </tbody>
+  </table>
+  <p>참고 기준이에요. 판단은 직접 해 주세요. 수치는 게임 화면의 <b>조절</b> 버튼에서 바로 바꿔 볼 수 있어요.</p>
+</section>
+
+<section id="changes">
+  <h2>변경 내역</h2>
+  <table>
+    <thead><tr><th>버전</th><th>추가된 기능</th><th>클래스 변화</th></tr></thead>
+    <tbody>
+      <tr><td>v0.1</td><td>좌우 드래그 이동, 자동 사격, 적 1종(종이공), 체력 3과 피격 무적, 시간에 따라 오르는 난이도, 게임 오버와 재시작, 최고 기록, 수치 조절 패널(14개 수치)</td><td>모두 신규. 계획서 구조 중 v0.1 범위만 구현했고, LevelSystem·UpgradeService·PlayLogger·스킬은 이후 버전에서 추가</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="review">
+  <h2>구조 점검 결과</h2>
+  <table>
+    <thead><tr><th>항목</th><th>결과</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="ok">통과</td><td>게임 수치는 config/, 화면 좌표와 글자 크기는 config/layout.ts, 문구는 config/text.ts. 예외: 초·분 단위 변환(1000, 60)과 모양 그리기 비율(shapes 내부)은 동작 규칙이라 코드에 둠</td></tr>
+      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>적은 enemies.ts 항목, 이동은 IMovePattern 구현 + 등록, 모양은 ShapeRegistry 등록, 조절 수치는 tuning.ts 항목만 추가하면 됨</td></tr>
+      <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>생성(SpawnSystem), 충돌(CollisionSystem), 점수(ScoreSystem), 엔티티 보관(World), 생성 규칙(EntityFactory)을 분리. PlayScene은 순서대로 실행만 함</td></tr>
+      <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>레지스트리는 Registry&lt;T&gt; 하나로 공유, 버튼은 CanvasButton 하나로 세 화면이 공유</td></tr>
+      <tr><td>구조도와 코드 일치</td><td class="ok">통과</td><td>아래 다이어그램은 v0.1 소스 기준</td></tr>
+      <tr><td>TypeScript 타입 검사</td><td class="ok">통과</td><td>strict 모드, 사용하지 않는 변수·인자 검사 포함, 오류 0</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="core">
+  <h2>core 구조 (세 게임 공통)</h2>
+  <p>입력, 저장, 루프, 씬 전환, 조절 패널처럼 어떤 게임에서도 쓰는 부분이에요. 게임은 인터페이스(IInput, IStorage, IScene)만 알고 구현은 main.ts에서 주입해요.</p>
+  <div class="legend"><span><span class="chip">초록</span> 이번 버전 신규</span><span><span class="chip same">회색</span> 이전 버전 그대로</span></div>
+  <div class="dia" data-dia="core"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
+</section>
+
+<section id="game">
+  <h2>게임 구조 (노트 파일럿)</h2>
+  <p>PlayScene은 시스템을 정해진 순서로 실행만 하고, 규칙은 각 시스템이 가져요. 적의 움직임(IMovePattern)과 탄 변형(IProjectileModifier)은 구현을 추가하는 것만으로 늘어나요.</p>
+  <div class="legend"><span><span class="chip">초록</span> 이번 버전 신규</span><span><span class="chip same">회색</span> 이전 버전 그대로</span></div>
+  <div class="dia" data-dia="game"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
+</section>
+
+<section id="source">
+  <h2>소스 보기</h2>
+  <p>TypeScript 원본이에요. 파일을 누르면 아래에 열려요.</p>
+  <div class="files" id="files"><p>파일 목록을 불러오는 중…</p></div>
+  <div class="tools"><button type="button" class="copy" id="copy" hidden>복사</button><span id="fname"></span></div>
+  <pre id="code" hidden></pre>
+</section>
+</main>
+
+<script type="text/plain" id="dia-core">
+classDiagram
+direction TB
+class Game {
+  -paused : boolean
+  +start()
+  +setPaused(paused)
+}
+class SceneManager {
+  +register(key, scene)
+  +change(key, data)
+  +update(dt)
+  +render(r)
+}
+class IScene {
+  <<interface>>
+  +enter(data)
+  +exit()
+  +update(dt)
+  +render(r)
+}
+class Renderer {
+  +width : number
+  +height : number
+  +toLogical(x, y) Vec2
+  +circle()
+  +polygon()
+  +text()
+}
+class IInput {
+  <<interface>>
+  +consumeDragDelta() Vec2
+  +consumeTap() Vec2
+}
+class PointerInput
+class IStorage {
+  <<interface>>
+  +get(key, fallback)
+  +set(key, value)
+}
+class BrowserStorage
+class EventBus~Events~ {
+  +on(type, handler)
+  +emit(type, payload)
+}
+class Registry~T~ {
+  +register(id, item)
+  +get(id) T
+}
+class TuningParam {
+  <<data>>
+  +id : string
+  +min, max, step
+  +target, key
+}
+class TuningStore {
+  +params : TuningParam[]
+  +set(param, value)
+  +resetAll()
+}
+class TuningPanel {
+  +open()
+  +close()
+}
+class CanvasButton {
+  +hit(point) boolean
+  +render(r)
+}
+Game --> SceneManager
+Game --> Renderer
+SceneManager o-- IScene
+SceneManager ..> Registry : 사용
+IInput <|.. PointerInput
+IStorage <|.. BrowserStorage
+TuningPanel --> TuningStore
+TuningStore --> IStorage
+TuningStore o-- TuningParam
+CanvasButton ..> Renderer
+cssClass "Game,SceneManager,IScene,Renderer,IInput,PointerInput,IStorage,BrowserStorage,EventBus,Registry,TuningParam,TuningStore,TuningPanel,CanvasButton" added
+</script>
+
+<script type="text/plain" id="dia-game">
+classDiagram
+direction TB
+class IScene {
+  <<interface>>
+}
+class TitleScene
+class ResultScene
+class PlayScene {
+  -world : World
+  -over : boolean
+  +update(dt)
+  +render(r)
+}
+class GameContext {
+  <<interface>>
+  +renderer, input, storage
+  +config, shapes, moves, ui
+}
+class World {
+  +player : Player
+  +enemies : Enemy[]
+  +projectiles : Projectile[]
+  +update(dt)
+  +cleanup()
+}
+class Entity {
+  <<abstract>>
+  +x, y, radius
+  +alive : boolean
+  +update(dt, bounds)*
+  +render(kit)*
+}
+class IDamageable {
+  <<interface>>
+  +takeDamage(n) boolean
+}
+class Player {
+  +hp : number
+  +moveBy(dx, bounds)
+}
+class Enemy {
+  +hp : number
+  +speed : number
+  +escaped : boolean
+}
+class Projectile {
+  +damage : number
+  +onHit(id)
+}
+class Weapon {
+  +update(dt, origin, fire)
+  +addModifier(m)
+}
+class IProjectileModifier {
+  <<interface>>
+  +apply(specs) specs
+}
+class IMovePattern {
+  <<interface>>
+  +update(m, dt)
+}
+class StraightDown
+class MovePatternRegistry
+class ShapeRegistry
+class EntityFactory {
+  +createPlayer()
+  +createEnemy(id, x, difficulty)
+  +createProjectile(spec)
+}
+class SpawnSystem {
+  +update(dt, elapsed)
+}
+class CollisionSystem {
+  +update()
+}
+class ScoreSystem {
+  +score : number
+  +kills : number
+}
+class RunEvents {
+  <<events>>
+  enemyKilled, enemyEscaped
+  playerHit, playerDied
+}
+class GameConfig {
+  <<data>>
+  world, player, weapon
+  enemies, spawn, theme
+}
+IScene <|.. TitleScene
+IScene <|.. PlayScene
+IScene <|.. ResultScene
+PlayScene ..> GameContext
+PlayScene --> World
+PlayScene --> SpawnSystem
+PlayScene --> CollisionSystem
+PlayScene --> ScoreSystem
+SpawnSystem --> EntityFactory
+EntityFactory ..> GameConfig
+EntityFactory --> MovePatternRegistry
+World o-- Entity
+Entity <|-- Player
+Entity <|-- Enemy
+Entity <|-- Projectile
+IDamageable <|.. Player
+IDamageable <|.. Enemy
+Player *-- Weapon
+Weapon o-- IProjectileModifier
+Enemy --> IMovePattern
+IMovePattern <|.. StraightDown
+CollisionSystem ..> RunEvents : 발행
+ScoreSystem ..> RunEvents : 구독
+Entity ..> ShapeRegistry : 그리기
+cssClass "IScene,TitleScene,ResultScene,PlayScene,GameContext,World,Entity,IDamageable,Player,Enemy,Projectile,Weapon,IProjectileModifier,IMovePattern,StraightDown,MovePatternRegistry,ShapeRegistry,EntityFactory,SpawnSystem,CollisionSystem,ScoreSystem,RunEvents,GameConfig" added
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+{
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const css = getComputedStyle(root);
+  const zoom = {};
+
+  const draw = async () => {
+    if (!window.mermaid) {
+      document.querySelectorAll('.dia .canvas').forEach((c) => (c.textContent = '다이어그램 도구를 불러오지 못했어요. 새로고침해 주세요.'));
+      return;
+    }
+    const d = dark();
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        fontFamily: "'Noto Sans KR', system-ui, sans-serif",
+        fontSize: '14px',
+        primaryColor: d ? '#1b2333' : '#fffdf6',
+        primaryBorderColor: d ? '#8fb1ff' : '#2457c5',
+        primaryTextColor: d ? '#ece7d8' : '#1f2430',
+        lineColor: d ? '#a9b0bf' : '#5b606b',
+        textColor: d ? '#ece7d8' : '#1f2430',
+      },
+      themeCSS: `.added > rect, g.added rect, .added .basic.label-container { fill: ${d ? '#1f3a26' : '#e3f3e1'} !important; stroke: ${d ? '#7fd187' : '#3f8f45'} !important; }`,
+      classDiagram: { useMaxWidth: false },
+    });
+    for (const box of document.querySelectorAll('.dia')) {
+      const key = box.dataset.dia;
+      const src = document.getElementById('dia-' + key).textContent;
+      const { svg } = await mermaid.render('m-' + key, src);
+      const canvas = box.querySelector('.canvas');
+      canvas.innerHTML = svg;
+      const el = canvas.querySelector('svg');
+      el.dataset.w = el.viewBox.baseVal.width || el.getBoundingClientRect().width;
+      zoom[key] = Math.min(1, (canvas.clientWidth - 8) / el.dataset.w) || 1;
+      apply(key);
+    }
+  };
+
+  const apply = (key) => {
+    const el = document.querySelector(`.dia[data-dia="${key}"] svg`);
+    if (el) el.style.width = `${Math.round(el.dataset.w * zoom[key])}px`;
+  };
+
+  document.querySelectorAll('.dia .tools button').forEach((b) =>
+    b.addEventListener('click', () => {
+      const key = b.closest('.dia').dataset.dia;
+      zoom[key] = Math.max(0.3, Math.min(3, zoom[key] * (b.dataset.z === '1' ? 1.25 : 0.8)));
+      apply(key);
+    }),
+  );
+
+  draw();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // 소스 보기
+  const filesBox = document.getElementById('files');
+  const code = document.getElementById('code');
+  const copy = document.getElementById('copy');
+  const fname = document.getElementById('fname');
+  fetch('source/files.json')
+    .then((r) => r.json())
+    .then((list) => {
+      filesBox.textContent = '';
+      let dir = '';
+      for (const path of list) {
+        const d = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '(src)';
+        if (d !== dir) {
+          dir = d;
+          const h = document.createElement('h3');
+          h.textContent = 'src/' + (d === '(src)' ? '' : d + '/');
+          filesBox.appendChild(h);
+        }
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = path.split('/').pop();
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', async () => {
+          filesBox.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          const res = await fetch('source/' + path + '.txt');
+          code.textContent = await res.text();
+          code.hidden = false;
+          copy.hidden = false;
+          fname.textContent = 'src/' + path;
+        });
+        filesBox.appendChild(b);
+      }
+    })
+    .catch(() => (filesBox.textContent = '파일 목록을 불러오지 못했어요.'));
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      copy.textContent = '복사됨';
+    } catch {
+      copy.textContent = '복사 안 됨';
+    }
+    setTimeout(() => (copy.textContent = '복사'), 1500);
+  });
+}
+</script>
+</body>
+</html>
