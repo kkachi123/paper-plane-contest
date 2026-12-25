@@ -1,0 +1,930 @@
+# 천하제일 비행기 대회 구조도
+
+v0.5 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다.
+
+초록은 v0.5에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+
+## 이번 버전에서 바뀐 구조
+
+| 바뀐 점 | 클래스 | 왜 |
+|---|---|---|
+| 창이 생김 | WindowStack, GameWindow와 창 4종 | 창이 열리면 씬이 멈추는 규칙을 한곳에 두고, 새 창은 GameWindow를 이어받아 추가 |
+| 환경설정 | SettingsStore, SettingConfig | 항목을 설정 데이터에 한 줄 더하면 창과 저장에 함께 반영 |
+| 누르는 소리 | CuePlayer, UiFeedbackConfig | 순간과 소리의 짝을 표로 관리. 전투 손맛(FeedbackPlayer)도 같은 부품을 사용 |
+| 판 정산 | RunSettlement, Career | 추락하든 그만두든 골드와 기록이 똑같이 남음 |
+| 삭제 | 설문, 기록 복사, 판정 요약, ChoiceLog | 테스트용이라 출시용에서 제거. 수치 조절 판은 개발용 빌드에만 있음 |
+
+## 구조 점검
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
+| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가 |
+| 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
+| 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
+| 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
+
+## ① 판 진행과 전투
+
+```mermaid
+classDiagram
+direction TB
+class RunController {
+  <<MonoBehaviour>>
+  -phase : Launch, Fly, Crash
+  +StartRun()
+  +Pause()
+  +Leave(scene)
+  -OnLevelUp()
+  -OnPlayerDied()
+}
+class RunEvents {
+  <<ScriptableObject>>
+  +EnemyKilled : event
+  +ProjectileHit : event
+  +PlayerHit : event
+  +PlayerDied : event
+  +LevelUp : event
+  +PlaneEvolved : event
+  +BiomeEntered : event
+  +BossWarned : event
+  +BossDefeated : event
+  +GoldGained : event
+  +SkillPicked : event
+}
+class EnemySpawner {
+  <<MonoBehaviour>>
+  -timer : float
+  -eliteTimer : float
+  -opened : int
+  -PickRole(phase) EnemyRole
+  -HasRoom(phase) bool
+  -PickSpot(others) float
+  +CurrentPhase(elapsed) SpawnPhase
+  +GetDifficulty(elapsed) Difficulty
+}
+class FlightLog {
+  <<MonoBehaviour>>
+  +Meters : int
+  +Kills : int
+  +Time : float
+  +Advance(dt, power)
+}
+class EvolutionSystem {
+  <<MonoBehaviour>>
+  +Stage : EvolutionStage
+}
+class JourneySystem {
+  <<MonoBehaviour>>
+  +Encounter : EncounterConfig
+  +Gate(section) float
+}
+class BossSystem {
+  <<MonoBehaviour>>
+  +Pace : float
+  +Active : bool
+  +Current : Enemy
+  +Defeated : EnemyConfig[]
+  -phase : Cruise, Warn, Fight
+}
+class PlayerStats {
+  <<C# 클래스>>
+  +damageMul : float
+}
+class LevelSystem {
+  <<MonoBehaviour>>
+  +Level : int
+  +Xp : int
+  +Need : int
+  +TakePending() bool
+}
+class DragInput {
+  <<MonoBehaviour>>
+  +Delta : Vector2
+}
+class PlayerController {
+  <<MonoBehaviour>>
+  +MaxHp : int
+  -OnTriggerEnter2D(other)
+}
+class PlayerMover {
+  <<MonoBehaviour>>
+  +Move(delta)
+}
+class Health {
+  <<MonoBehaviour>>
+  +Hp : int
+  +TakeDamage(amount) bool
+  +Heal(amount, max)
+  +Died : event
+}
+class IDamageable {
+  <<interface>>
+  +TakeDamage(amount) bool
+}
+class AutoWeapon {
+  <<MonoBehaviour>>
+  -cooldown : float
+  +AddModifier(m)
+}
+class Bullet {
+  <<MonoBehaviour>>
+  +Tag : BulletTag
+  +Launch(spec)
+  -OnTriggerEnter2D(other)
+}
+class Enemy {
+  <<MonoBehaviour>>
+  +Tier : EnemyTier
+  +HpRatio : float
+  +Tempo : float
+  +Alert : bool
+  +Init(config, difficulty)
+  -OnTriggerEnter2D(other)
+}
+class EnemyArsenal {
+  <<MonoBehaviour>>
+  -index : int
+  +Target : Transform
+}
+class EnemyGun {
+  <<C# 클래스>>
+  -cooldown : float
+  -burstLeft : int
+  +Tick(dt, from, target)
+}
+class IMovePattern {
+  <<interface>>
+  +Tick(enemy, dt, target)
+}
+class HudView {
+  <<MonoBehaviour>>
+}
+class ResultView {
+  <<MonoBehaviour>>
+  +Show(result)
+}
+RunController --> EnemySpawner
+RunController --> FlightLog
+RunController --> EvolutionSystem
+RunController --> JourneySystem
+RunController --> LevelSystem
+RunController --> ResultView
+RunController ..> RunEvents : 구독
+DragInput --> PlayerMover : 이동량
+PlayerController *-- PlayerMover
+PlayerController *-- Health
+PlayerController *-- AutoWeapon
+PlayerController ..> RunEvents : PlayerHit, Died 발행
+Enemy *-- Health
+Enemy --> IMovePattern
+Enemy o-- EnemyArsenal : 쏘는 적만
+EnemyArsenal o-- EnemyGun : 번갈아 사용
+RunController --> BossSystem
+BossSystem ..> JourneySystem : 맵 끝 거리, 보스 읽기
+BossSystem ..> Enemy : 보스 등장
+BossSystem ..> RunEvents : BossWarned, BossDefeated 발행
+BossSystem ..> FlightLog : 나아가는 속도 비율
+EnemySpawner ..> BossSystem : 보스전이면 쉼
+EnemySpawner ..> JourneySystem : 출연표 읽기
+HudView ..> BossSystem : 보스 체력
+EnemyGun ..> Bullet : 적 탄 발사
+Enemy ..> IDamageable : 기체에 닿으면
+Enemy ..> RunEvents : EnemyKilled 발행
+IDamageable <|.. Health
+Bullet ..> IDamageable : 맞히면
+Bullet ..> RunEvents : ProjectileHit 발행
+AutoWeapon ..> Bullet : 풀에서 꺼내 발사
+EnemySpawner ..> Enemy : 풀에서 꺼내 Init
+FlightLog ..> RunEvents : EnemyKilled 구독
+EvolutionSystem ..> RunEvents : LevelUp 구독, PlaneEvolved 발행
+EvolutionSystem ..> PlayerStats : 피해 배율 올림
+AutoWeapon ..> PlayerStats : 배율 읽기
+JourneySystem ..> FlightLog : 거리 읽기
+JourneySystem ..> RunEvents : BiomeEntered 발행
+LevelSystem ..> RunEvents : EnemyKilled 구독, LevelUp 발행
+HudView ..> FlightLog
+HudView ..> LevelSystem
+HudView ..> Health
+cssClass "RunController,RunEvents,BossSystem" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
+## ② 화면과 환경설정
+
+```mermaid
+classDiagram
+direction TB
+class RunController {
+  <<MonoBehaviour>>
+  +Pause()
+  +Leave(scene)
+}
+class WindowStack {
+  <<MonoBehaviour>>
+  +IsOpen : bool
+  +Open(window)
+  +Close()
+  +Clear()
+}
+class GameWindow {
+  <<abstract MonoBehaviour>>
+  +OnOpen()
+  #Content()*
+}
+class PauseWindow {
+  <<MonoBehaviour>>
+  -armed : Action
+}
+class CountdownWindow {
+  <<MonoBehaviour>>
+  -time : float
+  +Done : event
+}
+class SettingsWindow {
+  <<MonoBehaviour>>
+}
+class CareerWindow {
+  <<MonoBehaviour>>
+}
+class TitleView {
+  <<MonoBehaviour>>
+}
+class SettingsStore {
+  <<C# 클래스>>
+  +Step(setting) int
+  +Shift(setting, by)
+  +Changed : event
+}
+class SettingConfig {
+  <<ScriptableObject>>
+  +label : string
+  +steps : float[]
+  +initial : int
+  +target : SettingTarget
+}
+class CuePlayer {
+  <<C# 클래스>>
+  +Play(moment)
+}
+class UiFeedbackConfig {
+  <<ScriptableObject>>
+  +cues : Cue[]
+}
+class MusicPlayer {
+  <<MonoBehaviour>>
+  +Duck(on)
+}
+class ISaveStore {
+  <<interface>>
+}
+TitleView --> WindowStack : 환경설정, 내 기록
+RunController --> WindowStack : 일시정지, 앱을 나갈 때
+RunController --> MusicPlayer : 멈춘 동안 작게
+WindowStack o-- GameWindow : 맨 위 창만 동작
+WindowStack o-- CountdownWindow
+GameWindow <|-- PauseWindow
+GameWindow <|-- SettingsWindow
+GameWindow <|-- CareerWindow
+PauseWindow ..> RunController : 계속, 다시, 그만
+PauseWindow --> SettingsWindow
+SettingsWindow --> SettingsStore
+SettingsStore --> SettingConfig
+SettingsStore --> ISaveStore
+SettingsStore ..> MusicPlayer : 음량 바로 반영
+GameWindow --> CuePlayer : 누르는 소리
+CountdownWindow --> CuePlayer : 셋 세는 소리
+CuePlayer --> UiFeedbackConfig
+cssClass "WindowStack,GameWindow,PauseWindow,CountdownWindow,SettingsWindow,CareerWindow,SettingsStore,SettingConfig,CuePlayer,UiFeedbackConfig" added
+classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
+cssClass "RunController,MusicPlayer,TitleView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
+## ③ 캐릭터와 연출
+
+연출은 이벤트를 듣기만 하고 규칙을 바꾸지 않습니다.
+
+```mermaid
+classDiagram
+direction TB
+class RunEvents {
+  <<ScriptableObject>>
+}
+class RunController {
+  <<MonoBehaviour>>
+}
+class CheerDirector {
+  <<MonoBehaviour>>
+  -priority : int
+  -popLeft : float
+  +Say(cheerEvent)
+  -PickLine(lines) string
+}
+class CharacterActor {
+  <<MonoBehaviour>>
+  +Play(pose)
+  +Hold(planePrefab)
+}
+class SpeechBubbleView {
+  <<MonoBehaviour>>
+  +Show(line, tone)
+}
+class LaunchDirector {
+  <<MonoBehaviour>>
+  +Play()
+  +Released : event
+  +Finished : event
+}
+class CrowdDirector {
+  <<MonoBehaviour>>
+  -kids : CharacterActor[]
+  +Gather()
+  +ThrowAll()
+  +Greet()
+}
+class CrowdConfig {
+  <<ScriptableObject>>
+  +rows, perRow : int
+  +outfits : Outfit[]
+  +throwSpreadSec : float
+}
+class PlaneView {
+  <<MonoBehaviour>>
+  -bank, climb : float
+  +Lean(moved, dt)
+  +Wear(stage)
+  +Launch()
+  +Crash()
+}
+class LandscapeStreamer {
+  <<MonoBehaviour>>
+  -chunks : ObjectPool
+  +Scroll(distance)
+}
+class FxPlayer {
+  <<MonoBehaviour>>
+  -OnEnemyKilled(enemy)
+  -OnPlayerHit()
+}
+class BannerView {
+  <<MonoBehaviour>>
+  +Show(sub, main)
+}
+class LevelUpView {
+  <<MonoBehaviour>>
+  +Show(offers)
+  +Picked : event
+}
+class ResultView {
+  <<MonoBehaviour>>
+  +Show(result)
+}
+class FlightLog {
+  <<MonoBehaviour>>
+}
+class CheerConfig {
+  <<ScriptableObject>>
+}
+RunController --> LaunchDirector : 시작할 때
+RunController --> PlaneView : 기울기, 추락
+LaunchDirector --> CharacterActor : 던지는 동작
+LaunchDirector --> CrowdDirector : 다 같이 던지기
+CrowdDirector --> CharacterActor : 아이들
+CrowdDirector --> CrowdConfig
+CrowdDirector ..> RunEvents : 한 바퀴 돌아오면 환호
+LaunchDirector --> PlaneView : 손에서 떠남
+CheerDirector ..> RunEvents : 처치, 피격, 보스, 진화, 풍경 구독
+CheerDirector --> CharacterActor : 응원, 호들갑
+CheerDirector --> SpeechBubbleView
+CheerDirector --> CheerConfig
+LevelUpView --> CharacterActor : 고민, 알겠다
+ResultView --> CharacterActor : V
+PlaneView ..> RunEvents : PlaneEvolved 구독
+BannerView ..> RunEvents : 진화, 풍경 구독
+FxPlayer ..> RunEvents : 처치, 명중, 피격 구독
+LandscapeStreamer ..> FlightLog : 거리 읽기
+class FeedbackPlayer {
+  <<MonoBehaviour>>
+  -slowLeft : float
+  +Play(moment)
+}
+class CuePlayer {
+  <<C# 클래스>>
+  +Play(moment)
+}
+class FeedbackConfig {
+  <<ScriptableObject>>
+  +cues : FeedbackCue[]
+}
+class IAudio {
+  <<interface>>
+  +Play(id)
+}
+class IHaptics {
+  <<interface>>
+  +Buzz(pattern)
+}
+FeedbackPlayer ..> RunEvents : 처치, 피격, 보스, 카드 구독
+FeedbackPlayer --> FeedbackConfig
+FeedbackPlayer --> CuePlayer : 소리와 진동
+CuePlayer --> IAudio
+CuePlayer --> IHaptics
+class MusicPlayer {
+  <<MonoBehaviour>>
+  -current : AudioSource
+  +Play(clip, delay)
+  +Duck(on)
+}
+class MusicConfig {
+  <<ScriptableObject>>
+  +home, boss : AudioClip
+  +fadeOutSec : float
+}
+class JourneySystem {
+  <<MonoBehaviour>>
+  +Biome : BiomeConfig
+  +NextBiome : BiomeConfig
+}
+MusicPlayer ..> RunEvents : 보스 예고와 처치, 추락 구독
+MusicPlayer --> JourneySystem : 풍경의 곡 읽기
+MusicPlayer --> MusicConfig
+cssClass "CuePlayer" added
+classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
+cssClass "FeedbackPlayer,MusicPlayer" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
+## ④ 스킬
+
+스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다.
+
+```mermaid
+classDiagram
+direction TB
+class LevelUpView {
+  <<MonoBehaviour>>
+  +Show(offers)
+  +Picked : event
+}
+class SkillInventory {
+  <<MonoBehaviour>>
+  +LevelOf(id) int
+  +Offers(count) SkillOffer[]
+  +Learn(config)
+}
+class SkillConfig {
+  <<abstract ScriptableObject>>
+  +displayName : string
+  +description : string
+  +maxLevel : int
+  +CreateRuntime(ctx) ISkill*
+}
+class ISkill {
+  <<interface>>
+  +OnLevel(level)
+  +Tick(dt)
+  +Dispose()
+}
+class SkillContext {
+  <<C# 클래스>>
+  +player, stats
+  +events, pools
+}
+class PlayerStats {
+  <<C# 클래스>>
+  +damageMul : float
+  +fireRateMul : float
+  +goldMul : float
+  +xpMul : float
+  +bonusMaxHp : int
+}
+class IProjectileModifier {
+  <<interface>>
+  +Apply(specs) specs
+}
+class AutoWeapon {
+  <<MonoBehaviour>>
+}
+class StatBoostSkill {
+  <<C# 클래스>>
+}
+class MultiShotSkill {
+  <<C# 클래스>>
+}
+class PierceSkill {
+  <<C# 클래스>>
+}
+class SplitSkill {
+  <<C# 클래스>>
+}
+class OrbitSkill {
+  <<C# 클래스>>
+}
+class HomingSkill {
+  <<C# 클래스>>
+}
+class RepairSkill {
+  <<C# 클래스>>
+}
+class Orb {
+  <<MonoBehaviour>>
+  -OnTriggerStay2D(other)
+}
+class HomingMissile {
+  <<MonoBehaviour>>
+  +turnRate : float
+}
+class RunEvents {
+  <<ScriptableObject>>
+}
+LevelUpView ..> SkillInventory : 고른 카드 전달
+SkillInventory ..> SkillConfig : 카드 후보
+SkillConfig ..> ISkill : 생성
+SkillInventory o-- ISkill
+ISkill ..> SkillContext
+SkillContext --> PlayerStats
+ISkill <|.. StatBoostSkill
+ISkill <|.. MultiShotSkill
+ISkill <|.. PierceSkill
+ISkill <|.. SplitSkill
+ISkill <|.. OrbitSkill
+ISkill <|.. HomingSkill
+ISkill <|.. RepairSkill
+IProjectileModifier <|.. MultiShotSkill
+IProjectileModifier <|.. PierceSkill
+AutoWeapon o-- IProjectileModifier
+AutoWeapon ..> PlayerStats : 배율 읽기
+StatBoostSkill ..> PlayerStats
+RepairSkill ..> PlayerStats
+SplitSkill ..> RunEvents : ProjectileHit 구독
+OrbitSkill ..> Orb : 생성
+HomingSkill ..> HomingMissile : 발사
+SkillInventory ..> RunEvents : SkillPicked 발행
+cssClass "SkillInventory" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
+## ⑤ 설정 데이터
+
+```mermaid
+classDiagram
+direction LR
+class PlayerConfig {
+  <<ScriptableObject>>
+  +maxHp : int
+  +invincibleSec : float
+  +dragSensitivity : float
+  +verticalSensitivity : float
+  +moveTopRatio : float
+}
+class WeaponConfig {
+  <<ScriptableObject>>
+  +fireRate : float
+  +bulletSpeed : float
+  +damage : int
+}
+class EnemyConfig {
+  <<ScriptableObject>>
+  +holds : bool
+  +hp : int
+  +speed : float
+  +xp : int
+  +contactDamage : int
+  +gold : int
+  +role, tier : enum
+  +movePattern : MovePattern
+  +guns : EnemyGunData[]
+  +switchSec : float
+  +prefab : Enemy
+}
+class EnemyGunData {
+  <<Serializable>>
+  +pattern : ShotPattern
+  +burstCount : int
+  +interval : float
+  +bulletSpeed : float
+  +warmupSec : float
+}
+class EliteConfig {
+  <<ScriptableObject>>
+  +role : EnemyRole
+  +hpMul : float
+  +radiusMul : float
+  +xpMul, goldMul : float
+  +movePattern : MovePattern
+  +Resolve(enemy) EnemyStats
+}
+class SpawnConfig {
+  <<ScriptableObject>>
+  +opening : EnemyRole[]
+  +phases : SpawnPhase[]
+  +lateEverySec : float
+  +lateHpMul : float
+  +maxHolders : int
+}
+class SpawnPhase {
+  <<Serializable>>
+  +fromSec : float
+  +interval : float
+  +hpMul, speedMul : float
+  +weights : RoleWeight[]
+  +elites : EliteConfig[]
+  +eliteEverySec : float
+  +maxHolders : int
+}
+class LevelConfig {
+  <<ScriptableObject>>
+  +firstXp : int
+  +growth : float
+  +offerCount : int
+  +decidedSec : float
+}
+class SkillConfig {
+  <<abstract ScriptableObject>>
+}
+class MovePattern {
+  <<abstract ScriptableObject>>
+  +Tick(enemy, dt, target)*
+}
+class StraightDownPattern {
+  <<ScriptableObject>>
+}
+class ZigZagPattern {
+  <<ScriptableObject>>
+  +amplitude : float
+  +frequency : float
+}
+class HoldPattern {
+  <<ScriptableObject>>
+  +stopY : float
+  +sway : float
+}
+class HoldChargePattern {
+  <<ScriptableObject>>
+  +chargeEverySec : float
+  +windupSec : float
+  +chargeSpeed : float
+}
+class FlightConfig {
+  <<ScriptableObject>>
+  +flySpeed : float
+  +unitsPerMeter : float
+  +releaseSec, flySec, crashSec : float
+}
+class EvolutionConfig {
+  <<ScriptableObject>>
+  +everyLevels : int
+  +damagePerStage : float
+  +stages : EvolutionStage[]
+}
+class EvolutionStage {
+  <<Serializable>>
+  +displayName : string
+  +planePrefab : GameObject
+}
+class JourneyConfig {
+  <<ScriptableObject>>
+  +biomes : BiomeConfig[]
+  +biomeLength : float
+  +blend : float
+}
+class BiomeConfig {
+  <<ScriptableObject>>
+  +displayName : string
+  +colors : BiomeColors
+  +riverWidth : float
+  +density : float
+  +props : PropWeight[]
+  +encounter : EncounterConfig
+  +music : AudioClip
+}
+class EncounterConfig {
+  <<ScriptableObject>>
+  +rusher, weaver, gunner : EnemyConfig
+  +boss : EnemyConfig
+}
+class BossRuleConfig {
+  <<ScriptableObject>>
+  +warnSec : float
+  +hpPerLap : float
+}
+class ShotPattern {
+  <<abstract ScriptableObject>>
+  +Angles(aim, volley)* float[]
+}
+class FanPattern {
+  <<ScriptableObject>>
+  +count : int
+  +spreadDeg : float
+}
+class RingPattern {
+  <<ScriptableObject>>
+  +count : int
+  +turnDeg : float
+}
+class BouncePattern {
+  <<ScriptableObject>>
+}
+class ChasePattern {
+  <<ScriptableObject>>
+}
+class PlungePattern {
+  <<ScriptableObject>>
+}
+class HopPattern {
+  <<ScriptableObject>>
+}
+class CheerConfig {
+  <<ScriptableObject>>
+  +idleLines : string[]
+  +popSec : float
+  +cues : CheerCue[]
+}
+class CheerCue {
+  <<Serializable>>
+  +trigger : CheerEvent
+  +mood : CheerMood
+  +priority : int
+  +lines : string[]
+}
+EnemyConfig *-- EnemyGunData
+EnemyConfig --> MovePattern
+EliteConfig --> MovePattern : 이동 덮어쓰기
+SpawnConfig *-- SpawnPhase
+SpawnPhase --> EliteConfig
+MovePattern <|-- StraightDownPattern
+MovePattern <|-- ZigZagPattern
+MovePattern <|-- HoldPattern
+HoldPattern <|-- HoldChargePattern
+EvolutionConfig *-- EvolutionStage
+JourneyConfig --> BiomeConfig
+CheerConfig *-- CheerCue
+class CrowdConfig {
+  <<ScriptableObject>>
+  +rows, perRow : int
+  +papers : Color[]
+  +throwSpreadSec : float
+}
+class Outfit {
+  <<Serializable>>
+  +skin, hair, suit, band : Color
+  +hairStyle : Sprite
+}
+CrowdConfig *-- Outfit
+BiomeConfig --> EncounterConfig
+EncounterConfig --> EnemyConfig : 역할별 적, 보스
+EnemyGunData --> ShotPattern
+ShotPattern <|-- FanPattern
+ShotPattern <|-- RingPattern
+MovePattern <|-- BouncePattern
+MovePattern <|-- ChasePattern
+MovePattern <|-- PlungePattern
+MovePattern <|-- HopPattern
+```
+
+## ⑥ 성장과 기록
+
+판이 끝나도 남는 것들입니다. 강화는 다음 판의 PlayerStats에 더해집니다.
+
+```mermaid
+classDiagram
+direction TB
+class RunController {
+  <<MonoBehaviour>>
+}
+class RunEvents {
+  <<ScriptableObject>>
+}
+class PlayerStats {
+  <<C# 클래스>>
+}
+class GoldSystem {
+  <<MonoBehaviour>>
+  +Total : int
+}
+class RunSettlement {
+  <<C# 클래스>>
+  +Settle(result) SettledRun
+}
+class Wallet {
+  <<C# 클래스>>
+  +Gold : int
+  +Add(amount)
+  +Spend(amount) bool
+}
+class BestRecord {
+  <<C# 클래스>>
+  +Value : int
+  +Submit(meters) bool
+}
+class Career {
+  <<C# 클래스>>
+  +Runs, Meters : int
+  +Bosses : Counts
+  +Add(meters, bosses)
+}
+class UpgradeService {
+  <<C# 클래스>>
+  +Level(config) int
+  +Cost(config) int
+  +Buy(config) bool
+  +ApplyTo(stats)
+}
+class UpgradeConfig {
+  <<ScriptableObject>>
+  +displayName : string
+  +stat : StatKey
+  +perLevel : float
+  +maxLevel : int
+  +cost, costGrowth : float
+}
+class UpgradeView {
+  <<MonoBehaviour>>
+  -OnBuy(config)
+}
+class ResultView {
+  <<MonoBehaviour>>
+  +Show(settledRun)
+}
+class CareerWindow {
+  <<MonoBehaviour>>
+}
+class ISaveStore {
+  <<interface>>
+}
+class PlayerPrefsStore {
+  <<C# 클래스>>
+}
+RunController --> GoldSystem
+RunController --> RunSettlement : 추락하거나 그만둘 때
+RunController --> ResultView : 정산한 결과
+RunController ..> UpgradeService : 시작할 때 능력치 적용
+RunSettlement --> Wallet
+RunSettlement --> BestRecord
+RunSettlement --> Career
+GoldSystem ..> RunEvents : EnemyKilled 구독, GoldGained 발행
+GoldSystem ..> PlayerStats : 골드 배율
+UpgradeView --> UpgradeService
+UpgradeService --> Wallet
+UpgradeService --> UpgradeConfig
+UpgradeService ..> PlayerStats
+CareerWindow --> Career
+CareerWindow --> BestRecord
+Wallet --> ISaveStore
+BestRecord --> ISaveStore
+Career --> ISaveStore
+UpgradeService --> ISaveStore
+ISaveStore <|.. PlayerPrefsStore
+cssClass "RunSettlement,Career,CareerWindow" added
+classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
+cssClass "RunController,ResultView,BestRecord" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
+## 웹 코드와 유니티 대응표
+
+| 웹 코드 | 유니티에서 | 구조도 |
+|---|---|---|
+| PlayScene, Run | RunController | 구조도 ① |
+| Health, ResultScene | Health, ResultView | 구조도 ① |
+| WindowStack, GameWindow, PauseWindow, CountdownWindow, SettingsWindow, CareerWindow | 같은 이름(Canvas 프리팹) | 구조도 ② |
+| SettingsStore, config/settings | SettingsStore, SettingConfig. 음량은 AudioMixer | 구조도 ② |
+| TitleScene, SceneManager | TitleView, SceneManagement | 구조도 ② |
+| CuePlayer, FeedbackSystem, SynthAudio, BrowserHaptics | CuePlayer, FeedbackPlayer와 AudioSource, 모바일 진동 플러그인, Time.timeScale | 구조도 ②, ③ |
+| GoldSystem, Wallet, UpgradeService, UpgradeScene | GoldSystem, Wallet, UpgradeService, UpgradeView | 구조도 ⑥ |
+| RunSettlement, BestRecord, Career | 같은 이름 | 구조도 ⑥ |
+| Renderer, CanvasButton, ButtonGroup, icons, label, layout | uGUI, TextMeshPro, Button, RectTransform 앵커 | 생략 |
+| importPlayLog | 생략(웹 v0.4까지의 기록을 옮기는 코드) | 생략 |
+| dev 폴더(수치 조절 판) | 플레이 중 인스펙터 수정 | 생략 |
+| Game (루프) | MonoBehaviour의 Update | 생략 |
+| StageView, sprites | URP 2D 렌더러, SpriteRenderer와 Sorting Layer | 생략 |
+| enemySprites, enemyArts, propSprites, planes, faces | 스프라이트 이미지와 프리팹 | 생략 |
+| EnemyView, EffectView, FxSystem | SpriteRenderer, 파티클 프리팹, Cinemachine Impulse | FxPlayer (이벤트 연결만) |
+| LandView, Scenery | 풍경 조각 프리팹을 이어 붙이는 LandscapeStreamer | 구조도 ③ |
+| PlaneView, PlaneMotion | PlaneView (기울기, 진화 때 프리팹 교체) | 구조도 ③ |
+| CharacterView, poses | 캐릭터 프리팹과 Animator 클립 | CharacterActor (클립 재생만) |
+| CheerSystem, CheerView, SpeechBubble | CheerDirector와 말풍선 UI | 구조도 ③ |
+| Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
+| Banner, HeadMark | BannerView, 캐릭터 프리팹의 느낌표·점 오브젝트 | BannerView |
+| CollisionSystem (원 충돌 계산) | Collider2D 트리거, 물리 레이어(적 탄은 비행기만 맞힘) | 충돌 뒤 처리만 Bullet, Enemy, PlayerController, Orb에 |
+| CombatService | Health.TakeDamage와 Died 이벤트 | Health |
+| World (엔티티 목록·정리) | 씬 계층과 ObjectPool | 생략 |
+| Registry, MovePatternRegistry, SkillRegistry | 인스펙터에서 에셋 참조 연결, SkillConfig 하위 클래스 | 생략 |
+| EntityFactory (엘리트 배율, 공격 묶음 조립) | 프리팹과 오브젝트 풀, EliteConfig.Resolve | EnemySpawner, EliteConfig |
+| EnemyGunSystem, EnemyArsenal, EnemyGun | 쏘는 적 프리팹에 붙은 EnemyArsenal 컴포넌트 | 구조도 ① |
+| ShotPatternRegistry (fan, ring) | ShotPattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |
+| BossSystem | 같은 이름 | 구조도 ① |
+| MusicSystem, LoopMusic, AudioDevice | MusicPlayer와 반복 재생 AudioSource, AudioMixer | MusicPlayer (구조도 ③) |
+| score, TrackRenderer (악보를 파형으로) | 작곡해 넣은 음원 파일(AudioClip) | 생략 |
+| Projectile의 steer(유도) | 미사일 프리팹의 HomingMissile 컴포넌트 | HomingMissile |
+| PointerInput, IInput | Input System 터치 | DragInput (이동량 전달만) |
+| BrowserStorage, IStorage | PlayerPrefs | ISaveStore, PlayerPrefsStore |
+| EventBus, RunEvents | ScriptableObject 이벤트 채널 | RunEvents |
+| config/*.ts | ScriptableObject 에셋 | 구조도 ⑤ |
+| Player | PlayerController, PlayerMover, Health, AutoWeapon | 구조도 ① |
+| Enemy, Projectile, Weapon | Enemy, Bullet, AutoWeapon | 구조도 ① |
+| SpawnSystem, LevelSystem, FlightLog | EnemySpawner, LevelSystem, FlightLog | 구조도 ① |
+| EvolutionSystem, JourneySystem | 같은 이름 | 구조도 ① |
+| SkillInventory, PlayerStats, 스킬 7종 | 같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀) | 구조도 ④ |
+| IMovePattern, StraightDown, ZigZag, Bounce, Chase, Plunge, Hop, Hold, HoldCharge | MovePattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |

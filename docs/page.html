@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>천하제일 비행기 대회 구조도</title>
+<meta name="claude:search" content="천하제일 비행기 대회 게임의 클래스 구조도 페이지다. 유니티로 만든다고 가정한 다이어그램 여섯 개(전투, 화면과 환경설정, 연출, 스킬, 설정 데이터, 성장과 기록)를 확대해서 볼 수 있고, 이번 버전에서 바뀐 구조, 구조 점검, 웹 코드와 유니티 대응표가 들어 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f8fc,#101a2a);--ink:light-dark(#1b2a41,#e6eef7);--quiet:light-dark(#52657f,#a5b4c8);--pen:light-dark(#1d3557,#a9cdf5);--bar:#1d3557;--red:light-dark(#c62d33,#ff8a8f);--rule:light-dark(#d3e0ec,#26364f);--card:light-dark(#ffffff,#18253a);--new:light-dark(#e3f3e1,#1f3a26);--newb:light-dark(#3f8f45,#7fd187);--chg:light-dark(#fdebd3,#3d2a12);--chgb:light-dark(#c77712,#f0b25c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header{background:var(--bar);color:#fff;padding:20px 16px 18px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+h1{font:400 36px/1.1 'Jua',system-ui,sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.9}
+header a{color:#fff;font-weight:600;border:2px solid #fff;border-radius:12px;padding:8px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.wrap{max-width:1100px;margin:0 auto}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px 16px}
+nav a{flex:none;color:var(--pen);text-decoration:none;font-weight:600;padding:8px 10px;border-radius:8px}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{padding:8px 16px 48px}
+section{padding:20px 0;border-bottom:1px dashed var(--rule)}
+h2{font:400 26px/1.15 'Jua',system-ui,sans-serif;color:var(--pen);margin:34px 0 10px}
+main{padding:14px 16px 40px}main a{color:var(--pen)}
+th:first-child,td:first-child{min-width:92px}td:nth-child(2){min-width:84px}
+h3{font-size:17px;margin:16px 0 6px}
+p{margin:6px 0;max-width:70ch}
+ul{margin:6px 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--quiet);font-weight:600}
+.dia{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:8px}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.tools button{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--pen);background:transparent;color:var(--pen);font:700 20px system-ui,sans-serif;cursor:pointer}
+.tools span{color:var(--quiet);font-size:14px}
+.canvas{overflow:auto;max-height:78vh;-webkit-overflow-scrolling:touch}
+.canvas svg{display:block;height:auto}
+@media(max-width:600px){table{font-size:13px}h1{font-size:29px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>{{title}}</h1>
+    <a href="https://github.com/kkachi123/paper-plane-contest">깃허브에서 소스 보기</a>
+  </div>
+</header>
+<nav aria-label="목차"><div class="wrap">{{nav}}</div></nav>
+<main class="wrap">
+{{content}}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.min.js"></script>
+<script>
+{
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const zoom = {};
+
+  const draw = async () => {
+    if (!window.mermaid) {
+      document.querySelectorAll('.dia .canvas').forEach((c) => (c.textContent = '다이어그램 도구를 불러오지 못했어요. 새로고침해 주세요.'));
+      return;
+    }
+    const d = dark();
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        fontFamily: "'Noto Sans KR', system-ui, sans-serif",
+        fontSize: '14px',
+        primaryColor: d ? '#18253a' : '#ffffff',
+        primaryBorderColor: d ? '#a9cdf5' : '#1d3557',
+        primaryTextColor: d ? '#e6eef7' : '#1b2a41',
+        lineColor: d ? '#a9b0bf' : '#5b606b',
+        textColor: d ? '#e6eef7' : '#1b2a41',
+      },
+      // 문서의 색은 밝은 화면(깃허브) 기준이라 어두운 화면에서만 바꾼다
+      themeCSS: d ? '.added path, .added rect { fill: #1f3a26 !important; stroke: #7fd187 !important; } .changed path, .changed rect { fill: #3d2a12 !important; stroke: #f0b25c !important; } .added .nodeLabel, .changed .nodeLabel { color: #e6eef7 !important; }' : '',
+      classDiagram: { useMaxWidth: false },
+    });
+    for (const box of document.querySelectorAll('.dia')) {
+      const key = box.dataset.dia;
+      const src = box.querySelector('script').textContent;
+      const { svg } = await mermaid.render('m-' + key, src);
+      const canvas = box.querySelector('.canvas');
+      canvas.innerHTML = svg;
+      const el = canvas.querySelector('svg');
+      el.dataset.w = el.viewBox.baseVal.width || el.getBoundingClientRect().width;
+      zoom[key] = Math.min(1, (canvas.clientWidth - 8) / el.dataset.w) || 1;
+      apply(key);
+    }
+  };
+
+  const apply = (key) => {
+    const el = document.querySelector(`.dia[data-dia="${key}"] svg`);
+    if (el) el.style.width = `${Math.round(el.dataset.w * zoom[key])}px`;
+  };
+
+  document.querySelectorAll('.dia .tools button').forEach((b) =>
+    b.addEventListener('click', () => {
+      const key = b.closest('.dia').dataset.dia;
+      zoom[key] = Math.max(0.3, Math.min(3, zoom[key] * (b.dataset.z === '1' ? 1.25 : 0.8)));
+      apply(key);
+    }),
+  );
+
+  draw();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+}
+</script>
+</body>
+</html>
