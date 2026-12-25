@@ -8,7 +8,7 @@ export interface CheerCue {
   priority: number;
 }
 
-export type CheerEvent = 'start' | 'eliteKilled' | 'hit' | 'lastHp' | 'evolved' | 'biome' | 'lap' | 'streak';
+export type CheerEvent = 'start' | 'eliteKilled' | 'hit' | 'lastHp' | 'crash' | 'evolved' | 'biome' | 'lap' | 'streak';
 
 export const cheer = {
   /** 좌하단에서 혼자 외치는 말 */
@@ -29,6 +29,7 @@ export const cheer = {
     eliteKilled: { mood: 'hype', priority: 4, lines: ['선글라스 벗겼다!', '봤어? 방금 봤어?!', '이게 종이의 힘!'] },
     evolved: { mood: 'hype', priority: 5, lines: ['접은 보람이 있다!', '이게 되네?!', '심사위원 보고 있나!'] },
     lastHp: { mood: 'shock', priority: 5, lines: ['안 돼! 너덜너덜해!', '버텨! 테이프 가져올게!'] },
+    crash: { mood: 'shock', priority: 9, lines: ['안 돼애애애!', '내 비행기이이!'] },
     lap: { mood: 'shock', priority: 6, lines: ['어? 저거 난데?'] },
   } satisfies Record<CheerEvent, CheerCue>,
 } as const;

@@ -20,6 +20,8 @@ export const look = {
   maxScrap: 260,
   maxShadow: 60,
   trail: 24,
+  /** 적 테두리 두께(적 반지름 = 1 기준) */
+  outlineWidth: 0.09,
   planeScale: 1.3,
   /** 탄이 판 밖으로 날아가며 옅어지는 거리 */
   shotMargin: { top: 320, side: 220 },
@@ -28,6 +30,7 @@ export const look = {
     orb: '#3fd0ff',
     orbCore: '#c9f4ff',
     ring: '#ffffff',
+    outline: '#1d3557',
     shadow: '#0d2a33',
     flame: '#ff9a2e',
     flameCore: '#fff2b0',

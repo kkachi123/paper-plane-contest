@@ -23,6 +23,7 @@ export class CheerSystem {
   private priority = 0;
   private idleTimer = 0;
   private streak = 0;
+  private lastLine = '';
   private wanted: { spot: CheerSpot; pose: PoseId; line: string | null } = { spot: 'corner', pose: 'cheer', line: null };
   private readonly offs: (() => void)[];
 
@@ -38,7 +39,7 @@ export class CheerSystem {
       }),
       events.on('playerHit', ({ hp }) => {
         this.streak = 0;
-        this.say(hp === 1 ? 'lastHp' : 'hit');
+        this.say(hp <= 0 ? 'crash' : hp === 1 ? 'lastHp' : 'hit');
       }),
       events.on('planeEvolved', () => this.say('evolved')),
       events.on('biomeEntered', ({ home }) => this.say(home ? 'lap' : 'biome')),
@@ -80,8 +81,10 @@ export class CheerSystem {
     s.poseTime += dt;
   }
 
+  /** 방금 한 말은 빼고 고른다. */
   private pick(lines: readonly string[]): string {
-    return lines[Math.floor(this.random() * lines.length)];
+    const fresh = lines.length > 1 ? lines.filter((l) => l !== this.lastLine) : lines;
+    return (this.lastLine = fresh[Math.floor(this.random() * fresh.length)]);
   }
 
   dispose(): void {

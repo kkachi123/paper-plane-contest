@@ -66,7 +66,7 @@ export class LevelUpOverlay {
   render(r: Renderer): void {
     const L = this.layout().levelUp;
     const { type, centerX } = this.layout();
-    label(r, this.theme, this.text.levelUp, centerX, L.titleY, type.heading, { color: this.theme.gold });
+    if (!this.chosen) label(r, this.theme, this.text.levelUp, centerX, L.titleY, type.heading, { color: this.theme.gold });
     this.mark.render(r, this.actor(), this.clock);
     label(r, this.theme, this.chosen ? this.text.decided : this.text.levelUpHint, centerX, L.hintY, this.chosen ? type.emphasis : type.body);
     const ready = this.chosen !== null || this.clock >= this.def.pickDelaySec;

@@ -3,7 +3,7 @@ export const flight = {
   /** 이 속도(px/s)로 끌면 최대로 기운다 */
   fullLeanSpeed: 380,
   leanEase: 9,
-  launch: { fromRatio: 0.94, fromX: 34, scale: 2.1, lift: 40, roll: Math.PI * 2, overshoot: 2.2, boost: 2.4 },
+  launch: { fromRatio: 0.94, fromX: -52, scale: 2.1, lift: 40, roll: Math.PI * 2, overshoot: 2.2, boost: 2.4 },
   /** 던진 뒤 캐릭터가 화면 아래로 멀어지는 속도 */
   leaveSpeed: 260,
   leaveAccel: 900,

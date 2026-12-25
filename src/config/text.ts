@@ -26,7 +26,7 @@ export const text = {
   newSkill: '새 스킬',
   noSkills: '붙인 스킬 없음',
   evolved: '비행기 진화!',
-  arrived: '도착',
+  arrived: '도착!',
   lap: '지구 한 바퀴!',
   skillTypes: { stat: '능력치', projectile: '탄 변형', weapon: '추가 무기', survival: '생존' },
   tuningPanel: {

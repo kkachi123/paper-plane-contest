@@ -31,6 +31,22 @@ export function merge(parts: Part[], smoothShade = false): THREE.BufferGeometry 
   return out;
 }
 
+/** 부품마다 바깥으로 조금 부풀린 한 색 덩어리. 뒷면만 그리면 만화 같은 테두리가 된다. */
+export const outlineOf = (parts: Part[], width: number, color: string): THREE.BufferGeometry =>
+  merge(parts.map(([geo]): Part => {
+    const g = geo.clone();
+    g.computeBoundingBox();
+    const mid = g.boundingBox!.getCenter(new THREE.Vector3());
+    const a = g.getAttribute('position');
+    const v = new THREE.Vector3();
+    for (let i = 0; i < a.count; i++) {
+      v.fromBufferAttribute(a, i).sub(mid);
+      v.setLength(v.length() + width).add(mid);
+      a.setXYZ(i, v.x, v.y, v.z);
+    }
+    return [g, color];
+  }));
+
 export const ball = (r: number, x: number, y: number, z: number, detail = 1): THREE.BufferGeometry => new THREE.IcosahedronGeometry(r, detail).translate(x, y, z);
 
 const facesGeometry = (faces: Face[]): THREE.BufferGeometry =>

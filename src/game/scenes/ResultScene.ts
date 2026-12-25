@@ -58,7 +58,8 @@ export class ResultScene implements IScene {
     label(r, t, this.isNewBest ? text.newBest : `${text.best} ${meters(this.best.value)}`, cx, L.bestY, this.isNewBest ? type.emphasis : type.body, { color: this.isNewBest ? t.coral : t.white, ...(this.isNewBest ? { outline: { color: t.white, width: 6 } } : {}) });
 
     const p = L.panel;
-    r.roundRect(p.x, p.y, p.w, p.h, 16, t.white, t.navy, 3);
+    const lines = Math.max(1, Math.ceil(res.skills.length / L.skillsPerLine));
+    r.roundRect(p.x, p.y, p.w, L.skillsY + lines * L.skillLineGap - 8, 16, t.white, t.navy, 3);
     const row = (str: string, y: number, size: number, color: string): void => r.text(str, cx, p.y + y, { size, color, align: 'center', maxWidth: p.w - 24 });
     row(`${text.survived} ${Math.floor(res.time)}${text.seconds} · ${text.kills} ${res.kills} · ${text.level} ${res.level}`, L.statsY, type.body, t.navy);
     row(res.plane, L.planeY, type.label, t.coral);

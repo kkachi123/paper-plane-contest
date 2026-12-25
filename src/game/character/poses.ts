@@ -44,7 +44,7 @@ const BACK = Math.PI;
 export const poses: Record<PoseId, (t: number) => Pose> = {
   /** 타이틀: 비행기를 치켜들고 진지하게 폼을 잡는다 */
   ready: (t) => ({ ...base, right: arm(-2.55 + wave(t, 2.2) * 0.08, 0.5, -0.25), left: arm(0.35, 0.95, -0.2, 1.7), headTilt: wave(t, 1.1) * 0.06, squash: 1 + wave(t, 2.2) * 0.015 }),
-  windup: (t) => ({ ...base, face: 'shout', turn: BACK, lean: -0.32, right: arm(-3.7, 0.2, -0.5), left: arm(-1.5, 0.2, 0), stride: 0.5, squash: 0.94 + wave(t, 40) * 0.01 }),
+  windup: (t) => ({ ...base, face: 'shout', turn: BACK, lean: -0.32, right: arm(-3.5, 0.55, -0.35), left: arm(-1.5, 0.2, 0), stride: 0.5, squash: 0.94 + wave(t, 40) * 0.01 }),
   throw: () => ({ ...base, face: 'shout', turn: BACK, lean: 0.5, right: arm(-1.2, 0.05, 0), left: arm(1, 0.4, 0), stride: -0.6, hop: 0.12 }),
   watch: (t) => ({ ...base, face: 'shout', turn: BACK, right: arm(-2.7 + wave(t, 11) * 0.3, 0.5, -0.2), left: arm(-2.7 - wave(t, 11) * 0.3, 0.5, -0.2), hop: Math.abs(wave(t, 9)) * 0.35 }),
   /** 응원: 양팔을 번갈아 내지르며 통통 뛴다 */

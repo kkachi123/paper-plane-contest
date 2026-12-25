@@ -86,8 +86,8 @@ export class CharacterView {
     this.head.add(new THREE.Mesh(patch, this.face));
 
     this.fingers = this.part([
-      [new THREE.CapsuleGeometry(0.075, 0.34, 4, 8).translate(0, 0.33, 0).rotateZ(0.3), c.skin],
-      [new THREE.CapsuleGeometry(0.075, 0.34, 4, 8).translate(0, 0.33, 0).rotateZ(-0.3), c.skin],
+      [new THREE.CapsuleGeometry(0.095, 0.42, 4, 8).translate(0, 0.42, 0.05).rotateZ(0.3), c.skin],
+      [new THREE.CapsuleGeometry(0.095, 0.42, 4, 8).translate(0, 0.42, 0.05).rotateZ(-0.3), c.skin],
     ]);
     this.right.hand.add(this.fingers);
     this.held = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
@@ -119,8 +119,14 @@ export class CharacterView {
     this.bend(this.right, p.right, 1);
     this.bend(this.left, p.left, -1);
     this.fingers.visible = p.vSign;
-    this.fingers.rotation.z = -(this.right.upper.rotation.z + this.right.lower.rotation.z);
+    if (p.vSign) this.raiseFingers();
     this.hold(a.holding);
+  }
+
+  /** 팔이 어떻게 굽어 있든 손가락 V는 똑바로 선다. */
+  private raiseFingers(): void {
+    this.root.updateMatrixWorld(true);
+    this.right.hand.getWorldQuaternion(this.fingers.quaternion).invert();
   }
 
   /** 비행기는 손을 따라다니되 늘 하늘 쪽을 향한다. */

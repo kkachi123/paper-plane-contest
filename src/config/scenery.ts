@@ -23,7 +23,7 @@ export interface BiomeDef {
 export const biomes: BiomeDef[] = [
   {
     name: '대회장', ground: '#6fb255', groundAlt: '#9acb66', shore: '#e5d7a0', water: '#4aa9d2', sky: '#bfe4f5',
-    riverWidth: 20, hill: 5, cloud: 0.88, density: 9, props: { flag: 5, tent: 3, crowd: 4, bush: 2 },
+    riverWidth: 44, hill: 5, cloud: 0.88, density: 9, props: { flag: 5, tent: 3, crowd: 4, bush: 2 },
   },
   {
     name: '들판', ground: '#5fa04c', groundAlt: '#86bd58', shore: '#d9cf97', water: '#3d9ac6', sky: '#bfe2ec',
