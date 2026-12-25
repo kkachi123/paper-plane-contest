@@ -11,4 +11,6 @@ export const theme: ThemeDef = {
   muted: '#52657f',
   empty: '#b9c8d8',
   dim: 0.62,
+  resultDim: 0.3,
+  curtain: '#0f1c33',
 };

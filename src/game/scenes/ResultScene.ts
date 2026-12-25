@@ -9,8 +9,6 @@ import { emptyFrame } from '../stage/StageFrame.js';
 import { label } from '../view/label.js';
 import { SceneKeys, type RunResult } from './SceneKeys.js';
 
-const DIM = 0.3;
-
 /** 해냈다는 얼굴로 V를 하며 날아간 거리를 보여 준다. */
 export class ResultScene implements IScene {
   private readonly scenery = new Scenery();
@@ -50,7 +48,7 @@ export class ResultScene implements IScene {
     const t = this.ctx.config.theme;
     const { result: L, type, centerX: cx } = this.ctx.layout();
     const res = this.result;
-    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, dim: DIM, actor: { ...L.hero, pose: poses.victory(this.time) } });
+    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, dim: t.resultDim, actor: { ...L.hero, pose: poses.victory(this.time) } });
 
     const meters = (m: number): string => `${m.toLocaleString('ko-KR')}${text.meter}`;
     label(r, t, text.finished, cx, L.headingY, type.heading, { color: t.gold });

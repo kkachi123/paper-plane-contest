@@ -45,7 +45,7 @@ export class StageView implements IStageView {
     this.enemies = new EnemyView(s, () => -config.spawn.approach.depth);
     this.plane = new PlaneView(s);
     this.effects = new EffectView(s, config.shots, config.world.width);
-    this.curtainMat = new THREE.MeshBasicMaterial({ color: '#0f1c33', transparent: true, depthTest: false, depthWrite: false });
+    this.curtainMat = new THREE.MeshBasicMaterial({ color: config.theme.curtain, transparent: true, depthTest: false, depthWrite: false });
     this.curtain.add(new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), this.curtainMat));
   }
 

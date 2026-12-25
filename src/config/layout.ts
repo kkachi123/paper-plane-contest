@@ -88,7 +88,7 @@ export const createLayout = (h: number) => {
       bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12 },
     },
     /** 진화와 새 풍경을 알리는 큰 글자 */
-    banner: { y: h * 0.33, subGap: 32 },
+    banner: { y: h * 0.33, subGap: 32, showSec: 1.7 },
     mark: { dotR: 0.13, dotGap: 0.42, above: 3.75, bangSize: 1.7 },
   };
 };

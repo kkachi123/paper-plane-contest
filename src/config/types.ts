@@ -226,6 +226,9 @@ export interface ThemeDef {
   empty: string;
   /** 레벨업 카드 뒤를 덮는 어둠의 정도(0~1) */
   dim: number;
+  resultDim: number;
+  /** 어둡게 덮는 막의 색 */
+  curtain: string;
 }
 
 export interface GameConfig {

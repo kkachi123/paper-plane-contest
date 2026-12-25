@@ -70,7 +70,7 @@ export class CheerSystem {
     const moving = s.spot !== this.wanted.spot;
     const duck = s.spot === 'corner' && Math.hypot(player.x - corner.x, player.y - corner.y) < this.def.duckDistance;
     const goal = moving || duck ? 0 : 1;
-    const speed = moving ? 9 : 5;
+    const speed = moving ? this.def.swapSpeed : this.def.moveSpeed;
     s.shown += Math.max(-speed * dt, Math.min(speed * dt, goal - s.shown));
     if (moving && s.shown <= 0) s.spot = this.wanted.spot;
     if (s.spot === this.wanted.spot) {

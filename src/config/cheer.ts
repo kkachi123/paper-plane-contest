@@ -17,6 +17,9 @@ export const cheer = {
   idleShowSec: 1.8,
   /** 좌상단에 튀어나와 머무는 시간 */
   popSec: 2.1,
+  /** 나오고 들어가는 빠르기(1초에 몇 번): 자리를 옮길 때, 평소 */
+  swapSpeed: 9,
+  moveSpeed: 5,
   /** 이만큼 연달아 처치하면 신나한다 */
   streakKills: 15,
   /** 비행기가 이 거리 안으로 오면 가리지 않게 숙인다 */

@@ -88,11 +88,6 @@ export class Renderer {
     this.ctx.clearRect(0, 0, this.width, this.height);
   }
 
-  fillRect(x: number, y: number, w: number, h: number, color: string): void {
-    this.ctx.fillStyle = color;
-    this.ctx.fillRect(x, y, w, h);
-  }
-
   roundRect(x: number, y: number, w: number, h: number, radius: number, fill: string, stroke?: string, lineWidth = 2): void {
     const c = this.ctx;
     c.beginPath();
@@ -106,16 +101,6 @@ export class Renderer {
     }
   }
 
-  line(x1: number, y1: number, x2: number, y2: number, color: string, width = 1): void {
-    const c = this.ctx;
-    c.beginPath();
-    c.moveTo(x1, y1);
-    c.lineTo(x2, y2);
-    c.strokeStyle = color;
-    c.lineWidth = width;
-    c.stroke();
-  }
-
   circle(x: number, y: number, radius: number, fill: string | null, stroke?: string, lineWidth = 2): void {
     const c = this.ctx;
     c.beginPath();
@@ -127,25 +112,6 @@ export class Renderer {
     if (stroke) {
       c.strokeStyle = stroke;
       c.lineWidth = lineWidth;
-      c.stroke();
-    }
-  }
-
-  polygon(points: readonly Vec2[], fill: string | null, stroke?: string, lineWidth = 2): void {
-    if (points.length < 2) return;
-    const c = this.ctx;
-    c.beginPath();
-    c.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i++) c.lineTo(points[i].x, points[i].y);
-    c.closePath();
-    if (fill) {
-      c.fillStyle = fill;
-      c.fill();
-    }
-    if (stroke) {
-      c.strokeStyle = stroke;
-      c.lineWidth = lineWidth;
-      c.lineJoin = 'round';
       c.stroke();
     }
   }
