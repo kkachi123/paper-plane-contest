@@ -59,7 +59,7 @@ th{color:var(--quiet);font-weight:600}
   <div class="wrap">
     <div>
       <h1>노트 파일럿 구조도</h1>
-      <p>v0.2 · 스킬 고르기 검증 · 유니티 기준 구조도</p>
+      <p>v0.2 수정 1 · 스킬 고르기 검증 · 유니티 기준 구조도</p>
     </div>
     <a href="index.html">게임으로 돌아가기</a>
   </div>
@@ -71,6 +71,7 @@ th{color:var(--quiet);font-weight:600}
 
 <section id="check">
   <h2>이번 버전 확인 포인트</h2>
+  <p><b>수정 1 (v0.2 수정 2회 중 1회)</b>: 지우개 포탑과 엘리트가 아래로 지나가지 않고 위쪽에 머물러서, 쓰러뜨려야만 사라져요. 쏘지 않는 엘리트(큰 종이공, 큰 낙서 벌레)는 위에서 좌우로 오가다가 머리 위에 빨간 <b>!</b>가 뜬 뒤 기체가 있던 곳으로 돌진하고 제자리로 돌아가요. 머무는 적은 동시에 4마리까지만 나와요. 클리어 조건은 두지 않고 끝없이 버티는 구조를 유지해요.</p>
   <p><b>확인할 가설(H2)</b>: 레벨업 때 스킬 3개 중 하나를 고르는 게 재미있는가? 고를 때 고민되고, 고른 뒤 강해진 게 느껴지는가?</p>
   <table>
     <thead><tr><th>살펴볼 것</th><th>통과 신호</th><th>다시 볼 신호</th></tr></thead>
@@ -79,11 +80,12 @@ th{color:var(--quiet);font-weight:600}
       <tr><td>고른 뒤 체감</td><td>멀티샷, 회전 구체, 미사일을 고르면 화면이 바로 달라진다</td><td>골랐는데 차이를 모르겠다 → 해당 스킬 수치 올리기</td></tr>
       <tr><td>레벨업 빈도</td><td>흐름이 끊기지 않으면서 자주 고른다</td><td>너무 자주 멈춘다 / 너무 드물다 → 조절 패널의 성장 수치</td></tr>
       <tr><td>적 3종 차이</td><td>지그재그는 맞히기 까다롭고, 지우개 포탑 탄은 피해야 한다</td><td>세 종류가 다 비슷하게 느껴진다</td></tr>
-      <tr><td>엘리트(60초부터, 빨간 테두리)</td><td>나오면 긴장되고 잡으면 레벨이 확 오른다</td><td>안 잡혀서 억울하다 → 적 체력 배율</td></tr>
+      <tr><td>엘리트(90초쯤부터, 빨간 테두리)</td><td>돌진을 보고 피할 수 있고, 잡으면 레벨이 확 오른다</td><td>경고를 보고도 못 피한다 → 엘리트 돌진 간격 늘리기 / 안 잡혀서 답답하다 → 적 체력 배율</td></tr>
+      <tr><td>머무는 적(포탑, 엘리트)</td><td>먼저 처리할 적을 고르게 된다</td><td>쌓여서 화면이 막힌다 → 위쪽에 머무는 적 최대 수 줄이기</td></tr>
       <tr><td>한 판 길이</td><td>대략 60~90초 (영구 업그레이드가 없는 지금 기준)</td><td>너무 짧거나 김 → 난이도 수치</td></tr>
     </tbody>
   </table>
-  <p>계획서의 참고 기준은 <b>고르는 재미 4점 이상</b>이에요. 판단은 직접 해 주세요. 조절 패널에 성장과 적 수치가 추가됐어요(총 17개).</p>
+  <p>계획서의 참고 기준은 <b>고르는 재미 4점 이상</b>이에요. 판단은 직접 해 주세요. 조절 패널에 성장과 적 수치가 추가됐어요(총 19개).</p>
 </section>
 
 <section id="changes">
@@ -91,7 +93,8 @@ th{color:var(--quiet);font-weight:600}
   <table>
     <thead><tr><th>버전</th><th>바뀐 점</th><th>클래스 변화</th></tr></thead>
     <tbody>
-      <tr><td>v0.2</td><td>처치 경험치와 레벨업, 스킬 8종 중 3장 제시(최대 단계 제외), 적 2종 추가(낙서 벌레 지그재그, 지우개 포탑 사격), 엘리트 3종(60초부터 30초마다, 120초부터 20초마다), 시간 구간별 난이도 표, HUD에 레벨·경험치 막대, 결과 화면에 레벨과 고른 스킬</td><td>신규: LevelSystem, SkillInventory, 스킬 7종(동작 기준), PlayerStats, EnemyGun, ZigZag·HoverStop 패턴, LevelUpView, EliteConfig, LevelConfig, SkillConfig. 변경: RunController, RunEvents, Enemy, EnemySpawner, AutoWeapon, Bullet, Health, HudView, ResultView, EnemyConfig, SpawnConfig</td></tr>
+      <tr><td>v0.2 수정 1</td><td>지우개 포탑과 엘리트가 위쪽에 머물며 쓰러뜨려야만 사라짐, 쏘지 않는 엘리트는 경고 후 돌진, 머무는 적 동시 4마리 상한, 조절 수치 2개 추가</td><td>신규: Hold, HoldCharge 이동 패턴(HoverStop 대체). 변경: EnemySpawner(머무는 적 상한), Enemy(돌진 경고 표시), EliteConfig(이동 덮어쓰기), IMovePattern(기체 위치를 받음)</td></tr>
+      <tr><td>v0.2</td><td>처치 경험치와 레벨업, 스킬 8종 중 3장 제시(최대 단계 제외), 적 2종 추가(낙서 벌레 지그재그, 지우개 포탑 사격), 엘리트 3종(60초부터 30초마다, 120초부터 20초마다), 시간 구간별 난이도 표, HUD에 레벨·경험치 막대, 결과 화면에 레벨과 고른 스킬</td><td>신규: LevelSystem, SkillInventory, 스킬 7종(동작 기준), PlayerStats, EnemyGun, ZigZag·HoverStop(수정 1에서 Hold로 대체) 패턴, LevelUpView, EliteConfig, LevelConfig, SkillConfig. 변경: RunController, RunEvents, Enemy, EnemySpawner, AutoWeapon, Bullet, Health, HudView, ResultView, EnemyConfig, SpawnConfig</td></tr>
       <tr><td>v0.1 수정 1</td><td>위아래 이동 추가, 조절 수치 2개 추가, 구조도를 유니티 기준으로 다시 그림</td><td>Health 신설, PlayerMover·PlayerConfig 변경</td></tr>
       <tr><td>v0.1</td><td>좌우 드래그 이동, 자동 사격, 적 1종, 체력과 피격 무적, 난이도 상승, 게임 오버와 재시작, 최고 기록, 수치 조절 패널</td><td>모두 신규</td></tr>
     </tbody>
@@ -163,7 +166,7 @@ th{color:var(--quiet);font-weight:600}
       <tr><td>SpawnSystem, ScoreSystem, LevelSystem</td><td>EnemySpawner, ScoreKeeper, LevelSystem</td><td>구조도 ①</td></tr>
       <tr><td>Health, BestScore, ResultScene</td><td>Health, BestScore, ResultView</td><td>구조도 ①</td></tr>
       <tr><td>SkillInventory, PlayerStats, 스킬 7종</td><td>같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀)</td><td>구조도 ②</td></tr>
-      <tr><td>IMovePattern, StraightDown, ZigZag, HoverStop</td><td>MovePattern (ScriptableObject)와 하위 클래스</td><td>구조도 ③</td></tr>
+      <tr><td>IMovePattern, StraightDown, ZigZag, Hold, HoldCharge</td><td>MovePattern (ScriptableObject)와 하위 클래스</td><td>구조도 ③</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -199,6 +202,7 @@ class EnemySpawner {
   <<MonoBehaviour>>
   -timer : float
   -eliteTimer : float
+  -HolderCount() int
   +CurrentPhase(elapsed) SpawnPhase
   +GetDifficulty(elapsed) Difficulty
 }
@@ -252,6 +256,7 @@ class Bullet {
 class Enemy {
   <<MonoBehaviour>>
   +IsElite : bool
+  +Alert : bool
   +Init(config, difficulty)
   -OnTriggerEnter2D(other)
 }
@@ -262,7 +267,7 @@ class EnemyGun {
 }
 class IMovePattern {
   <<interface>>
-  +Tick(enemy, dt)
+  +Tick(enemy, dt, target)
 }
 class HudView {
   <<MonoBehaviour>>
@@ -312,7 +317,7 @@ ResultView --> BestScore
 BestScore --> ISaveStore
 ISaveStore <|.. PlayerPrefsStore
 cssClass "LevelSystem,EnemyGun" added
-cssClass "RunController,RunEvents,EnemySpawner,PlayerController,Health,AutoWeapon,Bullet,Enemy,HudView,ResultView" changed
+cssClass "RunController,RunEvents,EnemySpawner,PlayerController,Health,AutoWeapon,Bullet,Enemy,HudView,ResultView,IMovePattern" changed
 </script>
 
 <script type="text/plain" id="dia-skills">
@@ -437,6 +442,7 @@ class WeaponConfig {
 }
 class EnemyConfig {
   <<ScriptableObject>>
+  +holds : bool
   +hp : int
   +speed : float
   +score : int
@@ -458,6 +464,7 @@ class EliteConfig {
   +hpMul : float
   +radiusMul : float
   +scoreMul, xpMul : float
+  +movePattern : MovePattern
   +Resolve() EnemyStats
 }
 class SpawnConfig {
@@ -465,6 +472,7 @@ class SpawnConfig {
   +phases : SpawnPhase[]
   +lateEverySec : float
   +lateHpMul : float
+  +maxHolders : int
 }
 class SpawnPhase {
   <<Serializable>>
@@ -486,7 +494,7 @@ class SkillConfig {
 }
 class MovePattern {
   <<abstract ScriptableObject>>
-  +Tick(enemy, dt)*
+  +Tick(enemy, dt, target)*
 }
 class StraightDownPattern {
   <<ScriptableObject>>
@@ -496,10 +504,16 @@ class ZigZagPattern {
   +amplitude : float
   +frequency : float
 }
-class HoverStopPattern {
+class HoldPattern {
   <<ScriptableObject>>
   +stopY : float
-  +staySec : float
+  +sway : float
+}
+class HoldChargePattern {
+  <<ScriptableObject>>
+  +chargeEverySec : float
+  +windupSec : float
+  +chargeSpeed : float
 }
 class ScoreConfig {
   <<ScriptableObject>>
@@ -508,14 +522,16 @@ class ScoreConfig {
 EnemyConfig *-- EnemyGunData
 EnemyConfig --> MovePattern
 EliteConfig --> EnemyConfig
+EliteConfig --> MovePattern : 이동 덮어쓰기
 SpawnConfig *-- SpawnPhase
 SpawnPhase --> EnemyConfig
 SpawnPhase --> EliteConfig
 MovePattern <|-- StraightDownPattern
 MovePattern <|-- ZigZagPattern
-MovePattern <|-- HoverStopPattern
-cssClass "EnemyGunData,EliteConfig,SpawnPhase,LevelConfig,SkillConfig,ZigZagPattern,HoverStopPattern" added
-cssClass "EnemyConfig,SpawnConfig" changed
+MovePattern <|-- HoldPattern
+HoldPattern <|-- HoldChargePattern
+cssClass "EnemyGunData,SpawnPhase,LevelConfig,SkillConfig,ZigZagPattern,HoldPattern,HoldChargePattern" added
+cssClass "EnemyConfig,SpawnConfig,EliteConfig,MovePattern" changed
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
