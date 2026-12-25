@@ -1,5 +1,6 @@
 /** 설정 데이터의 형태. 수치와 콘텐츠 목록은 모두 이 타입을 따르는 config 파일에만 둔다. */
 import type { SoundConfig } from '../core/audio/IAudio.js';
+import type { MusicConfig } from '../core/audio/IMusic.js';
 import type { HapticsConfig } from '../core/haptics/Haptics.js';
 import type { StatKey } from '../game/PlayerStats.js';
 
@@ -329,6 +330,7 @@ export interface GameConfig {
   stage: StageDef;
   intro: IntroDef;
   sound: SoundConfig;
+  music: MusicConfig;
   haptics: HapticsConfig;
   theme: ThemeDef;
 }

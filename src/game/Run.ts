@@ -22,6 +22,7 @@ import { FlightLog } from './systems/FlightLog.js';
 import { GoldSystem } from './systems/GoldSystem.js';
 import { JourneySystem } from './systems/JourneySystem.js';
 import { LevelSystem } from './systems/LevelSystem.js';
+import { MusicSystem } from './systems/MusicSystem.js';
 import { SpawnSystem } from './systems/SpawnSystem.js';
 import { World } from './World.js';
 
@@ -69,6 +70,7 @@ export class Run {
     this.choices = new ChoiceLog(events);
     this.fx = new FxSystem(events, config.fx);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
+    new MusicSystem(events, this.journey, ctx.music, config.music);
   }
 
   get isOver(): boolean {

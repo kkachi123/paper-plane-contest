@@ -35,6 +35,7 @@ export class TitleScene implements IScene {
   }
 
   enter(): void {
+    this.ctx.music.play(this.ctx.config.music.home);
     this.ctx.input.consumeTap();
     this.ctx.input.consumeDragDelta();
   }

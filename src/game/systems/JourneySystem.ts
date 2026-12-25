@@ -1,4 +1,4 @@
-import { biomes, scenery as cfg } from '../../config/scenery.js';
+import { biomes, scenery as cfg, type BiomeDef } from '../../config/scenery.js';
 import type { EncounterDef } from '../../config/types.js';
 import type { EventBus } from '../../core/EventBus.js';
 import type { RunEvents } from '../RunEvents.js';
@@ -15,9 +15,18 @@ export class JourneySystem {
     private readonly encounters: Record<string, EncounterDef>,
   ) {}
 
+  /** section번째 풍경. 생략하면 지금 풍경 */
+  biome(section = this.section): BiomeDef {
+    return biomes[section % biomes.length];
+  }
+
+  nextBiome(): BiomeDef {
+    return this.biome(this.section + 1);
+  }
+
   /** section번째 풍경의 출연표. 생략하면 지금 풍경 */
   encounter(section = this.section): EncounterDef {
-    const { id } = biomes[section % biomes.length];
+    const { id } = this.biome(section);
     const found = this.encounters[id];
     if (!found) throw new Error(`Missing encounter: '${id}'`);
     return found;
@@ -36,7 +45,6 @@ export class JourneySystem {
     const now = this.scenery.section(distance);
     if (now === this.section) return;
     this.section = now;
-    const at = now % biomes.length;
-    this.events.emit('biomeEntered', { name: biomes[at].name, home: at === 0 });
+    this.events.emit('biomeEntered', { name: this.biome().name, home: now % biomes.length === 0 });
   }
 }

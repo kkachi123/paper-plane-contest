@@ -2,8 +2,11 @@ import { createConfig } from './config/index.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
 import { text } from './config/text.js';
-import { createTuningParams, volumeParam } from './config/tuning.js';
+import { createTuningParams, volumeParams } from './config/tuning.js';
+import { AudioDevice } from './core/audio/AudioDevice.js';
+import { LoopMusic } from './core/audio/LoopMusic.js';
 import { SynthAudio } from './core/audio/SynthAudio.js';
+import { TrackRenderer } from './core/audio/TrackRenderer.js';
 import { Game } from './core/Game.js';
 import { BrowserHaptics } from './core/haptics/Haptics.js';
 import { PointerInput } from './core/input/PointerInput.js';
@@ -68,7 +71,10 @@ const boot = async (): Promise<void> => {
   const upgrades = new UpgradeService(config.upgrades, storage, wallet);
   const playLog = new PlayLog(storage);
   const records = new RecordsPanel(host, { config, text, playLog, surveys: new SurveyStore(storage), wallet, upgrades }, pause);
-  const volume = tuningStore.find(volumeParam);
+  const volumes = volumeParams.map((id) => tuningStore.find(id));
+  const device = new AudioDevice(window);
+  const music = new LoopMusic(config.music, new TrackRenderer(config.music), device);
+  tuningStore.onChange(() => music.refreshVolume());
   const moves = new MovePatternRegistry();
   registerMovePatterns(moves);
   const skills = new SkillRegistry();
@@ -81,7 +87,8 @@ const boot = async (): Promise<void> => {
     stage,
     input,
     storage,
-    audio: new SynthAudio(config.sound, window),
+    audio: new SynthAudio(config.sound, device),
+    music,
     haptics: new BrowserHaptics(config.haptics),
     wallet,
     upgrades,
@@ -96,8 +103,8 @@ const boot = async (): Promise<void> => {
     ui: {
       openTuning: () => panel.open(),
       openRecords: () => records.open(),
-      soundOn: () => tuningStore.value(volume) > 0,
-      toggleSound: () => tuningStore.toggle(volume),
+      soundOn: () => tuningStore.isOn(volumes),
+      toggleSound: () => tuningStore.toggle(volumes),
       isTuned: () => tuningStore.rulesChanged,
       openDiagram: () => {
         location.href = 'diagram.html';

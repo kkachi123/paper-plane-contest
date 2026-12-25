@@ -1,0 +1,99 @@
+import type { AudioDevice } from './AudioDevice.js';
+import type { IMusic, MusicConfig } from './IMusic.js';
+import type { TrackRenderer } from './TrackRenderer.js';
+
+interface Playing {
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+}
+
+/** 미리 만든 곡을 되풀이해 튼다. 곡을 바꾸면 앞 곡은 잦아들고 새 곡이 이어진다. */
+export class LoopMusic implements IMusic {
+  private readonly waves = new Map<string, Promise<Float32Array<ArrayBuffer>>>();
+  private readonly buffers = new Map<string, AudioBuffer>();
+  private wanted: string | null = null;
+  /** 곡을 바꿀 때마다 올라간다. 만드는 사이에 바뀐 옛 요청을 버리는 데 쓴다 */
+  private turn = 0;
+  private playing: Playing | null = null;
+  private master: GainNode | null = null;
+
+  constructor(
+    private readonly def: MusicConfig,
+    private readonly renderer: TrackRenderer,
+    private readonly device: AudioDevice,
+  ) {}
+
+  play(id: string | null, delaySec = 0): void {
+    if (id === this.wanted) return;
+    this.wanted = id;
+    const turn = ++this.turn;
+    this.fadeOut();
+    if (id === null) return;
+    const wave = this.wave(id);
+    this.device.whenReady((ctx) => {
+      const startAt = ctx.currentTime + delaySec;
+      void wave.then((samples) => {
+        if (turn === this.turn) this.start(ctx, this.buffer(ctx, id, samples), startAt);
+      });
+    });
+  }
+
+  prepare(id: string): void {
+    void this.wave(id);
+  }
+
+  /** 조절 패널이나 소리 버튼으로 크기가 바뀌면 흐르는 곡에도 바로 반영한다. */
+  refreshVolume(): void {
+    if (this.master) this.master.gain.value = this.def.volume;
+  }
+
+  private wave(id: string): Promise<Float32Array<ArrayBuffer>> {
+    let wave = this.waves.get(id);
+    if (!wave) this.waves.set(id, (wave = this.renderer.render(id)));
+    return wave;
+  }
+
+  private buffer(ctx: AudioContext, id: string, samples: Float32Array<ArrayBuffer>): AudioBuffer {
+    let buffer = this.buffers.get(id);
+    if (!buffer) {
+      buffer = ctx.createBuffer(1, samples.length, this.def.sampleRate);
+      buffer.copyToChannel(samples, 0);
+      this.buffers.set(id, buffer);
+    }
+    return buffer;
+  }
+
+  private start(ctx: AudioContext, buffer: AudioBuffer, startAt: number): void {
+    const at = Math.max(ctx.currentTime, startAt);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(1, at + this.def.fadeInSec);
+    source.connect(gain).connect(this.output(ctx));
+    source.start(at);
+    this.playing = { source, gain };
+  }
+
+  private fadeOut(): void {
+    const { playing } = this;
+    if (!playing) return;
+    this.playing = null;
+    const { source, gain } = playing;
+    const now = gain.context.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, this.def.fadeOutSec / 4);
+    source.stop(now + this.def.fadeOutSec);
+    source.onended = () => gain.disconnect();
+  }
+
+  private output(ctx: AudioContext): GainNode {
+    if (!this.master) {
+      this.master = ctx.createGain();
+      this.master.connect(ctx.destination);
+      this.refreshVolume();
+    }
+    return this.master;
+  }
+}

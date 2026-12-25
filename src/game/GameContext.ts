@@ -2,6 +2,7 @@ import type { LayoutDef } from '../config/layout.js';
 import type { TextDef } from '../config/text.js';
 import type { GameConfig } from '../config/types.js';
 import type { IAudio } from '../core/audio/IAudio.js';
+import type { IMusic } from '../core/audio/IMusic.js';
 import type { IHaptics } from '../core/haptics/Haptics.js';
 import type { IInput } from '../core/input/IInput.js';
 import type { Renderer } from '../core/Renderer.js';
@@ -35,6 +36,7 @@ export interface GameContext {
   input: IInput;
   storage: IStorage;
   audio: IAudio;
+  music: IMusic;
   haptics: IHaptics;
   wallet: Wallet;
   upgrades: UpgradeService;

@@ -33,6 +33,7 @@ export class UpgradeScene implements IScene {
   }
 
   enter(): void {
+    this.ctx.music.play(this.ctx.config.music.home);
     this.ctx.playLog.shopOpened();
     this.ctx.input.consumeTap();
   }

@@ -2,8 +2,8 @@ import type { TuningParam } from '../core/tuning/TuningParam.js';
 import { scenery } from './scenery.js';
 import type { GameConfig } from './types.js';
 
-/** 첫 화면의 소리 버튼이 켜고 끄는 수치 */
-export const volumeParam = 'sound.volume';
+/** 첫 화면의 소리 버튼이 함께 켜고 끄는 수치 */
+export const volumeParams = ['sound.volume', 'music.volume'];
 
 type Bag = Record<string, unknown>;
 const bag = (o: object): Bag => o as Bag;
@@ -23,10 +23,12 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
   const charge = bag(c.elites.rusher.moveParams);
   const land = bag(scenery);
   const sound = bag(c.sound);
+  const music = bag(c.music);
   const haptics = bag(c.haptics);
   const gold = bag(c.gold);
   return [
-    { id: volumeParam, group: '소리와 진동', label: '효과음 크기(0이면 끔)', min: 0, max: 1, step: 0.05, target: sound, key: 'volume', neutral: true },
+    { id: 'sound.volume', group: '소리와 진동', label: '효과음 크기(0이면 끔)', min: 0, max: 1, step: 0.05, target: sound, key: 'volume', neutral: true },
+    { id: 'music.volume', group: '소리와 진동', label: '배경음 크기(0이면 끔)', min: 0, max: 1, step: 0.05, target: music, key: 'volume', neutral: true },
     { id: 'haptics.strength', group: '소리와 진동', label: '진동 세기(0이면 끔, 아이폰은 지원 안 함)', min: 0, max: 2, step: 0.25, target: haptics, key: 'strength', neutral: true },
     { id: 'stage.veil', group: '화면', label: '배경 옅게 하기', min: 0, max: 0.8, step: 0.05, target: stage, key: 'veil', neutral: true },
     { id: 'stage.dangerScale', group: '화면', label: '적 탄 크기(보이는 것만)', min: 1, max: 2.5, step: 0.1, target: stage, key: 'dangerScale', neutral: true },

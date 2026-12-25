@@ -5,6 +5,8 @@ export interface BiomeDef {
   /** 출연표(config/encounters.ts)를 찾는 이름 */
   id: string;
   name: string;
+  /** 배경음(config/music.ts)의 이름 */
+  music: string;
   ground: string;
   groundAlt: string;
   shore: string;
@@ -18,12 +20,12 @@ export interface BiomeDef {
 
 /** 순서대로 지나고, 끝나면 지구를 한 바퀴 돌아 처음(운동장)으로 이어진다. */
 export const biomes: BiomeDef[] = [
-  { id: 'playground', name: '운동장', ground: '#ecd9ae', groundAlt: '#e3cc9a', shore: '#e6dcae', water: '#9fd3e6', riverWidth: -90, density: 0.8, props: { tent: 2, cone: 3, ball: 2 } },
-  { id: 'field', name: '들판', ground: '#bfdc9c', groundAlt: '#cfe6ad', shore: '#e9e2b8', water: '#9fd3e6', riverWidth: 58, density: 2.6, props: { tree: 4, bush: 3, flower: 6 } },
-  { id: 'forest', name: '숲', ground: '#a3cda0', groundAlt: '#b2d8ac', shore: '#d3d9ab', water: '#93cbd8', riverWidth: 44, density: 4.6, props: { pine: 8, tree: 3, rock: 1 } },
-  { id: 'sea', name: '바다', ground: '#f0e4bd', groundAlt: '#f5ecce', shore: '#d8f0ea', water: '#9ed6ea', riverWidth: 1700, density: 0.7, props: { island: 3, rock: 2 } },
-  { id: 'snow', name: '노을 설산', ground: '#dfe3f3', groundAlt: '#f3dde0', shore: '#eef3fa', water: '#afcfe8', riverWidth: 38, density: 2.6, props: { snowPine: 6, peak: 2, rock: 2 } },
-  { id: 'space', name: '우주', ground: '#a99fdc', groundAlt: '#b9aee6', shore: '#c9bdf0', water: '#c5ecf5', riverWidth: 34, density: 2.4, props: { star: 7, planet: 1.6, ringPlanet: 0.8 } },
+  { id: 'playground', name: '운동장', music: 'playground', ground: '#ecd9ae', groundAlt: '#e3cc9a', shore: '#e6dcae', water: '#9fd3e6', riverWidth: -90, density: 0.8, props: { tent: 2, cone: 3, ball: 2 } },
+  { id: 'field', name: '들판', music: 'field', ground: '#bfdc9c', groundAlt: '#cfe6ad', shore: '#e9e2b8', water: '#9fd3e6', riverWidth: 58, density: 2.6, props: { tree: 4, bush: 3, flower: 6 } },
+  { id: 'forest', name: '숲', music: 'forest', ground: '#a3cda0', groundAlt: '#b2d8ac', shore: '#d3d9ab', water: '#93cbd8', riverWidth: 44, density: 4.6, props: { pine: 8, tree: 3, rock: 1 } },
+  { id: 'sea', name: '바다', music: 'sea', ground: '#f0e4bd', groundAlt: '#f5ecce', shore: '#d8f0ea', water: '#9ed6ea', riverWidth: 1700, density: 0.7, props: { island: 3, rock: 2 } },
+  { id: 'snow', name: '노을 설산', music: 'snow', ground: '#dfe3f3', groundAlt: '#f3dde0', shore: '#eef3fa', water: '#afcfe8', riverWidth: 38, density: 2.6, props: { snowPine: 6, peak: 2, rock: 2 } },
+  { id: 'space', name: '우주', music: 'space', ground: '#a99fdc', groundAlt: '#b9aee6', shore: '#c9bdf0', water: '#c5ecf5', riverWidth: 34, density: 2.4, props: { star: 7, planet: 1.6, ringPlanet: 0.8 } },
 ];
 
 export const scenery = {
