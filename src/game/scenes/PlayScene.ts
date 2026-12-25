@@ -53,7 +53,7 @@ export class PlayScene implements IScene {
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
     this.guide = new GuideView(config.theme, text, layout);
-    this.crowd = new Crowd(config.intro, config.evolution.stages[0].plane);
+    this.crowd = new Crowd(config.intro, () => ctx.closet.plane.model);
   }
 
   enter(): void {
@@ -170,7 +170,7 @@ export class PlayScene implements IScene {
     while (this.run.level.takePending()) {
       const offers = this.run.skills.offers(this.ctx.config.level.offerCount);
       if (offers.length > 0) {
-        this.overlay.open(offers);
+        this.overlay.open(offers, this.run.level.level === 1 ? this.ctx.text.headStart : this.ctx.text.levelUp);
         this.ctx.cues.play('cards');
         return;
       }
@@ -178,8 +178,12 @@ export class PlayScene implements IScene {
   }
 
   private planeLook(): PlaneLook | null {
+    const look = this.posedPlane(this.ctx.closet.plane.model);
+    return look && { ...look, parts: this.run.evolution.parts };
+  }
+
+  private posedPlane(model: string): PlaneLook | null {
     const p = this.run.world.player;
-    const model = this.run.evolution.stage.plane;
     if (this.phase === 'crash') return this.motion.crash(this.phaseTime, p, model);
     if (this.phase === 'fly') {
       const blink = p.health.invincibleLeft > 0 && Math.floor(this.time / this.ctx.config.hit.playerBlinkSec) % 2 === 0;

@@ -1,4 +1,6 @@
 import { createConfig } from './config/index.js';
+import { closet as closetItems } from './config/closet.js';
+import { heroOutfit } from './config/crowd.js';
 import { uiFeedback } from './config/feedback.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
@@ -21,6 +23,9 @@ import { SettingsStore } from './core/settings/SettingsStore.js';
 import { BrowserStorage } from './core/storage/BrowserStorage.js';
 import type { IStorage } from './core/storage/IStorage.js';
 import { WindowStack } from './core/ui/WindowStack.js';
+import { AbilityRegistry } from './game/abilities/IAbility.js';
+import { registerAbilities } from './game/abilities/registerAbilities.js';
+import { Closet } from './game/closet/Closet.js';
 import { UpgradeService } from './game/economy/UpgradeService.js';
 import { Wallet } from './game/economy/Wallet.js';
 import type { GameContext } from './game/GameContext.js';
@@ -29,6 +34,7 @@ import { BestRecord } from './game/records/BestRecord.js';
 import { Career } from './game/records/Career.js';
 import { importPlayLog } from './game/records/importPlayLog.js';
 import { RunSettlement } from './game/records/RunSettlement.js';
+import { ClosetScene } from './game/scenes/ClosetScene.js';
 import { PlayScene } from './game/scenes/PlayScene.js';
 import { ResultScene } from './game/scenes/ResultScene.js';
 import { SceneKeys } from './game/scenes/SceneKeys.js';
@@ -67,8 +73,15 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     /* 글꼴을 못 불러와도 기본 글꼴로 진행 */
   }
 
+  const wallet = new Wallet(storage);
+  const best = new BestRecord(storage);
+  const career = new Career(storage);
+  const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
+  importPlayLog(storage, career, bossOrder);
+  const closet = new Closet(closetItems, heroOutfit, { bosses: () => career.bossKills, meters: () => best.value }, storage, wallet);
+
   const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
-  const stage = new StageView(element('view', HTMLCanvasElement), config);
+  const stage = new StageView(element('view', HTMLCanvasElement), config, () => closet.outfit());
   let layout: LayoutDef = createLayout(renderer.height);
   renderer.onResize((cssW, cssH, logicalH) => {
     layout = createLayout(logicalH);
@@ -87,18 +100,15 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const settings = new SettingsStore(createSettings(config, { haptics: haptics.supported }), storage);
   settings.onChange(() => music.refreshVolume());
 
-  const wallet = new Wallet(storage);
-  const best = new BestRecord(storage);
-  const career = new Career(storage);
-  const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
-  importPlayLog(storage, career, bossOrder);
-
   const moves = new MovePatternRegistry();
   registerMovePatterns(moves);
   const skills = new SkillRegistry();
   registerSkills(skills);
   const shotPatterns = new ShotPatternRegistry();
   registerShotPatterns(shotPatterns);
+
+  const abilities = new AbilityRegistry();
+  registerAbilities(abilities);
 
   const ctx: GameContext = {
     renderer,
@@ -112,6 +122,8 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     windows,
     wallet,
     upgrades: new UpgradeService(config.upgrades, config.enhanceRule, storage, wallet),
+    closet,
+    abilities,
     best,
     career,
     settlement: new RunSettlement(best, career, wallet),
@@ -124,7 +136,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     shotPatterns,
   };
 
-  scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx));
+  scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx));
   scenes.change(SceneKeys.title);
   tools?.attach(host, game);
   game.start();

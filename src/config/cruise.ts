@@ -5,5 +5,5 @@ export const cruise: CruiseDef = {
   perLevel: 0.03,
   maxMul: 1.6,
   dash: { sec: 1, boost: 2.6 },
-  wind: { perEvolution: 0.11, dash: 1 },
+  wind: { perPart: 0.11, dash: 1 },
 };

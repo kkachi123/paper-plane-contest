@@ -17,6 +17,7 @@ import { label } from './label.js';
 export class LevelUpOverlay {
   private offers: SkillOffer[] = [];
   private chosen: SkillOffer | null = null;
+  private title = '';
   private clock = 0;
   private readonly mark: HeadMark;
 
@@ -35,7 +36,8 @@ export class LevelUpOverlay {
     return this.offers.length > 0;
   }
 
-  open(offers: SkillOffer[]): void {
+  open(offers: SkillOffer[], title = ''): void {
+    this.title = title;
     this.offers = offers;
     this.chosen = null;
     this.clock = 0;
@@ -75,7 +77,7 @@ export class LevelUpOverlay {
   render(r: Renderer): void {
     const L = this.layout().levelUp;
     const { type, centerX } = this.layout();
-    if (!this.chosen) label(r, this.theme, this.text.levelUp, centerX, L.titleY, type.heading, { color: this.theme.gold });
+    if (!this.chosen) label(r, this.theme, this.title, centerX, L.titleY, type.heading, { color: this.theme.gold });
     this.mark.render(r, this.actor(), this.clock);
     if (this.chosen) label(r, this.theme, this.text.decided, centerX, L.hintY, type.emphasis);
     const ready = this.chosen !== null || this.clock >= this.def.pickDelaySec;

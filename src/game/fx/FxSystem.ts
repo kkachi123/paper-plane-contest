@@ -1,7 +1,7 @@
 import type { Vec2 } from '../../core/math.js';
 import type { FxDef } from '../../config/types.js';
 
-export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak' | 'puff' | 'star' | 'swirl';
+export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak' | 'puff' | 'star' | 'swirl' | 'bubble';
 
 export interface Fx {
   kind: FxKind;
@@ -34,7 +34,7 @@ export interface ScreenFx {
 }
 
 /** 종류마다 아래로 끌리는 세기(px/s²) */
-const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0, puff: -26, star: 60, swirl: 0 };
+const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0, puff: -26, star: 60, swirl: 0, bubble: 0 };
 
 /** 효과 조각의 위치와 수명만 계산한다. 언제 무엇을 터뜨릴지는 FxDirector가, 그리기는 각 화면이 맡는다. */
 export class FxSystem {

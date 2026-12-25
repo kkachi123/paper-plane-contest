@@ -38,6 +38,11 @@ export class LevelSystem {
     }
   }
 
+  /** 레벨과 상관없이 스킬을 고를 차례를 더 준다. */
+  grantPicks(count: number): void {
+    this.pending += count;
+  }
+
   /** 고를 차례가 남았으면 하나 꺼내고 true. */
   takePending(): boolean {
     if (this.pending <= 0) return false;

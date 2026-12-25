@@ -1,9 +1,9 @@
 import { character as c } from '../../config/character.js';
-import { heroOutfit, type Outfit } from '../../config/crowd.js';
+import type { Outfit } from '../../config/crowd.js';
 import { look } from '../../config/look.js';
 import type { ArmPose, Pose } from '../character/poses.js';
 import { paintFace } from './faces.js';
-import { planeSprite } from './PlaneView.js';
+import { planeSprite, wingSpan } from './PlaneView.js';
 import { disc, inked, oval, stamp, TAU, type G, type Piece } from './sprites.js';
 import type { Actor } from './StageFrame.js';
 
@@ -46,10 +46,10 @@ const line = (g: G, pts: Point[], w: number, color: string): void => {
   g.stroke();
 };
 
-/** 2등신 캐릭터를 자세대로 그린다. 단위는 머리 반지름 = 1, 원점은 발. */
-export const drawCharacter = (g: G, a: Actor): void => {
+/** 2등신 캐릭터를 자세대로 그린다. 단위는 머리 반지름 = 1, 원점은 발. hero는 옷차림을 따로 정하지 않은 사람(주인공)의 옷. */
+export const drawCharacter = (g: G, a: Actor, hero: Outfit): void => {
   const p = a.pose;
-  const o = a.outfit ?? heroOutfit;
+  const o = a.outfit ?? hero;
   const wide = 2 - p.squash;
   /** 몸 기준 좌표 → 화면 좌표(위가 음수) */
   const place = ([x, y, z]: V3): Point => {
@@ -106,7 +106,7 @@ const legs = (g: G, p: Pose, o: Outfit, place: (v: V3) => Point): void => {
 const torso = (g: G, p: Pose, o: Outfit, place: (v: V3) => Point): void => {
   const at = place([0, 1.12, 0]);
   inked(g, [[(k) => k.ellipse(at.x, at.y, 0.72 * (2 - p.squash), 0.7 * p.squash, -p.tilt, 0, TAU), o.suit]], c.outline);
-  if (Math.cos(p.turn) > 0.2) line(g, [place([0, 1.62, 0.5]), place([0, 0.72, 0.6])], 0.08, c.stripe);
+  if (Math.cos(p.turn) > 0.2) line(g, [place([0, 1.62, 0.5]), place([0, 0.72, 0.6])], 0.08, o.stripe ?? c.stripe);
 };
 
 /** 정수리 장식과 머리카락 덩어리. 새 머리 모양은 항목만 추가한다. */
@@ -114,14 +114,23 @@ const hairStyles: Record<Outfit['style'], (hair: string) => Piece[]> = {
   spiky: (hair) => [-0.42, 0, 0.42].map((a, i): Piece => [(k) => spike(k, a, i === 1 ? 0.42 : 0.32), hair]),
   bob: (hair) => [[(k) => k.ellipse(0, 0.16, 1.24, 1.06, 0, 0, TAU), hair]],
   buns: (hair) => [-1, 1].map((s): Piece => [(k) => k.arc(s * 0.86, -0.74, 0.4, 0, TAU), hair]),
+  /** 상투: 정수리에 묶어 올린 머리 */
+  topknot: (hair) => [[(k) => k.ellipse(0, -1.42, 0.27, 0.36, 0, 0, TAU), hair], [(k) => k.ellipse(0, -1.06, 0.34, 0.17, 0, 0, TAU), '#ff5d73']],
+  /** 폭탄 머리: 머리보다 큰 뭉게구름 */
+  afro: (hair) => Array.from({ length: 9 }, (_, i): Piece => {
+    const a = Math.PI + (i / 8) * Math.PI;
+    return [(k) => k.arc(Math.cos(a) * 1.08, -0.3 + Math.sin(a) * 0.92, 0.56, 0, TAU), hair];
+  }),
+  /** 각성 머리: 위로 크게 치솟은 불꽃 */
+  blaze: (hair) => [-0.8, -0.42, 0.42, 0.8, 0].map((a): Piece => [(k) => spike(k, a, 1.05 - Math.abs(a) * 0.5, 0.36), hair]),
   short: (hair) => [[(k) => k.ellipse(0, -0.12, 1.14, 0.96, 0, 0, TAU), hair]],
 };
 
-const spike = (k: G, turn: number, tall: number): void => {
+const spike = (k: G, turn: number, tall: number, half = 0.24): void => {
   const at = (x: number, y: number): [number, number] => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
-  k.moveTo(...at(-0.24, -0.86));
+  k.moveTo(...at(-half, -0.86));
   k.lineTo(...at(0, -0.97 - tall));
-  k.lineTo(...at(0.24, -0.86));
+  k.lineTo(...at(half, -0.86));
   k.closePath();
 };
 
@@ -165,7 +174,7 @@ const head = (g: G, p: Pose, o: Outfit, at: Point, simple: boolean): void => {
     g.save();
     g.translate(shift, p.headNod * 1.2);
     g.scale(Math.min(1, facing + 0.1), 1);
-    if (o === heroOutfit) disc(g, 0, -0.42, 0.13, '#ffffff');
+    if (o.band && o.mark) disc(g, 0, -0.42, 0.13, o.mark);
     paintFace(g, p.face, simple);
     g.restore();
   }
@@ -195,7 +204,8 @@ const fingers = (g: G, hand: Point, o: Outfit): void => {
 /** 비행기는 손을 따라다니되 늘 하늘 쪽을 향한다. */
 const hold = (g: G, hand: Point, model: string, paper?: string): void => {
   g.save();
-  g.translate(hand.x + c.heldAt.x, hand.y + c.heldAt.y);
+  const wide = Math.max(0, wingSpan(model) - c.heldWide.from);
+  g.translate(hand.x + c.heldAt.x + wide * c.heldWide.x, hand.y + c.heldAt.y + wide * c.heldWide.y);
   g.rotate(c.heldAt.turn);
   stamp(g, planeSprite(model, paper), 0, 0, c.heldPlane);
   g.restore();

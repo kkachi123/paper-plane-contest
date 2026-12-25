@@ -1,4 +1,4 @@
-import type { P3, PlaneDef } from '../../config/planes.js';
+import type { P3, PanelDef } from '../../config/planeShapes.js';
 
 export interface Face {
   points: P3[];
@@ -17,9 +17,9 @@ export const unit = (a: P3): P3 => {
 export const faceNormal = (p: P3[]): P3 => unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
 
 /** 패널에 두께를 주어 윗면, 아랫면, 옆면으로 펼치고 좌우 대칭으로 만든다. 모든 면은 바깥을 향한다. */
-export function planeFaces(def: PlaneDef): Face[] {
+export function planeFaces(panels: readonly PanelDef[]): Face[] {
   const out: Face[] = [];
-  for (const panel of def.panels) {
+  for (const panel of panels) {
     let top = panel.points;
     let n = faceNormal(top);
     if (n[1] < 0) {

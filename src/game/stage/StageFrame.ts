@@ -22,6 +22,8 @@ export interface PlaneLook {
   visible: boolean;
   /** 종이 색(없으면 흰 종이) */
   tint?: string;
+  /** 레벨이 올라 덧붙은 부품 수 */
+  parts?: number;
   alpha?: number;
 }
 

@@ -5,11 +5,15 @@ export interface Outfit {
   suit: string;
   /** 머리띠 색. 없으면 두르지 않는다 */
   band?: string;
-  style: 'spiky' | 'bob' | 'buns' | 'short';
+  style: 'spiky' | 'bob' | 'buns' | 'short' | 'topknot' | 'afro' | 'blaze';
+  /** 지퍼 줄 색. 없으면 흰색 */
+  stripe?: string;
+  /** 머리띠 가운데 점 색 */
+  mark?: string;
 }
 
-/** 주인공의 옷차림: 빨간 머리띠와 파란 운동복. */
-export const heroOutfit: Outfit = { skin: '#ffd9b8', hair: '#3a2b2a', suit: '#2f6fd0', band: '#ff3b4e', style: 'spiky' };
+/** 주인공의 처음 옷차림: 빨간 머리띠와 파란 운동복. 코디(closet.ts)가 이 위에 덧입힌다. */
+export const heroOutfit: Outfit = { skin: '#ffd9b8', hair: '#3a2b2a', suit: '#2f6fd0', band: '#ff3b4e', style: 'spiky', mark: '#ffffff' };
 
 /** 운동장에 모인 아이들. 줄 수와 색 목록만 바꾸면 모습이 달라진다. */
 export const crowd = {

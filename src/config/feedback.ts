@@ -11,7 +11,7 @@ export interface FeedbackCue extends Cue {
   slow?: SlowDef;
 }
 
-export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'evolve' | 'arrive';
+export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'bombFire' | 'explode' | 'evolve' | 'arrive';
 
 /** 판에서 벌어지는 순간마다 어떤 손맛을 줄지 정한 표. */
 export const feedback: Record<FeedbackMoment, FeedbackCue> = {
@@ -25,11 +25,13 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   crash: { sound: 'crash', buzz: [60, 40, 120] },
   levelUp: { sound: 'levelUp', buzz: [20] },
   dash: { sound: 'launch', buzz: [18] },
+  bombFire: { sound: 'bombFire', buzz: [20] },
+  explode: { sound: 'explode', buzz: [50], slow: { sec: 0.07, scale: 0.15 } },
   evolve: { sound: 'evolve', buzz: [30, 30, 60], slow: { sec: 0.45, scale: 0.3 } },
   arrive: { sound: 'arrive' },
 };
 
-export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'deny' | 'fold' | 'press' | 'clang' | 'clank' | 'suspense' | 'enhanceOk' | 'enhanceGrand' | 'enhanceFail' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow';
+export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'deny' | 'wear' | 'bought' | 'fold' | 'press' | 'clang' | 'clank' | 'suspense' | 'enhanceOk' | 'enhanceGrand' | 'enhanceFail' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow';
 
 /** 판 밖에서 화면을 만질 때와 창이 바뀔 때의 신호. */
 export const uiFeedback: Record<UiMoment, Cue> = {
@@ -47,6 +49,8 @@ export const uiFeedback: Record<UiMoment, Cue> = {
   count: { sound: 'count' },
   resume: { sound: 'resume', buzz: [15] },
   deny: { sound: 'deny' },
+  wear: { sound: 'wear', buzz: [12] },
+  bought: { sound: 'enhanceOk', buzz: [20, 30, 40] },
   fold: { sound: 'fold', buzz: [8] },
   press: { sound: 'press', buzz: [30] },
   clang: { sound: 'clang', buzz: [35] },

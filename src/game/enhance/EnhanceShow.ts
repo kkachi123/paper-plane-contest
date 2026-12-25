@@ -34,7 +34,8 @@ export class EnhanceShow {
 
   constructor(
     private readonly ctx: GameContext,
-    private readonly plane: string,
+    /** 지금 타는 비행기 모형 */
+    private readonly plane: () => string,
     /** 한 번 더 누른 순간. 새 결과를 돌려주면 이어서 보여 준다 */
     private readonly again: (def: UpgradeDef) => Attempt | null,
   ) {
@@ -97,7 +98,7 @@ export class EnhanceShow {
     const tremble = holding ? cfg.tremble : 0;
     g.save();
     g.translate(cx + Math.sin(this.time * 71) * shake + Math.sin(this.time * 90) * tremble, L.planeY + Math.cos(this.time * 83) * shake);
-    acts[this.result.step.show](g, { t: Math.min(this.time, sec), after: this.after ?? 0, success: this.after === null ? null : this.result.success, plane: this.plane });
+    acts[this.result.step.show](g, { t: Math.min(this.time, sec), after: this.after ?? 0, success: this.after === null ? null : this.result.success, plane: this.plane() });
     g.restore();
     drawBursts(g, this.fx.list);
     if (this.fx.screen.white > 0) r.withAlpha(this.fx.screen.white, () => r.roundRect(0, 0, r.width, r.height, 0, config.theme.white));

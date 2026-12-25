@@ -4,6 +4,7 @@
  */
 export class Health {
   private cooldown = 0;
+  private shield = 0;
 
   /** invincibleSec은 함수로 받아 조절 패널의 변경이 바로 반영되게 한다. */
   constructor(
@@ -22,10 +23,15 @@ export class Health {
 
   /** 피해를 받았으면 true(죽었거나 무적이면 false). */
   takeDamage(amount: number): boolean {
-    if (this.isDead || this.cooldown > 0) return false;
+    if (this.isDead || this.cooldown > 0 || this.shield > 0) return false;
     this.hp -= amount;
     this.cooldown = this.invincibleSec();
     return true;
+  }
+
+  /** sec초 동안 다치지 않는다. 맞은 뒤의 무적과 따로 센다(깜빡이지 않는다). */
+  protect(sec: number): void {
+    this.shield = Math.max(this.shield, sec);
   }
 
   /** 최대치를 넘지 않게 회복한다. */
@@ -35,5 +41,6 @@ export class Health {
 
   update(dt: number): void {
     this.cooldown = Math.max(0, this.cooldown - dt);
+    this.shield = Math.max(0, this.shield - dt);
   }
 }

@@ -1,8 +1,10 @@
 import { look } from '../../config/look.js';
-import { planes, type P3, type PlaneDef } from '../../config/planes.js';
+import { planeParts } from '../../config/planeParts.js';
+import { planes, type PlaneDef } from '../../config/planes.js';
+import type { P3, PanelDef } from '../../config/planeShapes.js';
 import { css, parse, type RGB } from '../scenery/Scenery.js';
 import { faceNormal, planeFaces, unit } from './planeFaces.js';
-import { silhouette, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
+import { silhouette, sprite, SpriteRing, stamp, trace, type G, type Sprite } from './sprites.js';
 import type { PlaneLook } from './StageFrame.js';
 
 const SUN = unit([-0.62, 0.78, 0.1]);
@@ -24,13 +26,21 @@ const defOf = (id: string): PlaneDef => {
   return def;
 };
 
+const shift = ([x, y, z]: P3, [dx, dy, dz]: P3): P3 => [x + dx, y + dy, z + dz];
+
+/** 비행기 모형에 앞에서부터 count개의 부품을 제자리에 붙인다. */
+const assembled = (def: PlaneDef, count: number): PanelDef[] => [
+  ...def.panels,
+  ...planeParts.slice(0, count).flatMap((part) => part.panels.map((p) => ({ ...p, points: p.points.map((q) => shift(q, def.mounts[part.mount])) }))),
+];
+
 /** 종이 색이 있으면 흰 부분을 그 색으로 물들인다. */
-const panelsOf = (id: string, tint?: string): Panel[] => {
-  const key = `${id}:${tint ?? ''}`;
+const panelsOf = (id: string, parts: number, tint?: string): Panel[] => {
+  const key = `${id}:${parts}:${tint ?? ''}`;
   let list = panels.get(key);
   if (!list) {
     const t = parse(tint ?? '#ffffff');
-    list = planeFaces(defOf(id)).map((f) => {
+    list = planeFaces(assembled(defOf(id), parts)).map((f) => {
       const c = parse(f.color);
       return { points: f.points, rgb: [(c[0] * t[0]) / 255, (c[1] * t[1]) / 255, (c[2] * t[2]) / 255] };
     });
@@ -40,14 +50,14 @@ const panelsOf = (id: string, tint?: string): Panel[] => {
 };
 
 /** 접힌 종이를 비스듬히 내려다본 각도로 펼쳐 그린다. 면마다 햇빛 방향으로 명암을 준다. */
-const drawPlane = (g: G, id: string, scale: number, roll: number, pitch: number, tint?: string): void => {
+const drawPlane = (g: G, id: string, scale: number, roll: number, pitch: number, tint?: string, parts = 0): void => {
   const [cr, sr, cp, sp] = [Math.cos(roll), Math.sin(roll), Math.cos(pitch), Math.sin(pitch)];
   const spin = ([x, y, z]: P3): P3 => {
     const [a, b] = [x * cr - y * sr, x * sr + y * cr];
     return [a, b * cp - z * sp, b * sp + z * cp];
   };
   // 늘 위에서 보므로 목록 순서(몸통 → 날개 → 덧댄 종이)대로 겹쳐 그리면 앞뒤가 맞는다
-  const faces = panelsOf(id, tint)
+  const faces = panelsOf(id, parts, tint)
     .map((f) => {
       const p = f.points.map(spin);
       return { flat: p.map((q) => [q[0] * scale, q[2] * scale]), rgb: f.rgb, n: faceNormal(p) };
@@ -70,12 +80,16 @@ const drawPlane = (g: G, id: string, scale: number, roll: number, pitch: number,
   }
 };
 
+/** 날개 끝까지의 폭(모형 단위). */
+export const wingSpan = (id: string): number => defOf(id).tip[0];
+
 /** 한 자세로 미리 그려 둔 비행기. 여러 대를 한꺼번에 띄우거나 손에 들 때 쓴다. */
 export const planeSprite = (id: string, tint?: string): Sprite => sprite(`plane:${id}:${tint ?? ''}`, SPRITE, (g) => drawPlane(g, id, 1, 0, P.pitch, tint));
 
-/** 비행기와 그림자, 날개 끝 비행운, 로켓 불꽃. */
+/** 비행기와 그림자, 날개 끝 비행운, 로켓 불꽃, 레벨이 올라 붙은 부품. */
 export class PlaneView {
   private readonly trail: { x: number; y: number }[] = [];
+  private readonly poses = new SpriteRing(P.poses.keep);
 
   shadow(g: G, p: PlaneLook, scale: number, strength: number): void {
     // 땅에 가까울수록 그림자가 비행기 밑으로 모인다
@@ -99,7 +113,7 @@ export class PlaneView {
     g.restore();
   }
 
-  /** 내 비행기. 기울기에 따라 접힌 면이 달라 보이게 매번 새로 그린다. */
+  /** 내 비행기. 기울기에 따라 접힌 면이 달라 보인다. */
   main(g: G, p: PlaneLook, time: number): void {
     const def = defOf(p.model);
     this.drawTrail(g, p, def, p.visible && p.lift === 0 && p.scale === 1);
@@ -109,17 +123,54 @@ export class PlaneView {
     g.translate(p.x, p.y + Math.sin(time * 2.6) * 1.5);
     g.rotate(p.bank * P.bankTurn);
     const scale = P.scale * p.scale;
-    this.flames(g, def, scale, time);
-    drawPlane(g, p.model, scale, Math.sin(time * 1.7) * 0.07 + p.bank * P.bankRoll + p.roll, P.pitch - p.climb * P.climbPitch, p.tint);
+    const parts = p.parts ?? 0;
+    this.ribbons(g, def, parts, scale, time, p.bank);
+    this.flames(g, def, parts, scale, time);
+    const roll = Math.sin(time * 1.7) * 0.07 + p.bank * P.bankRoll + p.roll;
+    const pitch = P.pitch - p.climb * P.climbPitch;
+    if (p.scale === 1) stamp(g, this.posed(p, parts, roll, pitch), 0, 0);
+    else drawPlane(g, p.model, scale, roll, pitch, p.tint, parts);
     g.restore();
+  }
+
+  /** 비슷한 각도는 그려 둔 그림을 다시 쓴다. 부품이 많을수록 새로 그리는 값이 비싸다. */
+  private posed(p: PlaneLook, parts: number, roll: number, pitch: number): Sprite {
+    const { rollStep, pitchStep } = P.poses;
+    const [r, t] = [Math.round(roll / rollStep), Math.round(pitch / pitchStep)];
+    return this.poses.get(`${p.model}:${p.tint ?? ''}:${parts}:${r}:${t}`, SPRITE * P.scale, (g) => drawPlane(g, p.model, P.scale, r * rollStep, t * pitchStep, p.tint, parts));
   }
 
   hide(): void {
     this.trail.length = 0;
   }
 
-  private flames(g: G, def: PlaneDef, scale: number, time: number): void {
-    for (const [x, , z] of def.flames ?? []) {
+  /** 꼬리에서 물결치는 리본. 기울면 반대쪽으로 쏠린다. */
+  private ribbons(g: G, def: PlaneDef, parts: number, scale: number, time: number, bank: number): void {
+    const R = P.ribbon;
+    g.lineCap = g.lineJoin = 'round';
+    for (const part of planeParts.slice(0, parts)) {
+      const [x0, , z0] = def.mounts[part.mount];
+      part.ribbons?.forEach((color, i, all) => {
+        const side = i - (all.length - 1) / 2;
+        g.beginPath();
+        for (let k = 0; k <= R.points; k++) {
+          const u = k / R.points;
+          const x = x0 + side * (R.gap + u * R.spread) + Math.sin(time * R.speed - u * R.waves + i) * R.wave * u - bank * R.drift * u;
+          g.lineTo(x * scale, (z0 + u * R.length) * scale);
+        }
+        g.strokeStyle = look.ink;
+        g.lineWidth = (R.width + look.outline) * scale;
+        g.stroke();
+        g.strokeStyle = color;
+        g.lineWidth = R.width * scale;
+        g.stroke();
+      });
+    }
+  }
+
+  private flames(g: G, def: PlaneDef, parts: number, scale: number, time: number): void {
+    const extra = planeParts.slice(0, parts).flatMap((part) => (part.flames ?? []).map((f) => shift(f, def.mounts[part.mount])));
+    for (const [x, , z] of [...(def.flames ?? []), ...extra]) {
       for (const side of [-1, 1]) {
         const long = 1 + Math.sin(time * 47 + side) * 0.2;
         for (const [r, len, color] of [[5, 26, look.colors.flame], [2.8, 14, look.colors.flameCore]] as const) {

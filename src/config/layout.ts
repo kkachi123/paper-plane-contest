@@ -35,8 +35,9 @@ export const createLayout = (h: number) => {
       /** 아이들이 줄지어 서는 범위(발 위치) */
       crowd: { top: 252 + spare * 0.22, bottom: h - 196 - spare * 0.09 },
       start: rect(70, h - 186 - spare * 0.08, 220, 60),
-      upgrade: rect(54, h - 108 - spare * 0.05, 122, 44),
-      records: rect(184, h - 108 - spare * 0.05, 122, 44),
+      closet: rect(20, h - 108 - spare * 0.05, 102, 44),
+      upgrade: rect(129, h - 108 - spare * 0.05, 102, 44),
+      records: rect(238, h - 108 - spare * 0.05, 102, 44),
       settings: rect(304, 14, 42, 40),
       bestY: h - 26,
     },
@@ -74,6 +75,23 @@ export const createLayout = (h: number) => {
       sureY: 76,
       start: rect(70, h - 126 - spare * 0.1, 220, 56),
       toTitle: rect(115, h - 54 - spare * 0.07, 130, 38),
+    },
+    /** 출전 준비: 위에는 주인공과 비행기, 가운데는 고르는 칸, 아래는 설명과 버튼 */
+    closet: {
+      titleY: 38 + spare * 0.08,
+      gold: { x: 346, y: 36 + spare * 0.08 },
+      hero: { x: 112, y: 188 + spare * 0.36, size: 29 + spare * 0.08 },
+      plane: { x: 252, y: 134 + spare * 0.26, scale: 1.45 + spare * 0.003, bob: 5, bobSpeed: 2.2 },
+      /** 갈아입고 좋아하는 시간 */
+      moodSec: 1.1,
+      tab: { x: 14, y: 220 + spare * 0.5, w: 78, h: 34, gap: 6.6 },
+      tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 16, radius: 11, lift: 0 } satisfies ButtonStyle,
+      tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 16, radius: 11, lift: 3 } satisfies ButtonStyle,
+      tile: { x: 14, y: 266 + spare * 0.55, w: 106, h: 84, gap: 7, columns: 3, radius: 14, planeY: 32, planeScale: 0.62, heroY: 61, heroSize: 13, nameUp: 7, lockedAlpha: 0.55 },
+      info: { x: 14, y: 449 + spare * 0.62, w: 332, h: 58, radius: 14, nameY: 24, descY: 46 },
+      go: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 21, radius: 14, lift: 4 } satisfies ButtonStyle,
+      action: rect(40, h - 78 - spare * 0.12, 170, 50),
+      toTitle: rect(222, h - 78 - spare * 0.12, 98, 50),
     },
     /** 강화 연출 화면 */
     enhance: {

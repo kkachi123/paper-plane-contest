@@ -14,23 +14,50 @@ export interface Sprite {
 
 const cache = new Map<string, Sprite>();
 
-/** 한 번 그린 그림을 저장해 두고 다시 쓴다. 원점은 그림 한가운데. */
+/** 따로 둔 그림판에 그린다. 원점은 그림 한가운데. */
+const paint = (img: HTMLCanvasElement, size: number, draw: (g: G) => void): Sprite => {
+  // 크기를 다시 넣으면 쓰던 그림판도 깨끗하게 비워진다
+  img.width = img.height = Math.ceil(size * SCALE);
+  const g = img.getContext('2d');
+  if (!g) throw new Error('Canvas 2D is not supported');
+  g.scale(SCALE, SCALE);
+  g.translate(size / 2, size / 2);
+  g.lineJoin = g.lineCap = 'round';
+  draw(g);
+  return { img, size };
+};
+
+/** 한 번 그린 그림을 저장해 두고 다시 쓴다. */
 export const sprite = (key: string, size: number, draw: (g: G) => void): Sprite => {
   let s = cache.get(key);
   if (!s) {
-    const img = document.createElement('canvas');
-    img.width = img.height = Math.ceil(size * SCALE);
-    const g = img.getContext('2d');
-    if (!g) throw new Error('Canvas 2D is not supported');
-    g.scale(SCALE, SCALE);
-    g.translate(size / 2, size / 2);
-    g.lineJoin = g.lineCap = 'round';
-    draw(g);
-    s = { img, size };
+    s = paint(document.createElement('canvas'), size, draw);
     cache.set(key, s);
   }
   return s;
 };
+
+/** 조금씩 달라지는 그림을 정해진 장수까지만 저장한다. 넘치면 가장 오래 쓰지 않은 그림판을 비우고 다시 쓴다. */
+export class SpriteRing {
+  private readonly kept = new Map<string, Sprite>();
+
+  constructor(private readonly limit: number) {}
+
+  get(key: string, size: number, draw: (g: G) => void): Sprite {
+    const old = this.kept.get(key);
+    const s = old ?? paint(this.spare(), size, draw);
+    this.kept.delete(key);
+    this.kept.set(key, s);
+    return s;
+  }
+
+  private spare(): HTMLCanvasElement {
+    const [oldest] = this.kept;
+    if (!oldest || this.kept.size < this.limit) return document.createElement('canvas');
+    this.kept.delete(oldest[0]);
+    return oldest[1].img;
+  }
+}
 
 export const stamp = (g: G, s: Sprite, x: number, y: number, scale = 1, alpha = 1): void => {
   const size = s.size * scale;

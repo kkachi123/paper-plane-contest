@@ -11,6 +11,8 @@ import type { Renderer } from '../core/Renderer.js';
 import type { SceneManager } from '../core/SceneManager.js';
 import type { SettingsStore } from '../core/settings/SettingsStore.js';
 import type { WindowStack } from '../core/ui/WindowStack.js';
+import type { AbilityRegistry } from './abilities/IAbility.js';
+import type { Closet } from './closet/Closet.js';
 import type { UpgradeService } from './economy/UpgradeService.js';
 import type { Wallet } from './economy/Wallet.js';
 import type { MovePatternRegistry } from './movement/MovePatternRegistry.js';
@@ -38,6 +40,9 @@ export interface GameContext {
   windows: WindowStack;
   wallet: Wallet;
   upgrades: UpgradeService;
+  /** 가진 비행기와 코디, 지금 고른 것 */
+  closet: Closet;
+  abilities: AbilityRegistry;
   best: BestRecord;
   career: Career;
   /** 끝난 판의 골드와 기록을 남긴다 */

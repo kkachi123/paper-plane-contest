@@ -22,6 +22,11 @@ export class Career {
     return this.data.runs === 0;
   }
 
+  /** 지금까지 쓰러뜨린 보스를 모두 더한 수 */
+  get bossKills(): number {
+    return Object.values(this.data.bosses).reduce((a, b) => a + b, 0);
+  }
+
   add(meters: number, bosses: readonly string[]): void {
     const d = this.data;
     const counts = { ...d.bosses };

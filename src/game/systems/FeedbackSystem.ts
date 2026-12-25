@@ -27,6 +27,8 @@ export class FeedbackSystem {
     events.on('levelUp', () => this.play('levelUp'));
     events.on('dashed', () => this.play('dash'));
     events.on('planeEvolved', () => this.play('evolve'));
+    events.on('bombFired', () => this.play('bombFire'));
+    events.on('exploded', () => this.play('explode'));
     events.on('biomeEntered', () => this.play('arrive'));
     events.on('bossWarned', () => this.play('bossWarn'));
   }

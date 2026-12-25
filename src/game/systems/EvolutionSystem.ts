@@ -1,11 +1,11 @@
-import type { EvolutionDef, EvolutionStage } from '../../config/types.js';
+import type { EvolutionDef } from '../../config/types.js';
 import type { EventBus } from '../../core/EventBus.js';
 import type { PlayerStats } from '../PlayerStats.js';
 import type { RunEvents } from '../RunEvents.js';
 
-/** 레벨에 따라 비행기를 다음 단계로 진화시키고, 단계마다 탄 피해를 올린다. 스킬 카드에 가리지 않게, 카드를 고르고 다시 날기 시작할 때 진화한다. */
+/** 레벨에 따라 비행기에 부품을 덧붙이고, 부품마다 탄 피해를 올린다. 스킬 카드에 가리지 않게, 카드를 고르고 다시 날기 시작할 때 붙인다. */
 export class EvolutionSystem {
-  private index = 0;
+  private count = 0;
   private level = 1;
 
   constructor(
@@ -16,15 +16,16 @@ export class EvolutionSystem {
     events.on('levelUp', ({ level }) => (this.level = level));
   }
 
-  get stage(): EvolutionStage {
-    return this.def.stages[this.index];
+  /** 지금까지 붙은 부품 수 */
+  get parts(): number {
+    return this.count;
   }
 
   update(): void {
-    const next = Math.min(this.def.stages.length - 1, Math.floor(this.level / this.def.everyLevels));
-    if (next <= this.index) return;
-    this.stats.damageMul += this.def.damagePerStage * (next - this.index);
-    this.index = next;
-    this.events.emit('planeEvolved', { stage: next });
+    const next = Math.min(this.def.parts.length, Math.floor(this.level / this.def.everyLevels));
+    if (next <= this.count) return;
+    this.stats.damageMul += this.def.damagePerPart * (next - this.count);
+    this.count = next;
+    this.events.emit('planeEvolved', { parts: next });
   }
 }

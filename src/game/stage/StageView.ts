@@ -1,4 +1,5 @@
 import { look } from '../../config/look.js';
+import type { Outfit } from '../../config/crowd.js';
 import type { GameConfig } from '../../config/types.js';
 import { drawCharacter } from './CharacterView.js';
 import { drawBursts, EffectView } from './EffectView.js';
@@ -25,6 +26,8 @@ export class StageView implements IStageView {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly config: GameConfig,
+    /** 주인공의 지금 옷차림 */
+    private readonly heroOutfit: () => Outfit,
   ) {
     const g = canvas.getContext('2d', { alpha: false });
     if (!g) throw new Error('Canvas 2D is not supported');
@@ -45,12 +48,13 @@ export class StageView implements IStageView {
 
   render(f: StageFrame): void {
     const { g, plane, enemies, effects } = this;
+    const hero = this.heroOutfit();
     const k = f.screen.shake * look.shakePx;
     g.setTransform(this.scale, 0, 0, this.scale, Math.sin(f.time * 71) * k * this.scale, Math.cos(f.time * 83) * k * this.scale);
     this.land.render(g, f.scenery, f.distance, this.h, f.time);
-    for (const a of f.crowd) drawCharacter(g, a);
+    for (const a of f.crowd) drawCharacter(g, a, hero);
     if (f.wind > 0) drawWind(g, f.time, f.wind, this.w, this.h);
-    if (f.actor && f.dim === 0) drawCharacter(g, f.actor);
+    if (f.actor && f.dim === 0) drawCharacter(g, f.actor, hero);
 
     enemies.lanes(g, f.enemies);
     const shade = f.scenery.shadow(f.distance + this.h / 2);
@@ -75,7 +79,7 @@ export class StageView implements IStageView {
     g.globalAlpha = 1;
     if (!f.actor) return;
     if (f.swarm > 0) drawSwarm(g, f.actor, f.swarm, f.time, 'back');
-    drawCharacter(g, f.actor);
+    drawCharacter(g, f.actor, hero);
     if (f.swarm > 0) drawSwarm(g, f.actor, f.swarm, f.time, 'front');
   }
 }

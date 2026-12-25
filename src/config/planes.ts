@@ -1,12 +1,5 @@
-export type P3 = readonly [number, number, number];
-
-/** 접힌 종이 한 장. 오른쪽 절반만 적으면 왼쪽은 대칭으로 만든다. */
-export interface PanelDef {
-  points: P3[];
-  color: string;
-  /** 종이 두께(여러 겹 접힌 곳일수록 두껍다) */
-  thick: number;
-}
+import type { MountId } from './planeParts.js';
+import { flatCrown, tube, type P3, type PanelDef } from './planeShapes.js';
 
 export interface PlaneDef {
   id: string;
@@ -15,6 +8,8 @@ export interface PlaneDef {
   tip: P3;
   /** 불꽃이 나오는 곳(오른쪽만 적는다) */
   flames?: P3[];
+  /** 덧붙는 부품의 자리 */
+  mounts: Record<MountId, P3>;
 }
 
 const WHITE = '#ffffff';
@@ -28,17 +23,6 @@ const TAPE = '#d9c48a';
 const GOLD = '#ffcb3d';
 const GOLD_LIGHT = '#ffe89a';
 const GOLD_DARK = '#d9962a';
-const CROWN = '#ffb000';
-
-/** 육각 통(로켓 몸통, 머리, 노즐)을 종이 여섯 장으로 만든다. */
-const tube = (x: number, y: number, z0: number, z1: number, r0: number, r1: number, color: string): PanelDef[] =>
-  Array.from({ length: 6 }, (_, i) => {
-    const at = (k: number, r: number, z: number): P3 => {
-      const a = (k / 6) * Math.PI * 2;
-      return [x + Math.cos(a) * r, y + Math.sin(a) * r, z];
-    };
-    return { points: [at(i, r0, z0), at(i + 1, r0, z0), at(i + 1, r1, z1), at(i, r1, z1)], color, thick: 0.5 };
-  });
 
 const jetPanels: PanelDef[] = [
   { points: [[0.6, 0, -42], [4, 3.6, 20], [0.6, -10, 20]], color: BODY, thick: 1 },
@@ -52,6 +36,7 @@ export const planes: PlaneDef[] = [
   {
     id: 'dart',
     tip: [23, 17.6, 21],
+    mounts: { wing: [21, 14.6, 16], tail: [0, 2, 20], rocket: [13, 13, 13], crown: [0, 6, -4] },
     panels: [
       { points: [[0.6, 0, -38], [3.4, 3, 21], [0.6, -14, 21]], color: BODY, thick: 1 },
       { points: [[0.6, 0, -38], [23, 15.6, 21], [3.4, 3, 21]], color: WHITE, thick: 1.2 },
@@ -63,6 +48,7 @@ export const planes: PlaneDef[] = [
   {
     id: 'glider',
     tip: [33, 22, 15],
+    mounts: { wing: [30, 19.6, 6], tail: [0, 2, 17], rocket: [16, 15, 4], crown: [0, 8, -8] },
     panels: [
       { points: [[0.6, 0, -25], [3, 3, 18], [0.6, -11, 18], [0.6, -8, -20]], color: BODY, thick: 1 },
       { points: [[0.6, 1, -26], [9, 5.5, -25], [33, 20, 2], [33, 20, 14], [3, 3, 18]], color: WHITE, thick: 1.2 },
@@ -74,12 +60,14 @@ export const planes: PlaneDef[] = [
   {
     id: 'jet',
     tip: [27, 17, 18],
+    mounts: { wing: [27, 17.4, 14], tail: [0, 3, 19], rocket: [14, 13, 13], crown: [0, 7, -6] },
     panels: jetPanels,
   },
   {
     // 제트형에 테이프로 로켓을 감았다
     id: 'rocket',
     tip: [27, 17, 18],
+    mounts: { wing: [27, 17.4, 14], tail: [0, 3, 19], rocket: [21, 19, 14], crown: [0, 7, -6] },
     flames: [[11, 11, 27]],
     panels: [
       ...jetPanels,
@@ -94,6 +82,7 @@ export const planes: PlaneDef[] = [
     // 금박 종이에 왕관. 뇌절의 끝
     id: 'champion',
     tip: [34, 24, 18],
+    mounts: { wing: [33, 22, 12], tail: [0, 3, 21], rocket: [20, 18, 14], crown: [0, 12, -15] },
     flames: [[9, 6, 24]],
     panels: [
       { points: [[0.6, 0, -44], [4, 3.6, 22], [0.6, -13, 22]], color: GOLD_DARK, thick: 1 },
@@ -102,9 +91,7 @@ export const planes: PlaneDef[] = [
       { points: [[34, 21, 5], [34, 21, 18], [39, 36, 24], [38, 33, 15]], color: RED, thick: 1.1 },
       { points: [[20, 13.6, 3], [30, 19.4, 7], [30, 19.6, 11], [20, 13.8, 9]], color: RED, thick: 0.6 },
       ...tube(9, 6, 6, 23, 3.4, 4.4, METAL),
-      { points: [[0, 6, -7], [7, 7, -4], [8.5, 21, -5], [4.6, 13, -6.6], [0, 24, -8]], color: CROWN, thick: 1.4 },
-      { points: [[7, 7, -4], [7, 7, 6], [8.5, 21, 7], [7.6, 13, 1], [8.5, 21, -5]], color: CROWN, thick: 1.4 },
-      { points: [[0, 6, 9], [7, 7, 6], [8.5, 21, 7], [4.6, 13, 8.6], [0, 24, 10]], color: CROWN, thick: 1.4 },
+      ...flatCrown(14, 2, 0.8),
     ],
   },
 ];

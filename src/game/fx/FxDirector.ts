@@ -39,6 +39,8 @@ export class FxDirector {
     events.on('bossDefeated', () => confetti(fx, def, width));
     events.on('dashed', () => this.dash());
     events.on('planeEvolved', () => this.evolve());
+    events.on('shielded', ({ sec }) => fx.add({ kind: 'bubble', x: 0, y: 0, size: def.shield, color: shots.bomb.light, sec, anchor: plane }));
+    events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
   }
 
   /** 추락하는 비행기에서 피어오르는 연기. */
@@ -107,7 +109,20 @@ export class FxDirector {
     }
   }
 
-  /** 진화: 비행기를 별이 감고 돌며 퍼져 나가고, 고리와 별이 터진다. */
+  /** 폭발탄: 터지는 넓이만큼 번지고 고리와 연기가 퍼진다. */
+  private explode({ x, y }: Vec2, radius: number, { color }: ShotDef): void {
+    const { fx, def } = this;
+    const b = def.blast;
+    fx.add({ kind: 'flash', x, y, size: radius * 0.9, color: def.spark, sec: 0.2 });
+    fx.add({ kind: 'glow', x, y, size: radius * 1.3, color, sec: 0.45 });
+    for (let i = 0; i < 3; i++) fx.add({ kind: 'ring', x, y, size: radius * (0.8 + i * 0.2), color: def.paper, sec: 0.35 + i * 0.12 });
+    for (let i = 0; i < b.puffs; i++) fx.burst(radius * (0.8 + Math.random() * 1.6), { kind: 'puff', x, y, size: 14 + Math.random() * 14, color: i % 2 ? color : def.paper, sec: 0.4 + Math.random() * 0.3 });
+    this.stars({ x, y }, b.stars, 1.2);
+    fx.hitScreen('shake', b.shake);
+    fx.hitScreen('white', b.white);
+  }
+
+  /** 부품이 붙음: 비행기를 별이 감고 돌며 퍼져 나가고, 고리와 별이 터진다. */
   private evolve(): void {
     const { fx, def, plane } = this;
     const e = def.evolve;

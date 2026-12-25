@@ -71,6 +71,18 @@ const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => vo
     poly(g, starPoints(5, 7, 3.5), f.color);
     g.restore();
   },
+  /** 비행기를 감싼 보호막. 끝나기 직전에 옅어진다 */
+  bubble: (g, f, t, x, y) => {
+    const r = f.size * (1 + Math.sin(f.life * 14) * 0.04);
+    g.globalAlpha = Math.min(1, t * 5) * 0.28;
+    disc(g, x, y, r, f.color);
+    g.globalAlpha = Math.min(1, t * 5);
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(x, y, r, 0, TAU);
+    g.stroke();
+  },
   coin: (g, f, _t, x, y) => {
     g.globalAlpha = 1;
     const w = f.size * Math.abs(Math.cos(f.life * f.spin));

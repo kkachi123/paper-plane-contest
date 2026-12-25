@@ -20,6 +20,8 @@ export const fx: FxDef = {
   hurt: { scraps: 10, edge: 1 },
   evolve: { glow: 95, swirl: 10, swirlSec: 1.1, rings: 3, stars: 12, white: 0.6, shake: 0.6 },
   dash: { ring: 74, streaks: 12 },
+  shield: 46,
+  blast: { puffs: 12, stars: 8, shake: 1.5, white: 0.25 },
   coinFly: { scatterSec: 0.3, pull: 26, reach: 16 },
   edgeFade: 1.7,
   whiteFade: 2.4,
@@ -54,6 +56,7 @@ export const shots: Record<string, ShotDef> = {
   paperShot: { color: '#ff8a00', light: '#ffe08a', size: 1, tail: 60 },
   pierceShot: { color: '#0aa38c', light: '#b6f7e6', size: 1, tail: 74 },
   shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 32 },
+  bomb: { color: '#ff7a1a', light: '#ffe9a8', size: 2.5, tail: 96 },
   missile: { color: '#7a4be0', light: '#dccbff', size: 1.15, tail: 64 },
   // 적의 탄: 머리 그림(art)과 꼬리 심의 색만 다르고, 빨간 테두리와 꼬리는 모두 같다
   bolt: hostile('bolt', '#ffe27a'),

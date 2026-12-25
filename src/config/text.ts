@@ -3,7 +3,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.8',
+  version: 'v0.9',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   start: '던지기',
@@ -22,6 +22,8 @@ export const text = {
   bosses: '보스',
   lv: 'Lv',
   levelUp: '레벨 업!',
+  /** 스킬을 고르고 출발하는 비행기 */
+  headStart: '하나 골라 출발!',
   decided: '알겠다!',
   newSkill: '새 스킬',
   arrived: '도착!',
@@ -36,6 +38,19 @@ export const text = {
     chance: '성공',
     sureAfter: '번 안에 확정',
     sureNow: '이번에 확정!',
+  },
+  closet: {
+    title: '출전 준비',
+    button: '꾸미기',
+    slots: { plane: '비행기', band: '머리띠', suit: '옷', hair: '머리' },
+    buy: '사기',
+    locked: '아직 잠김',
+    lookOnly: '겉모습만 바뀌어요',
+    /** 조건으로 얻는 것. short는 칸에, long은 설명에 적는다 */
+    goals: {
+      bosses: { short: '보스 {n}마리', long: '보스 {now}/{n}마리' },
+      meters: { short: '최고 {n}m', long: '최고 기록 {now}/{n}m' },
+    },
   },
   enhance: {
     success: '성공!',

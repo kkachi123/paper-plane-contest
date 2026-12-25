@@ -17,7 +17,7 @@ export class Player extends Entity implements IDamageable {
     private readonly stats: PlayerStats,
   ) {
     super(x, y, def.radius);
-    this.health = new Health(this.maxHp, () => this.def.invincibleSec);
+    this.health = new Health(this.maxHp, () => this.def.invincibleSec + this.stats.bonusInvincibleSec);
   }
 
   get hp(): number {

@@ -15,9 +15,14 @@ export interface RunEvents {
   levelUp: { level: number };
   goldGained: { amount: number; x: number; y: number };
   /** 스킬을 고르고 질주를 시작함 */
-  dashed: Record<string, never>;
-  /** 비행기가 다음 단계로 진화함 */
-  planeEvolved: { stage: number };
+  dashed: { sec: number };
+  /** 비행기에 부품이 덧붙음. parts는 지금까지 붙은 수 */
+  planeEvolved: { parts: number };
+  /** sec초 동안 다치지 않는 보호막이 생김 */
+  shielded: { sec: number };
+  bombFired: Record<string, never>;
+  /** 폭발탄이 터짐 */
+  exploded: { x: number; y: number; radius: number };
   /** 보스가 곧 나타남. 거리 진행이 멈춘다 */
   bossWarned: { name: string };
   /** 예고가 끝나고 보스가 날아 들어옴 */

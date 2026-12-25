@@ -3,6 +3,7 @@ import { flight as flightCfg } from '../config/flight.js';
 import { feedback as feedbackCues } from '../config/feedback.js';
 import { EventBus } from '../core/EventBus.js';
 import type { Vec2 } from '../core/math.js';
+import type { IAbility } from './abilities/IAbility.js';
 import { EntityFactory } from './entities/EntityFactory.js';
 import { FxDirector } from './fx/FxDirector.js';
 import { FxSystem } from './fx/FxSystem.js';
@@ -42,6 +43,7 @@ export class Run {
   readonly gold: GoldSystem;
   readonly cruise: CruiseSystem;
   readonly feedback: FeedbackSystem;
+  private readonly ability: IAbility;
   private readonly effects: FxDirector;
   private readonly factory: EntityFactory;
   private readonly spawner: SpawnSystem;
@@ -69,7 +71,9 @@ export class Run {
     this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, factory, combat });
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
-    this.cruise = new CruiseSystem(events, config.cruise);
+    this.cruise = new CruiseSystem(events, config.cruise, stats);
+    const { ability } = ctx.closet.plane;
+    this.ability = ctx.abilities.get(ability.kind)(ability, { world, stats, events, factory, combat, level: this.level, cruise: this.cruise });
     this.fx = new FxSystem(config.fx, ctx.layout().hud.coinTo);
     this.effects = new FxDirector(events, this.fx, config.fx, config.shots, world.player, config.world.width);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
@@ -110,6 +114,7 @@ export class Run {
       this.events.emit('shotFired', { from: p, shape: volley[0].shape });
     });
     this.skills.update(dt);
+    this.ability.update?.(dt);
     this.boss.update(dt, this.log.distance);
     if (!this.boss.active) this.spawner.update(dt, this.log.time);
     this.guns.update(dt);

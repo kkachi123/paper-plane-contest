@@ -4,4 +4,5 @@ export const SceneKeys = {
   play: 'play',
   result: 'result',
   upgrade: 'upgrade',
+  closet: 'closet',
 } as const;

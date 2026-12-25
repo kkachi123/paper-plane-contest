@@ -35,11 +35,12 @@ export class TitleScene implements IScene {
     const career = new CareerWindow(ctx, bossOrder);
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().title.start, text.start, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play, undefined, { cover: false }))
+      .add(new CanvasButton(() => layout().title.closet, text.closet.button, () => (ctx.closet.hasNews ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.closet))
       .add(new CanvasButton(() => layout().title.upgrade, text.upgrade.button, () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
       .add(new CanvasButton(() => layout().title.records, text.records, layout().secondaryButton), 'open', () => windows.open(career))
       .add(new CanvasButton(() => layout().title.settings, { icon: gearIcon }, layout().secondaryButton), 'open', () => windows.open(settings));
     this.bubble = new SpeechBubble(ctx.config.theme, layout);
-    this.crowd = new Crowd(ctx.config.intro, ctx.config.evolution.stages[0].plane);
+    this.crowd = new Crowd(ctx.config.intro, () => ctx.closet.plane.model);
   }
 
   enter(): void {

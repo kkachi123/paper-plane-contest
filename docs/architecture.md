@@ -1,16 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.8 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.9 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.8에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.9에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 확률 강화 | UpgradeService, UpgradeStep, EnhanceRule, Attempt | 단계마다 확률, 가격, 연출을 데이터로 둠. 실패하면 확률이 오르고 정해진 횟수 안에 확정 |
-| 강화 연출 | EnhanceView, EnhanceAct와 네 연출, ShowConfig | 접기, 두들기기, 부품 합체, 최종 합체를 따로 끼우는 부품으로 나눔. 새 연출은 클래스 하나와 데이터 하나를 추가 |
-| 강화 카드 | UpgradeView | 성공 확률, 실패로 오른 확률, 확정까지 남은 횟수를 표시 |
+| 비행기와 코디 | Closet, ClosetView, ClosetItemConfig | 얻는 법, 산 것, 입은 것을 한곳에서 맡음. 새 비행기와 옷은 데이터만 추가 |
+| 비행기 특수 능력 | PlaneAbility와 네 능력 | 스킬처럼 종류별 부품으로 나눔. 판은 어떤 능력인지 모르고 실행만 함 |
+| 레벨 부품 | EvolutionSystem, PlanePartConfig, PlaneView | 비행기를 통째로 바꾸지 않고 정해진 자리(Mount)에 부품을 붙임. 고른 비행기가 끝까지 유지됨 |
 
 ## 구조 점검
 
@@ -72,7 +72,7 @@ class FlightLog {
 }
 class EvolutionSystem {
   <<MonoBehaviour>>
-  +Stage : EvolutionStage
+  +Parts : int
 }
 class JourneySystem {
   <<MonoBehaviour>>
@@ -228,6 +228,8 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
+cssClass "EvolutionSystem,CruiseSystem" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -400,7 +402,7 @@ class FxDirector {
   -OnEnemyKilled(enemy)
   -OnPlayerHit()
   -OnDashed()
-  -OnPlaneEvolved()
+  -AttachPart(part)
 }
 class FxPlayer {
   <<MonoBehaviour>>
@@ -561,6 +563,8 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
+cssClass "PlaneView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -788,13 +792,13 @@ class FlightConfig {
 class EvolutionConfig {
   <<ScriptableObject>>
   +everyLevels : int
-  +damagePerStage : float
-  +stages : EvolutionStage[]
+  +damagePerPart : float
+  +parts : PlanePartConfig[]
 }
-class EvolutionStage {
-  <<Serializable>>
-  +displayName : string
-  +planePrefab : GameObject
+class PlanePartConfig {
+  <<ScriptableObject>>
+  +mount : MountId
+  +prefab : GameObject
 }
 class JourneyConfig {
   <<ScriptableObject>>
@@ -873,7 +877,7 @@ MovePattern <|-- StraightDownPattern
 MovePattern <|-- ZigZagPattern
 MovePattern <|-- HoldPattern
 HoldPattern <|-- HoldChargePattern
-EvolutionConfig *-- EvolutionStage
+EvolutionConfig *-- PlanePartConfig
 JourneyConfig --> BiomeConfig
 CheerConfig *-- CheerCue
 class CrowdConfig {
@@ -911,10 +915,14 @@ class CruiseConfig {
   <<ScriptableObject>>
   +perLevel, maxMul : float
   +dashSec, dashBoost : float
-  +windPerEvolution : float
+  +windPerPart : float
 }
 BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
+cssClass "PlanePartConfig" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "EvolutionConfig" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1065,9 +1073,124 @@ EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
-cssClass "EnhanceRule,UpgradeStep,Attempt,EnhanceView,ShowConfig,EnhanceAct,FoldAct,HammerAct,AssembleAct" added
+```
+
+## ⑦ 비행기와 코디
+
+비행기는 특수 능력이 있고, 주인공의 머리띠·옷·머리는 겉모습만 바꿉니다.
+
+```mermaid
+classDiagram
+direction TB
+class ClosetView {
+  <<MonoBehaviour>>
+  -OnTile(item)
+  -OnBuy()
+}
+class Closet {
+  <<C# 클래스>>
+  +Plane : PlaneItemConfig
+  +Outfit : Outfit
+  +HasNews : bool
+  +Owns(item) bool
+  +Buy(item) bool
+  +Wear(item) bool
+}
+class ClosetItemConfig {
+  <<abstract ScriptableObject>>
+  +slot : SlotId
+  +displayName : string
+  +unlock : UnlockRule
+}
+class PlaneItemConfig {
+  <<ScriptableObject>>
+  +prefab : GameObject
+  +ability : AbilityConfig
+}
+class WearItemConfig {
+  <<ScriptableObject>>
+  +look : OutfitPart
+}
+class UnlockRule {
+  <<Serializable>>
+  +kind : Free | Gold | Bosses | Meters
+  +amount : int
+}
+class Wallet {
+  <<C# 클래스>>
+}
+class Career {
+  <<C# 클래스>>
+  +BossKills : int
+}
+class BestRecord {
+  <<C# 클래스>>
+}
+class ISaveStore {
+  <<interface>>
+}
+class RunController {
+  <<MonoBehaviour>>
+}
+class CharacterActor {
+  <<MonoBehaviour>>
+}
+class PlaneAbility {
+  <<abstract>>
+  +Begin(context)
+  +Tick(dt)
+}
+class StatsAbility {
+  +stats : StatAmount[]
+}
+class HeadStartAbility {
+  +picks : int
+}
+class RamAbility {
+  +interval, damage : float
+}
+class BombAbility {
+  +interval, damage, blast : float
+}
+class PlayerStats {
+  <<C# 클래스>>
+}
+class LevelSystem {
+  <<MonoBehaviour>>
+  +GrantPicks(count)
+}
+class CruiseSystem {
+  <<MonoBehaviour>>
+  +Dash()
+}
+class CombatService {
+  <<C# 클래스>>
+}
+ClosetView --> Closet
+Closet --> ClosetItemConfig
+Closet --> Wallet : 골드로 사기
+Closet ..> Career : 보스 수로 얻기
+Closet ..> BestRecord : 최고 거리로 얻기
+Closet --> ISaveStore
+ClosetItemConfig <|-- PlaneItemConfig
+ClosetItemConfig <|-- WearItemConfig
+ClosetItemConfig *-- UnlockRule
+PlaneItemConfig --> PlaneAbility
+CharacterActor ..> Closet : 지금 옷차림
+RunController ..> Closet : 고른 비행기
+RunController --> PlaneAbility : 시작할 때 만들고 매 프레임 실행
+PlaneAbility <|-- StatsAbility : 글라이더, 천하제일
+PlaneAbility <|-- HeadStartAbility : 그냥 종이비행기
+PlaneAbility <|-- RamAbility : 제트
+PlaneAbility <|-- BombAbility : 로켓
+StatsAbility ..> PlayerStats
+HeadStartAbility ..> LevelSystem
+RamAbility ..> CruiseSystem
+RamAbility ..> CombatService
+BombAbility ..> CombatService
+cssClass "ClosetView,Closet,ClosetItemConfig,PlaneItemConfig,WearItemConfig,UnlockRule,PlaneAbility,StatsAbility,HeadStartAbility,RamAbility,BombAbility" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "UpgradeService,UpgradeConfig,UpgradeView" changed
+cssClass "Career,LevelSystem,CruiseSystem" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1096,12 +1219,14 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | SceneManager의 가리개, PaperCurtain | SceneLoader와 전환용 Canvas | 구조도 ② |
 | CruiseSystem, config/cruise | 같은 이름 | 구조도 ①, ⑤ |
 | LandView, Scenery | 풍경 조각 프리팹을 이어 붙이는 LandscapeStreamer | 구조도 ③ |
-| PlaneView, PlaneMotion | PlaneView (기울기, 진화 때 프리팹 교체) | 구조도 ③ |
+| PlaneView, PlaneMotion | PlaneView (기울기, 레벨 부품 붙이기) | 구조도 ③ |
 | CharacterView, poses | 캐릭터 프리팹과 Animator 클립 | CharacterActor (클립 재생만) |
 | CheerSystem, CheerView, SpeechBubble | CheerDirector와 말풍선 UI | 구조도 ③ |
 | Reactions, config/reactions | ReactionDirector, ReactionConfig | 구조도 ③ |
 | badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
+| Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |
+| abilities/* | PlaneAbility를 상속한 클래스 | 구조도 ⑦ |
 | EnhanceShow, enhance/acts | 강화 화면 프리팹과 연출별 Timeline | EnhanceView, EnhanceAct (구조도 ⑥) |
 | SwarmView | 주인공 둘레를 도는 프리팹과 Animator 클립 | HeroSwarmView (구조도 ③) |
 | GuideView | 손가락 그림과 Animator 클립 | 구조도 ③ |

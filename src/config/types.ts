@@ -1,3 +1,4 @@
+import type { PlanePartDef } from './planeParts.js';
 /** 설정 데이터의 형태. 수치와 콘텐츠 목록은 모두 이 타입을 따르는 config 파일에만 둔다. */
 import type { SoundConfig } from '../core/audio/IAudio.js';
 import type { BadgeDef } from './badges.js';
@@ -28,8 +29,8 @@ export interface CruiseDef {
   maxMul: number;
   /** 스킬을 고른 직후의 질주: 시간(초)과 시작할 때의 배율 */
   dash: { sec: number; boost: number };
-  /** 바람 줄기의 세기(0~1): 진화 단계마다, 질주할 때 */
-  wind: { perEvolution: number; dash: number };
+  /** 바람 줄기의 세기(0~1): 부품마다, 질주할 때 */
+  wind: { perPart: number; dash: number };
 }
 
 export interface PlayerDef {
@@ -280,19 +281,13 @@ export interface ShotDef {
   spin?: number;
 }
 
-/** 비행기 진화 한 단계. */
-export interface EvolutionStage {
-  name: string;
-  /** 비행기 모형 id(config/planes.ts) */
-  plane: string;
-}
-
 export interface EvolutionDef {
-  /** 몇 레벨마다 진화하는지 */
+  /** 몇 레벨마다 부품이 붙는지 */
   everyLevels: number;
-  /** 진화할 때마다 더해지는 탄 피해 배율 */
-  damagePerStage: number;
-  stages: EvolutionStage[];
+  /** 부품마다 더해지는 탄 피해 배율 */
+  damagePerPart: number;
+  /** 붙는 순서대로 */
+  parts: PlanePartDef[];
 }
 
 export interface HitDef {
@@ -318,6 +313,9 @@ export interface FxDef {
   /** 진화: 번지는 빛의 크기, 비행기를 감고 도는 별의 수와 시간(초) */
   evolve: { glow: number; swirl: number; swirlSec: number; rings: number; stars: number; white: number; shake: number };
   dash: { ring: number; streaks: number };
+  /** 질주 보호막의 크기와 폭발(번짐, 고리, 연기, 별, 흔들림) */
+  shield: number;
+  blast: { puffs: number; stars: number; shake: number; white: number };
   /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
   coinFly: { scatterSec: number; pull: number; reach: number };
   /** 가장자리 붉은빛, 하얀 번쩍임, 골드 숫자가 튀는 것이 잦아드는 속도 */

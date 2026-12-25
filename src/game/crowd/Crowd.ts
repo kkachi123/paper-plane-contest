@@ -1,4 +1,4 @@
-import { crowd as cfg, heroOutfit, type Outfit } from '../../config/crowd.js';
+import { crowd as cfg, type Outfit } from '../../config/crowd.js';
 import type { ActorSpot, CrowdArea } from '../../config/layout.js';
 import type { IntroDef } from '../../config/types.js';
 import { clamp, lerp, seeded, type Vec2 } from '../../core/math.js';
@@ -10,7 +10,8 @@ interface Kid {
   x: number;
   y: number;
   size: number;
-  outfit: Outfit;
+  /** 없으면 주인공의 옷차림 */
+  outfit?: Outfit;
   /** 접어 온 비행기 모형과 종이 색 */
   plane: string;
   paper?: string;
@@ -33,7 +34,8 @@ export class Crowd {
 
   constructor(
     private readonly intro: IntroDef,
-    private readonly heroPlane: string,
+    /** 주인공이 고른 비행기 모형 */
+    private readonly heroPlane: () => string,
   ) {}
 
   /** 던지기 전: 저마다 폼을 잡고 있다. 누른 아이는 반응한다. */
@@ -119,11 +121,11 @@ export class Crowd {
 
   /** 화면 배치에 맞춰 줄을 세운다. 배치가 그대로면 전에 세운 줄을 다시 쓴다. */
   private line(hero: ActorSpot, area: CrowdArea): Kid[] {
-    const key = [hero.x, hero.y, hero.size, area.top, area.bottom].join();
+    const key = [hero.x, hero.y, hero.size, area.top, area.bottom, this.heroPlane()].join();
     if (key === this.key) return this.kids;
     this.key = key;
     const kids: Kid[] = [{
-      ...hero, outfit: heroOutfit, plane: this.heroPlane, release: this.intro.releaseSec, idle: 'ready', phase: 0, hero: true, seed: 0,
+      ...hero, plane: this.heroPlane(), release: this.intro.releaseSec, idle: 'ready', phase: 0, hero: true, seed: 0,
     }];
     for (let row = 0; row < cfg.rows; row++) {
       const depth = row / (cfg.rows - 1);
