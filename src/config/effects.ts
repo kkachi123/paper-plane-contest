@@ -34,11 +34,27 @@ export const stage: StageDef = {
   dangerScale: 1.5,
 };
 
+/** 구르듯 도는 탄이 1px 날아가는 동안 도는 각도 */
+const SPIN = 0.045;
+const hostile = (art: string, light: string, spin = 0): ShotDef => ({ color: look.colors.danger, light, size: 1, tail: 58, art, spin });
+
 /** 탄 모양 목록. 무기와 스킬은 id로 고른다. 빨강은 적의 탄에만 쓴다. */
 export const shots: Record<string, ShotDef> = {
   paperShot: { color: '#ff8a00', light: '#ffe08a', size: 1, tail: 60 },
   pierceShot: { color: '#0aa38c', light: '#b6f7e6', size: 1, tail: 74 },
   shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 32 },
   missile: { color: '#7a4be0', light: '#dccbff', size: 1.15, tail: 64 },
-  lightning: { color: look.colors.danger, light: '#ffb3c0', size: 1, tail: 58 },
+  // 적의 탄: 머리 그림(art)과 꼬리 심의 색만 다르고, 빨간 테두리와 꼬리는 모두 같다
+  bolt: hostile('bolt', '#ffe27a'),
+  feather: hostile('feather', '#cfdcff'),
+  seed: hostile('seed', '#ffffff'),
+  sting: hostile('sting', '#ffd766'),
+  acorn: hostile('acorn', '#f2c48a', SPIN),
+  moon: hostile('moon', '#fff0a8', SPIN),
+  spike: hostile('spike', '#ffe59a'),
+  inkDrop: hostile('inkDrop', '#b9a9f0'),
+  snowball: hostile('snowball', '#ffffff', SPIN),
+  icicle: hostile('icicle', '#bfe8ff'),
+  nut: hostile('nut', '#d5deea', SPIN),
+  plasma: hostile('plasma', '#a6f5d6', SPIN),
 };

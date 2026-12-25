@@ -2,7 +2,8 @@ import { look } from '../../config/look.js';
 import type { ShotDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { Projectile } from '../entities/Projectile.js';
-import { fading, halo, oval, poly, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
+import { shotArts } from './shotArts.js';
+import { fading, halo, inked, oval, poly, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
 
 const S = look.shot;
 const H = look.hostileShot;
@@ -29,12 +30,15 @@ const headSprite = (color: string): Sprite =>
     oval(g, 0, -1, S.core.w, S.core.h, '#ffffff');
   });
 
-const hostileHead = (color: string, r: number): Sprite =>
-  sprite(`hostile:${color}:${r}`, r * H.halo * 2, (g) => {
+const hostileHead = (art: string, color: string, r: number): Sprite =>
+  sprite(`hostile:${art}:${color}:${r}`, r * H.halo * 2, (g) => {
+    const pieces = shotArts[art];
+    if (!pieces) throw new Error(`Unknown shot art: '${art}'`);
+    const unit = r * H.art;
     stamp(g, halo(color, r * H.halo), 0, 0, 1, S.haloAlpha);
-    oval(g, 0, 0, r + H.rim, r * H.long + H.rim, '#ffffff');
-    oval(g, 0, 0, r, r * H.long, color);
-    oval(g, 0, -1, r * H.core, r * H.long * H.core, '#ffffff');
+    g.scale(unit, unit);
+    inked(g, pieces, (H.white + H.red) / unit, color);
+    inked(g, pieces, H.white / unit, '#ffffff');
   });
 
 /** 빛줄기 탄 하나. 곧게 나는 탄은 그려 둔 꼬리를 늘여 쓰고, 휘는 탄만 지나온 길을 따라 새로 그린다. */
@@ -48,13 +52,14 @@ export const drawShot = (g: G, p: Projectile, def: ShotDef): void => {
   g.restore();
 };
 
-/** 적의 빛줄기 탄. 내 탄과 같은 꼬리에, 부딪히는 크기가 보이도록 둥글고 큰 머리를 얹는다. */
+/** 적의 탄. 내 탄과 같은 꼬리에 몬스터마다 다른 머리 그림을 얹는다. */
 export const drawHostileShot = (g: G, p: Projectile, def: ShotDef, r: number): void => {
   g.save();
   g.translate(p.x, p.y);
   g.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
   straightTail(g, tailSprite(def.color, def.light), r * H.tailWidth, Math.min(p.travelled, def.tail));
-  stamp(g, hostileHead(def.color, r), 0, 0);
+  if (def.spin) g.rotate(p.travelled * def.spin);
+  stamp(g, hostileHead(def.art ?? '', def.color, r), 0, 0);
   g.restore();
 };
 

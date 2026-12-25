@@ -1,16 +1,15 @@
 # 천하제일 비행기 대회 구조도
 
-v0.6 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.6 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.6 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.6 수정 2에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 행동 패턴 구조도 | EnemyConfig, MovePattern, ShotPattern | 전이도의 수치와 출연표를 설정에서 읽어 만듦. 설정을 바꾸면 문서도 같이 바뀜 |
-| 적의 탄도 빛줄기 | BulletView | 내 탄과 같은 꼬리를 쓰고 머리만 다르게 함 |
-| 결과창 정리 | ResultView, RunSettlement | 결과를 그리는 일을 화면 흐름에서 떼어 냄. 쓰지 않게 된 값(비행 시간, 레벨, 비행기 이름)은 결과에서도 뺌 |
+| 몬스터마다 다른 탄 | EnemyGunData, ShotConfig, BulletView | 공격 데이터가 탄을 고르고, 빨간 테두리와 꼬리는 BulletView가 똑같이 두름. 새 탄은 그림과 설정 한 줄로 추가 |
+| 응원은 좌상단에서만 | CheerDirector | 자리 두 곳을 오가던 규칙을 없애 단순해짐. 새 응원은 들어갔다가 다시 나와서 함 |
 
 ## 구조 점검
 
@@ -216,8 +215,6 @@ class ChargeWarning {
 Enemy o-- ChargeWarning : 돌진 직전에만
 IMovePattern ..> ChargeWarning : 켜고 끔
 AutoWeapon ..> RunEvents : ShotFired 발행
-cssClass "ResultView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -323,7 +320,8 @@ class RunController {
 class CheerDirector {
   <<MonoBehaviour>>
   -priority : int
-  -popLeft : float
+  -showLeft : float
+  -next : Cheer
   +Say(cheerEvent)
   -PickLine(lines) string
 }
@@ -496,13 +494,14 @@ class BulletView {
 class ShotConfig {
   <<ScriptableObject>>
   +color, light : Color
-  +size, tail : float
+  +size, tail, spin : float
+  +head : Sprite
 }
 EnemyView --> ChargeLaneView : 돌진 예고
 BulletView --> ShotConfig
 FxPlayer --> ShotConfig : 명중 불꽃의 색
 PlaneView ..> RunEvents : ShotFired 구독, 반동
-cssClass "BulletView,ResultView" changed
+cssClass "CheerDirector,BulletView,ShotConfig" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -655,6 +654,7 @@ class EnemyConfig {
 class EnemyGunData {
   <<Serializable>>
   +pattern : ShotPattern
+  +shot : ShotConfig
   +burstCount : int
   +interval : float
   +bulletSpeed : float
@@ -793,7 +793,7 @@ class HopPattern {
 class CheerConfig {
   <<ScriptableObject>>
   +idleLines : string[]
-  +popSec : float
+  +showSec : float
   +cues : CheerCue[]
 }
 class CheerCue {
@@ -836,6 +836,8 @@ MovePattern <|-- BouncePattern
 MovePattern <|-- ChasePattern
 MovePattern <|-- PlungePattern
 MovePattern <|-- HopPattern
+cssClass "EnemyGunData,CheerConfig" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -957,7 +959,7 @@ UpgradeConfig --> BadgeConfig : 강화소 아이콘
 | Game (루프) | MonoBehaviour의 Update | 생략 |
 | StageView, sprites | URP 2D 렌더러, SpriteRenderer와 Sorting Layer | 생략 |
 | enemySprites, enemyArts, propSprites, planes, faces | 스프라이트 이미지와 프리팹 | 생략 |
-| ShotView, config/effects의 shots | 탄 프리팹의 SpriteRenderer와 TrailRenderer, ShotConfig | BulletView, ShotConfig (구조도 ③) |
+| ShotView, shotArts, config/effects의 shots | 탄 프리팹의 SpriteRenderer와 TrailRenderer, ShotConfig | BulletView, ShotConfig (구조도 ③) |
 | ChargeLaneView | 띠 스프라이트와 화살표가 흐르는 셰이더 | 구조도 ③ |
 | EnemyView, EffectView, FxSystem | SpriteRenderer, 파티클 프리팹, Cinemachine Impulse | EnemyView, FxPlayer (구조도 ③) |
 | LandView, Scenery | 풍경 조각 프리팹을 이어 붙이는 LandscapeStreamer | 구조도 ③ |

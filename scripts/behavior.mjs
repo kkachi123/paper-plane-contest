@@ -38,6 +38,8 @@ const volley = {
   fan: (p) => (p.count === 1 ? '비행기를 향해 1발' : `부채꼴 ${p.count}발(${p.spreadDeg}°)`),
   ring: (p) => `사방 ${p.count}발, 매번 ${Math.abs(p.turnDeg)}° ${p.turnDeg < 0 ? '거꾸로 ' : ''}돌림`,
 };
+const bullets = { bolt: '번개', feather: '깃털', seed: '홀씨', sting: '벌침', acorn: '도토리', moon: '초승달', spike: '가시', inkDrop: '먹물', snowball: '눈뭉치', icicle: '고드름', nut: '나사', plasma: '플라스마' };
+const bullet = (e) => (e.guns ? [...new Set(e.guns.map((g) => bullets[g.shape] ?? fail(`탄 '${g.shape}'`)))].join(', ') : '없음');
 const attack = ({ pattern, params, burst, interval }) => {
   const shape = volley[pattern] ?? fail(`공격 모양 '${pattern}'`);
   return [shape(params) + (burst ? `, ${burst.count}번 연달아` : ''), `${interval}초마다`];
@@ -87,7 +89,7 @@ const doc = [
   ),
   `발사 간격이 ${enemyFire.chargeSec * 2}초보다 짧은 공격은 기운 모으기 없이 계속 쏩니다(${quick.join(', ')}, 왕문어와 외계 모선의 일부 공격).`,
   '## 일반 몬스터',
-  table(['맵', '몬스터', '역할', '이동', '공격'], normals.map((e) => [e.biome, e.name, roles[e.role], move(e.move).name, e.guns ? e.guns.map((g) => attack(g).join(', ')).join(' / ') : '몸통만'])),
+  table(['맵', '몬스터', '역할', '이동', '공격', '탄'], normals.map((e) => [e.biome, e.name, roles[e.role], move(e.move).name, e.guns ? e.guns.map((g) => attack(g).join(', ')).join(' / ') : '몸통만', bullet(e)])),
   ...used.flatMap((id) => [`### ${move(id).name}: ${users(id).map((e) => e.name).join(', ')}`, chart(...move(id).chart(sample(id)))]),
   '## 엘리트',
   '지금 맵의 몬스터를 키우고, 아래로 지나가지 않는 이동으로 바꾼 것입니다.',
@@ -107,7 +109,7 @@ const doc = [
   ),
   ...spots.flatMap((b) => {
     const e = enemies[b.boss];
-    return [`### ${b.name}: ${e.name}`, bossChart(e)];
+    return [`### ${b.name}: ${e.name}`, `탄: ${bullet(e)}`, bossChart(e)];
   }),
 ];
 

@@ -80,7 +80,7 @@ export class Run {
   }
 
   /** 비행 중 한 프레임. realDt는 실제로 흐른 시간이며, 큰 타격 뒤에는 게임만 잠깐 느려진다. 비행기가 실제로 움직인 양을 돌려준다. */
-  update(realDt: number, drag: Vec2, corner: Vec2): Vec2 {
+  update(realDt: number, drag: Vec2): Vec2 {
     const dt = this.feedback.stretch(realDt);
     const { world } = this;
     const p = world.player;
@@ -101,13 +101,13 @@ export class Run {
     this.log.tick(dt);
     this.log.advance(dt, this.boss.pace);
     this.journey.update(this.log.distance + world.bounds.height * 0.4);
-    this.cheer.update(dt, p, corner);
+    this.cheer.update(dt);
     this.fx.update(dt);
     return moved;
   }
 
   /** 추락 중 한 프레임. 적과 탄은 멈추고 연기만 난다. power는 남은 속도 비율. */
-  crash(dt: number, power: number, corner: Vec2): void {
+  crash(dt: number, power: number): void {
     const p = this.world.player;
     this.smokeTimer += dt;
     while (this.smokeTimer > flightCfg.crash.smokeEverySec) {
@@ -115,7 +115,7 @@ export class Run {
       this.fx.smoke(p.x, p.y);
     }
     this.log.advance(dt, power);
-    this.cheer.update(dt, p, corner);
+    this.cheer.update(dt);
     this.fx.update(dt);
   }
 

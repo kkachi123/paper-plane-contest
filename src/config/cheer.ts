@@ -11,19 +11,17 @@ export interface CheerCue {
 export type CheerEvent = 'start' | 'eliteKilled' | 'boss' | 'bossDefeated' | 'hit' | 'lastHp' | 'crash' | 'evolved' | 'biome' | 'lap' | 'streak';
 
 export const cheer = {
-  /** 좌하단에서 혼자 외치는 말 */
+  /** 별일 없을 때 가끔 나와 외치는 말 */
   idle: ['더 멀리! 더 멀리!', '날아라아아!', '가즈아!', '아직 한참 더 갈 수 있어!', '바람은 우리 편이야!', '우리 비행기가 천하제일!', '이 정도는 몸풀기지!', '하늘 끝까지 가 보자!'],
-  idleEverySec: 5,
-  idleShowSec: 1.8,
-  /** 좌상단에 튀어나와 머무는 시간 */
-  popSec: 2.1,
-  /** 나오고 들어가는 빠르기(1초에 몇 번): 자리를 옮길 때, 평소 */
+  /** 마지막 응원이 들어가고 이만큼 조용하면 혼자 나온다 */
+  idleEverySec: 8,
+  /** 나와서 머무는 시간 */
+  showSec: 2.1,
+  /** 나오고 들어가는 빠르기(1초에 몇 번): 새 응원으로 바뀔 때, 평소 */
   swapSpeed: 9,
   moveSpeed: 5,
   /** 이만큼 연달아 처치하면 신나한다 */
   streakKills: 15,
-  /** 비행기가 이 거리 안으로 오면 가리지 않게 숙인다 */
-  duckDistance: 80,
   events: {
     start: { mood: 'hype', priority: 1, lines: ['간다! 천하제일!', '제일 멀리 가는 건 우리야!'] },
     streak: { mood: 'hype', priority: 1, lines: ['누구도 날 막을 수 없어!', '길을 비켜라!', '우리 앞을 막지 마!'] },

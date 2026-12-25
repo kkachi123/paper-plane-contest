@@ -13,8 +13,8 @@ export const look = {
   wind: { count: 16, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
   /** 빛줄기 탄의 생김새(px). 꼬리의 밝은 심은 폭의 비율 */
   shot: { body: { w: 4.4, h: 10 }, core: { w: 2.6, h: 7.4 }, halo: 15, haloAlpha: 0.75, tailWidth: 10, tailCore: 0.45, tailAlpha: 0.8 },
-  /** 적의 빛줄기 탄. 내 탄보다 머리가 둥글고 크며, 흰 테두리가 있다. 크기는 탄 반지름의 비율, rim은 px */
-  hostileShot: { long: 1.5, rim: 1.8, core: 0.56, halo: 2.4, tailWidth: 2 },
+  /** 적의 탄. 머리 그림은 몬스터마다 다르고, 흰 띠와 빨간 띠(px)를 똑같이 둘러 위험하다는 것을 알린다. 크기는 탄 반지름의 비율 */
+  hostileShot: { art: 1.25, white: 1.3, red: 2.4, halo: 2.7, tailWidth: 2 },
   /** 적이 쏘기 전에 모여드는 붉은 기운 */
   gather: { glow: 24, motes: 6, reach: 26, mote: 2.4, core: 5.5, drop: 0.4 },
   /** 돌진해 지나갈 자리를 알리는 붉은 띠. blink는 1초에 깜빡이는 횟수로, 눈이 부시지 않게 6번을 넘기지 않는다 */
@@ -38,7 +38,7 @@ export const look = {
     ring: '#ffffff',
     flame: '#ff9a2e',
     flameCore: '#fff2b0',
-    /** 적이 쏜 탄은 모두 같은 생김새다: 빨간 동그라미는 무조건 피한다 */
+    /** 위험한 것에만 쓰는 색: 빨간 테두리는 무조건 피한다 */
     danger: '#f0143c',
   },
 } as const;

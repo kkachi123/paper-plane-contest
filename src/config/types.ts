@@ -246,6 +246,10 @@ export interface ShotDef {
   size: number;
   /** 꼬리 길이(px) */
   tail: number;
+  /** 머리 그림(stage/shotArts). 적의 탄에만 있다 */
+  art?: string;
+  /** 1px 날아가는 동안 도는 각도. 0이면 나는 쪽을 향한다 */
+  spin?: number;
 }
 
 /** 비행기 진화 한 단계. */

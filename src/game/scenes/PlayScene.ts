@@ -98,7 +98,7 @@ export class PlayScene implements IScene {
     this.banner.update(dt);
     if (this.phase === 'launch') this.updateLaunch(dt);
     else if (this.phase === 'fly') {
-      this.motion.lean(this.run.update(dt, drag, this.corner), dt);
+      this.motion.lean(this.run.update(dt, drag), dt);
       if (this.run.isOver) this.go('crash');
       else this.openLevelUpIfPending();
     } else this.updateCrash(dt);
@@ -130,10 +130,6 @@ export class PlayScene implements IScene {
     scenes.change(to, settlement.settle(this.result()));
   }
 
-  private get corner(): { x: number; y: number } {
-    return this.ctx.layout().cheer.corner;
-  }
-
   private go(phase: Phase): void {
     this.phase = phase;
     this.phaseTime = 0;
@@ -155,7 +151,7 @@ export class PlayScene implements IScene {
 
   private updateCrash(dt: number): void {
     const { crashSec } = this.ctx.config.intro;
-    this.run.crash(dt, Math.max(0, 1 - this.phaseTime / crashSec), this.corner);
+    this.run.crash(dt, Math.max(0, 1 - this.phaseTime / crashSec));
     if (this.phaseTime >= crashSec) this.leave(SceneKeys.result);
   }
 

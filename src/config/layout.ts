@@ -131,10 +131,9 @@ export const createLayout = (h: number) => {
       close: { w: 130, h: 42, bottom: 60 },
     },
     countdown: { y: h * 0.4, size: 110, popFrom: 1.6 },
-    /** 응원석: 평소 자리(좌하단)와 튀어나오는 자리(좌상단). hide는 숨을 때 움직이는 거리 */
+    /** 응원하러 튀어나오는 자리(좌상단). hide는 숨을 때 움직이는 거리 */
     cheer: {
-      corner: { x: 40, y: h - 12, size: 17, hideX: 0, hideY: 90 },
-      pop: { x: 34, y: 139, size: 18, hideX: -90, hideY: 0 },
+      spot: { x: 34, y: 139, size: 18, hideX: -90, hideY: 0 },
       bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12, margin: 6 },
     },
     /** 진화와 새 풍경을 알리는 큰 글자 */
