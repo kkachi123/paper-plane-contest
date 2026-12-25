@@ -20,5 +20,8 @@ for (const f of files) {
   mkdirSync(dirname(out), { recursive: true });
   copyFileSync(join(src, f), out);
 }
+// 빌드 설정도 함께 보관(다른 대화에서 프로젝트를 복원할 때 필요)
+mkdirSync(join(dist, 'source', '_project'), { recursive: true });
+for (const f of ['package.json', 'tsconfig.json', 'scripts/build.mjs']) copyFileSync(join(root, f), join(dist, 'source', '_project', f.replace('/', '__') + '.txt'));
 writeFileSync(join(dist, 'source', 'files.json'), JSON.stringify(files, null, 0));
 console.log(`built ${files.length} source files`);

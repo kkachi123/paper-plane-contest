@@ -24,6 +24,7 @@ export class Hud {
     const t = this.theme;
     const h = this.layout.hud;
     const type = this.layout.type;
+    r.fillRect(0, 0, r.width, h.bandH, t.overlay);
     for (let i = 0; i < s.maxHp; i++) this.heart(r, h.heartX + i * h.heartGap, h.heartY, i < s.hp);
     r.text(`${Math.floor(s.time)}${this.text.seconds}`, h.timeX, h.timeY, { size: type.label, color: t.pencilDark });
     r.text(String(s.score), h.scoreX, h.scoreY, { size: type.score, color: t.ink, align: 'right', weight: 700 });

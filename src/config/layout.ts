@@ -45,6 +45,8 @@ export const layout = {
     toTitle: { x: 80, y: 496, w: 200, h: 48 } satisfies Rect,
   },
   hud: {
+    /** 점수·체력 뒤에 까는 띠의 높이 */
+    bandH: 76,
     pause: { x: 296, y: 12, w: 52, h: 36 } satisfies Rect,
     heartX: 20,
     heartY: 30,
