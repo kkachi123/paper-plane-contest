@@ -1,4 +1,4 @@
-import { flatCrown, tube, type P3, type PanelDef } from './planeShapes.js';
+import { noseCrown, tube, type P3, type PanelDef } from './planeShapes.js';
 
 /** 부품이 붙는 자리. 비행기마다 어디인지 따로 적는다(planes.ts의 mounts). */
 export type MountId = 'wing' | 'tail' | 'rocket' | 'crown';
@@ -39,6 +39,6 @@ export const planeParts: PlanePartDef[] = [
   {
     id: 'crown',
     mount: 'crown',
-    panels: flatCrown(3, 0, 0.74),
+    panels: noseCrown(8, 0.66),
   },
 ];

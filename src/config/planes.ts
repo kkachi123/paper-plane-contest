@@ -1,5 +1,5 @@
 import type { MountId } from './planeParts.js';
-import { flatCrown, tube, type P3, type PanelDef } from './planeShapes.js';
+import { starMark, tube, type P3, type PanelDef } from './planeShapes.js';
 
 export interface PlaneDef {
   id: string;
@@ -36,7 +36,7 @@ export const planes: PlaneDef[] = [
   {
     id: 'dart',
     tip: [23, 17.6, 21],
-    mounts: { wing: [21, 14.6, 16], tail: [0, 2, 20], rocket: [13, 13, 13], crown: [0, 6, -4] },
+    mounts: { wing: [21, 14.6, 16], tail: [0, 2, 20], rocket: [13, 13, 13], crown: [0, 3, -15] },
     panels: [
       { points: [[0.6, 0, -38], [3.4, 3, 21], [0.6, -14, 21]], color: BODY, thick: 1 },
       { points: [[0.6, 0, -38], [23, 15.6, 21], [3.4, 3, 21]], color: WHITE, thick: 1.2 },
@@ -48,7 +48,7 @@ export const planes: PlaneDef[] = [
   {
     id: 'glider',
     tip: [33, 22, 15],
-    mounts: { wing: [30, 19.6, 6], tail: [0, 2, 17], rocket: [16, 15, 4], crown: [0, 8, -8] },
+    mounts: { wing: [30, 19.6, 6], tail: [0, 2, 17], rocket: [16, 15, 4], crown: [0, 6, -18] },
     panels: [
       { points: [[0.6, 0, -25], [3, 3, 18], [0.6, -11, 18], [0.6, -8, -20]], color: BODY, thick: 1 },
       { points: [[0.6, 1, -26], [9, 5.5, -25], [33, 20, 2], [33, 20, 14], [3, 3, 18]], color: WHITE, thick: 1.2 },
@@ -60,14 +60,14 @@ export const planes: PlaneDef[] = [
   {
     id: 'jet',
     tip: [27, 17, 18],
-    mounts: { wing: [27, 17.4, 14], tail: [0, 3, 19], rocket: [14, 13, 13], crown: [0, 7, -6] },
+    mounts: { wing: [27, 17.4, 14], tail: [0, 3, 19], rocket: [14, 13, 13], crown: [0, 3, -13] },
     panels: jetPanels,
   },
   {
     // 제트형에 테이프로 로켓을 감았다
     id: 'rocket',
     tip: [27, 17, 18],
-    mounts: { wing: [27, 17.4, 14], tail: [0, 3, 19], rocket: [21, 19, 14], crown: [0, 7, -6] },
+    mounts: { wing: [27, 17.4, 14], tail: [0, 3, 19], rocket: [21, 19, 14], crown: [0, 3, -22] },
     flames: [[11, 11, 27]],
     panels: [
       ...jetPanels,
@@ -79,19 +79,21 @@ export const planes: PlaneDef[] = [
     ],
   },
   {
-    // 금박 종이에 왕관. 뇌절의 끝
+    // 금박 종이로 접은 우승기: 앞날개, 깃처럼 겹친 날개 끝, 양 날개의 별
     id: 'champion',
     tip: [34, 24, 18],
-    mounts: { wing: [33, 22, 12], tail: [0, 3, 21], rocket: [20, 18, 14], crown: [0, 12, -15] },
-    flames: [[9, 6, 24]],
+    mounts: { wing: [33, 22, 12], tail: [0, 3, 21], rocket: [20, 18, 14], crown: [0, 3, -25] },
+    flames: [[8, 5.4, 24]],
     panels: [
       { points: [[0.6, 0, -44], [4, 3.6, 22], [0.6, -13, 22]], color: GOLD_DARK, thick: 1 },
       { points: [[0.6, 0, -44], [9, 6, -16], [34, 21, 6], [34, 21, 18], [18, 11, 14], [4, 3.6, 22]], color: GOLD, thick: 1.4 },
       { points: [[0.8, 2.4, -41], [8, 8, -15], [24, 17.4, -1], [12, 10.4, 4], [3.4, 6, 8]], color: GOLD_LIGHT, thick: 2.2 },
       { points: [[34, 21, 5], [34, 21, 18], [39, 36, 24], [38, 33, 15]], color: RED, thick: 1.1 },
-      { points: [[20, 13.6, 3], [30, 19.4, 7], [30, 19.6, 11], [20, 13.8, 9]], color: RED, thick: 0.6 },
-      ...tube(9, 6, 6, 23, 3.4, 4.4, METAL),
-      ...flatCrown(14, 2, 0.8),
+      { points: [[4, 3.6, -23], [21, 13.6, -11], [21, 13.6, -6], [6, 5, -13]], color: RED, thick: 1 },
+      { points: [[12, 8.2, 13], [33, 20.6, 14], [31, 19.4, 21], [14, 9.4, 18]], color: WHITE, thick: 0.9 },
+      { points: [[11, 8.6, 17], [27, 18, 18.6], [24, 16.4, 25], [12, 9.2, 22]], color: RED, thick: 0.9 },
+      ...starMark(23.5, 17, 5, 7, 0.6, WHITE),
+      ...tube(8, 5.4, 9, 23, 3, 4, METAL),
     ],
   },
 ];

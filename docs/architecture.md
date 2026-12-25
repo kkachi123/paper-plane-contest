@@ -1113,7 +1113,7 @@ class WearItemConfig {
 }
 class UnlockRule {
   <<Serializable>>
-  +kind : Free | Gold | Bosses | Meters
+  +kind : Free | Gold | Bosses | Laps | Meters
   +amount : int
 }
 class Wallet {

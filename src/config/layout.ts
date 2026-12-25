@@ -88,7 +88,7 @@ export const createLayout = (h: number) => {
       tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 16, radius: 11, lift: 0 } satisfies ButtonStyle,
       tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 16, radius: 11, lift: 3 } satisfies ButtonStyle,
       tile: { x: 14, y: 266 + spare * 0.55, w: 106, h: 84, gap: 7, columns: 3, radius: 14, planeY: 32, planeScale: 0.62, heroY: 61, heroSize: 13, nameUp: 7, lockedAlpha: 0.55 },
-      info: { x: 14, y: 449 + spare * 0.62, w: 332, h: 58, radius: 14, nameY: 24, descY: 46 },
+      info: { x: 14, y: 449 + spare * 0.62, w: 332, h: 58, radius: 14, nameY: 24, descY: 46, aloneY: 36 },
       go: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 21, radius: 14, lift: 4 } satisfies ButtonStyle,
       action: rect(40, h - 78 - spare * 0.12, 170, 50),
       toTitle: rect(222, h - 78 - spare * 0.12, 98, 50),

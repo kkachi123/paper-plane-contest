@@ -5,7 +5,7 @@ import { uiFeedback } from './config/feedback.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
 import { transition } from './config/transition.js';
-import { biomes } from './config/scenery.js';
+import { biomes, scenery } from './config/scenery.js';
 import { createSettings } from './config/settings.js';
 import { text } from './config/text.js';
 import type { GameConfig } from './config/types.js';
@@ -78,7 +78,9 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const career = new Career(storage);
   const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
   importPlayLog(storage, career, bossOrder);
-  const closet = new Closet(closetItems, heroOutfit, { bosses: () => career.bossKills, meters: () => best.value }, storage, wallet);
+  const lapMeters = (scenery.biomeLength * biomes.length) / config.world.pxPerMeter;
+  const progress = { bosses: () => career.bossKills, laps: () => Math.floor(best.value / lapMeters), meters: () => best.value };
+  const closet = new Closet(closetItems, heroOutfit, progress, storage, wallet);
 
   const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
   const stage = new StageView(element('view', HTMLCanvasElement), config, () => closet.outfit());

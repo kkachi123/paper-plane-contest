@@ -41,14 +41,13 @@ export class ClosetView {
   }
 
   info(r: Renderer, item: ClosetItem): void {
-    const { closet, text, config: { theme: t } } = this.ctx;
+    const { closet, config: { theme: t } } = this.ctx;
     const { closet: { info: L }, type } = this.ctx.layout();
     r.roundRect(L.x, L.y, L.w, L.h, L.radius, t.white, t.navy, 3);
     const x = L.x + L.w / 2;
-    r.text(item.name, x, L.y + L.nameY, { size: type.body, color: t.navy, align: 'center' });
-    const effect = item.slot === 'plane' ? item.ability.desc : text.closet.lookOnly;
-    const line = closet.owns(item) || item.unlock.kind === 'gold' ? effect : `${effect} · ${this.condition(item)}`;
-    r.text(line, x, L.y + L.descY, { size: type.label, color: item.slot === 'plane' ? t.coral : t.muted, align: 'center', maxWidth: L.w - 20 });
+    const lines = [...(item.slot === 'plane' ? [item.ability.desc] : []), ...(closet.owns(item) || item.unlock.kind === 'gold' ? [] : [this.condition(item)])];
+    r.text(item.name, x, L.y + (lines.length ? L.nameY : L.aloneY), { size: type.body, color: t.navy, align: 'center' });
+    r.text(lines.join(' · '), x, L.y + L.descY, { size: type.label, color: t.coral, align: 'center', maxWidth: L.w - 20 });
   }
 
   /** 새로 얻은 것이 있다는 점. */

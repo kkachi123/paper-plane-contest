@@ -7,7 +7,7 @@ const BOUGHT = 'closetBought';
 const WORN = 'closetWorn';
 const SEEN = 'closetSeen';
 
-/** 조건으로 얻는 것들을 재는 값: 지금까지 쓰러뜨린 보스 수, 최고 거리(m). */
+/** 조건으로 얻는 것들을 재는 값: 지금까지 쓰러뜨린 보스 수, 한 판에 지구를 돈 최고 바퀴 수, 최고 거리(m). */
 export type Progress = Record<Exclude<UnlockDef['kind'], 'free' | 'gold'>, () => number>;
 
 /** 옷장: 비행기와 코디를 얻고 갈아입는다. 화면과 능력은 모른다. */
