@@ -1,5 +1,7 @@
 import { seeded } from '../../src/core/math.js';
 import { look, type PropKind } from '../config.js';
+import { faceNormal, planeFaces, unit, type P3, type PlaneDef } from '../planes.js';
+import { css, parse, type RGB } from '../Scenery.js';
 
 type Ctx = CanvasRenderingContext2D;
 const c = look.colors;
@@ -236,14 +238,34 @@ export const shadowOf = (key: string, s: Sprite): Sprite =>
     g.fillRect(-s.size, -s.size, s.size * 2, s.size * 2);
   });
 
-/** 종이비행기. bank(-1~1)에 따라 양 날개 폭이 달라진다. */
-export const drawPlane = (g: Ctx, r: number, bank: number): void => {
-  const l = r * (1 - Math.max(0, -bank) * 0.45);
-  const q = r * (1 - Math.max(0, bank) * 0.45);
-  poly(g, [[0, -r * 1.45], [-l, r * 0.95], [-r * 0.2, r * 0.62]], c.paperLight);
-  poly(g, [[0, -r * 1.45], [q, r * 0.95], [r * 0.2, r * 0.62]], c.paperMid);
-  poly(g, [[0, -r * 1.45], [-r * 0.2, r * 0.62], [0, r * 1.05]], c.paperDark);
-  poly(g, [[0, -r * 1.45], [r * 0.2, r * 0.62], [0, r * 1.05]], '#8ba5c4');
-  poly(g, [[-l, r * 0.95], [-l * 0.79, r * 0.44], [-r * 0.5, r * 0.77]], c.missile);
-  poly(g, [[q, r * 0.95], [q * 0.79, r * 0.44], [r * 0.5, r * 0.77]], '#dd4058');
+const SUN = unit([-0.62, 0.78, 0.1]);
+const faceCache = new Map<PlaneDef, { points: P3[]; rgb: RGB }[]>();
+
+/** 2.5D와 같은 모형을 비스듬히 내려다본 각도로 투영하고, 면마다 햇빛 방향으로 명암을 준다. */
+export const drawPlane = (g: Ctx, def: PlaneDef, scale: number, roll: number, pitch: number, flat?: string): void => {
+  let faces = faceCache.get(def);
+  if (!faces) faceCache.set(def, (faces = planeFaces(def).map((f) => ({ points: f.points, rgb: parse(f.color) }))));
+  const [cr, sr, cp, sp] = [Math.cos(roll), Math.sin(roll), Math.cos(pitch), Math.sin(pitch)];
+  const spin = ([x, y, z]: P3): P3 => {
+    const [a, b] = [x * cr - y * sr, x * sr + y * cr];
+    return [a, b * cp - z * sp, b * sp + z * cp];
+  };
+  // 늘 위에서 보므로 목록 순서(몸통 → 날개 → 덧댄 종이)대로 겹쳐 그리면 앞뒤가 맞는다
+  faces
+    .map((f) => {
+      const p = f.points.map(spin);
+      return { p, rgb: f.rgb, n: faceNormal(p) };
+    })
+    .filter((f) => f.n[1] > 0.02)
+    .forEach((f) => {
+      const lit = 0.6 + 0.42 * Math.max(0, f.n[0] * SUN[0] + f.n[1] * SUN[1] + f.n[2] * SUN[2]);
+      const tone = flat ?? css([Math.min(255, f.rgb[0] * lit), Math.min(255, f.rgb[1] * lit), Math.min(255, f.rgb[2] * (lit * 0.8 + 0.2))]);
+      g.fillStyle = g.strokeStyle = tone;
+      g.lineWidth = 0.4;
+      g.beginPath();
+      f.p.forEach((q, k) => (k ? g.lineTo(q[0] * scale, q[2] * scale) : g.moveTo(q[0] * scale, q[2] * scale)));
+      g.closePath();
+      g.fill();
+      if (!flat) g.stroke();
+    });
 };

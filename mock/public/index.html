@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>종이비행기 화면 시안</title>
-<meta name="claude:search" content="세로 휴대폰 화면에서 종이비행기를 끌어 움직이며 들판, 숲, 바다, 노을 설산 위를 얼마나 멀리 나는지 보는 슈팅 게임 화면 시안이다. 아래 버튼으로 같은 장면을 2D와 2.5D(3D 모형) 화면으로 바꿔 비교한다. 드래곤 플라이트 같은 세로 슈팅의 그래픽 비교용 데모다.">
+<meta name="claude:search" content="세로 휴대폰 화면에서 종이비행기를 끌어 움직이며 들판, 숲, 바다, 노을 설산 위를 얼마나 멀리 나는지 보는 슈팅 게임 화면 시안이다. 아래 버튼으로 같은 장면을 2D와 2.5D(3D 모형) 화면으로 바꿔 비교하고, 두께와 접힌 층이 있는 종이비행기 모양 세 가지를 바꿔 끼우거나 가까이 돌려 본다. 드래곤 플라이트 같은 세로 슈팅의 그래픽 비교용 데모다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -30,6 +30,9 @@ button[aria-pressed=true]{background:#fff;color:var(--navy)}
 button:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
 #fps{position:absolute;top:14px;right:12px;font-size:14px;padding:2px 9px;border-radius:99px;background:#fff}
 @media(prefers-reduced-motion:reduce){#guide{transition:none}}
+.bar+.bar{margin-top:6px}
+#planes button{font-size:16px;min-height:44px}
+#zoom{background:#35537c}#zoom[aria-pressed=true]{background:var(--coral);color:#3a0b16}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
@@ -43,6 +46,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:1px}
     <div id="fps"></div>
     <div id="guide">화면을 끌어서 움직여 보세요</div>
     <div id="note" role="status"></div>
+    <div class="bar" id="planes"><button id="zoom" type="button" aria-pressed="false">가까이</button></div>
     <div class="bar">
       <button id="btn-flat" type="button" aria-pressed="true">2D</button>
       <button id="btn-depth" type="button" aria-pressed="false">2.5D</button>

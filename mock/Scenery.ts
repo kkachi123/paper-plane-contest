@@ -21,7 +21,7 @@ export interface Cloud {
 export type RGB = readonly [number, number, number];
 type ColorKey = 'ground' | 'groundAlt' | 'shore' | 'water' | 'sky';
 
-const parse = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as RGB;
+export const parse = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as RGB;
 export const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 export const css = (c: RGB, a = 1): string => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 export const smooth = (a: number, b: number, v: number): number => {

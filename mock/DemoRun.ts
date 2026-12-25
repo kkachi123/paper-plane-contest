@@ -16,6 +16,7 @@ import { SpawnSystem } from '../src/game/systems/SpawnSystem.js';
 import { World } from '../src/game/World.js';
 import { demoSkills, demoSpawn, look } from './config.js';
 import { FxSystem } from './FxSystem.js';
+import { planes, type PlaneDef } from './planes.js';
 import { Scenery } from './Scenery.js';
 
 /** 시안용 한 판. 규칙은 v0.2 코드를 그대로 쓰고, 죽지 않게만 바꿨다. */
@@ -28,6 +29,9 @@ export class DemoRun {
   distance = 0;
   /** 좌우로 기운 정도 -1~1 */
   bank = 0;
+  /** 위아래로 숙인 정도 -1~1(앞으로 나가면 양수) */
+  climb = 0;
+  plane: PlaneDef = planes[0];
   private readonly skills: ISkill[];
   private readonly spawner: SpawnSystem;
   private readonly guns: EnemyGunSystem;
@@ -81,10 +85,12 @@ export class DemoRun {
       this.fx.update(dt);
       return;
     }
-    const before = p.x;
+    const before = { x: p.x, y: p.y };
     p.moveBy(drag, this.world.bounds);
-    const target = dt > 0 ? Math.max(-1, Math.min(1, (p.x - before) / dt / 380)) : 0;
-    this.bank += (target - this.bank) * Math.min(1, dt * 9);
+    const lean = (moved: number): number => (dt > 0 ? Math.max(-1, Math.min(1, moved / dt / 380)) : 0);
+    const ease = Math.min(1, dt * 9);
+    this.bank += (lean(p.x - before.x) - this.bank) * ease;
+    this.climb += (lean(before.y - p.y) - this.climb) * ease;
     p.weapon.update(dt, p, (spec) => this.world.addProjectile(this.factory.createProjectile(spec)));
     for (const s of this.skills) s.update?.(dt);
     this.spawner.update(dt, this.time);

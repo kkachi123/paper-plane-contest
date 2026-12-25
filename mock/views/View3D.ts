@@ -5,7 +5,8 @@ import type { DemoRun } from '../DemoRun.js';
 import type { ILookView } from '../ILookView.js';
 import { look, type PropKind } from '../config.js';
 import { mix, smooth, type RGB } from '../Scenery.js';
-import { alertTexture, cloudGeometry, enemyModels, glowTexture, planeGeometry, propModels, type EnemyModel } from './models3d.js';
+import { planeFaces, type PlaneDef } from '../planes.js';
+import { alertTexture, cloudGeometry, enemyModels, facesGeometry, glowTexture, propModels, type EnemyModel } from './models3d.js';
 
 const c = look.colors;
 /** 게임은 y=0 평면에서 벌어지고, 땅은 그 아래에 있다. */
@@ -25,6 +26,8 @@ const cfg = {
   maxGlow: 500,
   maxScrap: 260,
   trail: 24,
+  planeScale: 1.3,
+  closeUp: { up: 132, back: 186, aimBack: 30 },
 };
 
 const setRGB = (col: THREE.Color, v: RGB): THREE.Color => col.setRGB(v[0] / 255, v[1] / 255, v[2] / 255, THREE.SRGBColorSpace);
@@ -49,7 +52,13 @@ export class View3D implements ILookView {
   private readonly water: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>;
   private readonly propMesh = new Map<PropKind, THREE.InstancedMesh>();
   private readonly clouds: THREE.Mesh[] = [];
-  private readonly plane: THREE.Mesh;
+  private readonly plane = new THREE.Group();
+  private readonly planeBody: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
+  private readonly planeShadow: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+  private planeDef: PlaneDef | null = null;
+  /** 가까이 보기: 전투를 숨기고 비행기를 크게 돌려 본다 */
+  closeUp = false;
+  private turn = -0.7;
   private readonly glows: THREE.InstancedMesh;
   private readonly cores: THREE.InstancedMesh;
   private readonly scraps: THREE.InstancedMesh;
@@ -68,7 +77,7 @@ export class View3D implements ILookView {
   private readonly rows = Math.ceil((cfg.ahead + cfg.behind) / cfg.rowD) + 2;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
     const s = this.scene;
     s.background = new THREE.Color('#bfe2ec');
     s.fog = this.fog;
@@ -111,8 +120,16 @@ export class View3D implements ILookView {
     this.scraps = this.instanced(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: false }), cfg.maxScrap);
     s.add(this.shadows, this.glows, this.cores, this.scraps);
 
-    this.plane = new THREE.Mesh(planeGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true, emissive: '#ffffff', emissiveIntensity: 0.12, fog: false }));
-    s.add(this.plane);
+    this.planeBody = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: '#e9ebf2', vertexColors: true, flatShading: true, emissive: '#5d7fb0', emissiveIntensity: 0.08, fog: false }));
+    this.plane.add(this.planeBody);
+    // 비행기 모형을 납작하게 눌러 실제 모양의 그림자를 만든다. 스텐실로 겹친 면이 두 번 어두워지지 않게 한다
+    this.planeShadow = new THREE.Mesh(this.planeBody.geometry, new THREE.MeshBasicMaterial({
+      color: '#0d2a33', transparent: true, opacity: 0.34, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+      stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
+    }));
+    this.planeShadow.renderOrder = 1;
+    this.plane.scale.setScalar(cfg.planeScale);
+    s.add(this.plane, this.planeShadow);
     const tg = new THREE.BufferGeometry();
     tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((cfg.trail - 1) * 36), 3));
     this.trail = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, fog: false }));
@@ -187,8 +204,22 @@ export class View3D implements ILookView {
     this.placeScraps(run);
     const k = run.fx.shake * 7;
     const p = run.world.player;
-    this.cam.position.set(this.camHome.x + (p.x - 180) * 0.12 + Math.sin(run.time * 71) * k, this.camHome.y + Math.cos(run.time * 83) * k, this.camHome.z);
+    if (this.closeUp) {
+      const t = this.plane.position;
+      this.cam.position.set(t.x, cfg.closeUp.up, t.z + cfg.closeUp.back);
+      this.cam.lookAt(t.x, 0, t.z + cfg.closeUp.aimBack);
+    } else {
+      this.cam.position.set(this.camHome.x + (p.x - 180) * 0.12 + Math.sin(run.time * 71) * k, this.camHome.y + Math.cos(run.time * 83) * k, this.camHome.z);
+      this.cam.rotation.set((-cfg.pitchDeg * Math.PI) / 180, 0, 0);
+    }
+    for (const o of [this.glows, this.cores, this.scraps, this.trail, this.shadows]) o.visible = !this.closeUp;
+    for (const node of this.nodes.values()) node.root.visible = !this.closeUp;
     this.gl.render(this.scene, this.cam);
+  }
+
+  /** 가까이 보기에서 비행기를 돌린다(라디안). */
+  spin(by: number): void {
+    this.turn += by;
   }
 
   private z(y: number): number {
@@ -276,25 +307,40 @@ export class View3D implements ILookView {
   private placePlayer(run: DemoRun): void {
     const p = run.world.player;
     const z = this.z(p.y);
-    this.plane.position.set(p.x - 180, Math.sin(run.time * 2.6) * 2, z);
-    this.plane.rotation.set(0.1, -run.bank * 0.22, -run.bank * 0.75);
-    this.plane.visible = !(p.health.invincibleLeft > 0 && Math.floor(run.time * 14) % 2 === 0);
+    if (this.planeDef !== run.plane) {
+      this.planeDef = run.plane;
+      this.planeBody.geometry.dispose();
+      this.planeBody.geometry = this.planeShadow.geometry = facesGeometry(planeFaces(run.plane));
+    }
+    const sway = Math.sin(run.time * 1.7) * 0.07;
+    this.plane.position.set(p.x - 180, Math.sin(run.time * 2.6) * 3, z);
+    // 살짝 기수를 들어 접힌 몸통과 날개 각도가 보이게 한다
+    if (this.closeUp) this.plane.rotation.set(0.1, this.turn, sway);
+    else this.plane.rotation.set(0.24 - run.climb * 0.45, -run.bank * 0.3, sway - run.bank * 0.95);
+    this.plane.visible = this.closeUp || !(p.health.invincibleLeft > 0 && Math.floor(run.time * 14) % 2 === 0);
+    this.planeShadow.position.set(p.x - 180 + cfg.shadowShift, cfg.groundY + 8, z + cfg.shadowShift * 0.4);
+    this.planeShadow.rotation.copy(this.plane.rotation);
+    this.planeShadow.scale.set(cfg.planeScale, 0.001, cfg.planeScale);
+    this.planeShadow.rotation.x = this.planeShadow.rotation.z = 0;
+    this.planeShadow.scale.x *= Math.cos(this.plane.rotation.z);
 
     this.trailPts.unshift({ x: p.x - 180, z });
     this.trailPts.length = Math.min(this.trailPts.length, cfg.trail);
     const pos = this.trail.geometry.getAttribute('position') as THREE.BufferAttribute;
     let n = 0;
+    const tip = run.plane.tip[0] * cfg.planeScale;
+    const tail = run.plane.tip[2] * cfg.planeScale;
     for (const side of [-1, 1]) {
       for (let i = 1; i < cfg.trail; i++) {
         const a = this.trailPts[Math.min(i - 1, this.trailPts.length - 1)];
         const b = this.trailPts[Math.min(i, this.trailPts.length - 1)];
         const wa = 1.6 * (1 - (i - 1) / cfg.trail);
         const wb = 1.6 * (1 - i / cfg.trail);
-        const ax = a.x + side * 20;
-        const bx = b.x + side * 20;
-        const az = a.z + 18 + (i - 1) * 4;
-        const bz = b.z + 18 + i * 4;
-        for (const [x, zz] of [[ax - wa, az], [ax + wa, az], [bx - wb, bz], [ax + wa, az], [bx + wb, bz], [bx - wb, bz]]) pos.setXYZ(n++, x, 4, zz);
+        const ax = a.x + side * tip;
+        const bx = b.x + side * tip;
+        const az = a.z + tail + (i - 1) * 4;
+        const bz = b.z + tail + i * 4;
+        for (const [x, zz] of [[ax - wa, az], [ax + wa, az], [bx - wb, bz], [ax + wa, az], [bx + wb, bz], [bx - wb, bz]]) pos.setXYZ(n++, x, run.plane.tip[1] * cfg.planeScale, zz);
       }
     }
     pos.needsUpdate = true;
@@ -303,7 +349,6 @@ export class View3D implements ILookView {
   private placeEnemies(run: DemoRun): void {
     const live = new Set<number>();
     let n = 0;
-    const p = run.world.player;
     const shade = (x: number, z: number, r: number): void => {
       this.o.position.set(x + cfg.shadowShift, cfg.groundY + 8, z + cfg.shadowShift * 0.4);
       this.o.rotation.set(0, 0, 0);
@@ -311,7 +356,6 @@ export class View3D implements ILookView {
       this.o.updateMatrix();
       this.shadows.setMatrixAt(n++, this.o.matrix);
     };
-    shade(p.x - 180, this.z(p.y), 17);
     for (const e of run.world.enemies) {
       live.add(e.id);
       const node = this.nodes.get(e.id) ?? this.makeEnemy(e);

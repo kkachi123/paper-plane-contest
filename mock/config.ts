@@ -51,7 +51,7 @@ export const look = {
   cloudCellH: 300,
   cloudSpeedMul: 1.45,
   launchSec: 1.1,
-  playerRestRatio: 0.76,
+  playerRestRatio: 0.7,
   minHeight: 540,
   maxHeight: 800,
   maxAspect: 0.66,

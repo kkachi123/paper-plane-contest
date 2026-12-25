@@ -4,13 +4,14 @@ import type { DemoRun } from '../DemoRun.js';
 import type { ILookView } from '../ILookView.js';
 import { look } from '../config.js';
 import { css, smooth } from '../Scenery.js';
-import { cloudSprite, disc, drawPlane, enemySprite, glow, propSprite, shadowOf, type Sprite } from './sprites2d.js';
+import { cloudSprite, disc, drawPlane, enemySprite, glow, propSprite, shadowOf, sprite, type Sprite } from './sprites2d.js';
 
 const W = 360;
 const c = look.colors;
 /** 하늘에 뜬 물체의 그림자가 땅에 떨어지는 위치 */
 const SHADOW = { x: 26, y: 40, scale: 0.8, alpha: 0.26 };
-const PLANE_R = 21;
+/** 뒤에서 살짝 올려 든 각도로 그려 접힌 몸통이 보이게 한다 */
+const PLANE = { scale: 1.12, pitch: 0.36 };
 const ROW = 10;
 
 /** 2D 화면: 위에서 내려다본 풍경 위에 구름, 그림자, 빛을 겹쳐 깊이를 낸다. */
@@ -119,18 +120,9 @@ export class View2D implements ILookView {
       g.globalAlpha = SHADOW.alpha;
       disc(g, e.x + SHADOW.x, e.y + SHADOW.y, e.radius * SHADOW.scale, '#0d2a33');
     }
-    g.save();
-    g.globalAlpha = SHADOW.alpha;
-    g.translate(p.x + SHADOW.x, p.y + SHADOW.y);
-    g.scale(SHADOW.scale, SHADOW.scale);
-    g.beginPath();
-    g.moveTo(0, -PLANE_R * 1.45);
-    g.lineTo(PLANE_R, PLANE_R * 0.95);
-    g.lineTo(0, PLANE_R * 0.7);
-    g.lineTo(-PLANE_R, PLANE_R * 0.95);
-    g.fillStyle = '#0d2a33';
-    g.fill();
-    g.restore();
+    // 겹친 면이 두 번 어두워지지 않게 그림자는 따로 그려 한 번에 얹는다
+    const s = sprite(`planeShadow:${run.plane.id}`, 110, (q) => drawPlane(q, run.plane, 1, 0, PLANE.pitch, '#0d2a33'));
+    this.draw(s, p.x + SHADOW.x, p.y + SHADOW.y, PLANE.scale * SHADOW.scale, SHADOW.alpha);
     g.globalAlpha = 1;
   }
 
@@ -221,6 +213,8 @@ export class View2D implements ILookView {
     const p = run.world.player;
     this.trail.unshift({ x: p.x, y: p.y });
     this.trail.length = Math.min(this.trail.length, 26);
+    const tipX = run.plane.tip[0] * PLANE.scale;
+    const tipY = run.plane.tip[2] * PLANE.scale;
     for (const side of [-1, 1]) {
       this.trail.forEach((t, i) => {
         if (!i) return;
@@ -228,8 +222,8 @@ export class View2D implements ILookView {
         g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - i / 26)})`;
         g.lineWidth = 2.6 * (1 - i / 26);
         g.beginPath();
-        g.moveTo(q.x + side * PLANE_R * 0.9, q.y + PLANE_R * 0.9 + (i - 1) * 3.4);
-        g.lineTo(t.x + side * PLANE_R * 0.9, t.y + PLANE_R * 0.9 + i * 3.4);
+        g.moveTo(q.x + side * tipX, q.y + tipY + (i - 1) * 3.4);
+        g.lineTo(t.x + side * tipX, t.y + tipY + i * 3.4);
         g.stroke();
       });
     }
@@ -243,7 +237,7 @@ export class View2D implements ILookView {
     g.globalAlpha = blink ? 0.35 : 1;
     g.translate(p.x, p.y + Math.sin(run.time * 2.6) * 1.5);
     g.rotate(run.bank * 0.28);
-    drawPlane(g, PLANE_R, run.bank);
+    drawPlane(g, run.plane, PLANE.scale, Math.sin(run.time * 1.7) * 0.07 + run.bank * 0.8, PLANE.pitch - run.climb * 0.3);
     g.restore();
   }
 

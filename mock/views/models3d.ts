@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { seeded } from '../../src/core/math.js';
 import { look, type PropKind } from '../config.js';
+import type { Face } from '../planes.js';
 
 const c = look.colors;
 
@@ -40,17 +41,13 @@ export const propModels: Record<PropKind, () => THREE.BufferGeometry> = {
   island: () => merge([[new THREE.CylinderGeometry(26, 36, 9, 10).translate(0, 3, 0), '#f0dca8'], [new THREE.CylinderGeometry(15, 22, 7, 9).translate(0, 9, 0), '#69ab52'], [new THREE.CylinderGeometry(1.4, 2.4, 26, 5).translate(4, 22, 0), '#8a6238'], [cone(15, 8, 36, 6), '#2f8a4c']]),
 };
 
-/** 종이비행기: 앞(-z)이 뾰족한 접은 종이 한 장. */
-export function planeGeometry(): THREE.BufferGeometry {
-  const tri = (...p: number[]): THREE.BufferGeometry => new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  return merge([
-    [tri(0, 0, -32, -22, 6, 20, -3, 0, 16), c.paperLight],
-    [tri(0, 0, -32, 3, 0, 16, 22, 6, 20), c.paperLight],
-    [tri(0, 0, -32, -3, 0, 16, 0, -9, 18), c.paperMid],
-    [tri(0, 0, -32, 0, -9, 18, 3, 0, 16), c.paperMid],
-    [tri(-22, 6.3, 20.2, -12, 3.6, 18.4, -16.5, 4.8, 7), c.missile],
-    [tri(22, 6.3, 20.2, 16.5, 4.8, 7, 12, 3.6, 18.4), c.missile],
-  ]);
+/** 면 목록을 색이 담긴 모형으로 바꾼다. */
+export function facesGeometry(faces: Face[]): THREE.BufferGeometry {
+  return merge(faces.map((f): [THREE.BufferGeometry, string] => {
+    const tris: number[] = [];
+    for (let i = 1; i < f.points.length - 1; i++) tris.push(...f.points[0], ...f.points[i], ...f.points[i + 1]);
+    return [new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(tris, 3)), f.color];
+  }));
 }
 
 const eyes = (x: number, y: number, z: number, r: number): [THREE.BufferGeometry, string][] =>
