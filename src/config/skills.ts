@@ -9,7 +9,7 @@ export const skills: SkillDef[] = [
   { id: 'power', badge: badges.flame, kind: 'statBoost', type: 'stat', name: '화력 강화', desc: '탄 피해 +20%', maxLevel: 5, params: { stat: 'damageMul', perLevel: 0.2 } },
   { id: 'rapid', badge: badges.rapid, kind: 'statBoost', type: 'stat', name: '속사', desc: '연사 속도 +15%', maxLevel: 5, params: { stat: 'fireRateMul', perLevel: 0.15 } },
   { id: 'multi', badge: badges.fan, kind: 'multiShot', type: 'projectile', name: '멀티샷', desc: '탄 +1발, 부채꼴로 퍼짐', maxLevel: 3, params: { spreadDeg: 11 } },
-  { id: 'pierce', badge: badges.pierce, kind: 'pierce', type: 'projectile', name: '관통탄', desc: '적을 1명 더 관통', maxLevel: 3, params: { perLevel: 1 } },
+  { id: 'pierce', badge: badges.pierce, kind: 'pierce', type: 'projectile', name: '관통탄', desc: '적을 1명 더 관통', maxLevel: 3, params: { perLevel: 1, shape: 'pierceShot' } },
   {
     id: 'split',
 badge: badges.split,

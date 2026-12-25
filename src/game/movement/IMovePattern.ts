@@ -1,5 +1,12 @@
 import type { Vec2 } from '../../core/math.js';
 
+/** 돌진 예고: 어디까지 지나갈지와, sec초 가운데 얼마나 지났는지. */
+export interface ChargeWarning {
+  to: Vec2;
+  time: number;
+  sec: number;
+}
+
 /** 움직이는 대상이 이동 패턴에 공개하는 상태. */
 export interface Movable {
   x: number;
@@ -7,8 +14,8 @@ export interface Movable {
   readonly radius: number;
   speed: number;
   age: number;
-  /** 돌진 직전 경고 표시 여부(패턴이 켜고 끈다) */
-  alert: boolean;
+  /** 돌진 예고. 패턴이 켜고 끈다 */
+  warning: ChargeWarning | null;
 }
 
 /** 패턴이 참고할 수 있는 주변 정보. */

@@ -1,3 +1,4 @@
+import type { Vec2 } from '../core/math.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { Projectile } from './entities/Projectile.js';
 
@@ -5,6 +6,8 @@ import type { Projectile } from './entities/Projectile.js';
 export interface RunEvents {
   enemyKilled: { enemy: Enemy };
   enemyEscaped: { enemy: Enemy };
+  /** 기체가 쏨. from은 기체의 위치(살아 있는 참조) */
+  shotFired: { from: Vec2; shape: string };
   /** 기체 탄이 적에게 맞음(분열탄 같은 명중 효과가 구독) */
   projectileHit: { projectile: Projectile; enemy: Enemy };
   playerHit: { hp: number; cause: string };

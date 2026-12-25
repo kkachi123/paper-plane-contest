@@ -1,5 +1,5 @@
 import type { EnemyFireDef, EnemyGunDef } from '../../config/types.js';
-import type { Vec2 } from '../../core/math.js';
+import { clamp, type Vec2 } from '../../core/math.js';
 import type { ProjectileSpec } from '../entities/Projectile.js';
 import type { ShotPattern } from './ShotPatternRegistry.js';
 
@@ -18,6 +18,13 @@ export class EnemyGun {
     private readonly fireDef: EnemyFireDef,
   ) {
     this.cooldown = def.warmupSec;
+  }
+
+  /** 다음 발사를 앞두고 기운을 모은 정도(0~1). 쉴 새 없이 쏘는 공격은 모으지 않는다. */
+  get gathering(): number {
+    const { chargeSec, intervalScale } = this.fireDef;
+    if (this.burstLeft > 0 || this.def.interval * intervalScale < chargeSec * 2) return 0;
+    return clamp(1 - this.cooldown / chargeSec, 0, 1);
   }
 
   update(dt: number, from: Vec2, target: Vec2, fire: Fire): void {

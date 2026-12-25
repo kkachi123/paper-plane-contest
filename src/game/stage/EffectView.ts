@@ -1,13 +1,17 @@
 import { look } from '../../config/look.js';
 import type { ShotDef, StageDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
+import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
 import type { Fx } from '../fx/FxSystem.js';
-import { disc, oval, type G } from './sprites.js';
+import { drawHostileTail, drawShot } from './ShotView.js';
+import { disc, halo, oval, poly, stamp, starPoints, TAU, type G } from './sprites.js';
 
 const c = look.colors;
+/** 불꽃 줄기는 이 시간 동안 날아간 만큼 길다 */
+const STREAK_SEC = 0.045;
 
-/** 탄, 구체, 처치 효과. 내 탄은 작고 옅게, 적의 탄은 크고 붉게 그려 한눈에 갈린다. */
+/** 탄, 구체, 처치 효과. 내 탄은 빛줄기, 적의 탄은 테두리를 두른 빨간 동그라미라 한눈에 갈린다. */
 export class EffectView {
   constructor(
     private readonly shots: Record<string, ShotDef>,
@@ -15,13 +19,24 @@ export class EffectView {
   ) {}
 
   mine(g: G, projectiles: readonly Projectile[]): void {
-    for (const p of projectiles) {
-      if (p.hostile) continue;
-      const def = this.shots[p.spec.shape];
-      const r = Math.max(def.minSize, p.radius * 0.8);
-      const turn = Math.atan2(p.vy, p.vx);
-      oval(g, p.x, p.y, r * def.stretch, r, def.color, turn);
-      oval(g, p.x, p.y, r * def.stretch * 0.6, r * 0.5, def.core, turn);
+    for (const p of projectiles) if (!p.hostile) drawShot(g, p, this.shots[p.spec.shape]);
+  }
+
+  /** 적이 쏘기 직전 몸 앞으로 모여드는 붉은 기운. */
+  gathers(g: G, enemies: readonly Enemy[]): void {
+    const q = look.gather;
+    for (const e of enemies) {
+      const u = e.gathering;
+      if (u <= 0) continue;
+      const y = e.y + e.radius * q.drop;
+      stamp(g, halo(c.danger, q.glow), e.x, y, 0.4 + u * 0.8, 0.8 * u);
+      for (let i = 0; i < q.motes; i++) {
+        const a = (i / q.motes) * TAU + u * 1.5;
+        const r = q.reach * (1 - ((u * 1.6 + i / q.motes) % 1));
+        disc(g, e.x + Math.cos(a) * r, y + Math.sin(a) * r, q.mote, c.danger);
+      }
+      disc(g, e.x, y, q.core * u + 1.4, '#ffffff');
+      disc(g, e.x, y, q.core * u, c.danger);
     }
   }
 
@@ -29,7 +44,8 @@ export class EffectView {
   hostile(g: G, projectiles: readonly Projectile[], time: number): void {
     for (const p of projectiles) {
       if (!p.hostile) continue;
-      const r = Math.max(this.shots[p.spec.shape].minSize, p.radius) * this.def.dangerScale;
+      const r = p.radius * this.def.dangerScale;
+      drawHostileTail(g, p, this.shots[p.spec.shape], r * 2);
       disc(g, p.x, p.y, r + 4, look.ink);
       disc(g, p.x, p.y, r + 2.4, '#ffffff');
       disc(g, p.x, p.y, r, c.danger);
@@ -48,9 +64,31 @@ export class EffectView {
   bursts(g: G, list: readonly Fx[]): void {
     for (const f of list) {
       const t = f.life / f.max;
+      const x = f.x + (f.anchor?.x ?? 0);
+      const y = f.y + (f.anchor?.y ?? 0);
       if (f.kind === 'flash') {
         g.globalAlpha = t * 0.7;
         disc(g, f.x, f.y, f.size * (1.1 - t * 0.4), '#ffffff');
+      } else if (f.kind === 'glow') {
+        g.globalAlpha = 1;
+        stamp(g, halo(f.color, look.gather.glow), x, y, (f.size / look.gather.glow) * (0.7 + 0.3 * t), t);
+      } else if (f.kind === 'flare') {
+        g.globalAlpha = Math.min(1, t * 2);
+        const s = f.size * (0.6 + 0.4 * t);
+        g.save();
+        g.translate(x, y);
+        poly(g, starPoints(4, s, s * 0.22), f.color);
+        poly(g, starPoints(4, s * 0.55, s * 0.18), '#ffffff');
+        g.restore();
+      } else if (f.kind === 'streak') {
+        g.globalAlpha = Math.min(1, t * 2);
+        g.strokeStyle = f.color;
+        g.lineWidth = f.size * t;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(f.x, f.y);
+        g.lineTo(f.x - f.vx * STREAK_SEC, f.y - f.vy * STREAK_SEC);
+        g.stroke();
       } else if (f.kind === 'spark') {
         g.globalAlpha = Math.min(1, t * 1.6);
         disc(g, f.x, f.y, f.size, f.color);

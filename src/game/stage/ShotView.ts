@@ -1,0 +1,73 @@
+import { look } from '../../config/look.js';
+import type { ShotDef } from '../../config/types.js';
+import type { Vec2 } from '../../core/math.js';
+import type { Projectile } from '../entities/Projectile.js';
+import { fading, halo, oval, poly, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
+
+const S = look.shot;
+
+/** 앞이 넓고 끝이 뾰족한 꼬리. 정사각형에 그려 두고 길이에 맞춰 늘여 쓴다. 원점은 위쪽 가운데가 탄 쪽 */
+const tailSprite = (color: string, light: string): Sprite =>
+  sprite(`tail:${color}:${light}`, 64, (g) => {
+    for (const [w, c, alpha] of [[1, color, S.tailAlpha], [S.tailCore, light, 1]] as const) {
+      const f = g.createLinearGradient(0, -32, 0, 32);
+      f.addColorStop(0, c);
+      f.addColorStop(1, fading(c));
+      g.globalAlpha = alpha;
+      g.fillStyle = f;
+      trace(g, [[-32 * w, -32], [32 * w, -32], [0, 32]]);
+      g.fill();
+    }
+  });
+
+/** 빛 번짐과 하얗게 달아오른 심. 위쪽을 향한다 */
+const headSprite = (color: string): Sprite =>
+  sprite(`shot:${color}`, S.halo * 2, (g) => {
+    stamp(g, halo(color, S.halo), 0, 0, 1, S.haloAlpha);
+    oval(g, 0, 0, S.body.w, S.body.h, color);
+    oval(g, 0, -1, S.core.w, S.core.h, '#ffffff');
+  });
+
+/** 빛줄기 탄 하나. 곧게 나는 탄은 그려 둔 꼬리를 늘여 쓰고, 휘는 탄만 지나온 길을 따라 새로 그린다. */
+export const drawShot = (g: G, p: Projectile, def: ShotDef): void => {
+  if (p.trail.length > 0) ribbon(g, p, def);
+  g.save();
+  g.translate(p.x, p.y);
+  g.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
+  if (p.trail.length === 0) straightTail(g, tailSprite(def.color, def.light), S.tailWidth * def.size, Math.min(p.travelled, def.tail));
+  stamp(g, headSprite(def.color), 0, 0, def.size);
+  g.restore();
+};
+
+/** 적 탄 뒤의 옅은 꼬리. 어디서 날아오는지만 알려 준다. */
+export const drawHostileTail = (g: G, p: Projectile, def: ShotDef, width: number): void => {
+  g.save();
+  g.translate(p.x, p.y);
+  g.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);
+  g.globalAlpha = S.hostileTailAlpha;
+  straightTail(g, tailSprite(def.color, def.color), width, Math.min(p.travelled, def.tail));
+  g.restore();
+};
+
+const straightTail = (g: G, s: Sprite, width: number, length: number): void => g.drawImage(s.img, -width / 2, 0, width, length);
+
+const ribbon = (g: G, p: Projectile, def: ShotDef): void => {
+  const path: readonly Vec2[] = [p, ...p.trail];
+  const last = path.length - 1;
+  const end = path[last];
+  for (const [w, color, alpha] of [[1, def.color, S.tailAlpha], [S.tailCore, def.light, 1]] as const) {
+    const side = (i: number, s: number): [number, number] => {
+      const a = path[Math.max(0, i - 1)];
+      const b = path[Math.min(last, i + 1)];
+      const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const k = (s * w * S.tailWidth * def.size * (1 - i / last)) / 2;
+      return [path[i].x - ((b.y - a.y) / d) * k, path[i].y + ((b.x - a.x) / d) * k];
+    };
+    const f = g.createLinearGradient(p.x, p.y, end.x, end.y);
+    f.addColorStop(0, color);
+    f.addColorStop(1, fading(color));
+    g.globalAlpha = alpha;
+    poly(g, [...path.map((_, i) => side(i, 1)), ...path.map((_, i) => side(last - i, -1))], f);
+  }
+  g.globalAlpha = 1;
+};

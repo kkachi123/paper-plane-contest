@@ -1,6 +1,6 @@
 import type { EnemyDef, EnemyTier, HitDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
-import type { IMovePattern, Movable } from '../movement/IMovePattern.js';
+import type { ChargeWarning, IMovePattern, Movable } from '../movement/IMovePattern.js';
 import type { EnemyArsenal } from '../weapons/EnemyArsenal.js';
 import type { Bounds, IDamageable } from './Entity.js';
 import { Entity } from './Entity.js';
@@ -14,7 +14,7 @@ export class Enemy extends Entity implements IDamageable, Movable {
   private readonly maxHp: number;
   speed: number;
   age = 0;
-  alert = false;
+  warning: ChargeWarning | null = null;
   private flash = 0;
   /** 아래로 빠져나갔는지(처치와 구분) */
   escaped = false;
@@ -61,6 +61,11 @@ export class Enemy extends Entity implements IDamageable, Movable {
   /** 판 안에 들어왔는지. 화면 밖에 있는 동안은 맞지도 때리지도 않는다 */
   get inPlay(): boolean {
     return this.y >= -this.radius;
+  }
+
+  /** 쏘려고 기운을 모은 정도(0~1) */
+  get gathering(): number {
+    return this.inPlay ? (this.arsenal?.gathering ?? 0) : 0;
   }
 
   get tier(): EnemyTier {

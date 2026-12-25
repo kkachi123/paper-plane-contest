@@ -1,13 +1,17 @@
 import { look } from '../../config/look.js';
 import type { Enemy } from '../entities/Enemy.js';
+import { drawChargeLane } from './ChargeLaneView.js';
 import { enemySprite } from './enemySprites.js';
 import { oval, stamp, type G } from './sprites.js';
 
 const c = look.colors;
 
-/** 적과 그림자, 엘리트의 빨간 고리, 돌진 경고. */
+/** 적과 그림자, 엘리트의 빨간 고리, 돌진 예고. */
 export class EnemyView {
-  constructor(private readonly font: string) {}
+  /** 돌진 예고. 땅에 깔린 것처럼 적과 비행기보다 먼저 그린다. */
+  lanes(g: G, enemies: readonly Enemy[]): void {
+    for (const e of enemies) if (e.warning) drawChargeLane(g, e, e.warning);
+  }
 
   shadows(g: G, enemies: readonly Enemy[]): void {
     const s = look.shadow;
@@ -20,7 +24,7 @@ export class EnemyView {
     for (const e of enemies) {
       if (e.tier === 'elite') this.ring(g, e, time);
       g.save();
-      g.translate(e.x, e.y);
+      g.translate(e.x + this.shiver(e), e.y);
       g.rotate(Math.sin(e.age * 2.4) * 0.1);
       const draw = (flash: boolean, scale = 1, alpha = 1): void => stamp(g, enemySprite(e.def.shape, e.radius, Math.sin(e.age * 20), e.tier, flash ? '#ffffff' : null), 0, 0, scale, alpha);
       const scale = e.isFlashing ? look.hitScale[e.tier] : 1;
@@ -28,7 +32,12 @@ export class EnemyView {
       if (e.isFlashing) draw(true, scale, look.hitFlash[e.tier]);
       g.restore();
     }
-    for (const e of enemies) if (e.alert) this.alert(g, e);
+  }
+
+  /** 출발이 가까울수록 크게 떤다. */
+  private shiver({ warning }: Enemy): number {
+    const s = look.lane.shiver;
+    return warning ? Math.sin(warning.time * s.speed) * s.px * (warning.time / warning.sec) : 0;
   }
 
   private ring(g: G, e: Enemy, time: number): void {
@@ -40,19 +49,5 @@ export class EnemyView {
     g.strokeStyle = c.elite;
     g.lineWidth = 3;
     g.stroke();
-  }
-
-  /** 위쪽 표시와 말풍선에 가리지 않게, 돌진해 올 방향인 아래쪽에 띄운다. */
-  private alert(g: G, e: Enemy): void {
-    const y = e.y + e.radius * 1.5 + look.alert.gap + look.alert.size * 0.75;
-    g.font = `${look.alert.size}px ${this.font}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'alphabetic';
-    g.lineJoin = 'round';
-    g.lineWidth = 9;
-    g.strokeStyle = '#ffffff';
-    g.strokeText('!', e.x, y);
-    g.fillStyle = c.elite;
-    g.fillText('!', e.x, y);
   }
 }

@@ -11,8 +11,18 @@ export const look = {
   hitFlash: { normal: 1, elite: 0.55, boss: 0.28 },
   /** 보스 앞에서 거리가 멈춘 동안 스치는 바람 줄기 */
   wind: { count: 16, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
-  /** 돌진 경고 느낌표 */
-  alert: { size: 46, gap: 6 },
+  /** 빛줄기 탄의 생김새(px). 꼬리의 밝은 심은 폭의 비율 */
+  shot: { body: { w: 4.4, h: 10 }, core: { w: 2.6, h: 7.4 }, halo: 15, haloAlpha: 0.75, tailWidth: 10, tailCore: 0.45, tailAlpha: 0.8, hostileTailAlpha: 0.5 },
+  /** 적이 쏘기 전에 모여드는 붉은 기운 */
+  gather: { glow: 24, motes: 6, reach: 26, mote: 2.4, core: 5.5, drop: 0.4 },
+  /** 돌진해 지나갈 자리를 알리는 붉은 띠. blink는 1초에 깜빡이는 횟수로, 눈이 부시지 않게 6번을 넘기지 않는다 */
+  lane: {
+    alpha: 0.2, edge: 2.5, edgeAlpha: 0.9,
+    blink: { from: 2, to: 6, alpha: 0.16 },
+    arrow: { size: 0.62, gap: 46, thick: 14, speed: 60, boost: 240, alpha: 0.75 },
+    /** 출발하기 직전 몸을 떠는 폭(px)과 빠르기 */
+    shiver: { px: 2.2, speed: 70 },
+  },
   /** 하늘에 뜬 물체의 그림자가 땅에 떨어지는 위치 */
   shadow: { x: 20, y: 34, scale: 0.8, alpha: 0.2, color: '#0d2a33' },
   /** 위에서 비스듬히 본 각도(pitch)와 크기 */

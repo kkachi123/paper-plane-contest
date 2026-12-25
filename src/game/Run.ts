@@ -65,7 +65,7 @@ export class Run {
     this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, factory, combat });
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
-    this.fx = new FxSystem(events, config.fx);
+    this.fx = new FxSystem(events, config.fx, config.shots);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
     new MusicSystem(events, this.journey, ctx.music, config.music);
   }
@@ -87,7 +87,10 @@ export class Run {
     const before = { x: p.x, y: p.y };
     p.moveBy(drag, world.bounds);
     const moved = { x: p.x - before.x, y: p.y - before.y };
-    p.weapon.update(dt, p, (spec) => world.addProjectile(this.factory.createProjectile(spec)));
+    p.weapon.update(dt, p, (volley) => {
+      for (const spec of volley) world.addProjectile(this.factory.createProjectile(spec));
+      this.events.emit('shotFired', { from: p, shape: volley[0].shape });
+    });
     this.skills.update(dt);
     this.boss.update(dt, this.log.distance);
     if (!this.boss.active) this.spawner.update(dt, this.log.time);

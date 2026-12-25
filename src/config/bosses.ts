@@ -14,7 +14,7 @@ const common = {
   rage: { below: 0.4, rate: 1.45 },
 };
 /** 경고 후 돌진을 섞는 보스의 움직임 */
-const charging = { stopY: 170, sway: 90, swayFrequency: 0.16, chargeEverySec: 4.5, windupSec: 0.85, chargeSpeed: 420, returnSpeed: 230, bottomMargin: 60 };
+const charging = { stopY: 170, sway: 90, swayFrequency: 0.16, chargeEverySec: 4.5, windupSec: 1, chargeSpeed: 420, returnSpeed: 230, bottomMargin: 60 };
 
 /** 풍경 끝을 막아서는 보스. 공격(guns)을 switchSec마다 돌아가며 쓴다. */
 const list: EnemyDef[] = [

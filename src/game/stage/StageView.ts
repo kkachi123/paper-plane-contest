@@ -9,12 +9,12 @@ import type { IStageView, StageFrame } from './StageFrame.js';
 import type { G } from './sprites.js';
 import { drawWind } from './wind.js';
 
-/** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 내 탄 → 적 → 비행기 → 적의 탄. */
+/** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 돌진 예고 → 내 탄 → 적 → 비행기 → 적의 탄. */
 export class StageView implements IStageView {
   private readonly g: G;
   private readonly land: LandView;
   private readonly plane = new PlaneView();
-  private readonly enemies: EnemyView;
+  private readonly enemies = new EnemyView();
   private readonly effects: EffectView;
   private readonly w: number;
   private h: number;
@@ -30,7 +30,6 @@ export class StageView implements IStageView {
     this.w = config.world.width;
     this.h = config.world.minHeight;
     this.land = new LandView(this.w, config.stage);
-    this.enemies = new EnemyView(config.theme.font);
     this.effects = new EffectView(config.shots, config.stage);
   }
 
@@ -51,6 +50,7 @@ export class StageView implements IStageView {
     if (f.wind > 0) drawWind(g, f.time, f.wind, this.w, this.h);
     if (f.actor && f.dim === 0) drawCharacter(g, f.actor);
 
+    enemies.lanes(g, f.enemies);
     enemies.shadows(g, f.enemies);
     for (const p of f.flock) plane.shadow(g, p, look.flock.scale);
     if (f.plane) plane.shadow(g, f.plane, look.plane.scale);
@@ -61,6 +61,7 @@ export class StageView implements IStageView {
     else plane.hide();
     effects.orbs(g, f.orbs);
     effects.bursts(g, f.fx);
+    effects.gathers(g, f.enemies);
     effects.hostile(g, f.projectiles, f.time);
 
     if (f.dim === 0) return;

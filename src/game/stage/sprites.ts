@@ -54,7 +54,7 @@ export const oval = (g: G, x: number, y: number, rx: number, ry: number, fill: s
   g.fill();
 };
 
-export const poly = (g: G, pts: readonly (readonly number[])[], fill: string): void => {
+export const poly = (g: G, pts: readonly (readonly number[])[], fill: string | CanvasGradient): void => {
   g.fillStyle = fill;
   trace(g, pts);
   g.fill();
@@ -65,6 +65,27 @@ export const trace = (g: G, pts: readonly (readonly number[])[]): void => {
   pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.closePath();
 };
+
+/** 같은 색의 투명한 끝. 색은 #rrggbb로 적는다. */
+export const fading = (color: string): string => `${color}00`;
+
+/** 가운데가 진하고 가장자리로 사라지는 빛 번짐. */
+export const halo = (color: string, r: number): Sprite =>
+  sprite(`halo:${color}:${r}`, r * 2, (g) => {
+    const f = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    f.addColorStop(0, color);
+    f.addColorStop(1, fading(color));
+    g.fillStyle = f;
+    g.fillRect(-r, -r, r * 2, r * 2);
+  });
+
+/** 뾰족한 별의 꼭짓점. */
+export const starPoints = (n: number, outer: number, inner: number): [number, number][] =>
+  Array.from({ length: n * 2 }, (_, i) => {
+    const a = (i * Math.PI) / n;
+    const r = i % 2 ? inner : outer;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
 
 /** 한 조각: 모양과 색. */
 export type Piece = [path: (g: G) => void, fill: string];

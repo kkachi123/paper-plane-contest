@@ -6,7 +6,7 @@ const charge: Record<string, number> = {
   sway: 70,
   swayFrequency: 0.3,
   chargeEverySec: 2.2,
-  windupSec: 0.7,
+  windupSec: 1,
   chargeSpeed: 380,
   returnSpeed: 170,
   bottomMargin: 40,

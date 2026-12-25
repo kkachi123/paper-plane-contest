@@ -1,18 +1,20 @@
 import type { SkillDef } from '../../config/types.js';
 import type { ProjectileSpec } from '../entities/Projectile.js';
 import type { IProjectileModifier } from '../weapons/IProjectileModifier.js';
-import { num, type ISkill, type SkillContext } from './ISkill.js';
+import { num, str, type ISkill, type SkillContext } from './ISkill.js';
 
 /** 기본 탄이 적을 더 관통한다. */
 export class PierceSkill implements ISkill, IProjectileModifier {
   private level = 0;
   private readonly perLevel: number;
+  private readonly shape: string;
 
   constructor(
     readonly def: SkillDef,
     private readonly ctx: SkillContext,
   ) {
     this.perLevel = num(def, 'perLevel');
+    this.shape = str(def, 'shape');
   }
 
   onLevel(level: number): void {
@@ -21,6 +23,6 @@ export class PierceSkill implements ISkill, IProjectileModifier {
   }
 
   apply(specs: ProjectileSpec[]): ProjectileSpec[] {
-    return specs.map((s) => ({ ...s, pierce: s.pierce + this.perLevel * this.level }));
+    return specs.map((s) => ({ ...s, shape: this.shape, pierce: s.pierce + this.perLevel * this.level }));
   }
 }

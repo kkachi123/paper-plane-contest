@@ -147,6 +147,8 @@ export interface BossRuleDef {
 export interface EnemyFireDef {
   intervalScale: number;
   bulletSpeedScale: number;
+  /** 쏘기 전에 기운을 모으는 시간(초). 잇달아 쏘는 공격에는 나오지 않는다 */
+  chargeSec: number;
 }
 
 /** 엘리트: 새 클래스 없이 그 풍경의 적 데이터에 배율만 덧씌운다. */
@@ -237,12 +239,13 @@ export interface StageDef {
 
 /** 탄 모양. */
 export interface ShotDef {
+  /** 진한 색과 밝은 색 */
   color: string;
-  core: string;
-  /** 그려지는 최소 반지름 */
-  minSize: number;
-  /** 진행 방향으로 늘어나는 비율 */
-  stretch: number;
+  light: string;
+  /** 크기 배율 */
+  size: number;
+  /** 꼬리 길이(px) */
+  tail: number;
 }
 
 /** 비행기 진화 한 단계. */
@@ -273,7 +276,9 @@ export interface HitDef {
 export interface FxDef {
   /** 등급마다 흩날리는 조각 수, 고리 수, 화면 흔들림 */
   kill: Record<EnemyTier, { scraps: number; rings: number; shake: number }>;
-  sparks: number;
+  muzzle: { glow: number; flare: number; sec: number; ahead: number };
+  hit: { glow: number; glowSec: number; ring: number; ringSec: number; streaks: number; streakSpeed: number; streakSize: number; streakSec: number; spread: number };
+  busy: number;
   spark: string;
   smoke: string;
   paper: string;

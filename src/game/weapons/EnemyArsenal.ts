@@ -11,6 +11,10 @@ export class EnemyArsenal {
     private readonly switchSec: number,
   ) {}
 
+  get gathering(): number {
+    return this.guns[this.index].gathering;
+  }
+
   update(dt: number, from: Vec2, target: Vec2, fire: Fire): void {
     this.held += dt;
     if (this.guns.length > 1 && this.held >= this.switchSec) {

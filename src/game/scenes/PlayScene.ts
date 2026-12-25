@@ -58,6 +58,7 @@ export class PlayScene implements IScene {
     this.run = new Run(this.ctx, this.ctx.renderer.height);
     this.motion = new PlaneMotion(config.intro);
     const { events } = this.run;
+    events.on('shotFired', () => this.motion.kick());
     events.on('planeEvolved', ({ stage }) => {
       this.motion.evolve();
       this.banner.show(text.evolved, config.evolution.stages[stage].name);

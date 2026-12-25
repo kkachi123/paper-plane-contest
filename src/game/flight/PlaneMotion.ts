@@ -8,6 +8,7 @@ export class PlaneMotion {
   private bank = 0;
   private climb = 0;
   private pop = 0;
+  private recoil = 0;
 
   constructor(private readonly intro: IntroDef) {}
 
@@ -37,6 +38,12 @@ export class PlaneMotion {
     this.bank += (by(moved.x) - this.bank) * ease;
     this.climb += (by(-moved.y) - this.climb) * ease;
     this.pop = Math.max(0, this.pop - dt);
+    this.recoil = Math.max(0, this.recoil - dt * cfg.recoil.back);
+  }
+
+  /** 쏠 때마다 살짝 뒤로 밀린다. */
+  kick(): void {
+    this.recoil = cfg.recoil.px;
   }
 
   evolve(): void {
@@ -45,7 +52,7 @@ export class PlaneMotion {
 
   fly(at: Vec2, model: string, alpha: number): PlaneLook {
     const k = this.pop / cfg.evolvePopSec;
-    return { model, x: at.x, y: at.y, bank: this.bank, climb: this.climb, roll: k * k * Math.PI * 2, lift: 0, scale: 1 + Math.sin(k * Math.PI) * cfg.evolvePopScale, visible: true, alpha };
+    return { model, x: at.x, y: at.y + this.recoil, bank: this.bank, climb: this.climb, roll: k * k * Math.PI * 2, lift: 0, scale: 1 + Math.sin(k * Math.PI) * cfg.evolvePopScale, visible: true, alpha };
   }
 
   /** 추락: 빙글빙글 돌며 땅으로 떨어진다. */

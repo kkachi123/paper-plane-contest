@@ -18,7 +18,7 @@ export class Weapon {
     this.modifiers.push(m);
   }
 
-  update(dt: number, origin: Vec2, fire: (spec: ProjectileSpec) => void): void {
+  update(dt: number, origin: Vec2, fire: (volley: readonly ProjectileSpec[]) => void): void {
     this.cooldown -= dt;
     while (this.cooldown <= 0) {
       this.cooldown += 1 / (this.def.fireRate * this.stats.fireRateMul);
@@ -36,7 +36,7 @@ export class Weapon {
         },
       ];
       for (const m of this.modifiers) specs = m.apply(specs);
-      specs.forEach(fire);
+      fire(specs);
     }
   }
 }

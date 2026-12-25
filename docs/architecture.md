@@ -1,16 +1,17 @@
 # 천하제일 비행기 대회 구조도
 
-v0.5 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다.
+v0.6 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다.
 
-초록은 v0.5 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.6에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 캐릭터 반응 | ReactionDirector, ReactionConfig | 누가 눌렸는지(CrowdDirector)와 무엇을 할지(ReactionDirector)를 분리. 새 반응은 데이터에 한 줄 추가 |
-| 카드와 강화소 아이콘 | BadgeConfig, SkillConfig, UpgradeConfig | 아이콘을 스킬과 강화 데이터에 붙여, 화면은 어떤 스킬인지 몰라도 그림 |
-| 카드 소리 시점 | LevelUpView, UiFeedbackConfig | 스킬이 붙을 때(0.6초 뒤)가 아니라 카드를 누를 때 소리 냄. 쓰임이 없어진 SkillPicked 이벤트는 삭제 |
+| 돌진 예고 | ChargeWarning, ChargeLaneView, HoldChargePattern | 이동 규칙은 어디로 언제 가는지만 알리고, 띠를 그리는 일은 화면이 맡음. 엘리트와 보스가 같은 부품을 씀 |
+| 빛줄기 탄 | ShotConfig, BulletView | 색, 크기, 꼬리 길이를 탄 데이터에 두어 새 탄은 한 줄로 추가 |
+| 쏘는 순간의 연출 | RunEvents(ShotFired), FxPlayer, PlaneView | 무기는 쐈다고 알리기만 하고 섬광과 반동은 듣는 쪽이 처리 |
+| 적이 기운 모으기 | EnemyGun(Gathering), EnemyView | 다음 발사까지 남은 시간을 공개해 예고를 그림. 발사 규칙은 그대로 |
 
 ## 구조 점검
 
@@ -47,6 +48,7 @@ class RunEvents {
   +BiomeEntered : event
   +BossWarned : event
   +BossDefeated : event
+  +ShotFired : event
   +GoldGained : event
 }
 class EnemySpawner {
@@ -135,7 +137,7 @@ class Enemy {
   +Tier : EnemyTier
   +HpRatio : float
   +Tempo : float
-  +Alert : bool
+  +Warning : ChargeWarning
   +Init(config, difficulty)
   -OnTriggerEnter2D(other)
 }
@@ -148,6 +150,7 @@ class EnemyGun {
   <<C# 클래스>>
   -cooldown : float
   -burstLeft : int
+  +Gathering : float
   +Tick(dt, from, target)
 }
 class IMovePattern {
@@ -203,7 +206,17 @@ LevelSystem ..> RunEvents : EnemyKilled 구독, LevelUp 발행
 HudView ..> FlightLog
 HudView ..> LevelSystem
 HudView ..> Health
-cssClass "RunEvents" changed
+class ChargeWarning {
+  <<C# 구조체>>
+  +to : Vector2
+  +time, sec : float
+}
+Enemy o-- ChargeWarning : 돌진 직전에만
+IMovePattern ..> ChargeWarning : 켜고 끔
+AutoWeapon ..> RunEvents : ShotFired 발행
+cssClass "ChargeWarning" added
+classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
+cssClass "RunEvents,Enemy,EnemyGun,AutoWeapon,Bullet" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -292,8 +305,6 @@ SettingsStore ..> MusicPlayer : 음량 바로 반영
 GameWindow --> CuePlayer : 누르는 소리
 CountdownWindow --> CuePlayer : 셋 세는 소리
 CuePlayer --> UiFeedbackConfig
-cssClass "UiFeedbackConfig,TitleView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ③ 캐릭터와 연출
@@ -348,6 +359,7 @@ class PlaneView {
   <<MonoBehaviour>>
   -bank, climb : float
   +Lean(moved, dt)
+  +Kick()
   +Wear(stage)
   +Launch()
   +Crash()
@@ -361,6 +373,7 @@ class FxPlayer {
   <<MonoBehaviour>>
   -OnEnemyKilled(enemy)
   -OnPlayerHit()
+  -OnShotFired(from, shape)
 }
 class BannerView {
   <<MonoBehaviour>>
@@ -467,9 +480,31 @@ ReactionDirector ..> CharacterActor : 반응 동작
 ReactionDirector ..> SpeechBubbleView : 한마디
 ReactionDirector ..> CuePlayer : 소리와 진동
 LevelUpView ..> CuePlayer : 카드를 누른 순간
-cssClass "ReactionDirector,ReactionConfig" added
+class EnemyView {
+  <<MonoBehaviour>>
+  -DrawGathering(amount)
+}
+class ChargeLaneView {
+  <<MonoBehaviour>>
+  +Show(warning)
+}
+class BulletView {
+  <<MonoBehaviour>>
+  -trail : TrailRenderer
+  +Wear(shotConfig)
+}
+class ShotConfig {
+  <<ScriptableObject>>
+  +color, light : Color
+  +size, tail : float
+}
+EnemyView --> ChargeLaneView : 돌진 예고
+BulletView --> ShotConfig
+FxPlayer --> ShotConfig : 명중 불꽃의 색
+PlaneView ..> RunEvents : ShotFired 구독, 반동
+cssClass "ChargeLaneView,BulletView,ShotConfig" added
 classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "TitleView,ResultView,CrowdDirector,SpeechBubbleView,LevelUpView,FeedbackPlayer" changed
+cssClass "EnemyView,FxPlayer,PlaneView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -584,10 +619,6 @@ class BadgeConfig {
   +color : Color
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
-cssClass "BadgeConfig" added
-classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "SkillConfig,LevelUpView,SkillInventory" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -690,6 +721,7 @@ class HoldChargePattern {
   +chargeEverySec : float
   +windupSec : float
   +chargeSpeed : float
+  -aim : Vector2
 }
 class FlightConfig {
   <<ScriptableObject>>
@@ -806,6 +838,8 @@ MovePattern <|-- BouncePattern
 MovePattern <|-- ChasePattern
 MovePattern <|-- PlungePattern
 MovePattern <|-- HopPattern
+cssClass "HoldChargePattern" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -907,10 +941,6 @@ class BadgeConfig {
   +color : Color
 }
 UpgradeConfig --> BadgeConfig : 강화소 아이콘
-cssClass "BadgeConfig" added
-classDef added fill:#e3f3e1,stroke:#3f8f45,color:#1b2a41
-cssClass "UpgradeConfig,UpgradeView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -931,7 +961,9 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | Game (루프) | MonoBehaviour의 Update | 생략 |
 | StageView, sprites | URP 2D 렌더러, SpriteRenderer와 Sorting Layer | 생략 |
 | enemySprites, enemyArts, propSprites, planes, faces | 스프라이트 이미지와 프리팹 | 생략 |
-| EnemyView, EffectView, FxSystem | SpriteRenderer, 파티클 프리팹, Cinemachine Impulse | FxPlayer (이벤트 연결만) |
+| ShotView, config/effects의 shots | 탄 프리팹의 SpriteRenderer와 TrailRenderer, ShotConfig | BulletView, ShotConfig (구조도 ③) |
+| ChargeLaneView | 띠 스프라이트와 화살표가 흐르는 셰이더 | 구조도 ③ |
+| EnemyView, EffectView, FxSystem | SpriteRenderer, 파티클 프리팹, Cinemachine Impulse | EnemyView, FxPlayer (구조도 ③) |
 | LandView, Scenery | 풍경 조각 프리팹을 이어 붙이는 LandscapeStreamer | 구조도 ③ |
 | PlaneView, PlaneMotion | PlaneView (기울기, 진화 때 프리팹 교체) | 구조도 ③ |
 | CharacterView, poses | 캐릭터 프리팹과 Animator 클립 | CharacterActor (클립 재생만) |

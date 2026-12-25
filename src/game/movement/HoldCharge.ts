@@ -4,8 +4,8 @@ import { Hold } from './Hold.js';
 type Phase = 'hold' | 'windup' | 'charge' | 'return';
 
 /**
- * Hold처럼 위쪽에서 버티다가 주기적으로 경고(windup) 후 기체가 있던 곳으로 돌진하고,
- * 다시 제자리로 돌아온다. 쏘지 않는 엘리트용.
+ * Hold처럼 위쪽에서 버티다가 주기적으로 예고(windup) 후 돌진하고,
+ * 다시 제자리로 돌아온다. 방향은 예고를 시작할 때 정해져, 알린 자리로만 지나간다.
  */
 export class HoldCharge extends Hold {
   private phase: Phase = 'hold';
@@ -35,16 +35,19 @@ export class HoldCharge extends Hold {
       if (this.timer >= this.every()) {
         this.phase = 'windup';
         this.timer = 0;
-        m.alert = true;
+        this.aim = { x: ctx.target.x, y: Math.min(ctx.target.y, ctx.height - this.bottomMargin) };
+        m.warning = { to: this.aim, time: 0, sec: this.windupSec };
       }
       return;
     }
     if (this.phase === 'windup') {
       this.timer += dt;
-      if (this.timer < this.windupSec) return;
-      this.aim = { x: ctx.target.x, y: Math.min(ctx.target.y, ctx.height - this.bottomMargin) };
+      if (this.timer < this.windupSec) {
+        m.warning = { to: this.aim, time: this.timer, sec: this.windupSec };
+        return;
+      }
       this.phase = 'charge';
-      m.alert = false;
+      m.warning = null;
       return;
     }
     const dest = this.phase === 'charge' ? this.aim : { x: this.swayX(), y: this.stopY };

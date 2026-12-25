@@ -5,6 +5,8 @@ export const flight = {
   leanEase: 9,
   /** 손을 떠나 rise만큼 치솟았다가 제자리로. grow는 가장 높을 때 커 보이는 정도, boost는 던진 직후의 속도 배율 */
   launch: { rise: 210, grow: 0.7, roll: Math.PI * 2, boost: 4 },
+  /** 쏠 때 뒤로 밀리는 폭(px)과 돌아오는 빠르기(px/s) */
+  recoil: { px: 3, back: 30 },
   evolvePopSec: 0.5,
   evolvePopScale: 0.55,
   crash: { roll: 11, scale: 0.55, smokeEverySec: 0.05, driftX: 26 },

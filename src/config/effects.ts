@@ -1,3 +1,4 @@
+import { look } from './look.js';
 import type { FxDef, HitDef, ShotDef, StageDef } from './types.js';
 
 export const hit: HitDef = {
@@ -12,7 +13,12 @@ export const fx: FxDef = {
     elite: { scraps: 22, rings: 2, shake: 1 },
     boss: { scraps: 70, rings: 4, shake: 1.8 },
   },
-  sparks: 3,
+  /** 쏠 때 비행기 앞의 섬광 */
+  muzzle: { glow: 22, flare: 15, sec: 0.08, ahead: 20 },
+  /** 맞을 때: 번짐, 고리, 탄이 온 쪽으로 튀는 불꽃 */
+  hit: { glow: 24, glowSec: 0.12, ring: 19, ringSec: 0.2, streaks: 6, streakSpeed: 210, streakSize: 4, streakSec: 0.24, spread: 2.2 },
+  /** 화면에 이만큼 쌓이면 명중 불꽃을 줄인다(느려지는 것을 막는다) */
+  busy: 220,
   spark: '#ffb02e',
   smoke: '#5b6474',
   paper: '#ffffff',
@@ -28,10 +34,11 @@ export const stage: StageDef = {
   dangerScale: 1.5,
 };
 
-/** 내가 쏘는 탄 모양 목록. 무기와 스킬은 id로 고른다. 적의 탄은 색을 따르지 않고 look.colors.danger로 통일한다. */
+/** 탄 모양 목록. 무기와 스킬은 id로 고른다. 빨강은 적의 탄에만 쓴다. */
 export const shots: Record<string, ShotDef> = {
-  paperShot: { color: '#ff9d1e', core: '#fff6d8', minSize: 4, stretch: 2.8 },
-  shard: { color: '#ffb84d', core: '#fffbe8', minSize: 2.8, stretch: 1.8 },
-  missile: { color: '#7a4be0', core: '#efe6ff', minSize: 4.6, stretch: 2.4 },
-  lightning: { color: '#f0143c', core: '#ffffff', minSize: 5, stretch: 1 },
+  paperShot: { color: '#ff8a00', light: '#ffe08a', size: 1, tail: 60 },
+  pierceShot: { color: '#0aa38c', light: '#b6f7e6', size: 1, tail: 74 },
+  shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 32 },
+  missile: { color: '#7a4be0', light: '#dccbff', size: 1.15, tail: 64 },
+  lightning: { color: look.colors.danger, light: '#ffffff', size: 1, tail: 34 },
 };

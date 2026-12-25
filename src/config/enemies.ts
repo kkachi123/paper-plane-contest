@@ -45,4 +45,4 @@ const list: EnemyDef[] = [
 
 export const enemies: Record<string, EnemyDef> = Object.fromEntries(list.map((e) => [e.id, e]));
 
-export const enemyFire: EnemyFireDef = { intervalScale: 1, bulletSpeedScale: 1 };
+export const enemyFire: EnemyFireDef = { intervalScale: 1, bulletSpeedScale: 1, chargeSec: 0.45 };

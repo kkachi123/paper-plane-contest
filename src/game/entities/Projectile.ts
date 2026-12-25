@@ -1,3 +1,4 @@
+import type { Vec2 } from '../../core/math.js';
 import type { Bounds } from './Entity.js';
 import { Entity } from './Entity.js';
 
@@ -27,7 +28,14 @@ export interface ProjectileSpec {
   steer?: (p: Projectile, dt: number) => void;
 }
 
+/** 휘는 탄이 지나온 자리를 남기는 간격(px)과 개수 */
+const TRAIL = { step: 8, count: 8 };
+
 export class Projectile extends Entity {
+  /** 쏜 뒤 날아온 거리(px) */
+  travelled = 0;
+  /** 휘는 탄이 지나온 자리(가까운 것부터). 곧게 나는 탄은 비어 있다 */
+  readonly trail: Vec2[] = [];
   vx: number;
   vy: number;
   private pierceLeft: number;
@@ -61,10 +69,21 @@ export class Projectile extends Entity {
   }
 
   update(dt: number, bounds: Bounds): void {
-    this.spec.steer?.(this, dt);
+    if (this.spec.steer) {
+      this.spec.steer(this, dt);
+      this.mark();
+    }
+    this.travelled += Math.hypot(this.vx, this.vy) * dt;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
     const m = this.radius * 2;
     if (this.y < -m || this.y > bounds.height + m || this.x < -m || this.x > bounds.width + m) this.alive = false;
+  }
+
+  private mark(): void {
+    const [last] = this.trail;
+    if (last && Math.hypot(last.x - this.x, last.y - this.y) < TRAIL.step) return;
+    this.trail.unshift({ x: this.x, y: this.y });
+    this.trail.length = Math.min(this.trail.length, TRAIL.count);
   }
 }
