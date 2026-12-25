@@ -1,38 +1,25 @@
-/** 2.5D 무대의 카메라, 땅, 그림자, 색. 규칙과 무관한 "보이는 것"만 둔다. */
+/** 2D 무대의 색, 테두리, 그림자. 규칙과 무관한 "보이는 것"만 둔다. */
 export const look = {
   maxDpr: 2,
-  /** 게임은 y=0 평면에서 벌어지고, 땅은 그 아래에 있다 */
-  groundY: -130,
-  waterY: -134,
-  cloudY: -48,
-  camera: { fov: 46, pitchDeg: 52, near: 10, far: 2600, follow: 0.12, shakePx: 7 },
-  /** 땅을 만드는 앞뒤 범위와 격자 크기 */
-  ahead: 1560,
-  behind: 160,
-  tallest: 130,
-  halfW: 760,
-  colW: 38,
-  rowD: 34,
-  clouds: 10,
-  shadowShift: 46,
-  maxProps: 700,
-  maxGlow: 500,
-  maxScrap: 260,
-  maxShadow: 60,
-  trail: 24,
-  /** 적 테두리 두께(적 반지름 = 1 기준) */
-  outlineWidth: 0.09,
-  planeScale: 1.3,
-  /** 탄이 판 밖으로 날아가며 옅어지는 거리 */
-  shotMargin: { top: 320, side: 220 },
+  /** 적, 비행기, 캐릭터를 두르는 테두리 */
+  ink: '#1d3557',
+  outline: 2.6,
+  shakePx: 6,
+  /** 하늘에 뜬 물체의 그림자가 땅에 떨어지는 위치 */
+  shadow: { x: 20, y: 34, scale: 0.8, alpha: 0.2, color: '#0d2a33' },
+  /** 위에서 비스듬히 본 각도(pitch)와 크기 */
+  plane: { scale: 1.1, pitch: 0.36, bankTurn: 0.28, bankRoll: 0.8, climbPitch: 0.3, trail: 16, trailGap: 3.6 },
+  /** 다른 아이들이 던진 비행기 */
+  flock: { scale: 0.62, alpha: 0.92 },
   colors: {
-    elite: '#ff3b4e',
-    orb: '#3fd0ff',
-    orbCore: '#c9f4ff',
+    elite: '#ff2f45',
+    orb: '#1fa8e8',
+    orbCore: '#e9fbff',
     ring: '#ffffff',
-    outline: '#1d3557',
-    shadow: '#0d2a33',
     flame: '#ff9a2e',
     flameCore: '#fff2b0',
+    /** 적이 쏜 탄은 모두 같은 생김새다: 빨간 동그라미는 무조건 피한다 */
+    danger: '#f0143c',
+    dangerCore: '#ffffff',
   },
 } as const;

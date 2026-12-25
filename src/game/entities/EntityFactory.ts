@@ -50,7 +50,7 @@ export class EntityFactory {
     const def = this.resolveEnemy(enemyId);
     const move = this.moves.get(def.move)(def.moveParams);
     const gun = def.gun ? new EnemyGun(def.gun) : null;
-    return new Enemy(x, -this.config.spawn.approach.depth, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, gun, target);
+    return new Enemy(x, -def.radius * 1.4, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, gun, target);
   }
 
   createProjectile(spec: ProjectileSpec): Projectile {

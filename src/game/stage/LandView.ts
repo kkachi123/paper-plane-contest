@@ -1,137 +1,162 @@
-import * as THREE from 'three';
-import { look } from '../../config/look.js';
-import { biomes, type PropKind } from '../../config/scenery.js';
-import { seeded } from '../../core/math.js';
-import { mix, smooth, type Scenery } from '../scenery/Scenery.js';
-import { flush, instanced, merge, setRGB } from './geometry.js';
-import { cloudGeometry, propModels } from './propModels.js';
+import { playground as pg, scenery as cfg } from '../../config/scenery.js';
+import type { StageDef } from '../../config/types.js';
+import { lerp, seeded } from '../../core/math.js';
+import { css, type Scenery } from '../scenery/Scenery.js';
+import { propSprite } from './propSprites.js';
+import { stamp, type G } from './sprites.js';
 
-const cols = Math.ceil((look.halfW * 2) / look.colW);
-const rows = Math.ceil((look.ahead + look.behind) / look.rowD) + 2;
+/** 땅의 색을 나눠 칠하는 띠 높이와, 물가를 잇는 점 사이의 거리(px) */
+const BAND = 40;
+const STEP = 12;
+/** 흔들릴 때 빈틈이 보이지 않게 더 그리는 폭 */
+const BLEED = 20;
 
-/** 땅, 물, 풍경 물체, 구름. 거리에 따라 Scenery가 알려 주는 모양과 색으로 채운다. */
+/** 위에서 내려다본 땅: 바탕, 물길, 운동장, 나무와 바위. 마지막에 옅은 막을 덮어 적과 탄이 도드라지게 한다. */
 export class LandView {
-  private readonly land = new THREE.Group();
-  private readonly terrain: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
-  private readonly water: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>;
-  private readonly propMesh = new Map<PropKind, THREE.InstancedMesh>();
-  private readonly clouds: THREE.Mesh[] = [];
-  private readonly cloudMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, emissive: '#8fa9c4', emissiveIntensity: 0.35 });
-  private readonly o = new THREE.Object3D();
-  private readonly col = new THREE.Color();
-  private lastRow = NaN;
-
   constructor(
-    scene: THREE.Scene,
-    private readonly centerX: number,
-  ) {
-    const geo = new THREE.BufferGeometry();
-    const size = cols * rows * 18;
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(size), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(size), 3));
-    const flat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-    this.terrain = new THREE.Mesh(geo, flat);
-    this.terrain.frustumCulled = false;
-    this.water = new THREE.Mesh(new THREE.PlaneGeometry(look.halfW * 2, look.ahead + look.behind).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.86 }));
-    this.water.position.set(0, look.waterY, -(look.ahead - look.behind) / 2);
-    this.land.add(this.terrain);
-    const used = new Set(biomes.flatMap((b) => Object.keys(b.props) as PropKind[]));
-    for (const kind of used) {
-      const im = instanced(propModels[kind](), flat, look.maxProps);
-      this.propMesh.set(kind, im);
-      this.land.add(im);
-    }
-    for (let i = 0; i < look.clouds; i++) {
-      const m = new THREE.Mesh(merge([[cloudGeometry(i), '#ffffff']]), this.cloudMat);
-      this.clouds.push(m);
-      scene.add(m);
-    }
-    scene.add(this.land, this.water);
+    private readonly w: number,
+    private readonly def: StageDef,
+  ) {}
+
+  render(g: G, s: Scenery, distance: number, h: number, time: number): void {
+    /** 거리 → 화면 세로 위치 */
+    const y = (d: number): number => distance + h - d;
+    const top = distance + h + BLEED;
+    const low = distance - BLEED * 2;
+    this.ground(g, s, low, top, y);
+    this.river(g, s, low, top, y, 13, 'shore');
+    this.river(g, s, low, top, y, 0, 'water');
+    this.ripples(g, s, low, top, y, time);
+    const start = distance - (distance % s.lap);
+    for (const at of [start, start + s.lap]) this.playground(g, (d) => y(d + at), h);
+    for (const p of s.props(distance - 60, distance + h + 60)) stamp(g, propSprite(p.kind, p.seed), p.x, y(p.d), p.size);
+    this.veil(g, s, distance, h);
   }
 
-  update(s: Scenery, distance: number, viewH: number): void {
-    setRGB(this.water.material.color, s.color('water', distance + viewH * 0.5));
-    this.land.position.z = distance;
-    const row = Math.floor(distance / look.rowD);
-    if (row !== this.lastRow) {
-      this.lastRow = row;
-      this.buildTerrain(s, row);
-      this.placeProps(s, distance);
+  private ground(g: G, s: Scenery, low: number, top: number, y: (d: number) => number): void {
+    for (let d = Math.ceil(top / BAND) * BAND; d > low; d -= BAND) {
+      g.fillStyle = css(s.color('ground', d));
+      g.fillRect(-BLEED, y(d), this.w + BLEED * 2, BAND + 1);
     }
-    this.placeClouds(s, distance, viewH);
+    for (let i = Math.floor((low - 80) / 90); i <= (top + 80) / 90; i++) {
+      const d = i * 90;
+      g.fillStyle = css(s.color('groundAlt', Math.max(0, d)), 0.6);
+      g.beginPath();
+      g.ellipse(seeded(i, 1) * this.w, y(d), 60 + seeded(i, 2) * 90, 26 + seeded(i, 3) * 34, seeded(i, 4) - 0.5, 0, Math.PI * 2);
+      g.fill();
+    }
   }
 
-  private height(s: Scenery, x: number, d: number): number {
-    const off = Math.abs(x - s.riverX(d)) - s.riverWidth(d) / 2;
-    const bank = smooth(-18, 26, off);
-    const bump = seeded(Math.round(x / look.colW), Math.round(d / look.rowD));
-    const hills = Math.max(0, Math.sin(x * 0.011 + d * 0.006) + Math.sin(d * 0.013 - x * 0.007) + 1.2) * 0.5 + bump * 0.5;
-    return look.groundY - 24 * (1 - bank) + hills * s.hill(d) * smooth(0, 150, off);
+  private river(g: G, s: Scenery, low: number, top: number, y: (d: number) => number, grow: number, key: 'shore' | 'water'): void {
+    const half = (d: number): number => Math.max(0, s.riverWidth(d) / 2 + grow);
+    const a = Math.floor(low / STEP) * STEP;
+    const b = Math.ceil(top / STEP) * STEP;
+    let wet = false;
+    g.beginPath();
+    for (let d = b; d >= a; d -= STEP) {
+      wet ||= half(d) > 0;
+      g.lineTo(s.riverX(d) - half(d), y(d));
+    }
+    if (!wet) return;
+    for (let d = a; d <= b; d += STEP) g.lineTo(s.riverX(d) + half(d), y(d));
+    g.closePath();
+    const fill = g.createLinearGradient(0, y(b), 0, y(a));
+    for (let i = 0; i <= 4; i++) fill.addColorStop(i / 4, css(s.color(key, lerp(b, a, i / 4))));
+    g.fillStyle = fill;
+    g.fill();
   }
 
-  private buildTerrain(s: Scenery, row: number): void {
-    const pos = this.terrain.geometry.getAttribute('position') as THREE.BufferAttribute;
-    const col = this.terrain.geometry.getAttribute('color') as THREE.BufferAttribute;
-    const first = row - Math.ceil(look.behind / look.rowD);
-    const nx = cols + 1;
-    const pts: { x: number; y: number; z: number; c: THREE.Color }[] = [];
-    for (let j = 0; j <= rows; j++) {
-      const d = (first + j) * look.rowD;
-      const ground = s.color('ground', d);
-      const alt = s.color('groundAlt', d);
-      const shore = s.color('shore', d);
-      for (let i = 0; i < nx; i++) {
-        const gx = this.centerX - look.halfW + i * look.colW + (j % 2 === (first & 1) ? 0 : look.colW * 0.4);
-        const off = Math.abs(gx - s.riverX(d)) - s.riverWidth(d) / 2;
-        const tone = mix(ground, alt, Math.min(1, seeded(i, first + j) * 0.55 + (Math.sin(gx * 0.012 + d * 0.009) + 1) * 0.25));
-        pts.push({ x: gx - this.centerX, y: this.height(s, gx, d), z: -d, c: setRGB(new THREE.Color(), mix(shore, tone, smooth(4, 34, off))) });
-      }
+  private ripples(g: G, s: Scenery, low: number, top: number, y: (d: number) => number, time: number): void {
+    g.strokeStyle = 'rgba(255,255,255,.55)';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    for (let i = Math.floor(low / 34); i <= top / 34; i++) {
+      const d = i * 34;
+      const half = Math.min(s.riverWidth(d) / 2 - 10, 230);
+      if (half < 4) continue;
+      const x = s.riverX(d) + (seeded(i, 7) - 0.5) * 2 * half + Math.sin(time * 1.4 + i) * 4;
+      const len = 5 + seeded(i, 8) * 9;
+      g.moveTo(x - len, y(d));
+      g.quadraticCurveTo(x, y(d) - 3, x + len, y(d));
     }
-    let n = 0;
-    for (let j = 0; j < rows; j++) {
-      for (let i = 0; i < cols; i++) {
-        const a = pts[j * nx + i];
-        const b = pts[j * nx + i + 1];
-        const e = pts[(j + 1) * nx + i];
-        const f = pts[(j + 1) * nx + i + 1];
-        for (const p of [a, b, e, b, f, e]) {
-          pos.setXYZ(n, p.x, p.y, p.z);
-          col.setXYZ(n++, p.c.r, p.c.g, p.c.b);
-        }
-      }
-    }
-    pos.needsUpdate = col.needsUpdate = true;
-    this.terrain.geometry.computeVertexNormals();
+    g.stroke();
   }
 
-  private placeProps(s: Scenery, distance: number): void {
-    const used = new Map<PropKind, number>();
-    const o = this.o;
-    for (const p of s.props(distance - look.behind, distance + look.ahead)) {
-      const im = this.propMesh.get(p.kind)!;
-      const n = used.get(p.kind) ?? 0;
-      if (n >= look.maxProps) continue;
-      const wet = p.kind === 'island' || s.riverWidth(p.d) > 900;
-      o.position.set(p.x - this.centerX, wet ? look.waterY - 2 : this.height(s, p.x, p.d) - 2, -p.d);
-      o.rotation.set(0, p.seed, 0);
-      o.scale.setScalar(p.size);
-      o.updateMatrix();
-      im.setMatrixAt(n, o.matrix);
-      im.setColorAt(n, this.col.setHSL(0, 0, 0.82 + seeded(p.seed, 3) * 0.18));
-      used.set(p.kind, n + 1);
+  /** 트랙, 학교, 만국기. y는 출발점에서 잰 거리를 화면 위치로 바꾼다. */
+  private playground(g: G, y: (d: number) => number, h: number): void {
+    if (y(cfg.biomeLength) > h + BLEED || y(pg.track.from) < -BLEED) return;
+    const t = pg.track;
+    const lane = (k: number): void => {
+      const inset = t.inset - k * t.laneGap;
+      g.beginPath();
+      g.roundRect(inset, y(t.to) - k * t.laneGap, this.w - inset * 2, t.to - t.from + k * t.laneGap * 2, t.radius + k * t.laneGap);
+    };
+    g.lineWidth = t.lanes * t.laneGap;
+    g.strokeStyle = t.fill;
+    lane(t.lanes / 2);
+    g.stroke();
+    g.strokeStyle = pg.line;
+    g.lineWidth = 2;
+    for (let k = 0; k <= t.lanes; k++) {
+      lane(k);
+      g.stroke();
     }
-    for (const [kind, im] of this.propMesh) flush(im, used.get(kind) ?? 0);
+    this.school(g, y(pg.school.at));
+    for (const d of pg.bunting) this.bunting(g, y(d));
   }
 
-  private placeClouds(s: Scenery, distance: number, viewH: number): void {
-    const list = s.clouds(distance, viewH, look.ahead);
-    this.cloudMat.opacity = s.cloudiness(distance + viewH * 0.5);
-    this.clouds.forEach((m, i) => {
-      const cl = this.cloudMat.opacity > 0.02 ? list.find((q) => ((q.seed % look.clouds) + look.clouds) % look.clouds === i) : undefined;
-      m.visible = !!cl;
-      if (!cl) return;
-      m.position.set((cl.x - this.centerX) * 1.35, look.cloudY, -cl.up);
-      m.scale.setScalar(cl.size / 78);
-    });
+  private school(g: G, base: number): void {
+    const c = pg.school;
+    const box = (x: number, y: number, w: number, hh: number, fill: string): void => {
+      g.fillStyle = fill;
+      g.fillRect(x, base + y, w, hh);
+    };
+    box(38, -84, 284, 84, c.wall);
+    box(30, -96, 300, 14, c.roof);
+    box(150, -122, 60, 122, c.wall);
+    box(143, -134, 74, 14, c.roof);
+    for (let i = 0; i < 4; i++) {
+      for (const y of [-70, -36]) for (const x of [50, 224]) box(x + i * 23, y, 15, 20, c.window);
+    }
+    box(166, -28, 28, 28, c.roof);
+    g.fillStyle = c.clock;
+    g.strokeStyle = c.roof;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.arc(180, base - 96, 13, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.beginPath();
+    g.moveTo(180, base - 104);
+    g.lineTo(180, base - 96);
+    g.lineTo(186, base - 93);
+    g.stroke();
+  }
+
+  private bunting(g: G, at: number): void {
+    const n = 13;
+    const sag = (u: number): number => at + Math.sin(u * Math.PI) * 26;
+    g.strokeStyle = pg.line;
+    g.lineWidth = 1.6;
+    g.beginPath();
+    for (let i = 0; i <= n; i++) g.lineTo((i / n) * this.w, sag(i / n));
+    g.stroke();
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n;
+      g.fillStyle = pg.buntingColors[i % pg.buntingColors.length];
+      g.beginPath();
+      g.moveTo(u * this.w - 8, sag(u));
+      g.lineTo(u * this.w + 8, sag(u));
+      g.lineTo(u * this.w, sag(u) + 17);
+      g.fill();
+    }
+  }
+
+  private veil(g: G, s: Scenery, distance: number, h: number): void {
+    if (this.def.veil <= 0) return;
+    const fill = g.createLinearGradient(0, 0, 0, h);
+    for (let i = 0; i <= 3; i++) fill.addColorStop(i / 3, css(s.color('groundAlt', distance + h * (1 - i / 3)), this.def.veil));
+    g.fillStyle = fill;
+    g.fillRect(-BLEED, -BLEED, this.w + BLEED * 2, h + BLEED * 2);
   }
 }

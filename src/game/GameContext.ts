@@ -19,7 +19,7 @@ export interface UiHooks {
 export interface GameContext {
   /** 글자, 카드, 버튼을 그리는 앞쪽 화면 */
   renderer: Renderer;
-  /** 풍경, 비행기, 적, 캐릭터를 그리는 뒤쪽 2.5D 무대 */
+  /** 풍경, 비행기, 적, 캐릭터를 그리는 뒤쪽 무대 */
   stage: IStageView;
   input: IInput;
   storage: IStorage;

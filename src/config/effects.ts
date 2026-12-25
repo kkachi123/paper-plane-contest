@@ -1,14 +1,15 @@
-import type { FxDef, HitDef, ShotDef } from './types.js';
+import type { FxDef, HitDef, ShotDef, StageDef } from './types.js';
 
 export const hit: HitDef = {
   enemyFlashSec: 0.08,
   playerBlinkSec: 0.12,
+  playerBlinkAlpha: 0.4,
 };
 
 export const fx: FxDef = {
-  scraps: 9,
-  eliteScraps: 26,
-  sparks: 3,
+  scraps: 7,
+  eliteScraps: 22,
+  sparks: 2,
   spark: '#ffb02e',
   smoke: '#5b6474',
   paper: '#ffffff',
@@ -17,10 +18,16 @@ export const fx: FxDef = {
   hitShake: 0.8,
 };
 
-/** 탄 모양 목록. 무기와 스킬은 id로 고른다. */
+/** 보기 편하게 조절하는 값. */
+export const stage: StageDef = {
+  veil: 0.3,
+  dangerScale: 1.5,
+};
+
+/** 내가 쏘는 탄 모양 목록. 무기와 스킬은 id로 고른다. 적의 탄은 색을 따르지 않고 look.colors.danger로 통일한다. */
 export const shots: Record<string, ShotDef> = {
-  paperShot: { color: '#ffb02e', core: '#fff6d8', minSize: 4.5, stretch: 2.8, glow: 6.5 },
-  shard: { color: '#ffd76a', core: '#fffbe8', minSize: 3.6, stretch: 1.8, glow: 5 },
-  missile: { color: '#ff5d73', core: '#ffe9ec', minSize: 6, stretch: 2.8, glow: 6.5 },
-  lightning: { color: '#ffe23f', core: '#e4215c', minSize: 6, stretch: 1.4, glow: 5.5 },
+  paperShot: { color: '#ff9d1e', core: '#fff6d8', minSize: 4, stretch: 2.8 },
+  shard: { color: '#ffb84d', core: '#fffbe8', minSize: 2.8, stretch: 1.8 },
+  missile: { color: '#7a4be0', core: '#efe6ff', minSize: 4.6, stretch: 2.4 },
+  lightning: { color: '#f0143c', core: '#ffffff', minSize: 5, stretch: 1 },
 };

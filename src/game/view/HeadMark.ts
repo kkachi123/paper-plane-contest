@@ -13,7 +13,7 @@ export class HeadMark {
   render(r: Renderer, a: Actor, time: number): void {
     const m = this.layout().mark;
     const t = this.theme;
-    const y = a.y - (m.above + a.pose.hop) * a.size;
+    const y = a.y - ((a.pose.mark === 'bang' ? m.bangAbove : m.above) + a.pose.hop) * a.size;
     if (a.pose.mark === 'dots') {
       // 하나씩 차례로 떠오른다
       const shown = Math.floor(time * 2.5) % 4;

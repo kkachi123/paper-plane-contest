@@ -29,7 +29,9 @@ export const createLayout = (h: number) => {
       bottomY: 124 + spare * 0.12,
       questionY: 156 + spare * 0.14,
       questionGap: 23,
-      hero: { x: cx, y: h - 220 - spare * 0.14, size: 40 + spare * 0.07 },
+      hero: { x: cx, y: h - 222 - spare * 0.12, size: 30 + spare * 0.06 },
+      /** 아이들이 줄지어 서는 범위(발 위치) */
+      crowd: { top: 252 + spare * 0.22, bottom: h - 190 - spare * 0.09 },
       start: rect(70, h - 178 - spare * 0.06, 220, 62),
       tuning: rect(70, h - 100 - spare * 0.03, 104, 42),
       diagram: rect(186, h - 100 - spare * 0.03, 104, 42),
@@ -84,14 +86,15 @@ export const createLayout = (h: number) => {
     /** 응원석: 평소 자리(좌하단)와 튀어나오는 자리(좌상단). hide는 숨을 때 움직이는 거리 */
     cheer: {
       corner: { x: 40, y: h - 12, size: 17, hideX: 0, hideY: 90 },
-      pop: { x: 46, y: 168, size: 23, hideX: -110, hideY: 0 },
+      pop: { x: 34, y: 139, size: 18, hideX: -90, hideY: 0 },
       bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12 },
     },
     /** 진화와 새 풍경을 알리는 큰 글자 */
     banner: { y: h * 0.33, subGap: 32, showSec: 1.7 },
-    mark: { dotR: 0.13, dotGap: 0.42, above: 3.75, bangSize: 1.7 },
+    mark: { dotR: 0.13, dotGap: 0.42, above: 3.75, bangAbove: 4.2, bangSize: 1.7 },
   };
 };
 
 export type LayoutDef = ReturnType<typeof createLayout>;
+export type CrowdArea = { top: number; bottom: number };
 export type ActorSpot = { x: number; y: number; size: number };

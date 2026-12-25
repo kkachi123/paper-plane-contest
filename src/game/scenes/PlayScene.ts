@@ -1,10 +1,9 @@
 import { flight } from '../../config/flight.js';
-import { look } from '../../config/look.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
+import { Crowd } from '../crowd/Crowd.js';
 import { PlaneMotion } from '../flight/PlaneMotion.js';
-import { Thrower } from '../flight/Thrower.js';
 import type { GameContext } from '../GameContext.js';
 import { Run } from '../Run.js';
 import type { Actor, PlaneLook } from '../stage/StageFrame.js';
@@ -22,7 +21,7 @@ export class PlayScene implements IScene {
   private readonly overlay: LevelUpOverlay;
   private readonly cheerView: CheerView;
   private readonly banner: Banner;
-  private readonly thrower: Thrower;
+  private readonly crowd: Crowd;
   private readonly pause: CanvasButton;
   private motion!: PlaneMotion;
   private run!: Run;
@@ -30,6 +29,8 @@ export class PlayScene implements IScene {
   /** 지금 단계에 들어선 뒤 지난 시간 */
   private phaseTime = 0;
   private time = 0;
+  /** 던지기를 시작한 때 */
+  private startedAt = 0;
 
   constructor(private readonly ctx: GameContext) {
     const { config, layout, text } = ctx;
@@ -38,7 +39,7 @@ export class PlayScene implements IScene {
     this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level);
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
-    this.thrower = new Thrower(config.intro);
+    this.crowd = new Crowd(config.intro, config.evolution.stages[0].plane);
   }
 
   enter(): void {
@@ -53,6 +54,7 @@ export class PlayScene implements IScene {
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
     this.overlay.close();
     this.go('launch');
+    this.startedAt = this.time;
     this.ctx.input.consumeTap();
     this.ctx.input.consumeDragDelta();
   }
@@ -134,27 +136,41 @@ export class PlayScene implements IScene {
   private planeLook(): PlaneLook | null {
     const p = this.run.world.player;
     const model = this.run.evolution.stage.plane;
-    if (this.phase === 'crash') return this.motion.crash(this.phaseTime, p, model, look.groundY);
+    if (this.phase === 'crash') return this.motion.crash(this.phaseTime, p, model);
     if (this.phase === 'fly') {
       const blink = p.health.invincibleLeft > 0 && Math.floor(this.time / this.ctx.config.hit.playerBlinkSec) % 2 === 0;
-      return this.motion.fly(p, model, !blink || this.overlay.isOpen);
+      return this.motion.fly(p, model, blink && !this.overlay.isOpen ? this.ctx.config.hit.playerBlinkAlpha : 1);
     }
-    return this.motion.launchProgress(this.phaseTime) < 0 ? null : this.motion.launch(this.phaseTime, p, this.ctx.renderer.height, model);
+    return this.motion.launchProgress(this.phaseTime) < 0 ? null : this.motion.launch(this.phaseTime, this.crowd.hand(this.ctx.layout().title.hero), p, model);
   }
 
   private actor(): Actor | null {
     if (this.overlay.isOpen) return this.overlay.actor();
-    if (this.phase === 'launch') return this.thrower.at(this.phaseTime, this.ctx.layout().title.hero, this.ctx.renderer.height, this.run.evolution.stage.plane);
+    if (this.phase === 'launch') return null;
     return this.cheerView.actor(this.run.cheer.state);
+  }
+
+  /** 출발점(또는 한 바퀴 돌아온 자리)에 서 있는 아이들. */
+  private bystanders(): Actor[] {
+    const { hero, crowd } = this.ctx.layout().title;
+    const { distance } = this.run.log;
+    const { lap } = this.run.scenery;
+    const laps = Math.round(distance / lap);
+    const scrolled = distance - laps * lap;
+    const h = this.ctx.renderer.height;
+    return laps === 0 ? this.crowd.left(this.time - this.startedAt, scrolled, h, hero, crowd) : this.crowd.greeting(this.time, scrolled, h, hero, crowd);
   }
 
   render(r: Renderer): void {
     const { run } = this;
+    const { hero, crowd } = this.ctx.layout().title;
     const p = run.world.player;
     this.ctx.stage.render({
       time: this.time,
       distance: run.log.distance,
       scenery: run.scenery,
+      crowd: this.bystanders(),
+      flock: this.crowd.flock(this.time - this.startedAt, hero, crowd),
       plane: this.planeLook(),
       enemies: run.world.enemies,
       projectiles: run.world.projectiles,

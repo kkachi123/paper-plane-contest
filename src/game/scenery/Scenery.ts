@@ -10,18 +10,11 @@ export interface Prop {
   seed: number;
 }
 
-export interface Cloud {
-  x: number;
-  /** 화면 아래에서 위로 잰 위치(px) */
-  up: number;
-  size: number;
-  seed: number;
-}
-
 export type RGB = readonly [number, number, number];
-type ColorKey = 'ground' | 'groundAlt' | 'shore' | 'water' | 'sky';
+type ColorKey = 'ground' | 'groundAlt' | 'shore' | 'water';
 
-const parse = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as RGB;
+export const parse = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as RGB;
+export const css = (c: RGB, alpha = 1): string => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${alpha})`;
 export const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 export const smooth = (a: number, b: number, v: number): number => {
   const t = clamp((v - a) / (b - a), 0, 1);
@@ -29,7 +22,7 @@ export const smooth = (a: number, b: number, v: number): number => {
 };
 
 const palette = biomes.map((b) => ({
-  ground: parse(b.ground), groundAlt: parse(b.groundAlt), shore: parse(b.shore), water: parse(b.water), sky: parse(b.sky),
+  ground: parse(b.ground), groundAlt: parse(b.groundAlt), shore: parse(b.shore), water: parse(b.water),
 }));
 
 /** 거리 → 풍경. 배치와 색을 시드로 정해 같은 거리는 늘 같은 풍경이 된다. */
@@ -66,18 +59,8 @@ export class Scenery {
     return mix(palette[a.i][key], palette[a.next][key], a.t);
   }
 
-  hill(d: number): number {
-    const a = this.at(d);
-    return lerp(biomes[a.i].hill, biomes[a.next].hill, a.t);
-  }
-
-  cloudiness(d: number): number {
-    const a = this.at(d);
-    return lerp(biomes[a.i].cloud, biomes[a.next].cloud, a.t);
-  }
-
   riverX(d: number): number {
-    return 180 + Math.sin(d * 0.0031) * 95 + Math.sin(d * 0.0073 + 1) * 34;
+    return cfg.riverMid + Math.sin(d * 0.0031) * 95 + Math.sin(d * 0.0073 + 1) * 34;
   }
 
   riverWidth(d: number): number {
@@ -96,23 +79,13 @@ export class Scenery {
     return out;
   }
 
-  clouds(distance: number, height: number, ahead = 200): Cloud[] {
-    const pos = distance * cfg.cloudSpeedMul;
-    const out: Cloud[] = [];
-    const h = cfg.cloudCellH;
-    for (let k = Math.floor((pos - 200) / h); k <= Math.floor((pos + height + ahead) / h); k++) {
-      const side = seeded(k, 1) > 0.5 ? 1 : 0;
-      out.push({ x: side ? 300 + seeded(k, 2) * 150 : 60 - seeded(k, 2) * 150, up: k * h + seeded(k, 3) * h - pos, size: 60 + seeded(k, 4) * 50, seed: k });
-    }
-    return out;
-  }
-
   private cell(k: number): Prop[] {
     const cached = this.cells.get(k);
     if (cached) return cached;
     const list: Prop[] = [];
     const def = this.biome((k + 0.5) * cfg.cellH);
-    const count = Math.round(def.density + (seeded(k, 0) - 0.5) * 2);
+    // 소수점 아래는 확률로 하나 더 놓는다
+    const count = Math.floor(def.density + seeded(k, 0));
     for (let i = 0; i < count; i++) {
       const r = (j: number): number => seeded(k * 53 + i, j);
       const d = (k + r(1)) * cfg.cellH;
@@ -122,12 +95,18 @@ export class Scenery {
       const wet = Math.abs(x - this.riverX(d)) < this.riverWidth(d) / 2 + 20;
       const likesWater = kind === 'island' || def.riverWidth > 1000;
       if (wet !== likesWater) continue;
-      if (Math.abs(x - 180) < cfg.clearAround && Math.abs(((d + this.lap / 2) % this.lap) - this.lap / 2) < cfg.clearAround * 2.6) continue;
+      if (this.nearStart(d)) continue;
       list.push({ kind, x, d, size, seed: Math.floor(r(5) * 1000) });
     }
     list.sort((p, q) => q.d - p.d);
     this.cells.set(k, list);
     return list;
+  }
+
+  /** 출발점(과 한 바퀴 돌아온 자리) 근처인지. 아이들이 서 있어서 비워 둔다. */
+  private nearStart(d: number): boolean {
+    const into = ((d % this.lap) + this.lap) % this.lap;
+    return into < cfg.clearAhead || into > this.lap - cfg.clearBehind;
   }
 
   private pick(weights: BiomeDef['props'], roll: number): PropKind {

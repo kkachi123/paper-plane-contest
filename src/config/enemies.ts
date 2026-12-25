@@ -40,7 +40,7 @@ export const enemies: Record<string, EnemyDef> = {
     moveParams: { stopY: 150, sway: 18, swayFrequency: 0.25 },
     shape: 'stormCloud',
     scrapColor: '#7d88a6',
-    gun: { interval: 1.7, bulletSpeed: 170, damage: 1, radius: 5, shape: 'lightning', warmupSec: 1.2 },
+    gun: { interval: 1.7, bulletSpeed: 170, damage: 1, radius: 5, shape: 'lightning', warmupSec: 0.9 },
     holds: true,
   },
 };
@@ -66,7 +66,6 @@ export const elites: Record<string, EliteDef> = {
     base: 'stormCloud',
     hpMul: 5,
     radiusMul: 1.5,
-   
     xpMul: 5,
     move: 'hold',
     moveParams: { stopY: 120, sway: 50, swayFrequency: 0.2 },

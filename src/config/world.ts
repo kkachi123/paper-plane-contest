@@ -11,6 +11,7 @@ export const world: WorldDef = {
 
 export const intro: IntroDef = {
   releaseSec: 0.75,
-  flySec: 1.9,
+  throwPoseSec: 0.3,
+  flySec: 2.1,
   crashSec: 1.5,
 };

@@ -64,8 +64,9 @@ export class Renderer {
     this.logicalH = Math.round(Math.min(maxHeight, Math.max(minHeight, (box.height / box.width) * width)));
     this.scale = Math.min(box.width / width, box.height / this.logicalH);
     this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    const cssW = Math.floor(width * this.scale);
-    const cssH = Math.floor(this.logicalH * this.scale);
+    // 반올림 오차로 화면 끝에 틈이 생기지 않게 올림하되 상자를 넘지 않는다
+    const cssW = Math.min(Math.ceil(width * this.scale), Math.floor(box.width));
+    const cssH = Math.min(Math.ceil(this.logicalH * this.scale), Math.floor(box.height));
     this.frame.style.width = `${cssW}px`;
     this.frame.style.height = `${cssH}px`;
     this.canvas.width = Math.floor(cssW * this.dpr);

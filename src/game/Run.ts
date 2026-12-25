@@ -1,6 +1,5 @@
 import { cheer as cheerDef } from '../config/cheer.js';
 import { flight as flightCfg } from '../config/flight.js';
-import { look } from '../config/look.js';
 import { EventBus } from '../core/EventBus.js';
 import type { Vec2 } from '../core/math.js';
 import { EntityFactory } from './entities/EntityFactory.js';
@@ -44,7 +43,7 @@ export class Run {
     const { events } = this;
     const stats = new PlayerStats();
     const factory = (this.factory = new EntityFactory(config, ctx.moves));
-    const world = (this.world = new World(factory.createPlayer(stats, height), { width: config.world.width, height, margin: look.shotMargin }));
+    const world = (this.world = new World(factory.createPlayer(stats, height), { width: config.world.width, height }));
     const combat = new CombatService(events);
     this.spawner = new SpawnSystem(config.spawn, factory, world);
     this.guns = new EnemyGunSystem(world, factory);

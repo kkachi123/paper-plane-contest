@@ -1,0 +1,97 @@
+import { look } from '../../config/look.js';
+
+export type G = CanvasRenderingContext2D;
+export const TAU = Math.PI * 2;
+
+/** 선명하게 보이도록 논리 크기보다 크게 그려 둔다 */
+const SCALE = 3;
+
+export interface Sprite {
+  img: HTMLCanvasElement;
+  /** 논리 크기(가로세로 같음) */
+  size: number;
+}
+
+const cache = new Map<string, Sprite>();
+
+/** 한 번 그린 그림을 저장해 두고 다시 쓴다. 원점은 그림 한가운데. */
+export const sprite = (key: string, size: number, draw: (g: G) => void): Sprite => {
+  let s = cache.get(key);
+  if (!s) {
+    const img = document.createElement('canvas');
+    img.width = img.height = Math.ceil(size * SCALE);
+    const g = img.getContext('2d');
+    if (!g) throw new Error('Canvas 2D is not supported');
+    g.scale(SCALE, SCALE);
+    g.translate(size / 2, size / 2);
+    g.lineJoin = g.lineCap = 'round';
+    draw(g);
+    s = { img, size };
+    cache.set(key, s);
+  }
+  return s;
+};
+
+export const stamp = (g: G, s: Sprite, x: number, y: number, scale = 1, alpha = 1): void => {
+  const size = s.size * scale;
+  const before = g.globalAlpha;
+  g.globalAlpha = before * alpha;
+  g.drawImage(s.img, x - size / 2, y - size / 2, size, size);
+  g.globalAlpha = before;
+};
+
+export const disc = (g: G, x: number, y: number, r: number, fill: string): void => {
+  g.fillStyle = fill;
+  g.beginPath();
+  g.arc(x, y, r, 0, TAU);
+  g.fill();
+};
+
+export const oval = (g: G, x: number, y: number, rx: number, ry: number, fill: string, turn = 0): void => {
+  g.fillStyle = fill;
+  g.beginPath();
+  g.ellipse(x, y, rx, ry, turn, 0, TAU);
+  g.fill();
+};
+
+export const poly = (g: G, pts: readonly (readonly number[])[], fill: string): void => {
+  g.fillStyle = fill;
+  trace(g, pts);
+  g.fill();
+};
+
+export const trace = (g: G, pts: readonly (readonly number[])[]): void => {
+  g.beginPath();
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.closePath();
+};
+
+/** 한 조각: 모양과 색. */
+export type Piece = [path: (g: G) => void, fill: string];
+
+/** 조각들을 한 덩어리로 보고 바깥에만 테두리를 두른다. */
+export const inked = (g: G, pieces: readonly Piece[], width: number, ink: string = look.ink): void => {
+  g.strokeStyle = ink;
+  g.lineWidth = width * 2;
+  g.lineJoin = 'round';
+  for (const [path] of pieces) {
+    g.beginPath();
+    path(g);
+    g.stroke();
+  }
+  for (const [path, fill] of pieces) {
+    g.fillStyle = fill;
+    g.beginPath();
+    path(g);
+    g.fill();
+  }
+};
+
+/** 그림의 실루엣만 한 색으로 칠한다(그림자, 번쩍임). */
+export const silhouette = (key: string, s: Sprite, color: string): Sprite =>
+  sprite(`flat:${color}:${key}`, s.size, (g) => {
+    g.drawImage(s.img, -s.size / 2, -s.size / 2, s.size, s.size);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = color;
+    g.fillRect(-s.size, -s.size, s.size * 2, s.size * 2);
+  });

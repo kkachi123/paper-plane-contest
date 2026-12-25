@@ -55,7 +55,7 @@ const boot = async (): Promise<void> => {
   const game = new Game(scenes, renderer, maxDt);
   const panel = new TuningPanel(host, tuningStore, text.tuningPanel, (open) => game.setPaused(open));
   const moves = new MovePatternRegistry();
-  registerMovePatterns(moves, config.spawn.approach);
+  registerMovePatterns(moves);
   const skills = new SkillRegistry();
   registerSkills(skills);
 

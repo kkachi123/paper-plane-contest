@@ -3,8 +3,6 @@ import type { IntroDef } from '../../config/types.js';
 import { clamp, lerp, type Vec2 } from '../../core/math.js';
 import type { PlaneLook } from '../stage/StageFrame.js';
 
-const easeOutBack = (t: number, over: number): number => 1 + (over + 1) * (t - 1) ** 3 + over * (t - 1) ** 2;
-
 /** 비행기가 어떻게 보일지만 계산한다: 던져져 솟아오르기, 기울기, 진화 때 튀기, 추락. 규칙에는 손대지 않는다. */
 export class PlaneMotion {
   private bank = 0;
@@ -18,16 +16,17 @@ export class PlaneMotion {
     return (t - this.intro.releaseSec) / (this.intro.flySec - this.intro.releaseSec);
   }
 
-  /** 던져진 비행기가 손에서 제자리까지 날아오르는 모습. */
-  launch(t: number, rest: Vec2, height: number, model: string): PlaneLook {
+  /** 던져진 비행기가 손(from)에서 솟구쳤다가 제자리(rest)로 오는 모습. */
+  launch(t: number, from: Vec2, rest: Vec2, model: string): PlaneLook {
     const u = clamp(this.launchProgress(t), 0, 1);
     const L = cfg.launch;
-    const settle = (1 - u) ** 2;
+    const arc = Math.sin(u * Math.PI);
+    const k = u * u * (3 - 2 * u);
     return {
       model,
-      x: rest.x + L.fromX * settle,
-      y: lerp(height * L.fromRatio, rest.y, easeOutBack(u, L.overshoot)),
-      bank: 0, climb: -settle, roll: -L.roll * (1 - settle), lift: L.lift * settle, scale: lerp(1, L.scale, settle), visible: true,
+      x: lerp(from.x, rest.x, k),
+      y: lerp(from.y, rest.y, k) - arc * L.rise,
+      bank: 0, climb: 1 - k, roll: -L.roll * (1 - (1 - u) ** 2), lift: 0, scale: 1 + arc * L.grow, visible: true,
     };
   }
 
@@ -44,14 +43,14 @@ export class PlaneMotion {
     this.pop = cfg.evolvePopSec;
   }
 
-  fly(at: Vec2, model: string, visible: boolean): PlaneLook {
+  fly(at: Vec2, model: string, alpha: number): PlaneLook {
     const k = this.pop / cfg.evolvePopSec;
-    return { model, x: at.x, y: at.y, bank: this.bank, climb: this.climb, roll: k * k * Math.PI * 2, lift: 0, scale: 1 + Math.sin(k * Math.PI) * cfg.evolvePopScale, visible };
+    return { model, x: at.x, y: at.y, bank: this.bank, climb: this.climb, roll: k * k * Math.PI * 2, lift: 0, scale: 1 + Math.sin(k * Math.PI) * cfg.evolvePopScale, visible: true, alpha };
   }
 
-  /** 추락: 빙글빙글 돌며 땅으로 떨어진다. groundLift는 땅까지의 높이(음수). */
-  crash(t: number, at: Vec2, model: string, groundLift: number): PlaneLook {
+  /** 추락: 빙글빙글 돌며 땅으로 떨어진다. */
+  crash(t: number, at: Vec2, model: string): PlaneLook {
     const u = clamp(t / this.intro.crashSec, 0, 1);
-    return { model, x: at.x + Math.sin(t * 5) * cfg.crash.driftX * u, y: at.y, bank: this.bank * (1 - u), climb: u, roll: t * cfg.crash.roll * (1 - u * 0.4), lift: groundLift * u * u, scale: lerp(1, cfg.crash.scale, u), visible: true };
+    return { model, x: at.x + Math.sin(t * 5) * cfg.crash.driftX * u, y: at.y, bank: this.bank * (1 - u), climb: u, roll: t * cfg.crash.roll * (1 - u * 0.4), lift: -u * u, scale: lerp(1, cfg.crash.scale, u), visible: true };
   }
 }

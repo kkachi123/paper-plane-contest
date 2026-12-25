@@ -2,20 +2,21 @@ import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { BestRecord } from '../BestRecord.js';
-import { poses } from '../character/poses.js';
+import { Crowd } from '../crowd/Crowd.js';
 import type { GameContext } from '../GameContext.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
 import { label } from '../view/label.js';
 import { SceneKeys } from './SceneKeys.js';
 
-/** 대회장에서 비행기를 치켜들고 폼을 잡고 있는 첫 화면. */
+/** 운동장에 모인 아이들 틈에서 주인공이 비행기를 치켜들고 있는 첫 화면. */
 export class TitleScene implements IScene {
   private readonly scenery = new Scenery();
   private readonly start: CanvasButton;
   private readonly tuning: CanvasButton;
   private readonly diagram: CanvasButton;
   private readonly best: BestRecord;
+  private readonly crowd: Crowd;
   private time = 0;
 
   constructor(private readonly ctx: GameContext) {
@@ -24,6 +25,7 @@ export class TitleScene implements IScene {
     this.tuning = new CanvasButton(() => layout().title.tuning, text.tuning, layout().secondaryButton);
     this.diagram = new CanvasButton(() => layout().title.diagram, text.diagram, layout().secondaryButton);
     this.best = new BestRecord(ctx.storage);
+    this.crowd = new Crowd(ctx.config.intro, ctx.config.evolution.stages[0].plane);
   }
 
   enter(): void {
@@ -44,12 +46,12 @@ export class TitleScene implements IScene {
 
   render(r: Renderer): void {
     const { text } = this.ctx;
-    const { theme: t, evolution } = this.ctx.config;
+    const { theme: t } = this.ctx.config;
     const { title: L, type, centerX: cx } = this.ctx.layout();
     this.ctx.stage.render({
       ...emptyFrame(this.scenery),
       time: this.time,
-      actor: { ...L.hero, pose: poses.ready(this.time), holding: evolution.stages[0].plane, podium: true },
+      crowd: this.crowd.waiting(this.time, L.hero, L.crowd),
     });
     label(r, t, text.titleTop, cx, L.topY, type.title, { color: t.gold });
     label(r, t, text.titleBottom, cx, L.bottomY, type.title);

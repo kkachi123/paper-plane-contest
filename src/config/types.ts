@@ -67,7 +67,7 @@ export interface EnemyDef {
   move: string;
   /** 이동 패턴에 넘기는 값(진폭, 멈출 높이 등) */
   moveParams: Record<string, number>;
-  /** 모형 id(stage/enemyModels.ts) */
+  /** 그림 id(stage/enemySprites.ts) */
   shape: string;
   /** 처치 때 흩날리는 조각 색 */
   scrapColor: string;
@@ -104,19 +104,13 @@ export interface SpawnPhase {
   elites: string[];
   /** 엘리트 등장 주기(초). 0이면 나오지 않음 */
   eliteEverySec: number;
-}
-
-/** 적이 멀리서 나타나 판까지 다가오는 구간. */
-export interface ApproachDef {
-  /** 나타나는 거리(판 위쪽 끝 기준) */
-  depth: number;
-  speed: number;
-  /** 판에 가까워지며 원래 속도로 느려지는 거리 */
-  slowZone: number;
+  /** 이 구간에서 위쪽에 머무는 적의 상한. 전체 상한(maxHolders)과 비교해 작은 쪽을 쓴다 */
+  maxHolders: number;
 }
 
 export interface SpawnDef {
-  approach: ApproachDef;
+  /** 시작하자마자 차례로 나오는 적. 다 나오면 구간 표를 따른다 */
+  opening: string[];
   phases: SpawnPhase[];
   /** 마지막 구간에서 everySec마다 적 체력에 hpMul을 누적해서 곱한다 */
   late: { everySec: number; hpMul: number };
@@ -124,6 +118,8 @@ export interface SpawnDef {
   intervalScale: number;
   /** 조절용 전체 배율: 적 체력 */
   hpScale: number;
+  /** 머무는 적은 이 횟수만큼 자리를 뽑아 서로 가장 먼 곳에 세운다 */
+  spreadTries: number;
   /** 화면 좌우 끝에서 이만큼 안쪽에 생성 */
   edgePadding: number;
   /** 위쪽에 머무는 적(포탑, 엘리트)이 동시에 있을 수 있는 최대 수 */
@@ -157,6 +153,14 @@ export interface SkillDef {
   params: Record<string, number | string>;
 }
 
+/** 화면을 읽기 쉽게 맞추는 값. */
+export interface StageDef {
+  /** 배경을 옅게 덮는 정도(0~1). 클수록 적과 탄이 도드라진다 */
+  veil: number;
+  /** 적 탄을 판정보다 이만큼 크게 그린다 */
+  dangerScale: number;
+}
+
 /** 탄 모양. */
 export interface ShotDef {
   color: string;
@@ -165,7 +169,6 @@ export interface ShotDef {
   minSize: number;
   /** 진행 방향으로 늘어나는 비율 */
   stretch: number;
-  glow: number;
 }
 
 /** 비행기 진화 한 단계. */
@@ -188,6 +191,8 @@ export interface HitDef {
   enemyFlashSec: number;
   /** 무적 중 기체가 깜빡이는 주기(초) */
   playerBlinkSec: number;
+  /** 깜빡일 때의 진하기(0~1). 위치를 놓치지 않게 완전히 사라지지는 않는다 */
+  playerBlinkAlpha: number;
 }
 
 /** 처치·명중 효과의 양. */
@@ -208,6 +213,8 @@ export interface FxDef {
 export interface IntroDef {
   /** 던지는 손에서 비행기가 떠나는 때 */
   releaseSec: number;
+  /** 던진 자세를 유지하는 시간 */
+  throwPoseSec: number;
   /** 조작을 넘겨받는 때 */
   flySec: number;
   crashSec: number;
@@ -244,6 +251,7 @@ export interface GameConfig {
   shots: Record<string, ShotDef>;
   hit: HitDef;
   fx: FxDef;
+  stage: StageDef;
   intro: IntroDef;
   theme: ThemeDef;
 }

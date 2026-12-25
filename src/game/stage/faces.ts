@@ -1,9 +1,8 @@
-import type * as THREE from 'three';
 import { character as c } from '../../config/character.js';
 import type { FaceId } from '../character/poses.js';
-import { canvasTexture } from './geometry.js';
+import { disc, oval, type G } from './sprites.js';
 
-type G = CanvasRenderingContext2D;
+/** 얼굴은 512 크기 판에 그린다. 판의 가운데가 얼굴 가운데 */
 const SIZE = 512;
 /** 두 눈의 가운데에서 떨어진 거리와 높이 */
 const EYE = { dx: 92, y: 226 };
@@ -19,13 +18,6 @@ const stroke = (g: G, w: number, path: (g: G) => void, color: string = c.ink): v
 const both = (draw: (s: number) => void): void => [-1, 1].forEach(draw);
 const mx = SIZE / 2;
 
-const oval = (g: G, x: number, y: number, rx: number, ry: number, color: string): void => {
-  g.fillStyle = color;
-  g.beginPath();
-  g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  g.fill();
-};
-
 /** 진지한 눈: 눈꺼풀이 반듯하고 눈빛이 형형하다. look은 눈동자가 향하는 곳. */
 const sternEyes = (g: G, open = 1, lookX = 0, lookY = 0): void =>
   both((s) => {
@@ -37,8 +29,8 @@ const sternEyes = (g: G, open = 1, lookX = 0, lookY = 0): void =>
     stroke(g, 13, (k) => (k.moveTo(x - 46, EYE.y - 18 * open + s * 5), k.lineTo(x + 46, EYE.y - 18 * open - s * 5)));
   });
 /** 치켜세운 눈썹. angle이 클수록 화난 듯 진지하다 */
-const brows = (g: G, angle: number, y = 158): void => both((s) => stroke(g, 24, (k) => (k.moveTo(mx + s * 48, y + angle), k.lineTo(mx + s * 142, y - angle)), c.hair));
-const blush = (g: G): void => both((s) => oval(g, mx + s * 158, 306, 34, 20, 'rgba(255,110,120,.5)'));
+const brows = (g: G, angle: number, y = 158): void => both((s) => stroke(g, 24, (k) => (k.moveTo(mx + s * 48, y + angle), k.lineTo(mx + s * 142, y - angle)), c.ink));
+const blush = (g: G): void => both((s) => oval(g, mx + s * 158, 306, 34, 20, c.blush));
 const openMouth = (g: G, w: number, h: number, y = 318): void => {
   g.fillStyle = c.mouth;
   g.strokeStyle = c.ink;
@@ -97,5 +89,24 @@ const drawFace: Record<FaceId, (g: G) => void> = {
   },
 };
 
-export const faceTextures = (): Record<FaceId, THREE.CanvasTexture> =>
-  Object.fromEntries((Object.keys(drawFace) as FaceId[]).map((id) => [id, canvasTexture(SIZE, drawFace[id])])) as Record<FaceId, THREE.CanvasTexture>;
+/** 머리 반지름을 1로 볼 때 얼굴 판의 배율 */
+const FACE_SCALE = 1 / 235;
+
+/** 얼굴을 원점에 그린다. simple이면 작게 보일 때 알아보기 쉬운 점 눈과 입만 그린다. */
+export const paintFace = (g: G, id: FaceId, simple: boolean): void => {
+  if (simple) return simpleFace(g, id);
+  g.save();
+  g.scale(FACE_SCALE, FACE_SCALE);
+  g.translate(-mx, -EYE.y);
+  drawFace[id](g);
+  g.restore();
+};
+
+const simpleFace = (g: G, id: FaceId): void => {
+  both((s) => {
+    disc(g, s * 0.42, 0.06, 0.16, c.ink);
+    oval(g, s * 0.68, 0.36, 0.17, 0.1, c.blush);
+  });
+  if (id === 'shout' || id === 'bright' || id === 'smile' || id === 'shock') oval(g, 0, 0.46, 0.24, 0.2, c.mouth);
+  else stroke(g, 0.1, (k) => (k.moveTo(-0.14, 0.44), k.lineTo(0.14, 0.44)));
+};

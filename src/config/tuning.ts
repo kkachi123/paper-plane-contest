@@ -15,9 +15,13 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
   const pigeon = bag(c.enemies.pigeon);
   const bee = bag(c.enemies.bee);
   const cloud = bag(c.enemies.stormCloud);
+  const firstPhase = bag(c.spawn.phases[0].weights);
+  const stage = bag(c.stage);
   const gun = bag(c.enemies.stormCloud.gun ?? {});
   const charge = bag(c.elites.elitePigeon.moveParams);
   return [
+    { id: 'stage.veil', group: '화면', label: '배경 옅게 하기', min: 0, max: 0.8, step: 0.05, target: stage, key: 'veil' },
+    { id: 'stage.dangerScale', group: '화면', label: '적 탄 크기(보이는 것만)', min: 1, max: 2.5, step: 0.1, target: stage, key: 'dangerScale' },
     { id: 'player.dragSensitivity', group: '조작', label: '드래그 감도(배)', min: 0.5, max: 2.5, step: 0.1, target: P, key: 'dragSensitivity' },
     { id: 'player.verticalSensitivity', group: '조작', label: '세로 이동 배율(0이면 좌우만)', min: 0, max: 1.5, step: 0.1, target: P, key: 'verticalSensitivity' },
     { id: 'player.moveTopRatio', group: '조작', label: '올라갈 수 있는 높이(위에서부터 비율)', min: 0.1, max: 0.85, step: 0.05, target: P, key: 'moveTopRatio' },
@@ -34,6 +38,7 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
     { id: 'spawn.intervalScale', group: '난이도', label: '생성 간격 배율(작을수록 많이)', min: 0.3, max: 2, step: 0.05, target: S, key: 'intervalScale' },
     { id: 'spawn.hpScale', group: '난이도', label: '적 체력 배율', min: 0.3, max: 3, step: 0.1, target: S, key: 'hpScale' },
     { id: 'spawn.maxHolders', group: '난이도', label: '위쪽에 머무는 적 최대 수(먹구름·엘리트)', min: 1, max: 10, step: 1, target: S, key: 'maxHolders' },
+    { id: 'spawn.firstStormCloud', group: '난이도', label: '시작 30초 동안 공격하는 적 비중', min: 0, max: 5, step: 0.5, target: firstPhase, key: 'stormCloud' },
     { id: 'elite.chargeEverySec', group: '적', label: '엘리트 돌진 간격(초)', min: 1, max: 10, step: 0.5, target: charge, key: 'chargeEverySec' },
     { id: 'enemy.pigeon.speed', group: '적', label: '비둘기 속도', min: 30, max: 300, step: 10, target: pigeon, key: 'speed' },
     { id: 'enemy.bee.speed', group: '적', label: '꿀벌 속도', min: 30, max: 300, step: 10, target: bee, key: 'speed' },

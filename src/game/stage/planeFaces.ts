@@ -10,11 +10,11 @@ const paper = { top: '#ffffff', under: '#cfdeee', edge: '#9db4d0', light: ['#fff
 
 const sub = (a: P3, b: P3): P3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: P3, b: P3): P3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = (a: P3): P3 => {
+export const unit = (a: P3): P3 => {
   const l = Math.hypot(...a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
-const faceNormal = (p: P3[]): P3 => unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
+export const faceNormal = (p: P3[]): P3 => unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
 
 /** 패널에 두께를 주어 윗면, 아랫면, 옆면으로 펼치고 좌우 대칭으로 만든다. 모든 면은 바깥을 향한다. */
 export function planeFaces(def: PlaneDef): Face[] {

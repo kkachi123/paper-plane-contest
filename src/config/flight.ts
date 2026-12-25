@@ -3,13 +3,8 @@ export const flight = {
   /** 이 속도(px/s)로 끌면 최대로 기운다 */
   fullLeanSpeed: 380,
   leanEase: 9,
-  launch: { fromRatio: 0.94, fromX: -52, scale: 2.1, lift: 40, roll: Math.PI * 2, overshoot: 2.2, boost: 2.4 },
-  /** 던진 뒤 캐릭터가 화면 아래로 멀어지는 속도 */
-  leaveSpeed: 260,
-  leaveAccel: 900,
-  /** 던지기 전에 캐릭터가 물러서는 거리(화면 높이 비율) */
-  stepBack: 0.16,
-  throwPoseSec: 0.3,
+  /** 손을 떠나 rise만큼 치솟았다가 제자리로. grow는 가장 높을 때 커 보이는 정도, boost는 던진 직후의 속도 배율 */
+  launch: { rise: 210, grow: 0.7, roll: Math.PI * 2, boost: 4 },
   evolvePopSec: 0.5,
   evolvePopScale: 0.55,
   crash: { roll: 11, scale: 0.55, smokeEverySec: 0.05, driftX: 26 },

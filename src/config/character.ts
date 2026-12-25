@@ -1,17 +1,17 @@
-/** 주인공의 색과 비율. 머리띠를 두르고 눈빛만 진지한 2등신. */
+/** 캐릭터의 공통 색과 비율(머리 반지름 = 1). 옷차림은 crowd.ts의 Outfit이 정한다. */
 export const character = {
-  skin: '#ffd9b8',
-  skinShade: '#f7bd94',
-  hair: '#3a2b2a',
-  band: '#ff3b4e',
-  suit: '#2f6fd0',
   stripe: '#ffffff',
   shoe: '#ffffff',
   ink: '#22283a',
   mouth: '#b3273f',
+  blush: 'rgba(255,110,120,.5)',
   podium: ['#ffffff', '#ff5d73', '#ffcf3f'],
-  /** 손에 든 비행기의 크기(머리 반지름 = 1 기준) */
-  heldPlane: 0.034,
-  /** 카메라가 살짝 내려다보는 각도 */
+  /** 테두리 굵기 */
+  outline: 0.09,
+  /** 손에 든 비행기의 크기 */
+  heldPlane: 0.029,
+  /** 손에서 얼마나 떨어져 들려 있는지와 기울기. 얼굴을 가리지 않게 바깥 위쪽으로 든다 */
+  heldAt: { x: 0.34, y: -0.62, turn: 0.38 },
+  /** 살짝 내려다보는 각도 */
   viewTilt: 0.16,
 } as const;

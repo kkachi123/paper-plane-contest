@@ -8,8 +8,6 @@ const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 execSync('npx tsc', { cwd: root, stdio: 'inherit' });
 cpSync(join(root, 'public'), dist, { recursive: true });
-mkdirSync(join(dist, 'lib'), { recursive: true });
-copyFileSync(join(root, 'node_modules/three/build/three.module.min.js'), join(dist, 'lib/three.module.min.js'));
 
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 const src = join(root, 'src');

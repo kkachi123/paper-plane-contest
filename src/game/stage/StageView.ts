@@ -1,82 +1,71 @@
-import * as THREE from 'three';
 import { look } from '../../config/look.js';
 import type { GameConfig } from '../../config/types.js';
-import { CharacterView } from './CharacterView.js';
+import { drawCharacter } from './CharacterView.js';
 import { EffectView } from './EffectView.js';
 import { EnemyView } from './EnemyView.js';
-import { setRGB } from './geometry.js';
 import { LandView } from './LandView.js';
 import { PlaneView } from './PlaneView.js';
-import { StageCamera } from './StageCamera.js';
 import type { IStageView, StageFrame } from './StageFrame.js';
+import type { G } from './sprites.js';
 
-/** 2.5D 무대. 부품들을 모아 한 장을 그린다. 규칙은 평면 그대로 두고 보여 주기만 한다. */
+/** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 내 탄 → 적 → 비행기 → 적의 탄. */
 export class StageView implements IStageView {
-  private readonly gl: THREE.WebGLRenderer;
-  private readonly scene = new THREE.Scene();
-  private readonly camera = new StageCamera();
+  private readonly g: G;
   private readonly land: LandView;
-  private readonly plane: PlaneView;
+  private readonly plane = new PlaneView();
   private readonly enemies: EnemyView;
   private readonly effects: EffectView;
-  private readonly character = new CharacterView();
-  private readonly curtain = new THREE.Scene();
-  private readonly curtainMat: THREE.MeshBasicMaterial;
-  private readonly sky = new THREE.Color();
-  private readonly cx: number;
+  private readonly w: number;
   private h: number;
+  private scale = 1;
 
   constructor(
-    canvas: HTMLCanvasElement,
+    private readonly canvas: HTMLCanvasElement,
     private readonly config: GameConfig,
   ) {
-    this.cx = config.world.width / 2;
+    const g = canvas.getContext('2d', { alpha: false });
+    if (!g) throw new Error('Canvas 2D is not supported');
+    this.g = g;
+    this.w = config.world.width;
     this.h = config.world.minHeight;
-    this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
-    this.gl.autoClear = false;
-    const s = this.scene;
-    s.background = this.sky;
-    s.fog = this.camera.fog;
-    s.add(new THREE.HemisphereLight('#eaf6ff', '#8a9a70', 1.7));
-    const sun = new THREE.DirectionalLight('#fff1cf', 2.3);
-    sun.position.set(-220, 300, -120);
-    s.add(sun);
-    this.land = new LandView(s, this.cx);
-    this.enemies = new EnemyView(s, () => -config.spawn.approach.depth);
-    this.plane = new PlaneView(s);
-    this.effects = new EffectView(s, config.shots, config.world.width);
-    this.curtainMat = new THREE.MeshBasicMaterial({ color: config.theme.curtain, transparent: true, depthTest: false, depthWrite: false });
-    this.curtain.add(new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), this.curtainMat));
+    this.land = new LandView(this.w, config.stage);
+    this.enemies = new EnemyView(config.theme.font);
+    this.effects = new EffectView(config.shots, config.stage);
   }
 
   resize(cssW: number, cssH: number, logicalH: number): void {
+    const dpr = Math.min(window.devicePixelRatio || 1, look.maxDpr);
+    this.canvas.width = Math.floor(cssW * dpr);
+    this.canvas.height = Math.floor(cssH * dpr);
+    this.scale = this.canvas.width / this.w;
     this.h = logicalH;
-    this.gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, look.maxDpr));
-    this.gl.setSize(cssW, cssH, false);
-    this.camera.fit(cssW / cssH, logicalH, this.cx);
-    this.character.resize(this.config.world.width, logicalH);
   }
 
   render(f: StageFrame): void {
-    const toX = (x: number): number => x - this.cx;
-    const toZ = (y: number): number => y - this.h;
-    setRGB(this.sky, f.scenery.color('sky', f.distance + this.h));
-    this.camera.fog.color.copy(this.sky);
-    this.land.update(f.scenery, f.distance, this.h);
-    this.plane.update(f.plane, toX(f.plane?.x ?? this.cx), toZ(f.plane?.y ?? 0), f.time);
-    this.enemies.update(f.enemies, toX, toZ, f.time);
-    this.camera.follow(toX(f.plane?.x ?? this.cx), f.time, f.shake);
-    this.effects.update(f, toX, toZ, this.camera.cam.quaternion);
-    this.gl.clear();
-    this.gl.render(this.scene, this.camera.cam);
-    if (f.dim > 0) {
-      this.curtainMat.opacity = f.dim;
-      this.gl.render(this.curtain, this.character.cam);
-    }
-    if (f.actor) {
-      this.character.update(f.actor);
-      this.gl.clearDepth();
-      this.gl.render(this.character.scene, this.character.cam);
-    }
+    const { g, plane, enemies, effects } = this;
+    const k = f.shake * look.shakePx;
+    g.setTransform(this.scale, 0, 0, this.scale, Math.sin(f.time * 71) * k * this.scale, Math.cos(f.time * 83) * k * this.scale);
+    this.land.render(g, f.scenery, f.distance, this.h, f.time);
+    for (const a of f.crowd) drawCharacter(g, a);
+    if (f.actor && f.dim === 0) drawCharacter(g, f.actor);
+
+    enemies.shadows(g, f.enemies);
+    for (const p of f.flock) plane.shadow(g, p, look.flock.scale);
+    if (f.plane) plane.shadow(g, f.plane, look.plane.scale);
+    for (const p of f.flock) plane.small(g, p);
+    effects.mine(g, f.projectiles);
+    enemies.render(g, f.enemies, f.time);
+    if (f.plane) plane.main(g, f.plane, f.time);
+    else plane.hide();
+    effects.orbs(g, f.orbs);
+    effects.bursts(g, f.fx);
+    effects.hostile(g, f.projectiles, f.time);
+
+    if (f.dim === 0) return;
+    g.globalAlpha = f.dim;
+    g.fillStyle = this.config.theme.curtain;
+    g.fillRect(-look.shakePx, -look.shakePx, this.w + look.shakePx * 2, this.h + look.shakePx * 2);
+    g.globalAlpha = 1;
+    if (f.actor) drawCharacter(g, f.actor);
   }
 }

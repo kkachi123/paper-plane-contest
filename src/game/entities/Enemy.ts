@@ -45,7 +45,7 @@ export class Enemy extends Entity implements IDamageable, Movable {
     return this.flash > 0;
   }
 
-  /** 판 안에 들어왔는지. 멀리서 다가오는 동안은 맞지도 때리지도 않는다 */
+  /** 판 안에 들어왔는지. 화면 밖에 있는 동안은 맞지도 때리지도 않는다 */
   get inPlay(): boolean {
     return this.y >= -this.radius;
   }

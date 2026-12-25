@@ -1,5 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "rootDir": ".", "outDir": "dist-mock/js", "skipLibCheck": true },
-  "include": ["mock/**/*.ts"]
-}

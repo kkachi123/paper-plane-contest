@@ -1,168 +1,216 @@
-import * as THREE from 'three';
 import { character as c } from '../../config/character.js';
-import type { ArmPose, FaceId } from '../character/poses.js';
-import { faceTextures } from './faces.js';
-import { ball, merge, planeGeometry } from './geometry.js';
+import { heroOutfit, type Outfit } from '../../config/crowd.js';
+import { look } from '../../config/look.js';
+import type { ArmPose, Pose } from '../character/poses.js';
+import { paintFace } from './faces.js';
+import { planeSprite } from './PlaneView.js';
+import { disc, inked, oval, stamp, TAU, type G, type Piece } from './sprites.js';
 import type { Actor } from './StageFrame.js';
 
-interface Limb {
-  upper: THREE.Group;
-  lower: THREE.Group;
-  hand: THREE.Group;
-}
+type V3 = readonly [number, number, number];
 
 const HEAD_Y = 2.42;
+const HEAD = { rx: 1.1, ry: 0.97 };
 const SHOULDER = { x: 0.6, y: 1.42 };
 const ARM = 0.52;
+/** 머리 반지름이 이보다 작으면(px) 얼굴을 간단히 그린다 */
+const SIMPLE_BELOW = 22;
 
-/** 머리띠를 두른 2등신 캐릭터. 무대 위에 따로 한 겹으로 그려 어두운 화면에서도 또렷하다. 단위는 머리 반지름 = 1. */
-export class CharacterView {
-  readonly scene = new THREE.Scene();
-  readonly cam = new THREE.OrthographicCamera(0, 360, 0, -640, -2000, 2000);
-  private readonly root = new THREE.Group();
-  private readonly body = new THREE.Group();
-  private readonly head = new THREE.Group();
-  private readonly legs: THREE.Group[] = [];
-  private readonly right: Limb;
-  private readonly left: Limb;
-  private readonly fingers: THREE.Mesh;
-  private readonly held: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
-  private readonly podium: THREE.Mesh;
-  private readonly faces = faceTextures();
-  private readonly face: THREE.MeshBasicMaterial;
-  private readonly mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+/** x, y, z 순서로 감긴 회전(자세 데이터와 같은 약속). */
+const rotate = ([x, y, z]: V3, rx: number, ry: number, rz: number): V3 => {
+  const [x1, y1] = [x * Math.cos(rz) - y * Math.sin(rz), x * Math.sin(rz) + y * Math.cos(rz)];
+  const [x2, z2] = [x1 * Math.cos(ry) + z * Math.sin(ry), -x1 * Math.sin(ry) + z * Math.cos(ry)];
+  return [x2, y1 * Math.cos(rx) - z2 * Math.sin(rx), y1 * Math.sin(rx) + z2 * Math.cos(rx)];
+};
+const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
-  constructor() {
-    this.scene.add(new THREE.HemisphereLight('#ffffff', '#c9b8a8', 2.1));
-    const sun = new THREE.DirectionalLight('#fff4dc', 1.7);
-    sun.position.set(-3, 5, 6);
-    this.scene.add(sun, this.root);
-    this.root.rotation.x = c.viewTilt;
-    this.root.add(this.body);
-
-    this.podium = this.part([
-      [new THREE.CylinderGeometry(1.75, 1.9, 0.42, 28).translate(0, -0.2, 0), c.podium[0]],
-      [new THREE.CylinderGeometry(1.95, 2.05, 0.3, 28).translate(0, -0.55, 0), c.podium[1]],
-      [new THREE.CylinderGeometry(2.15, 2.25, 0.3, 28).translate(0, -0.85, 0), c.podium[2]],
-    ]);
-    this.root.add(this.podium);
-
-    for (const s of [-1, 1]) {
-      const leg = new THREE.Group();
-      leg.position.set(s * 0.3, 0.72, 0);
-      leg.add(this.part([
-        [new THREE.CapsuleGeometry(0.24, 0.3, 4, 12).translate(0, -0.3, 0), c.suit],
-        [ball(0.29, 0, -0.56, 0.1, 2).scale(1, 0.75, 1.25).translate(0, -0.14, 0), c.shoe],
-      ]));
-      this.legs.push(leg);
-      this.body.add(leg);
-    }
-    this.body.add(this.part([
-      [new THREE.SphereGeometry(0.72, 24, 18).scale(1, 0.98, 0.86).translate(0, 1.12, 0), c.suit],
-      [new THREE.BoxGeometry(0.07, 1.02, 0.1).translate(0, 1.14, 0.58), c.stripe],
-    ]));
-    this.right = this.limb(1);
-    this.left = this.limb(-1);
-
-    this.head.position.y = HEAD_Y;
-    this.body.add(this.head);
-    this.head.add(this.part([
-      [new THREE.SphereGeometry(1, 32, 24).scale(1.1, 0.97, 1), c.skin],
-      [ball(0.17, 1.1, -0.12, 0, 2), c.skinShade],
-      [ball(0.17, -1.1, -0.12, 0, 2), c.skinShade],
-      // 머리카락: 뒤통수를 덮고 정수리에 삐죽 솟는다
-      [new THREE.SphereGeometry(1.045, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.36).scale(1.1, 0.98, 1), c.hair],
-      [new THREE.SphereGeometry(1.04, 32, 20, Math.PI, Math.PI, 0, Math.PI * 0.72).scale(1.1, 0.98, 1), c.hair],
-      ...[-0.4, 0, 0.4].map((a, i): [THREE.BufferGeometry, string] => [new THREE.ConeGeometry(0.22, 0.55, 8).translate(0, 1.12 + (i === 1 ? 0.1 : 0), 0).rotateZ(a), c.hair]),
-      // 머리띠와 뒤로 휘날리는 매듭
-      [new THREE.CylinderGeometry(0.965, 1.03, 0.24, 36, 1, true).scale(1.1, 1, 1).translate(0, 0.42, 0), c.band],
-      [ball(0.16, 0, 0.42, -1.05, 1), c.band],
-      [new THREE.BoxGeometry(0.2, 0.07, 0.75).rotateY(0.5).rotateX(-0.35).translate(-0.26, 0.24, -1.35), c.band],
-      [new THREE.BoxGeometry(0.2, 0.07, 0.7).rotateY(-0.35).rotateX(-0.6).translate(0.18, 0.12, -1.32), c.band],
-      [new THREE.CircleGeometry(0.13, 20).translate(0, 0.42, 1.08), '#ffffff'],
-    ]));
-    this.face = new THREE.MeshBasicMaterial({ map: this.faces.serious, transparent: true, depthWrite: false });
-    const patch = new THREE.SphereGeometry(1.012, 32, 24, Math.PI * 0.5 - 0.98, 1.96, 0.86, 1.62).scale(1.1, 0.97, 1);
-    this.head.add(new THREE.Mesh(patch, this.face));
-
-    this.fingers = this.part([
-      [new THREE.CapsuleGeometry(0.095, 0.42, 4, 8).translate(0, 0.42, 0.05).rotateZ(0.3), c.skin],
-      [new THREE.CapsuleGeometry(0.095, 0.42, 4, 8).translate(0, 0.42, 0.05).rotateZ(-0.3), c.skin],
-    ]);
-    this.right.hand.add(this.fingers);
-    this.held = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-    this.held.scale.setScalar(c.heldPlane);
-    this.root.add(this.held);
-  }
-
-  resize(logicalW: number, logicalH: number): void {
-    this.cam.right = logicalW;
-    this.cam.bottom = -logicalH;
-    this.cam.updateProjectionMatrix();
-  }
-
-  update(a: Actor): void {
-    const p = a.pose;
-    this.root.position.set(a.x, -a.y, 0);
-    this.root.scale.setScalar(a.size);
-    this.podium.visible = a.podium === true;
-    const wide = 2 - p.squash;
-    this.body.scale.set(wide, p.squash, wide);
-    this.body.position.y = p.hop;
-    this.body.rotation.set(p.lean * Math.cos(p.turn), p.turn, p.tilt);
-    this.head.rotation.set(p.headNod, p.headTurn, p.headTilt);
-    this.face.map = this.faces[p.face as FaceId];
-    this.legs.forEach((leg, i) => {
-      const s = i ? 1 : -1;
-      leg.rotation.set(p.stride * s, 0, p.legs * s);
-    });
-    this.bend(this.right, p.right, 1);
-    this.bend(this.left, p.left, -1);
-    this.fingers.visible = p.vSign;
-    if (p.vSign) this.raiseFingers();
-    this.hold(a.holding);
-  }
-
-  /** 팔이 어떻게 굽어 있든 손가락 V는 똑바로 선다. */
-  private raiseFingers(): void {
-    this.root.updateMatrixWorld(true);
-    this.right.hand.getWorldQuaternion(this.fingers.quaternion).invert();
-  }
-
-  /** 비행기는 손을 따라다니되 늘 하늘 쪽을 향한다. */
-  private hold(model?: string): void {
-    this.held.visible = model !== undefined;
-    if (model === undefined) return;
-    this.held.geometry = planeGeometry(model);
-    this.root.updateMatrixWorld(true);
-    const at = this.right.hand.getWorldPosition(new THREE.Vector3());
-    this.root.worldToLocal(at);
-    this.held.position.set(at.x, at.y + 0.42, at.z + 0.1);
-    this.held.rotation.set(0.75, -0.35, 0.18);
-  }
-
-  private bend(l: Limb, p: ArmPose, side: number): void {
-    l.upper.rotation.set(p.x, 0, p.out * side);
-    l.lower.rotation.set(p.bend, 0, -p.inward * side);
-  }
-
-  private limb(side: number): Limb {
-    const upper = new THREE.Group();
-    upper.position.set(side * SHOULDER.x, SHOULDER.y, 0);
-    upper.add(this.part([[new THREE.CapsuleGeometry(0.19, ARM * 0.7, 4, 12).translate(0, -ARM / 2, 0), c.suit]]));
-    const lower = new THREE.Group();
-    lower.position.y = -ARM;
-    lower.add(this.part([[new THREE.CapsuleGeometry(0.17, ARM * 0.6, 4, 12).translate(0, -ARM / 2, 0), c.suit]]));
-    const hand = new THREE.Group();
-    hand.position.y = -ARM - 0.12;
-    hand.add(this.part([[ball(0.23, 0, 0, 0, 2), c.skin]]));
-    lower.add(hand);
-    upper.add(lower);
-    this.body.add(upper);
-    return { upper, lower, hand };
-  }
-
-  private part(parts: [THREE.BufferGeometry, string][]): THREE.Mesh {
-    return new THREE.Mesh(merge(parts, true), this.mat);
-  }
+interface Point {
+  x: number;
+  y: number;
+  /** 클수록 보는 사람에게 가깝다 */
+  depth: number;
 }
+
+interface ArmLine {
+  shoulder: Point;
+  elbow: Point;
+  hand: Point;
+}
+
+const line = (g: G, pts: Point[], w: number, color: string): void => {
+  g.strokeStyle = color;
+  g.lineWidth = w;
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+  g.stroke();
+};
+
+/** 2등신 캐릭터를 자세대로 그린다. 단위는 머리 반지름 = 1, 원점은 발. */
+export const drawCharacter = (g: G, a: Actor): void => {
+  const p = a.pose;
+  const o = a.outfit ?? heroOutfit;
+  const wide = 2 - p.squash;
+  /** 몸 기준 좌표 → 화면 좌표(위가 음수) */
+  const place = ([x, y, z]: V3): Point => {
+    const [bx, by, bz] = rotate([x * wide, y * p.squash, z * wide], p.lean * Math.cos(p.turn), p.turn, p.tilt);
+    const [cs, sn] = [Math.cos(c.viewTilt), Math.sin(c.viewTilt)];
+    return { x: bx, y: -((by + p.hop) * cs - bz * sn), depth: bz * cs + by * sn };
+  };
+  const arms = { right: armLine(p.right, 1, place), left: armLine(p.left, -1, place) };
+  const middle = place([0, SHOULDER.y, 0]).depth;
+  const front = (l: ArmLine): boolean => (l.elbow.depth + l.hand.depth) / 2 > middle;
+
+  g.save();
+  g.translate(a.x, a.y);
+  g.scale(a.size, a.size);
+  if (a.podium) podium(g);
+  else oval(g, 0, 0.02, 0.85, 0.24, 'rgba(13,42,51,.16)');
+  legs(g, p, o, place);
+  for (const l of [arms.left, arms.right]) if (!front(l)) arm(g, l, o);
+  torso(g, p, o, place);
+  head(g, p, o, place([0, HEAD_Y, 0]), a.size < SIMPLE_BELOW);
+  if (a.holding) hold(g, arms.right.hand, a.holding, a.paper);
+  for (const l of [arms.left, arms.right]) if (front(l)) arm(g, l, o);
+  if (p.vSign) fingers(g, arms.right.hand, o);
+  g.restore();
+};
+
+const armLine = (q: ArmPose, side: number, place: (v: V3) => Point): ArmLine => {
+  const shoulder: V3 = [side * SHOULDER.x, SHOULDER.y, 0];
+  const upper = (v: V3): V3 => add(shoulder, rotate(v, q.x, 0, q.out * side));
+  const lower = rotate([0, -ARM - 0.12, 0], q.bend, 0, -q.inward * side);
+  return { shoulder: place(shoulder), elbow: place(upper([0, -ARM, 0])), hand: place(upper(add([0, -ARM, 0], lower))) };
+};
+
+const arm = (g: G, l: ArmLine, o: Outfit): void => {
+  const pts = [l.shoulder, l.elbow, l.hand];
+  line(g, pts, 0.36 + c.outline * 2, look.ink);
+  disc(g, l.hand.x, l.hand.y, 0.23 + c.outline, look.ink);
+  line(g, pts, 0.36, o.suit);
+  disc(g, l.hand.x, l.hand.y, 0.23, o.skin);
+};
+
+const legs = (g: G, p: Pose, o: Outfit, place: (v: V3) => Point): void => {
+  for (const s of [-1, 1]) {
+    const hip: V3 = [s * 0.3, 0.72, 0];
+    const foot = place(add(hip, rotate([0, -0.58, 0.05], p.stride * s, 0, p.legs * s)));
+    const top = place(hip);
+    line(g, [top, foot], 0.44 + c.outline * 2, look.ink);
+    oval(g, foot.x, foot.y + 0.05, 0.3 + c.outline, 0.22 + c.outline, look.ink);
+    line(g, [top, foot], 0.44, o.suit);
+    oval(g, foot.x, foot.y + 0.05, 0.3, 0.22, c.shoe);
+  }
+};
+
+const torso = (g: G, p: Pose, o: Outfit, place: (v: V3) => Point): void => {
+  const at = place([0, 1.12, 0]);
+  inked(g, [[(k) => k.ellipse(at.x, at.y, 0.72 * (2 - p.squash), 0.7 * p.squash, -p.tilt, 0, TAU), o.suit]], c.outline);
+  if (Math.cos(p.turn) > 0.2) line(g, [place([0, 1.62, 0.5]), place([0, 0.72, 0.6])], 0.08, c.stripe);
+};
+
+/** 정수리 장식과 머리카락 덩어리. 새 머리 모양은 항목만 추가한다. */
+const hairStyles: Record<Outfit['style'], (hair: string) => Piece[]> = {
+  spiky: (hair) => [-0.42, 0, 0.42].map((a, i): Piece => [(k) => spike(k, a, i === 1 ? 0.42 : 0.32), hair]),
+  bob: (hair) => [[(k) => k.ellipse(0, 0.16, 1.24, 1.06, 0, 0, TAU), hair]],
+  buns: (hair) => [-1, 1].map((s): Piece => [(k) => k.arc(s * 0.86, -0.74, 0.4, 0, TAU), hair]),
+  short: (hair) => [[(k) => k.ellipse(0, -0.12, 1.14, 0.96, 0, 0, TAU), hair]],
+};
+
+const spike = (k: G, turn: number, tall: number): void => {
+  const at = (x: number, y: number): [number, number] => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
+  k.moveTo(...at(-0.24, -0.86));
+  k.lineTo(...at(0, -0.97 - tall));
+  k.lineTo(...at(0.24, -0.86));
+  k.closePath();
+};
+
+const head = (g: G, p: Pose, o: Outfit, at: Point, simple: boolean): void => {
+  const yaw = p.turn + p.headTurn;
+  const facing = Math.cos(yaw);
+  const shift = Math.sin(yaw) * 0.85;
+  const away = facing < 0.15;
+  g.save();
+  g.translate(at.x, at.y);
+  g.rotate(-(p.tilt + p.headTilt));
+  // 머리띠 매듭은 뒤통수 쪽에서 휘날린다
+  if (o.band && !away) knot(g, o.band, -1, -0.36);
+  inked(g, [
+    ...hairStyles[o.style](o.hair),
+    ...[-1, 1].map((s): Piece => [(k) => k.arc(s * 1.08, 0.12, 0.18, 0, TAU), o.skin]),
+    [(k) => k.ellipse(0, 0, HEAD.rx, HEAD.ry, 0, 0, TAU), o.hair],
+  ], c.outline);
+  g.save();
+  g.beginPath();
+  g.ellipse(0, 0, HEAD.rx, HEAD.ry, 0, 0, TAU);
+  g.clip();
+  // 앞에서는 이마 아래로 얼굴이, 뒤에서는 목덜미만 보인다
+  g.fillStyle = o.skin;
+  const brow = away ? 0.62 : -0.46;
+  g.beginPath();
+  g.moveTo(-1.3, brow + 0.14);
+  g.quadraticCurveTo(shift, brow - 0.14, 1.3, brow + 0.14);
+  g.lineTo(1.3, 1.2);
+  g.lineTo(-1.3, 1.2);
+  g.fill();
+  if (o.band) {
+    g.strokeStyle = o.band;
+    g.lineWidth = 0.25;
+    g.beginPath();
+    g.moveTo(-1.3, -0.5);
+    g.quadraticCurveTo(0, away ? -0.52 : -0.34, 1.3, -0.5);
+    g.stroke();
+  }
+  if (!away) {
+    g.save();
+    g.translate(shift, p.headNod * 1.2);
+    g.scale(Math.min(1, facing + 0.1), 1);
+    if (o === heroOutfit) disc(g, 0, -0.42, 0.13, '#ffffff');
+    paintFace(g, p.face, simple);
+    g.restore();
+  }
+  g.restore();
+  if (o.band && away) knot(g, o.band, 0, -0.44);
+  g.restore();
+};
+
+const knot = (g: G, color: string, side: number, y: number): void => {
+  const x = side * 1.06;
+  const tails: Point[][] = side
+    ? [[-0.5, -0.14], [-0.46, 0.22]].map(([dx, dy]) => [{ x, y, depth: 0 }, { x: x + dx, y: y + dy, depth: 0 }])
+    : [[-0.3, 0.52], [0.26, 0.58]].map(([dx, dy]) => [{ x, y, depth: 0 }, { x: x + dx, y: y + dy, depth: 0 }]);
+  for (const t of tails) line(g, t, 0.18 + c.outline * 1.6, look.ink);
+  for (const t of tails) line(g, t, 0.18, color);
+  disc(g, x, y, 0.15, color);
+};
+
+/** V. 팔이 어떻게 굽어 있든 손가락은 똑바로 선다. */
+const fingers = (g: G, hand: Point, o: Outfit): void => {
+  const tips = [-0.24, 0.24].map((dx): Point[] => [hand, { x: hand.x + dx, y: hand.y - 0.62, depth: 0 }]);
+  for (const t of tips) line(g, t, 0.17 + c.outline * 1.8, look.ink);
+  for (const t of tips) line(g, t, 0.17, o.skin);
+  disc(g, hand.x, hand.y, 0.23, o.skin);
+};
+
+/** 비행기는 손을 따라다니되 늘 하늘 쪽을 향한다. */
+const hold = (g: G, hand: Point, model: string, paper?: string): void => {
+  g.save();
+  g.translate(hand.x + c.heldAt.x, hand.y + c.heldAt.y);
+  g.rotate(c.heldAt.turn);
+  stamp(g, planeSprite(model, paper), 0, 0, c.heldPlane);
+  g.restore();
+};
+
+const podium = (g: G): void => {
+  const tier = (r: number, top: number, tall: number, color: string): void =>
+    inked(g, [[(k) => {
+      k.moveTo(r, top);
+      k.lineTo(r, top + tall);
+      k.ellipse(0, top + tall, r, r * 0.24, 0, 0, Math.PI);
+      k.lineTo(-r, top);
+      k.ellipse(0, top, r, r * 0.24, 0, Math.PI, TAU);
+    }, color]], c.outline * 0.8);
+  tier(1.72, 0.62, 0.26, c.podium[2]);
+  tier(1.56, 0.34, 0.26, c.podium[1]);
+  tier(1.4, 0.02, 0.28, c.podium[0]);
+};
