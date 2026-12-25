@@ -59,7 +59,7 @@ th{color:var(--quiet);font-weight:600}
   <div class="wrap">
     <div>
       <h1>천하제일 비행기 대회 구조도</h1>
-      <p>v0.4 · 맵별 적과 보스, 골드, 소리, 기록 · 유니티 기준 구조도</p>
+      <p>v0.4 수정 1 · 맵별 적과 보스, 골드, 소리와 배경음, 기록 · 유니티 기준 구조도</p>
     </div>
     <a href="index.html">게임으로 돌아가기</a>
   </div>
@@ -71,7 +71,7 @@ th{color:var(--quiet);font-weight:600}
 
 <section id="check">
   <h2>이번 버전 확인 포인트</h2>
-  <p>맵마다 적이 달라지고, 맵 끝에서는 보스를 쓰러뜨려야 다음 맵으로 넘어가요. 모은 골드로 종이 강화소에서 영구 강화를 사고, 소리와 진동이 붙었어요.</p>
+  <p>맵마다 적이 달라지고, 맵 끝에서는 보스를 쓰러뜨려야 다음 맵으로 넘어가요. 모은 골드로 종이 강화소에서 영구 강화를 사고, 소리와 진동이 붙었어요. 맵마다 다른 배경음이 흐르고, 보스전에서는 운동회 음악으로 바뀌어요.</p>
   <p><b>확인할 것(H3)</b>: 골드와 영구 강화가 "한 판 더"를 만드는가?</p>
   <table>
     <thead><tr><th>살펴볼 것</th><th>통과 신호</th><th>다시 볼 신호</th></tr></thead>
@@ -81,6 +81,7 @@ th{color:var(--quiet);font-weight:600}
       <tr><td>맵별 적</td><td>새 맵에 들어갈 때 움직임이 달라져 새롭다</td><td>생김새만 다르고 똑같이 느껴진다</td></tr>
       <tr><td>보스전</td><td>긴장되고, 잡으면 후련하다</td><td>질질 끈다 → 보스 체력 배율. 너무 자주 막힌다 → 맵 하나의 길이</td></tr>
       <tr><td>타격감</td><td>엘리트와 보스를 잡을 때 묵직하다</td><td>소리가 거슬린다 → 효과음 크기, 첫 화면의 소리 버튼</td></tr>
+      <tr><td>배경음</td><td>맵의 분위기가 살고, 보스 음악이 나오면 신난다</td><td>시끄럽거나 금방 질린다 → 배경음 크기, 어느 맵의 곡인지 알려 주기</td></tr>
       <tr><td>응원 대사</td><td>더 멀리 가고 싶어진다</td><td>아직 뜬금없는 말이 있다</td></tr>
     </tbody>
   </table>
@@ -92,6 +93,7 @@ th{color:var(--quiet);font-weight:600}
   <table>
     <thead><tr><th>버전</th><th>바뀐 점</th><th>클래스 변화</th></tr></thead>
     <tbody>
+      <tr><td>v0.4 수정 1</td><td>맵 6곳의 배경음과 보스전 운동회 음악(모두 7곡, 음원 파일 없이 악보에서 생성), 배경음 크기 조절, 소리 버튼이 배경음도 함께 켜고 끔, 화면을 끄면 소리도 멈춤</td><td>신규: MusicPlayer, MusicConfig. 변경: BiomeConfig(배경음), JourneySystem(다음 풍경 읽기)</td></tr>
       <tr><td>v0.4</td><td>처치 골드와 종이 강화소(영구 강화 4종), 효과음 15종과 소리 켜고 끄기, 진동, 큰 타격 뒤 순간 느려짐, 동전 효과, 플레이 기록과 설문, 기록 복사. 고침: 화력 강화·속사·수리 스킬이 진화로 오른 값을 지우던 문제</td><td>신규: GoldSystem, Wallet, UpgradeService, UpgradeView, FeedbackPlayer, ChoiceLog, PlayLogger, PlayReport, RecordsView, SurveyStore, UpgradeConfig, FeedbackConfig, SoundConfig. 변경: PlayerStats(골드·경험치 배율), LevelSystem(경험치 배율), SkillInventory(카드 이벤트), RunEvents, HudView, ResultView</td></tr>
       <tr><td>v0.3 수정 2</td><td>맵마다 다른 적(새 적 15종, 모두 18종), 맵 길이 170m → 500m, 맵 끝에서 거리가 멈추고 보스전(6종) 뒤 다음 맵, 응원 대사를 멀리 날라는 응원과 허풍으로 통일, 이동 4가지와 탄 모양 2가지 추가</td><td>신규: BossSystem, EnemyArsenal, ShotPattern(Fan, Ring), Bounce·Chase·Plunge·Hop 패턴, EncounterConfig, BossRuleConfig. 변경: EnemySpawner·SpawnPhase(적 대신 역할을 고름), JourneySystem(출연표와 맵 끝), EliteConfig(역할별 배율), EnemyConfig(등급, 공격 여러 개), EnemyGun, Enemy, FlightLog(보스전에 멈춤)</td></tr>
       <tr><td>v0.3 수정 1</td><td>화면을 2.5D에서 2D로 교체(옅은 배경, 굵은 테두리, 적 탄은 빨간 동그라미로 통일), 첫 등장부터 쏘는 먹구름과 16초부터 돌진하는 엘리트(돌진 간격 3.5초 → 2.2초), 머무는 적은 서로 떨어져 등장, 시작 장면을 운동장으로 바꾸고 아이들이 함께 던짐, 맞았을 때 반투명으로 깜빡임, 레벨 2까지 경험치 6(이후 1.25배), 조절 수치 3개 추가</td><td>신규: CrowdDirector, CrowdConfig, Outfit. 변경: LaunchDirector(아이들과 함께 던지기), PlaneView·LandscapeStreamer(2D 스프라이트), EnemySpawner(시작 목록, 자리 벌리기), SpawnConfig·SpawnPhase(시작 목록, 구간별 머무는 적 상한), LevelConfig(값), BiomeConfig(굴곡 제거)</td></tr>
@@ -110,9 +112,9 @@ th{color:var(--quiet);font-weight:600}
     <thead><tr><th>항목</th><th>결과</th><th>근거</th></tr></thead>
     <tbody>
       <tr><td>설정 데이터 밖에 박힌 수치·문구 없음</td><td class="warn">일부 예외</td><td>규칙 수치, 문구, 대사, 풍경, 진화 단계, 배치, 화면 색은 모두 설정 데이터. 예외는 적·풍경·캐릭터 그림의 도형 치수와 색, 자세의 각도와 흔들림 값, 효과 조각이 튀는 속도. 유니티에서는 스프라이트와 애니메이션 클립이 될 부분이라 그림 파일 안에 둠</td></tr>
-      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>적, 보스, 맵 출연표, 영구 강화, 효과음, 손맛 표, 설문 문항은 데이터 항목 하나로 추가. 새 이동과 탄 퍼짐 모양은 구현 하나와 등록 한 줄. 이번에 출연표를 만들면서 난이도 표(SpawnPhase)는 적 대신 역할을 고르게 바꿈</td></tr>
+      <tr><td>새 콘텐츠를 기존 클래스 수정 없이 추가</td><td class="ok">통과</td><td>적, 보스, 맵 출연표, 영구 강화, 효과음, 배경음 악보, 손맛 표, 설문 문항은 데이터 항목 하나로 추가. 새 이동과 탄 퍼짐 모양은 구현 하나와 등록 한 줄. 이번에 출연표를 만들면서 난이도 표(SpawnPhase)는 적 대신 역할을 고르게 바꿈</td></tr>
       <tr><td>클래스 하나가 책임 하나</td><td class="ok">통과</td><td>규칙(Run과 각 시스템), 손맛(FeedbackSystem), 저장되는 것(economy, records 폴더), 그리기(stage 폴더)를 분리. 화면은 판의 상태를 읽기만 하고 규칙에 손대지 않음</td></tr>
-      <tr><td>구체 기술에 매이지 않음</td><td class="ok">통과</td><td>소리와 진동은 IAudio, IHaptics, 저장은 IStorage 계약만 알고 씀. 시뮬레이션에서는 소리 없는 구현을 끼워 화면 없이 판을 돌려 봄</td></tr>
+      <tr><td>구체 기술에 매이지 않음</td><td class="ok">통과</td><td>소리와 진동은 IAudio, IMusic, IHaptics, 저장은 IStorage 계약만 알고 씀. 시뮬레이션에서는 소리 없는 구현을 끼워 화면 없이 판을 돌려 봄</td></tr>
       <tr><td>중복 코드 없음</td><td class="ok">통과</td><td>일반 적, 엘리트, 보스가 같은 Enemy와 EnemyGun을 쓰고 데이터만 다름. 기록 화면과 복사 글은 같은 요약에서 나오고, 조절 패널과 기록 화면은 SheetPanel을 함께 씀</td></tr>
       <tr><td>구조도와 코드 일치</td><td class="ok">통과</td><td>웹 코드의 게임 로직 클래스는 모두 대응표에서 유니티 클래스나 엔진 기능에 대응</td></tr>
       <tr><td>TypeScript 타입 검사</td><td class="ok">통과</td><td>strict 모드, 오류 0</td></tr>
@@ -123,35 +125,35 @@ th{color:var(--quiet);font-weight:600}
 <section id="runtime">
   <h2>유니티 구조도 ① 판 진행과 전투</h2>
   <p>유니티로 만든다고 가정한 구조예요. 그리기, 게임 루프, 충돌 감지, 씬 전환, 오브젝트 목록 관리처럼 엔진이 해 주는 부분은 뺐어요(아래 대응표 참고).</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.4 신규</span><span><span class="chip chg">주황</span> v0.4에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.4·수정 1 신규</span><span><span class="chip chg">주황</span> v0.4·수정 1에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="runtime"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
 <section id="show">
   <h2>유니티 구조도 ② 캐릭터와 연출</h2>
   <p>연출 쪽은 이벤트를 듣기만 하고 규칙을 바꾸지 않아요. 자세와 표정은 유니티에서 Animator 클립이 되고, 카메라 흔들림은 Cinemachine Impulse, 조각과 불꽃은 파티클 프리팹이 맡아요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.4 신규</span><span><span class="chip chg">주황</span> v0.4에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.4·수정 1 신규</span><span><span class="chip chg">주황</span> v0.4·수정 1에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="show"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
 <section id="skills">
   <h2>유니티 구조도 ③ 스킬</h2>
   <p>스킬 종류마다 SkillConfig를 상속한 ScriptableObject가 있고, 그 에셋이 실제 동작 객체(ISkill)를 만들어요. 그래서 레지스트리 없이 에셋만 목록에 넣으면 카드에 나와요. 탄 변형 스킬은 AutoWeapon에 IProjectileModifier로 붙고, 분열탄은 명중 이벤트만 구독해요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.4 신규</span><span><span class="chip chg">주황</span> v0.4에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.4·수정 1 신규</span><span><span class="chip chg">주황</span> v0.4·수정 1에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="skills"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
 <section id="data">
   <h2>유니티 구조도 ④ 설정 데이터</h2>
   <p>모든 수치는 ScriptableObject 에셋에 들어가요. 웹의 조절 패널 역할은 유니티에서는 플레이 중 인스펙터에서 에셋 값을 바꾸는 것으로 대신해요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.4 신규</span><span><span class="chip chg">주황</span> v0.4에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.4·수정 1 신규</span><span><span class="chip chg">주황</span> v0.4·수정 1에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="data"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
 <section id="meta">
   <h2>유니티 구조도 ⑤ 성장과 기록</h2>
   <p>판이 끝나도 남는 것들이에요. 골드와 강화는 다음 판의 PlayerStats에 더해지고, 기록은 RunEvents를 듣기만 해서 게임 규칙을 바꾸지 않아요.</p>
-  <div class="legend"><span><span class="chip">초록</span> v0.4 신규</span><span><span class="chip chg">주황</span> v0.4에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
+  <div class="legend"><span><span class="chip">초록</span> v0.4·수정 1 신규</span><span><span class="chip chg">주황</span> v0.4·수정 1에서 바뀜</span><span><span class="chip same">흰색</span> 이전 그대로</span></div>
   <div class="dia" data-dia="meta"><div class="tools"><button type="button" data-z="-1" aria-label="축소">−</button><button type="button" data-z="1" aria-label="확대">+</button><span>버튼이나 두 손가락으로 확대, 밀어서 이동</span></div><div class="canvas"></div></div>
 </section>
 
@@ -182,6 +184,8 @@ th{color:var(--quiet);font-weight:600}
       <tr><td>ShotPatternRegistry (fan, ring)</td><td>ShotPattern (ScriptableObject)와 하위 클래스</td><td>구조도 ④</td></tr>
       <tr><td>BossSystem</td><td>같은 이름</td><td>구조도 ①</td></tr>
       <tr><td>FeedbackSystem, SynthAudio, BrowserHaptics</td><td>FeedbackPlayer와 AudioSource, 모바일 진동 플러그인, Time.timeScale</td><td>FeedbackPlayer (구조도 ②)</td></tr>
+      <tr><td>MusicSystem, LoopMusic, AudioDevice</td><td>MusicPlayer와 반복 재생 AudioSource, AudioMixer</td><td>MusicPlayer (구조도 ②)</td></tr>
+      <tr><td>score, TrackRenderer (악보를 파형으로)</td><td>작곡해 넣은 음원 파일(AudioClip)</td><td>생략</td></tr>
       <tr><td>GoldSystem, Wallet, UpgradeService, UpgradeScene</td><td>GoldSystem, Wallet, UpgradeService, UpgradeView</td><td>구조도 ⑤</td></tr>
       <tr><td>ChoiceLog, PlayLog, PlayReport, SurveyStore, RecordsPanel</td><td>ChoiceLog, PlayLogger, PlayReport, SurveyStore, RecordsView</td><td>구조도 ⑤</td></tr>
       <tr><td>reportText, goldLabel, SheetPanel, wind</td><td>UI 프리팹의 글자 연결, 파티클 프리팹</td><td>생략</td></tr>
@@ -528,7 +532,26 @@ FeedbackPlayer ..> RunEvents : 처치, 피격, 보스, 카드 구독
 FeedbackPlayer --> FeedbackConfig
 FeedbackPlayer --> IAudio
 FeedbackPlayer --> IHaptics
-cssClass "FeedbackPlayer,FeedbackConfig,IAudio,IHaptics" added
+class MusicPlayer {
+  <<MonoBehaviour>>
+  -current : AudioSource
+  +Play(clip, delay)
+}
+class MusicConfig {
+  <<ScriptableObject>>
+  +home, boss : AudioClip
+  +fadeOutSec : float
+}
+class JourneySystem {
+  <<MonoBehaviour>>
+  +Biome : BiomeConfig
+  +NextBiome : BiomeConfig
+}
+MusicPlayer ..> RunEvents : 보스 예고와 처치, 추락 구독
+MusicPlayer --> JourneySystem : 풍경의 곡 읽기
+MusicPlayer --> MusicConfig
+cssClass "FeedbackPlayer,FeedbackConfig,IAudio,IHaptics,MusicPlayer,MusicConfig" added
+cssClass "JourneySystem" changed
 cssClass "CheerDirector,CheerConfig,FxPlayer,BannerView" changed
 </script>
 
@@ -767,6 +790,7 @@ class BiomeConfig {
   +density : float
   +props : PropWeight[]
   +encounter : EncounterConfig
+  +music : AudioClip
 }
 class EncounterConfig {
   <<ScriptableObject>>
