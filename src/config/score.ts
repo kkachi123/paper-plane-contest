@@ -7,4 +7,5 @@ export const score: ScoreDef = {
 export const hit: HitDef = {
   enemyFlashSec: 0.08,
   playerBlinkSec: 0.12,
+  playerBlinkAlpha: 0.5,
 };

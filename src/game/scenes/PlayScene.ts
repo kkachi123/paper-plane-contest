@@ -64,7 +64,7 @@ export class PlayScene implements IScene {
       return;
     }
     const player = this.world.player;
-    player.moveBy(input.consumeDragDelta().x, this.world.bounds);
+    player.moveBy(input.consumeDragDelta(), this.world.bounds);
     player.weapon.update(dt, player, (spec) => this.world.addProjectile(this.factory.createProjectile(spec)));
     this.spawner.update(dt, this.score.time);
     this.bg.update(dt);

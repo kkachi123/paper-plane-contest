@@ -9,6 +9,8 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
   const S = c.spawn as unknown as Record<string, unknown>;
   return [
     { id: 'player.dragSensitivity', group: '조작', label: '드래그 감도(배)', min: 0.5, max: 2.5, step: 0.1, target: P, key: 'dragSensitivity' },
+    { id: 'player.verticalSensitivity', group: '조작', label: '세로 이동 배율(0이면 좌우만)', min: 0, max: 1.5, step: 0.1, target: P, key: 'verticalSensitivity' },
+    { id: 'player.moveTopRatio', group: '조작', label: '올라갈 수 있는 높이(위에서부터 비율)', min: 0.1, max: 0.85, step: 0.05, target: P, key: 'moveTopRatio' },
     { id: 'player.maxHp', group: '기체', label: '최대 체력', min: 1, max: 10, step: 1, target: P, key: 'maxHp' },
     { id: 'player.invincibleSec', group: '기체', label: '피격 후 무적(초)', min: 0, max: 3, step: 0.1, target: P, key: 'invincibleSec' },
     { id: 'player.radius', group: '기체', label: '피격 판정 크기', min: 4, max: 20, step: 1, target: P, key: 'radius' },

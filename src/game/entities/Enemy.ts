@@ -2,12 +2,13 @@ import type { EnemyDef, HitDef } from '../../config/types.js';
 import type { IMovePattern, Movable } from '../movement/IMovePattern.js';
 import type { Bounds, IDamageable, RenderKit } from './Entity.js';
 import { Entity } from './Entity.js';
+import { Health } from '../components/Health.js';
 
 let nextId = 1;
 
 export class Enemy extends Entity implements IDamageable, Movable {
   readonly id = nextId++;
-  hp: number;
+  readonly health: Health;
   speed: number;
   age = 0;
   private flash = 0;
@@ -24,15 +25,18 @@ export class Enemy extends Entity implements IDamageable, Movable {
     speedMul: number,
   ) {
     super(x, y, def.radius);
-    this.hp = def.hp * hpMul;
+    this.health = new Health(def.hp * hpMul);
     this.speed = def.speed * speedMul;
   }
 
+  get hp(): number {
+    return this.health.hp;
+  }
+
   takeDamage(amount: number): boolean {
-    if (!this.alive) return false;
-    this.hp -= amount;
+    if (!this.alive || !this.health.takeDamage(amount)) return false;
     this.flash = this.hitDef.enemyFlashSec;
-    if (this.hp <= 0) this.alive = false;
+    if (this.health.isDead) this.alive = false;
     return true;
   }
 

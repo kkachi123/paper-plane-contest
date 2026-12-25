@@ -16,10 +16,16 @@ export interface PlayerDef {
   radius: number;
   /** 그려지는 크기(판정과 별개) */
   drawSize: number;
-  /** 화면 높이 대비 기체의 세로 위치(0~1) */
+  /** 화면 높이 대비 기체의 시작 세로 위치(0~1) */
   yRatio: number;
   /** 손가락 이동량 대비 기체 이동 배율 */
   dragSensitivity: number;
+  /** 세로 이동 배율(가로 대비). 0이면 좌우로만 움직인다 */
+  verticalSensitivity: number;
+  /** 기체가 올라갈 수 있는 가장 높은 위치(화면 높이 대비 0~1) */
+  moveTopRatio: number;
+  /** 화면 아래 끝 여백 */
+  bottomPadding: number;
   /** 좌우 화면 끝 여백 */
   edgePadding: number;
   shape: string;
@@ -80,6 +86,8 @@ export interface HitDef {
   enemyFlashSec: number;
   /** 무적 중 기체가 깜빡이는 주기(초) */
   playerBlinkSec: number;
+  /** 깜빡일 때 기체의 투명도(0~1) */
+  playerBlinkAlpha: number;
 }
 
 export interface ThemeDef {
