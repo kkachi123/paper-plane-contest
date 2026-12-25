@@ -1,0 +1,10 @@
+import type { HitDef, ScoreDef } from './types.js';
+
+export const score: ScoreDef = {
+  perSecond: 1,
+};
+
+export const hit: HitDef = {
+  enemyFlashSec: 0.08,
+  playerBlinkSec: 0.12,
+};

@@ -1,0 +1,11 @@
+import type { PlayerDef } from './types.js';
+
+export const player: PlayerDef = {
+  maxHp: 3,
+  invincibleSec: 1,
+  radius: 12,
+  yRatio: 0.8,
+  dragSensitivity: 1.0,
+  edgePadding: 16,
+  shape: 'paperPlane',
+};
