@@ -1,6 +1,5 @@
 import { crowd } from '../../config/crowd.js';
 import type { UiMoment } from '../../config/feedback.js';
-import { look } from '../../config/look.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
@@ -71,7 +70,7 @@ export class ResultScene implements IScene {
   render(r: Renderer): void {
     const { result: L } = this.ctx.layout();
     const res = this.result;
-    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, rays: res.isNewBest ? look.rays.onRecord : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
+    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, swarm: res.isNewBest ? 1 : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
     this.resultView.render(r, res);
     this.buttons.render(r);
     const said = this.reactions.of(HERO);

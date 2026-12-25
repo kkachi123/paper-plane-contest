@@ -107,11 +107,12 @@ export class FxDirector {
     }
   }
 
-  /** 진화: 빛살이 돌고 별이 터진다. */
+  /** 진화: 비행기를 별이 감고 돌며 퍼져 나가고, 고리와 별이 터진다. */
   private evolve(): void {
     const { fx, def, plane } = this;
     const e = def.evolve;
-    fx.add({ kind: 'rays', x: 0, y: 0, size: e.rays, color: def.coin, sec: e.raysSec, anchor: plane });
+    fx.add({ kind: 'glow', x: 0, y: 0, size: e.glow, color: def.coin, sec: e.swirlSec, anchor: plane });
+    for (let i = 0; i < e.swirl; i++) fx.add({ kind: 'swirl', x: 0, y: 0, angle: (i / e.swirl) * Math.PI * 2, size: e.glow, color: i % 2 ? def.paper : def.coin, sec: e.swirlSec, anchor: plane });
     for (let i = 0; i < e.rings; i++) fx.later(i * 0.12, () => fx.add({ kind: 'ring', x: plane.x, y: plane.y, size: 70 + i * 34, color: def.paper, sec: 0.5 }));
     this.stars(plane, e.stars, 1.2);
     fx.hitScreen('white', e.white);

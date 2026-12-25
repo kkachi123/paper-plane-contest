@@ -64,7 +64,7 @@ export class PlayScene implements IScene {
     events.on('shotFired', () => this.motion.kick());
     events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
-    this.guide.start(this.ctx.career.isEmpty);
+    this.guide.start();
     this.threw = false;
     this.overlay.close();
     this.go('launch');
@@ -222,7 +222,7 @@ export class PlayScene implements IScene {
       fx: run.fx.list,
       screen: this.overlay.isOpen ? calmScreen : run.fx.screen,
       wind: run.wind,
-      rays: this.overlay.isOpen ? this.overlay.rays : 0,
+      swarm: this.overlay.isOpen ? this.overlay.swarm : 0,
       dim: this.overlay.isOpen ? this.ctx.config.theme.dim : 0,
       actor: this.actor(),
     });

@@ -25,8 +25,12 @@ export const look = {
     /** 출발하기 직전 몸을 떠는 폭(px)과 빠르기 */
     shiver: { px: 2.2, speed: 70 },
   },
-  /** 주인공 뒤의 빛살: 갈래 수, 한 갈래 폭의 절반(라디안), 도는 빠르기. color와 size는 어둡게 덮은 막 위에 빛을 더하듯 그릴 때 쓴다 */
-  rays: { count: 12, half: 0.13, turn: 0.35, alpha: 0.8, color: '#e8a72a', size: 300, onRecord: 0.6 },
+  /** 레벨업과 최고 기록 때 주인공 둘레를 도는 종이비행기들. up, rx, ry, glow.size는 머리 반지름의 배수 */
+  swarm: {
+    model: 'dart', papers: ['#ffffff', '#ffd76a', '#8fd6b0', '#93cdf2', '#ff9fae', '#c9b2f2'],
+    up: 1.7, rx: 3.5, ry: 0.95, speed: 1.7, scale: 0.36, depth: 0.28,
+    glow: { color: '#ffd76a', size: 4, alpha: 0.4 },
+  },
   /** 맞았을 때 붉어지는 가장자리. 시작과 끝은 화면 높이의 비율 */
   screen: { edgeFrom: 0.28, edgeTo: 0.62, edgeAlpha: 0.62 },
   /** 하늘에 뜬 물체의 그림자가 땅에 떨어지는 위치 */

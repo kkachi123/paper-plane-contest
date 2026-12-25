@@ -18,7 +18,7 @@ export const fx: FxDef = {
   bossWarn: { edge: 0.8, times: 3, gapSec: 0.5 },
   bossArriveShake: 0.9,
   hurt: { scraps: 10, edge: 1 },
-  evolve: { rays: 150, raysSec: 1.3, rings: 3, stars: 12, white: 0.6, shake: 0.6 },
+  evolve: { glow: 95, swirl: 10, swirlSec: 1.1, rings: 3, stars: 12, white: 0.6, shake: 0.6 },
   dash: { ring: 74, streaks: 12 },
   coinFly: { scatterSec: 0.3, pull: 26, reach: 16 },
   edgeFade: 1.7,

@@ -59,8 +59,8 @@ export interface StageFrame {
   wind: number;
   /** 무대를 어둡게 덮는 정도(0~1). 캐릭터는 덮지 않는다 */
   dim: number;
-  /** 주인공(actor) 뒤에서 도는 빛살의 세기(0~1). 레벨업과 최고 기록 */
-  rays: number;
+  /** 주인공(actor) 둘레를 도는 종이비행기들의 선명함(0~1). 레벨업과 최고 기록 */
+  swarm: number;
   /** 화면에 붙어 있는 주인공(응원, 고민, 결과). 비행 중에는 적과 탄이 그 위에 그려진다 */
   actor: Actor | null;
 }
@@ -75,5 +75,5 @@ export const calmScreen: ScreenFx = { shake: 0, edge: 0, white: 0, goldPop: 0 };
 
 /** 아무도 없는 무대. 씬은 필요한 칸만 덮어쓴다. */
 export const emptyFrame = (scenery: Scenery): StageFrame => ({
-  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], fx: [], screen: calmScreen, wind: 0, dim: 0, rays: 0, actor: null,
+  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], fx: [], screen: calmScreen, wind: 0, dim: 0, swarm: 0, actor: null,
 });

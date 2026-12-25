@@ -144,7 +144,7 @@ export const createLayout = (h: number) => {
       spot: { x: 34, y: 139, size: 18, hideX: -90, hideY: 0 },
       bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12, margin: 6 },
     },
-    /** 첫 판에만 나오는 조작 안내. 손가락이 좌우로 reach만큼 오간다 */
+    /** 던질 때마다 나오는 조작 안내. 손가락이 좌우로 reach만큼 오간다 */
     guide: { x: cx, y: h - 78, handY: h - 50, reach: 58, size: 32 },
     /** 새 풍경을 알리는 큰 글자 */
     banner: { y: h * 0.33, subGap: 32, showSec: 1.7 },

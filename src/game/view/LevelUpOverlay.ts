@@ -67,9 +67,9 @@ export class LevelUpOverlay {
     return { ...this.layout().levelUp.hero, pose: poses[this.chosen ? 'gotIt' : 'think'](this.clock) };
   }
 
-  /** 주인공 뒤 빛살의 세기(0~1). 고르는 순간 가장 밝다 */
-  get rays(): number {
-    return this.chosen ? 1 : 0.45 * Math.min(1, this.clock * 3);
+  /** 주인공 둘레를 도는 종이비행기들의 선명함(0~1) */
+  get swarm(): number {
+    return this.chosen ? 1 : Math.min(1, this.clock * 3);
   }
 
   render(r: Renderer): void {

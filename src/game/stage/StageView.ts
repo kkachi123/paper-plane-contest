@@ -5,10 +5,10 @@ import { EffectView } from './EffectView.js';
 import { EnemyView } from './EnemyView.js';
 import { LandView } from './LandView.js';
 import { PlaneView } from './PlaneView.js';
-import { drawRays } from './rays.js';
 import { drawScreenFx } from './ScreenFxView.js';
 import type { IStageView, StageFrame } from './StageFrame.js';
 import type { G } from './sprites.js';
+import { drawSwarm } from './SwarmView.js';
 import { drawWind } from './wind.js';
 
 /** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 돌진 예고 → 내 탄 → 적 → 비행기 → 적의 탄 → 화면 전체 효과. */
@@ -74,12 +74,8 @@ export class StageView implements IStageView {
     g.fillRect(-look.shakePx, -look.shakePx, this.w + look.shakePx * 2, this.h + look.shakePx * 2);
     g.globalAlpha = 1;
     if (!f.actor) return;
-    const { x, y, size } = f.actor;
-    if (f.rays > 0) {
-      g.globalCompositeOperation = 'lighter';
-      drawRays(g, x, y - size * 1.4, look.rays.size, look.rays.color, f.rays, f.time);
-      g.globalCompositeOperation = 'source-over';
-    }
+    if (f.swarm > 0) drawSwarm(g, f.actor, f.swarm, f.time, 'back');
     drawCharacter(g, f.actor);
+    if (f.swarm > 0) drawSwarm(g, f.actor, f.swarm, f.time, 'front');
   }
 }

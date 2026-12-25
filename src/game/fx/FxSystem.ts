@@ -1,7 +1,7 @@
 import type { Vec2 } from '../../core/math.js';
 import type { FxDef } from '../../config/types.js';
 
-export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak' | 'puff' | 'star' | 'rays';
+export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak' | 'puff' | 'star' | 'swirl';
 
 export interface Fx {
   kind: FxKind;
@@ -14,11 +14,13 @@ export interface Fx {
   life: number;
   max: number;
   spin: number;
+  /** 감고 도는 별(swirl)이 출발하는 각도 */
+  angle: number;
   /** 있으면 x, y는 이 자리에서 떨어진 거리다(비행기를 따라다니는 섬광) */
   anchor?: Vec2;
 }
 
-export type FxSpec = Pick<Fx, 'kind' | 'x' | 'y' | 'size' | 'color'> & { sec: number; vx?: number; vy?: number; anchor?: Vec2 };
+export type FxSpec = Pick<Fx, 'kind' | 'x' | 'y' | 'size' | 'color'> & { sec: number; vx?: number; vy?: number; angle?: number; anchor?: Vec2 };
 
 /** 화면 전체에 걸리는 효과의 세기. 저절로 잦아든다. */
 export interface ScreenFx {
@@ -32,7 +34,7 @@ export interface ScreenFx {
 }
 
 /** 종류마다 아래로 끌리는 세기(px/s²) */
-const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0, puff: -26, star: 60, rays: 0 };
+const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0, puff: -26, star: 60, swirl: 0 };
 
 /** 효과 조각의 위치와 수명만 계산한다. 언제 무엇을 터뜨릴지는 FxDirector가, 그리기는 각 화면이 맡는다. */
 export class FxSystem {
@@ -47,7 +49,7 @@ export class FxSystem {
   ) {}
 
   add(s: FxSpec): void {
-    this.list.push({ kind: s.kind, x: s.x, y: s.y, vx: s.vx ?? 0, vy: s.vy ?? 0, size: s.size, color: s.color, life: s.sec, max: s.sec, spin: Math.random() * 14 - 7, anchor: s.anchor });
+    this.list.push({ kind: s.kind, x: s.x, y: s.y, vx: s.vx ?? 0, vy: s.vy ?? 0, size: s.size, color: s.color, life: s.sec, max: s.sec, spin: Math.random() * 14 - 7, angle: s.angle ?? 0, anchor: s.anchor });
   }
 
   /** 사방 아무 쪽으로나 튄다. */

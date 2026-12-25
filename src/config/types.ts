@@ -299,7 +299,8 @@ export interface FxDef {
   bossWarn: { edge: number; times: number; gapSec: number };
   bossArriveShake: number;
   hurt: { scraps: number; edge: number };
-  evolve: { rays: number; raysSec: number; rings: number; stars: number; white: number; shake: number };
+  /** 진화: 번지는 빛의 크기, 비행기를 감고 도는 별의 수와 시간(초) */
+  evolve: { glow: number; swirl: number; swirlSec: number; rings: number; stars: number; white: number; shake: number };
   dash: { ring: number; streaks: number };
   /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
   coinFly: { scatterSec: number; pull: number; reach: number };

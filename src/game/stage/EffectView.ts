@@ -4,7 +4,6 @@ import type { Vec2 } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
 import type { Fx, FxKind } from '../fx/FxSystem.js';
-import { drawRays } from './rays.js';
 import { drawHostileShot, drawShot } from './ShotView.js';
 import { disc, halo, oval, poly, stamp, starPoints, TAU, type G } from './sprites.js';
 
@@ -60,7 +59,18 @@ const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => vo
     poly(g, starPoints(5, s, s * 0.5), f.color);
     g.restore();
   },
-  rays: (g, f, t, x, y) => drawRays(g, x, y, f.size * (1.1 - t * 0.3), f.color, Math.min(1, t * 1.8), f.life * 5),
+  /** 나선으로 감고 돌며 멀어지는 별. size는 끝에 닿는 거리 */
+  swirl: (g, f, t, x, y) => {
+    const a = f.angle + (1 - t) * 5;
+    const r = f.size * (0.35 + 0.65 * (1 - t * t));
+    g.globalAlpha = Math.min(1, t * 3);
+    g.save();
+    g.translate(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    g.rotate(a);
+    poly(g, starPoints(5, 9.4, 5.4), look.ink);
+    poly(g, starPoints(5, 7, 3.5), f.color);
+    g.restore();
+  },
   coin: (g, f, _t, x, y) => {
     g.globalAlpha = 1;
     const w = f.size * Math.abs(Math.cos(f.life * f.spin));

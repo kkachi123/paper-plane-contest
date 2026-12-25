@@ -1,19 +1,15 @@
 # 천하제일 비행기 대회 구조도
 
-v0.7 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.7 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.7에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.7 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 맵마다 날씨 | WeatherView, WeatherConfig, BiomeConfig | 맵 데이터가 날씨와 세기를 고름. 새 날씨는 그림 하나와 설정 한 줄로 추가 |
-| 레벨이 오르면 빨라짐 | CruiseSystem, CruiseConfig | 속도와 질주, 바람 세기를 한곳에서 계산. FlightLog는 거리만 셈 |
-| 효과를 둘로 나눔 | FxDirector, FxPlayer, ScreenFxView | 언제 무엇을 터뜨릴지와 조각을 움직이는 일이 섞여 있어 분리 |
-| 진화는 카드를 고른 뒤 | EvolutionSystem | 카드에 가려져 진화가 안 보이던 문제 |
-| 화면 전환 | SceneLoader, ICurtain, PaperCurtain | 씬 관리자는 덮고 걷는 때만 알고, 모양은 갈아 끼울 수 있음 |
-| 첫 판 안내 | GuideView | 첫 화면에 있던 조작 설명을 실제로 조작하는 때로 옮김 |
+| 빛살 대신 종이비행기 | HeroSwarmView, LevelUpView, ResultView | 오해받을 수 있는 무늬를 없앰. 주인공 둘레를 도는 연출을 두 화면이 함께 씀 |
+| 조작 안내는 던질 때마다 | GuideView | 첫 판인지 따지던 조건을 없앰 |
 
 ## 구조 점검
 
@@ -231,10 +227,6 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "CruiseSystem" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "RunEvents,EvolutionSystem,FlightLog" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -337,8 +329,6 @@ RunController --> SceneLoader : 결과, 다시 던지기
 TitleView --> SceneLoader
 SceneLoader --> ICurtain : 덮은 뒤에 바꿈
 ICurtain <|.. PaperCurtain
-cssClass "SceneLoader,ICurtain,PaperCurtain" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 ```
 
 ## ③ 캐릭터와 연출
@@ -429,7 +419,7 @@ class WeatherView {
 class GuideView {
   <<MonoBehaviour>>
   -left : float
-  +StartGuide(needed)
+  +StartGuide()
   +Moved(delta)
 }
 class BannerView {
@@ -471,7 +461,7 @@ FxDirector ..> RunEvents : 처치, 피격, 질주, 진화, 보스 구독
 FxDirector --> FxPlayer : 조각을 뿌림
 FxDirector --> ScreenFxView : 붉은 가장자리, 번쩍임
 LandscapeStreamer --> WeatherView : 지금 맵의 날씨
-RunController --> GuideView : 첫 판에만
+RunController --> GuideView : 던질 때마다
 LandscapeStreamer ..> FlightLog : 거리 읽기
 class FeedbackPlayer {
   <<MonoBehaviour>>
@@ -564,9 +554,15 @@ EnemyView --> ChargeLaneView : 돌진 예고
 BulletView --> ShotConfig
 FxDirector --> ShotConfig : 명중 불꽃의 색
 PlaneView ..> RunEvents : ShotFired 구독, 반동
-cssClass "FxDirector,ScreenFxView,WeatherView,GuideView" added
+class HeroSwarmView {
+  <<MonoBehaviour>>
+  +Show(actor, power)
+}
+LevelUpView --> HeroSwarmView
+ResultView --> HeroSwarmView : 최고 기록일 때
+cssClass "HeroSwarmView" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "FxPlayer,BannerView,LandscapeStreamer" changed
+cssClass "GuideView,LevelUpView,ResultView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -922,10 +918,6 @@ class CruiseConfig {
 }
 BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
-cssClass "BiomeWeather,WeatherConfig,CruiseConfig" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "BiomeConfig" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1060,6 +1052,7 @@ UpgradeConfig --> BadgeConfig : 강화소 아이콘
 | Reactions, config/reactions | ReactionDirector, ReactionConfig | 구조도 ③ |
 | badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
+| SwarmView | 주인공 둘레를 도는 프리팹과 Animator 클립 | HeroSwarmView (구조도 ③) |
 | GuideView | 손가락 그림과 Animator 클립 | 구조도 ③ |
 | Banner, HeadMark | BannerView, 캐릭터 프리팹의 느낌표·점 오브젝트 | BannerView |
 | CollisionSystem (원 충돌 계산) | Collider2D 트리거, 물리 레이어(적 탄은 비행기만 맞힘) | 충돌 뒤 처리만 Bullet, Enemy, PlayerController, Orb에 |

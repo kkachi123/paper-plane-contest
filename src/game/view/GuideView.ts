@@ -8,9 +8,9 @@ import { label } from './label.js';
 /** 이만큼(px) 끌면 알아들은 것으로 보고 안내를 거둔다 */
 const LEARNED = 90;
 /** 그래도 이 시간(초)이 지나면 거둔다 */
-const GIVE_UP_SEC = 9;
+const GIVE_UP_SEC = 6;
 
-/** 첫 판에서 비행기를 던질 때 나오는 조작 안내: 좌우로 끄는 손가락과 한 줄 설명. */
+/** 비행기를 던질 때마다 나오는 조작 안내: 좌우로 끄는 손가락과 한 줄 설명. */
 export class GuideView {
   private left = 0;
   private alpha = 0;
@@ -22,8 +22,8 @@ export class GuideView {
     private readonly layout: () => LayoutDef,
   ) {}
 
-  start(needed: boolean): void {
-    this.left = needed ? LEARNED : 0;
+  start(): void {
+    this.left = LEARNED;
     this.alpha = 0;
     this.time = 0;
   }
