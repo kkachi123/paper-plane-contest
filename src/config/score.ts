@@ -10,4 +10,7 @@ export const hit: HitDef = {
   playerBlinkAlpha: 0.5,
   eliteOutlineGap: 4,
   eliteOutlineWidth: 3,
+  alertText: '!',
+  alertSize: 26,
+  alertGap: 8,
 };

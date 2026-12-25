@@ -14,4 +14,5 @@ export const spawn: SpawnDef = {
   intervalScale: 1,
   hpScale: 1,
   edgePadding: 24,
+  maxHolders: 4,
 };

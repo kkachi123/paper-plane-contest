@@ -21,12 +21,13 @@ export class SpawnSystem {
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer += phase.interval * this.def.intervalScale;
-      const id = this.pickWeighted(phase.weights);
+      const id = this.pickWeighted(this.openWeights(phase.weights));
       if (id) this.spawn(id, diff);
     }
     if (phase.eliteEverySec > 0 && phase.elites.length > 0) {
-      this.eliteTimer += dt;
-      if (this.eliteTimer >= phase.eliteEverySec) {
+      this.eliteTimer = Math.min(this.eliteTimer + dt, phase.eliteEverySec);
+      // 머무는 적이 꽉 차 있으면 자리가 날 때까지 엘리트를 미룬다
+      if (this.eliteTimer >= phase.eliteEverySec && this.holderCount() < this.def.maxHolders) {
         this.eliteTimer = 0;
         this.spawn(phase.elites[Math.floor(this.random() * phase.elites.length)], diff);
       }
@@ -46,11 +47,22 @@ export class SpawnSystem {
     return { hpMul, speedMul: phase.speedMul };
   }
 
+  /** 위쪽에 머무는 적 수(포탑, 엘리트). */
+  private holderCount(): number {
+    return this.world.enemies.filter((e) => e.alive && e.def.holds).length;
+  }
+
+  /** 머무는 적이 꽉 찼으면 그런 적은 뽑기에서 뺀다. */
+  private openWeights(weights: Record<string, number>): Record<string, number> {
+    if (this.holderCount() < this.def.maxHolders) return weights;
+    return Object.fromEntries(Object.entries(weights).filter(([id]) => !this.factory.resolveEnemy(id).holds));
+  }
+
   private spawn(id: string, diff: Difficulty): void {
     const def = this.factory.resolveEnemy(id);
     const pad = this.def.edgePadding + def.radius + (def.moveParams.amplitude ?? 0) + (def.moveParams.sway ?? 0);
     const x = lerp(pad, this.world.bounds.width - pad, this.random());
-    this.world.addEnemy(this.factory.createEnemy(id, x, diff));
+    this.world.addEnemy(this.factory.createEnemy(id, x, diff, this.world.player));
   }
 
   private pickWeighted(weights: Record<string, number>): string | null {

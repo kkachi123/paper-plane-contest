@@ -1,4 +1,5 @@
 import type { EnemyDef, GameConfig } from '../../config/types.js';
+import type { Vec2 } from '../../core/math.js';
 import type { MovePatternRegistry } from '../movement/MovePatternRegistry.js';
 import type { PlayerStats } from '../PlayerStats.js';
 import { EnemyGun } from '../weapons/EnemyGun.js';
@@ -39,15 +40,18 @@ export class EntityFactory {
       radius: base.radius * elite.radiusMul,
       score: base.score * elite.scoreMul,
       xp: base.xp * elite.xpMul,
+      move: elite.move,
+      moveParams: elite.moveParams,
+      holds: true,
       elite: true,
     };
   }
 
-  createEnemy(enemyId: string, x: number, difficulty: Difficulty): Enemy {
+  createEnemy(enemyId: string, x: number, difficulty: Difficulty, target: Vec2): Enemy {
     const def = this.resolveEnemy(enemyId);
     const move = this.moves.get(def.move)(def.moveParams);
     const gun = def.gun ? new EnemyGun(def.gun) : null;
-    return new Enemy(x, -def.radius, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, gun);
+    return new Enemy(x, -def.radius, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, gun, target);
   }
 
   createProjectile(spec: ProjectileSpec): Projectile {

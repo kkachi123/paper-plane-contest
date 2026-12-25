@@ -1,5 +1,6 @@
 import { Registry } from '../../core/Registry.js';
-import { HoverStop } from './HoverStop.js';
+import { Hold } from './Hold.js';
+import { HoldCharge } from './HoldCharge.js';
 import type { MovePatternFactory } from './IMovePattern.js';
 import { StraightDown } from './StraightDown.js';
 import { ZigZag } from './ZigZag.js';
@@ -15,5 +16,6 @@ export const registerMovePatterns = (moves: MovePatternRegistry): void => {
   moves
     .register('straightDown', () => new StraightDown())
     .register('zigzag', (p) => new ZigZag(p))
-    .register('hoverStop', (p) => new HoverStop(p));
+    .register('hold', (p) => new Hold(p))
+    .register('holdCharge', (p) => new HoldCharge(p));
 };

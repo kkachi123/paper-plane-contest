@@ -70,6 +70,8 @@ export interface EnemyDef {
   /** ShapeRegistry에 등록된 모양 id */
   shape: string;
   gun?: EnemyGunDef;
+  /** 위쪽에 머물며 아래로 지나가지 않는 적(쓰러뜨려야 사라짐). 동시에 머무는 수에 상한이 걸린다 */
+  holds?: boolean;
   /** 엘리트면 빨간 테두리를 두르고, 몸통 충돌로 사라지지 않는다 */
   elite?: boolean;
 }
@@ -83,6 +85,9 @@ export interface EliteDef {
   radiusMul: number;
   scoreMul: number;
   xpMul: number;
+  /** 바탕 적의 이동 대신 쓸 이동(엘리트는 아래로 지나가지 않게) */
+  move: string;
+  moveParams: Record<string, number>;
 }
 
 /** 난이도 구간. fromSec부터 다음 구간 전까지 적용된다. */
@@ -110,6 +115,8 @@ export interface SpawnDef {
   hpScale: number;
   /** 화면 좌우 끝에서 이만큼 안쪽에 생성 */
   edgePadding: number;
+  /** 위쪽에 머무는 적(포탑, 엘리트)이 동시에 있을 수 있는 최대 수 */
+  maxHolders: number;
 }
 
 export interface LevelDef {
@@ -152,6 +159,10 @@ export interface HitDef {
   /** 엘리트 빨간 테두리: 몸통과의 간격, 선 굵기 */
   eliteOutlineGap: number;
   eliteOutlineWidth: number;
+  /** 돌진 직전 머리 위에 뜨는 경고 표시 */
+  alertText: string;
+  alertSize: number;
+  alertGap: number;
 }
 
 export interface ThemeDef {
