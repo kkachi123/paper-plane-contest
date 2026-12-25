@@ -10,6 +10,10 @@ export interface RunEvents {
   playerHit: { hp: number; cause: string };
   playerDied: { cause: string };
   levelUp: { level: number };
+  goldGained: { amount: number; x: number; y: number };
+  /** 레벨업 카드로 나온 스킬들과 그중 고른 스킬 */
+  skillsOffered: { ids: string[] };
+  skillPicked: { id: string };
   /** 비행기가 다음 단계로 진화함 */
   planeEvolved: { stage: number };
   /** 보스가 곧 나타남. 거리 진행이 멈춘다 */

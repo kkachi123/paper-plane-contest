@@ -32,7 +32,9 @@ export class SkillInventory {
       const j = Math.floor(this.random() * (i + 1));
       [open[i], open[j]] = [open[j], open[i]];
     }
-    return open.slice(0, count).map((def) => ({ def, nextLevel: this.levelOf(def.id) + 1 }));
+    const picks = open.slice(0, count);
+    this.ctx.events.emit('skillsOffered', { ids: picks.map((d) => d.id) });
+    return picks.map((def) => ({ def, nextLevel: this.levelOf(def.id) + 1 }));
   }
 
   learn(def: SkillDef): void {
@@ -43,6 +45,7 @@ export class SkillInventory {
     }
     entry.level = Math.min(def.maxLevel, entry.level + 1);
     entry.skill.onLevel(entry.level);
+    this.ctx.events.emit('skillPicked', { id: def.id });
   }
 
   /** 결과 화면용: 가진 스킬 이름과 단계. */
