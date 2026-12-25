@@ -5,6 +5,10 @@ export const look = {
   ink: '#1d3557',
   outline: 2.6,
   shakePx: 6,
+  /** 맞는 순간 커지는 비율 */
+  hitScale: { normal: 1.16, elite: 1.08, boss: 1.03 },
+  /** 보스 앞에서 거리가 멈춘 동안 스치는 바람 줄기 */
+  wind: { count: 16, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
   /** 돌진 경고 느낌표 */
   alert: { size: 46, gap: 6 },
   /** 하늘에 뜬 물체의 그림자가 땅에 떨어지는 위치 */

@@ -17,6 +17,7 @@ import { ResultScene } from './game/scenes/ResultScene.js';
 import { SceneKeys } from './game/scenes/SceneKeys.js';
 import { TitleScene } from './game/scenes/TitleScene.js';
 import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
+import { registerShotPatterns, ShotPatternRegistry } from './game/weapons/ShotPatternRegistry.js';
 import { StageView } from './game/stage/StageView.js';
 
 const FONT_WAIT_MS = 1500;
@@ -58,6 +59,8 @@ const boot = async (): Promise<void> => {
   registerMovePatterns(moves);
   const skills = new SkillRegistry();
   registerSkills(skills);
+  const shotPatterns = new ShotPatternRegistry();
+  registerShotPatterns(shotPatterns);
 
   const ctx: GameContext = {
     renderer,
@@ -70,6 +73,7 @@ const boot = async (): Promise<void> => {
     layout: () => layout,
     moves,
     skills,
+    shotPatterns,
     ui: {
       openTuning: () => panel.open(),
       openDiagram: () => {

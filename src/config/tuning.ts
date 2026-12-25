@@ -1,4 +1,5 @@
 import type { TuningParam } from '../core/tuning/TuningParam.js';
+import { scenery } from './scenery.js';
 import type { GameConfig } from './types.js';
 
 type Bag = Record<string, unknown>;
@@ -12,13 +13,12 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
   const L = bag(c.level);
   const V = bag(c.evolution);
   const F = bag(c.world);
-  const pigeon = bag(c.enemies.pigeon);
-  const bee = bag(c.enemies.bee);
-  const cloud = bag(c.enemies.stormCloud);
+  const boss = bag(c.boss);
+  const fire = bag(c.enemyFire);
   const firstPhase = bag(c.spawn.phases[0].weights);
   const stage = bag(c.stage);
-  const gun = bag(c.enemies.stormCloud.gun ?? {});
-  const charge = bag(c.elites.elitePigeon.moveParams);
+  const charge = bag(c.elites.rusher.moveParams);
+  const land = bag(scenery);
   return [
     { id: 'stage.veil', group: '화면', label: '배경 옅게 하기', min: 0, max: 0.8, step: 0.05, target: stage, key: 'veil' },
     { id: 'stage.dangerScale', group: '화면', label: '적 탄 크기(보이는 것만)', min: 1, max: 2.5, step: 0.1, target: stage, key: 'dangerScale' },
@@ -35,15 +35,15 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
     { id: 'evolution.everyLevels', group: '성장', label: '비행기 진화 간격(레벨)', min: 1, max: 10, step: 1, target: V, key: 'everyLevels' },
     { id: 'evolution.damagePerStage', group: '성장', label: '진화마다 탄 피해 증가(배)', min: 0, max: 0.5, step: 0.05, target: V, key: 'damagePerStage' },
     { id: 'world.flySpeed', group: '난이도', label: '나는 속도(거리가 쌓이는 빠르기)', min: 60, max: 250, step: 10, target: F, key: 'flySpeed' },
+    { id: 'world.biomeLength', group: '난이도', label: '맵 하나의 길이(10 = 1m)', min: 1500, max: 12000, step: 500, target: land, key: 'biomeLength' },
+    { id: 'boss.hpScale', group: '난이도', label: '보스 체력 배율', min: 0.2, max: 4, step: 0.1, target: boss, key: 'hpScale' },
     { id: 'spawn.intervalScale', group: '난이도', label: '생성 간격 배율(작을수록 많이)', min: 0.3, max: 2, step: 0.05, target: S, key: 'intervalScale' },
     { id: 'spawn.hpScale', group: '난이도', label: '적 체력 배율', min: 0.3, max: 3, step: 0.1, target: S, key: 'hpScale' },
-    { id: 'spawn.maxHolders', group: '난이도', label: '위쪽에 머무는 적 최대 수(먹구름·엘리트)', min: 1, max: 10, step: 1, target: S, key: 'maxHolders' },
-    { id: 'spawn.firstStormCloud', group: '난이도', label: '시작 30초 동안 공격하는 적 비중', min: 0, max: 5, step: 0.5, target: firstPhase, key: 'stormCloud' },
+    { id: 'spawn.maxHolders', group: '난이도', label: '위쪽에 머무는 적 최대 수(쏘는 적·엘리트)', min: 1, max: 10, step: 1, target: S, key: 'maxHolders' },
+    { id: 'spawn.firstGunner', group: '난이도', label: '시작 30초 동안 공격하는 적 비중', min: 0, max: 5, step: 0.5, target: firstPhase, key: 'gunner' },
     { id: 'elite.chargeEverySec', group: '적', label: '엘리트 돌진 간격(초)', min: 1, max: 10, step: 0.5, target: charge, key: 'chargeEverySec' },
-    { id: 'enemy.pigeon.speed', group: '적', label: '비둘기 속도', min: 30, max: 300, step: 10, target: pigeon, key: 'speed' },
-    { id: 'enemy.bee.speed', group: '적', label: '꿀벌 속도', min: 30, max: 300, step: 10, target: bee, key: 'speed' },
-    { id: 'enemy.stormCloud.hp', group: '적', label: '먹구름 체력', min: 20, max: 300, step: 10, target: cloud, key: 'hp' },
-    { id: 'enemy.stormCloud.gun.interval', group: '적', label: '먹구름 발사 간격(초)', min: 0.5, max: 5, step: 0.1, target: gun, key: 'interval' },
-    { id: 'enemy.stormCloud.gun.bulletSpeed', group: '적', label: '번개 속도', min: 60, max: 400, step: 10, target: gun, key: 'bulletSpeed' },
+    { id: 'spawn.speedScale', group: '적', label: '적 이동 속도 배율', min: 0.5, max: 2, step: 0.05, target: S, key: 'speedScale' },
+    { id: 'enemyFire.intervalScale', group: '적', label: '적 발사 간격 배율(작을수록 자주)', min: 0.4, max: 3, step: 0.1, target: fire, key: 'intervalScale' },
+    { id: 'enemyFire.bulletSpeedScale', group: '적', label: '적 탄 속도 배율', min: 0.4, max: 2, step: 0.1, target: fire, key: 'bulletSpeedScale' },
   ];
 };

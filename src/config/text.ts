@@ -3,7 +3,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.3 수정 1',
+  version: 'v0.3 수정 2',
   howTo: '화면 아무 데나 끌어서 움직이세요',
   start: '던지기',
   tuning: '수치 조절',
@@ -28,6 +28,9 @@ export const text = {
   evolved: '비행기 진화!',
   arrived: '도착!',
   lap: '지구 한 바퀴!',
+  bossWarned: '보스 등장!',
+  bossDefeated: '길이 열렸다!',
+  bossDefeatedSub: '처치',
   skillTypes: { stat: '능력치', projectile: '탄 변형', weapon: '추가 무기', survival: '생존' },
   tuningPanel: {
     title: '수치 조절',

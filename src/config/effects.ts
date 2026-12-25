@@ -7,14 +7,16 @@ export const hit: HitDef = {
 };
 
 export const fx: FxDef = {
-  scraps: 7,
-  eliteScraps: 22,
-  sparks: 2,
+  kill: {
+    normal: { scraps: 7, rings: 1, shake: 0 },
+    elite: { scraps: 22, rings: 2, shake: 1 },
+    boss: { scraps: 70, rings: 4, shake: 1.8 },
+  },
+  sparks: 3,
   spark: '#ffb02e',
   smoke: '#5b6474',
   paper: '#ffffff',
   shakeFade: 3,
-  eliteShake: 1,
   hitShake: 0.8,
 };
 

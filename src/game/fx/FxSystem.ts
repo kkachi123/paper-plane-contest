@@ -30,15 +30,16 @@ export class FxSystem {
     const c = def;
     events.on('enemyKilled', ({ enemy: e }) => {
       this.add('flash', e.x, e.y, 0, 0, e.radius * 2.6, c.spark, 0.18);
-      this.add('ring', e.x, e.y, 0, 0, e.radius * 2.8, c.paper, 0.4);
-      const n = e.isElite ? c.eliteScraps : c.scraps;
-      for (let i = 0; i < n; i++) this.burst('scrap', e.x, e.y, 60 + Math.random() * 170, 4 + Math.random() * 5, i % 3 ? e.def.scrapColor : c.paper, 0.5 + Math.random() * 0.5);
-      if (e.isElite) this.shake = c.eliteShake;
+      const { scraps, rings, shake } = c.kill[e.tier];
+      for (let i = 0; i < rings; i++) this.add('ring', e.x, e.y, 0, 0, e.radius * (2.8 + i * 1.3), c.paper, 0.4 + i * 0.14);
+      const reach = 1 + e.radius / 60;
+      for (let i = 0; i < scraps; i++) this.burst('scrap', e.x, e.y, (60 + Math.random() * 170) * reach, 4 + Math.random() * 5, i % 3 ? e.def.scrapColor : c.paper, 0.5 + Math.random() * 0.5);
+      this.shake = Math.max(this.shake, shake);
     });
     events.on('projectileHit', ({ projectile: p }) => {
       for (let i = 0; i < c.sparks; i++) this.burst('spark', p.x, p.y, 50 + Math.random() * 130, 2.4, c.spark, 0.22);
     });
-    events.on('playerHit', () => (this.shake = c.hitShake));
+    events.on('playerHit', () => (this.shake = Math.max(this.shake, c.hitShake)));
   }
 
   /** 추락하는 비행기에서 피어오르는 연기. */

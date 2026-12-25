@@ -1,7 +1,7 @@
-import type { EnemyDef, HitDef } from '../../config/types.js';
+import type { EnemyDef, EnemyTier, HitDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { IMovePattern, Movable } from '../movement/IMovePattern.js';
-import type { EnemyGun } from '../weapons/EnemyGun.js';
+import type { EnemyArsenal } from '../weapons/EnemyArsenal.js';
 import type { Bounds, IDamageable } from './Entity.js';
 import { Entity } from './Entity.js';
 import { Health } from '../components/Health.js';
@@ -11,6 +11,7 @@ let nextId = 1;
 export class Enemy extends Entity implements IDamageable, Movable {
   readonly id = nextId++;
   readonly health: Health;
+  private readonly maxHp: number;
   speed: number;
   age = 0;
   alert = false;
@@ -27,17 +28,29 @@ export class Enemy extends Entity implements IDamageable, Movable {
     hpMul: number,
     speedMul: number,
     /** 쏘는 적만 가진다 */
-    readonly gun: EnemyGun | null,
+    readonly arsenal: EnemyArsenal | null,
     /** 기체(이동 패턴이 쫓을 대상) */
     private readonly target: Vec2,
   ) {
     super(x, y, def.radius);
-    this.health = new Health(def.hp * hpMul);
+    this.maxHp = def.hp * hpMul;
+    this.health = new Health(this.maxHp);
     this.speed = def.speed * speedMul;
   }
 
   get hp(): number {
     return this.health.hp;
+  }
+
+  /** 남은 체력 비율(0~1) */
+  get hpRatio(): number {
+    return Math.max(0, this.health.hp / this.maxHp);
+  }
+
+  /** 발사 빠르기. 체력이 얼마 남지 않은 보스는 빨라진다 */
+  get tempo(): number {
+    const { rage } = this.def;
+    return rage && this.hpRatio < rage.below ? rage.rate : 1;
   }
 
   /** 방금 맞아서 번쩍이는 중인지 */
@@ -50,8 +63,8 @@ export class Enemy extends Entity implements IDamageable, Movable {
     return this.y >= -this.radius;
   }
 
-  get isElite(): boolean {
-    return this.def.elite === true;
+  get tier(): EnemyTier {
+    return this.def.tier ?? 'normal';
   }
 
   takeDamage(amount: number): boolean {

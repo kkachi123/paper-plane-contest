@@ -19,6 +19,8 @@ export interface ProjectileSpec {
   tag: ProjectileTag;
   /** 적이 쏜 탄이면 true(기체만 맞힌다) */
   hostile?: boolean;
+  /** 쏜 적의 이름(플레이 기록의 탈락 원인) */
+  owner?: string;
   /** 이미 맞힌 것으로 칠 적 id(분열된 탄이 같은 적을 다시 맞히지 않게) */
   ignoreId?: number;
   /** 매 프레임 진행 방향을 바꾸는 함수(유도 미사일) */

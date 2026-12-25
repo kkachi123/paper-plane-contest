@@ -45,6 +45,12 @@ export interface WeaponDef {
 
 /** 적이 쏘는 탄. */
 export interface EnemyGunDef {
+  /** 탄이 퍼지는 모양 id(ShotPatternRegistry) */
+  pattern: string;
+  /** 모양에 넘기는 값(발 수, 벌어지는 각도 등) */
+  params: Record<string, number>;
+  /** 한 번 쏠 때 잇달아 쏘는 횟수와 간격(초). 없으면 한 번 */
+  burst?: { count: number; gapSec: number };
   /** 발사 간격(초) */
   interval: number;
   bulletSpeed: number;
@@ -55,8 +61,16 @@ export interface EnemyGunDef {
   warmupSec: number;
 }
 
+/** 적의 역할. 난이도 표는 역할만 알고, 실제 적은 풍경의 출연표(EncounterDef)가 정한다. */
+export type EnemyRole = 'rusher' | 'weaver' | 'gunner';
+
+/** 적의 등급. 효과, 응원, 충돌 처리가 이 값으로 갈린다. */
+export type EnemyTier = 'normal' | 'elite' | 'boss';
+
 export interface EnemyDef {
   id: string;
+  /** 보스 등장과 플레이 기록에 나오는 이름 */
+  name: string;
   hp: number;
   speed: number;
   radius: number;
@@ -71,18 +85,45 @@ export interface EnemyDef {
   shape: string;
   /** 처치 때 흩날리는 조각 색 */
   scrapColor: string;
-  gun?: EnemyGunDef;
+  /** 쏘는 적만 가진다. 여러 개면 switchSec마다 다음 공격으로 바꾼다 */
+  guns?: EnemyGunDef[];
+  switchSec?: number;
   /** 위쪽에 머물며 아래로 지나가지 않는 적(쓰러뜨려야 사라짐). 동시에 머무는 수에 상한이 걸린다 */
   holds?: boolean;
-  /** 엘리트면 빨간 테두리를 두르고, 몸통 충돌로 사라지지 않는다 */
-  elite?: boolean;
+  /** 없으면 normal. 엘리트와 보스는 몸통 충돌로 사라지지 않는다 */
+  tier?: EnemyTier;
+  /** 남은 체력 비율이 below 아래로 떨어지면 발사가 rate배 빨라진다 */
+  rage?: { below: number; rate: number };
 }
 
-/** 엘리트: 새 클래스 없이 기존 적 데이터에 배율만 덧씌운다. */
+/** 풍경 하나의 출연표: 역할마다 나올 적과 마지막에 막아서는 보스. */
+export interface EncounterDef {
+  roles: Record<EnemyRole, string>;
+  boss: string;
+}
+
+/** 보스전 진행. */
+export interface BossRuleDef {
+  /** 예고가 뜬 뒤 보스가 나타날 때까지(초) */
+  warnSec: number;
+  /** 거리 진행이 멈추고 다시 붙는 빠르기(1초에 바뀌는 비율) */
+  brake: number;
+  /** 조절용 체력 배율 */
+  hpScale: number;
+  /** 지구를 한 바퀴 돌 때마다 체력에 곱하는 값 */
+  hpPerLap: number;
+}
+
+/** 모든 적의 사격에 곱하는 조절용 배율. */
+export interface EnemyFireDef {
+  intervalScale: number;
+  bulletSpeedScale: number;
+}
+
+/** 엘리트: 새 클래스 없이 그 풍경의 적 데이터에 배율만 덧씌운다. */
 export interface EliteDef {
-  id: string;
-  /** 바탕이 되는 적 id */
-  base: string;
+  /** 이름 앞에 붙는 말 */
+  title: string;
   hpMul: number;
   radiusMul: number;
   xpMul: number;
@@ -98,10 +139,10 @@ export interface SpawnPhase {
   interval: number;
   hpMul: number;
   speedMul: number;
-  /** 등장 적과 뽑힐 비중 */
-  weights: Record<string, number>;
-  /** 이 구간에 나오는 엘리트 id 목록 */
-  elites: string[];
+  /** 역할마다 뽑힐 비중 */
+  weights: Record<EnemyRole, number>;
+  /** 이 구간에 엘리트로 나오는 역할 */
+  elites: EnemyRole[];
   /** 엘리트 등장 주기(초). 0이면 나오지 않음 */
   eliteEverySec: number;
   /** 이 구간에서 위쪽에 머무는 적의 상한(엘리트는 예외). 전체 상한(maxHolders)과 비교해 작은 쪽을 쓴다 */
@@ -109,8 +150,8 @@ export interface SpawnPhase {
 }
 
 export interface SpawnDef {
-  /** 시작하자마자 차례로 나오는 적. 다 나오면 구간 표를 따른다 */
-  opening: string[];
+  /** 시작하자마자 차례로 나오는 역할. 다 나오면 구간 표를 따른다 */
+  opening: EnemyRole[];
   phases: SpawnPhase[];
   /** 마지막 구간에서 everySec마다 적 체력에 hpMul을 누적해서 곱한다 */
   late: { everySec: number; hpMul: number };
@@ -118,6 +159,8 @@ export interface SpawnDef {
   intervalScale: number;
   /** 조절용 전체 배율: 적 체력 */
   hpScale: number;
+  /** 조절용 전체 배율: 적 이동 속도 */
+  speedScale: number;
   /** 머무는 적은 이 횟수만큼 자리를 뽑아 서로 가장 먼 곳에 세운다 */
   spreadTries: number;
   /** 화면 좌우 끝에서 이만큼 안쪽에 생성 */
@@ -197,15 +240,14 @@ export interface HitDef {
 
 /** 처치·명중 효과의 양. */
 export interface FxDef {
-  scraps: number;
-  eliteScraps: number;
+  /** 등급마다 흩날리는 조각 수, 고리 수, 화면 흔들림 */
+  kill: Record<EnemyTier, { scraps: number; rings: number; shake: number }>;
   sparks: number;
   spark: string;
   smoke: string;
   paper: string;
   /** 화면 흔들림이 잦아드는 속도(1초에 줄어드는 양) */
   shakeFade: number;
-  eliteShake: number;
   hitShake: number;
 }
 
@@ -243,7 +285,10 @@ export interface GameConfig {
   player: PlayerDef;
   weapon: WeaponDef;
   enemies: Record<string, EnemyDef>;
-  elites: Record<string, EliteDef>;
+  elites: Record<EnemyRole, EliteDef>;
+  encounters: Record<string, EncounterDef>;
+  boss: BossRuleDef;
+  enemyFire: EnemyFireDef;
   spawn: SpawnDef;
   level: LevelDef;
   evolution: EvolutionDef;

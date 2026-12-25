@@ -1,6 +1,7 @@
 import type { LayoutDef } from '../../config/layout.js';
 import type { TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
+import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { label } from './label.js';
@@ -12,6 +13,8 @@ export interface HudState {
   level: number;
   /** 다음 레벨까지 진행도 0~1 */
   xpProgress: number;
+  /** 보스전일 때만 */
+  boss: { name: string; hpRatio: number } | null;
 }
 
 /** 체력, 날아간 거리, 레벨과 경험치 막대, 조절 버튼을 화면 위쪽에 그린다. */
@@ -33,11 +36,17 @@ export class Hud {
       label(r, t, `${s.hp}/${s.maxHp}`, h.heartX + h.heartGap * 0.75, h.heartY + 1, type.body, { align: 'left', baseline: 'middle' });
     }
     label(r, t, `${s.meters.toLocaleString('ko-KR')}${this.text.meter}`, h.distanceX, h.distanceY, type.distance);
-    label(r, t, `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });
-    const bar = h.xpBar;
-    r.roundRect(bar.x, bar.y, bar.w, bar.h, bar.h / 2, t.empty, t.navy, 2.5);
-    if (s.xpProgress > 0) r.roundRect(bar.x, bar.y, Math.max(bar.h, bar.w * s.xpProgress), bar.h, bar.h / 2, t.gold, t.navy, 2.5);
+    const { boss } = s;
+    label(r, t, boss ? boss.name : `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });
+    if (boss) this.gauge(r, h.bossBar, boss.hpRatio, t.coral);
+    else this.gauge(r, h.xpBar, s.xpProgress, t.gold);
     this.pauseButton.render(r);
+  }
+
+  private gauge(r: Renderer, bar: Rect, ratio: number, color: string): void {
+    const t = this.theme;
+    r.roundRect(bar.x, bar.y, bar.w, bar.h, bar.h / 2, t.empty, t.navy, 2.5);
+    if (ratio > 0) r.roundRect(bar.x, bar.y, Math.max(bar.h, bar.w * ratio), bar.h, bar.h / 2, color, t.navy, 2.5);
   }
 
   private heart(r: Renderer, x: number, y: number, full: boolean): void {

@@ -1,73 +1,48 @@
-import type { EliteDef, EnemyDef } from './types.js';
+import type { EnemyDef, EnemyFireDef, EnemyGunDef } from './types.js';
 
-/** 적 목록. 새 적은 여기에 항목을 추가한다. */
-export const enemies: Record<string, EnemyDef> = {
-  /** 돌격병: 비둘기. 앞만 보고 곧게 온다 */
-  pigeon: {
-    id: 'pigeon',
-    hp: 20,
-    speed: 90,
-    radius: 16,
-    xp: 1,
-    contactDamage: 1,
-    move: 'straightDown',
-    moveParams: {},
-    shape: 'pigeon',
-    scrapColor: '#aebbd0',
-  },
-  /** 지그재그: 꿀벌. 비틀거리며 온다 */
-  bee: {
-    id: 'bee',
-    hp: 40,
-    speed: 70,
-    radius: 15,
-    xp: 2,
-    contactDamage: 1,
-    move: 'zigzag',
-    moveParams: { amplitude: 48, frequency: 2.4 },
-    shape: 'bee',
-    scrapColor: '#ffc93c',
-  },
-  /** 포수: 심술 난 먹구름. 위쪽에 자리 잡고 번개를 쏜다. 쓰러뜨려야만 사라진다 */
-  stormCloud: {
-    id: 'stormCloud',
-    hp: 80,
-    speed: 80,
-    radius: 18,
-    xp: 3,
-    contactDamage: 1,
-    move: 'hold',
-    moveParams: { stopY: 150, sway: 18, swayFrequency: 0.25 },
-    shape: 'stormCloud',
-    scrapColor: '#7d88a6',
-    gun: { interval: 1.7, bulletSpeed: 170, damage: 1, radius: 5, shape: 'lightning', warmupSec: 0.9 },
-    holds: true,
-  },
-};
+/** 적의 탄 공통값. 적마다 다른 점만 덧씌운다. */
+export const shot = (over: Pick<EnemyGunDef, 'pattern' | 'params'> & Partial<EnemyGunDef>): EnemyGunDef => ({
+  interval: 1.8,
+  bulletSpeed: 165,
+  damage: 1,
+  radius: 5,
+  shape: 'lightning',
+  warmupSec: 0.9,
+  ...over,
+});
 
-/** 쏘지 않는 엘리트의 움직임: 위쪽에서 좌우로 오가다 주기적으로 경고 후 돌진. 두 엘리트가 같은 값을 쓴다. */
-export const eliteCharge: Record<string, number> = {
-  stopY: 130,
-  sway: 70,
-  swayFrequency: 0.3,
-  chargeEverySec: 2.2,
-  windupSec: 0.7,
-  chargeSpeed: 380,
-  returnSpeed: 170,
-  bottomMargin: 40,
-};
+const rusher = { hp: 20, xp: 1, contactDamage: 1 };
+const weaver = { hp: 40, xp: 2, contactDamage: 1 };
+const gunner = { hp: 80, speed: 80, xp: 3, contactDamage: 1, move: 'hold', holds: true };
 
-/** 엘리트: 기존 적에 배율을 덧씌우고, 아래로 지나가지 않는 이동으로 바꾼 데이터 항목. */
-export const elites: Record<string, EliteDef> = {
-  elitePigeon: { id: 'elitePigeon', base: 'pigeon', hpMul: 5, radiusMul: 1.6, xpMul: 5, move: 'holdCharge', moveParams: eliteCharge },
-  eliteBee: { id: 'eliteBee', base: 'bee', hpMul: 5, radiusMul: 1.6, xpMul: 5, move: 'holdCharge', moveParams: eliteCharge },
-  eliteStormCloud: {
-    id: 'eliteStormCloud',
-    base: 'stormCloud',
-    hpMul: 5,
-    radiusMul: 1.5,
-    xpMul: 5,
-    move: 'hold',
-    moveParams: { stopY: 120, sway: 50, swayFrequency: 0.2 },
-  },
-};
+/** 적 목록. 새 적은 항목을 추가하고 config/encounters.ts에서 풍경에 배치한다. */
+const list: EnemyDef[] = [
+  // 운동장
+  { ...rusher, id: 'pigeon', name: '비둘기', speed: 90, radius: 16, move: 'straightDown', moveParams: {}, shape: 'pigeon', scrapColor: '#aebbd0' },
+  { ...weaver, id: 'dodgeball', name: '피구공', speed: 85, radius: 16, move: 'bounce', moveParams: { sideSpeed: 130 }, shape: 'dodgeball', scrapColor: '#ff8a70' },
+  { ...gunner, id: 'stormCloud', name: '심술 먹구름', radius: 18, moveParams: { stopY: 150, sway: 18, swayFrequency: 0.25 }, shape: 'stormCloud', scrapColor: '#7d88a6', guns: [shot({ pattern: 'fan', params: { count: 1, spreadDeg: 0 }, interval: 1.7, bulletSpeed: 170 })] },
+  // 들판
+  { ...rusher, id: 'ladybug', name: '무당벌레', speed: 95, radius: 15, move: 'chase', moveParams: { sideSpeed: 28 }, shape: 'ladybug', scrapColor: '#ff5a4a' },
+  { ...weaver, id: 'bee', name: '꿀벌', speed: 70, radius: 15, move: 'zigzag', moveParams: { amplitude: 48, frequency: 2.4 }, shape: 'bee', scrapColor: '#ffc93c' },
+  { ...gunner, id: 'dandelion', name: '민들레', radius: 18, moveParams: { stopY: 140, sway: 26, swayFrequency: 0.2 }, shape: 'dandelion', scrapColor: '#fff3c4', guns: [shot({ pattern: 'fan', params: { count: 3, spreadDeg: 44 }, interval: 2.4, bulletSpeed: 135 })] },
+  // 숲
+  { ...rusher, id: 'pinecone', name: '솔방울', speed: 120, radius: 14, move: 'plunge', moveParams: { stopY: 95, waitSec: 0.7, acceleration: 520 }, shape: 'pinecone', scrapColor: '#a9713f' },
+  { ...weaver, id: 'squirrel', name: '날다람쥐', speed: 80, radius: 17, move: 'chase', moveParams: { sideSpeed: 85 }, shape: 'squirrel', scrapColor: '#b98d63' },
+  { ...gunner, id: 'owl', name: '부엉이', radius: 19, moveParams: { stopY: 145, sway: 10, swayFrequency: 0.3 }, shape: 'owl', scrapColor: '#a98258', guns: [shot({ pattern: 'fan', params: { count: 1, spreadDeg: 0 }, burst: { count: 3, gapSec: 0.18 }, interval: 2.6, bulletSpeed: 185 })] },
+  // 바다
+  { ...rusher, id: 'flyingFish', name: '날치', speed: 125, radius: 15, move: 'bounce', moveParams: { sideSpeed: 75 }, shape: 'flyingFish', scrapColor: '#5aa9e6' },
+  { ...weaver, id: 'gull', name: '갈매기', speed: 85, radius: 17, move: 'zigzag', moveParams: { amplitude: 95, frequency: 1.7 }, shape: 'gull', scrapColor: '#f4f7fb' },
+  { ...gunner, id: 'puffer', name: '복어', radius: 18, moveParams: { stopY: 150, sway: 30, swayFrequency: 0.18 }, shape: 'puffer', scrapColor: '#ffd866', guns: [shot({ pattern: 'ring', params: { count: 8, turnDeg: 22 }, interval: 2.7, bulletSpeed: 125 })] },
+  // 노을 설산
+  { ...rusher, id: 'snowball', name: '눈덩이', speed: 130, radius: 17, move: 'plunge', moveParams: { stopY: 60, waitSec: 0.2, acceleration: 260 }, shape: 'snowball', scrapColor: '#e6f1ff' },
+  { ...weaver, id: 'penguin', name: '펭귄', speed: 105, radius: 16, move: 'bounce', moveParams: { sideSpeed: 175 }, shape: 'penguin', scrapColor: '#3f4d70' },
+  { ...gunner, id: 'snowman', name: '눈사람', radius: 19, moveParams: { stopY: 145, sway: 14, swayFrequency: 0.22 }, shape: 'snowman', scrapColor: '#dcebff', guns: [shot({ pattern: 'fan', params: { count: 2, spreadDeg: 26 }, burst: { count: 2, gapSec: 0.3 }, interval: 2.5, bulletSpeed: 160 })] },
+  // 우주
+  { ...rusher, id: 'meteor', name: '운석', speed: 150, radius: 16, move: 'plunge', moveParams: { stopY: 50, waitSec: 0.1, acceleration: 420 }, shape: 'meteor', scrapColor: '#8d7fa6' },
+  { ...weaver, id: 'ufo', name: '비행접시', speed: 95, radius: 17, move: 'hop', moveParams: { everySec: 0.9, reach: 120, dashSpeed: 420 }, shape: 'ufo', scrapColor: '#9ff0d6' },
+  { ...gunner, id: 'satellite', name: '고장 난 위성', radius: 18, moveParams: { stopY: 140, sway: 36, swayFrequency: 0.15 }, shape: 'satellite', scrapColor: '#6f9be0', guns: [shot({ pattern: 'ring', params: { count: 3, turnDeg: 23 }, interval: 0.55, bulletSpeed: 130 })] },
+];
+
+export const enemies: Record<string, EnemyDef> = Object.fromEntries(list.map((e) => [e.id, e]));
+
+export const enemyFire: EnemyFireDef = { intervalScale: 1, bulletSpeedScale: 1 };

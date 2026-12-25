@@ -82,6 +82,8 @@ export const createLayout = (h: number) => {
       levelX: 14,
       levelY: 66,
       xpBar: rect(56, 56, 290, 9),
+      /** 보스전에는 레벨 줄 자리에 보스 이름과 체력 막대가 들어간다 */
+      bossBar: rect(116, 53, 230, 15),
     },
     /** 응원석: 평소 자리(좌하단)와 튀어나오는 자리(좌상단). hide는 숨을 때 움직이는 거리 */
     cheer: {

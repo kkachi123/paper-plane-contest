@@ -21,6 +21,11 @@ export class World {
     this.projectiles.push(p);
   }
 
+  /** 날아오던 적의 탄을 모두 지운다. */
+  clearHostile(): void {
+    for (const p of this.projectiles) if (p.hostile) p.alive = false;
+  }
+
   update(dt: number): void {
     this.player.update(dt);
     for (const e of this.enemies) e.update(dt, this.bounds);

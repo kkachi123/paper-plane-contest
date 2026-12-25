@@ -34,13 +34,15 @@ export class CheerSystem {
   ) {
     this.offs = [
       events.on('enemyKilled', ({ enemy }) => {
-        if (enemy.isElite) this.say('eliteKilled');
-        else if (++this.streak % def.streakKills === 0) this.say('streak');
+        if (enemy.tier === 'elite') this.say('eliteKilled');
+        else if (enemy.tier === 'normal' && ++this.streak % def.streakKills === 0) this.say('streak');
       }),
       events.on('playerHit', ({ hp }) => {
         this.streak = 0;
         this.say(hp <= 0 ? 'crash' : hp === 1 ? 'lastHp' : 'hit');
       }),
+      events.on('bossWarned', () => this.say('boss')),
+      events.on('bossDefeated', () => this.say('bossDefeated')),
       events.on('planeEvolved', () => this.say('evolved')),
       events.on('biomeEntered', ({ home }) => this.say(home ? 'lap' : 'biome')),
     ];

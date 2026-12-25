@@ -7,6 +7,7 @@ import { LandView } from './LandView.js';
 import { PlaneView } from './PlaneView.js';
 import type { IStageView, StageFrame } from './StageFrame.js';
 import type { G } from './sprites.js';
+import { drawWind } from './wind.js';
 
 /** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 내 탄 → 적 → 비행기 → 적의 탄. */
 export class StageView implements IStageView {
@@ -47,6 +48,7 @@ export class StageView implements IStageView {
     g.setTransform(this.scale, 0, 0, this.scale, Math.sin(f.time * 71) * k * this.scale, Math.cos(f.time * 83) * k * this.scale);
     this.land.render(g, f.scenery, f.distance, this.h, f.time);
     for (const a of f.crowd) drawCharacter(g, a);
+    if (f.wind > 0) drawWind(g, f.time, f.wind, this.w, this.h);
     if (f.actor && f.dim === 0) drawCharacter(g, f.actor);
 
     enemies.shadows(g, f.enemies);

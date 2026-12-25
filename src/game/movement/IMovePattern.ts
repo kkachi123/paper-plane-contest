@@ -4,6 +4,7 @@ import type { Vec2 } from '../../core/math.js';
 export interface Movable {
   x: number;
   y: number;
+  readonly radius: number;
   speed: number;
   age: number;
   /** 돌진 직전 경고 표시 여부(패턴이 켜고 끈다) */

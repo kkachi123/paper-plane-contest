@@ -52,6 +52,8 @@ export class PlayScene implements IScene {
       this.banner.show(text.evolved, config.evolution.stages[stage].name);
     });
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
+    events.on('bossWarned', ({ name }) => this.banner.show(text.bossWarned, name));
+    events.on('bossDefeated', ({ name }) => this.banner.show(`${name} ${text.bossDefeatedSub}`, text.bossDefeated));
     this.overlay.close();
     this.go('launch');
     this.startedAt = this.time;
@@ -177,6 +179,7 @@ export class PlayScene implements IScene {
       orbs: this.phase === 'fly' ? run.skills.orbs() : [],
       fx: run.fx.list,
       shake: this.overlay.isOpen ? 0 : run.fx.shake,
+      wind: 1 - run.boss.pace,
       dim: this.overlay.isOpen ? this.ctx.config.theme.dim : 0,
       actor: this.actor(),
     });
@@ -185,7 +188,8 @@ export class PlayScene implements IScene {
       return;
     }
     if (this.phase === 'launch') return;
-    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress });
+    const boss = run.boss.current;
+    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, boss: boss && { name: boss.def.name, hpRatio: boss.hpRatio } });
     this.banner.render(r);
     this.cheerView.render(r, run.cheer.state);
   }

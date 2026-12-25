@@ -1,8 +1,10 @@
-import type { EnemyDef, GameConfig } from '../../config/types.js';
+import type { EliteDef, EnemyDef, GameConfig } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { MovePatternRegistry } from '../movement/MovePatternRegistry.js';
 import type { PlayerStats } from '../PlayerStats.js';
+import { EnemyArsenal } from '../weapons/EnemyArsenal.js';
 import { EnemyGun } from '../weapons/EnemyGun.js';
+import type { ShotPatternRegistry } from '../weapons/ShotPatternRegistry.js';
 import { Weapon } from '../weapons/Weapon.js';
 import { Enemy } from './Enemy.js';
 import { Player } from './Player.js';
@@ -18,6 +20,7 @@ export class EntityFactory {
   constructor(
     private readonly config: GameConfig,
     private readonly moves: MovePatternRegistry,
+    private readonly shotPatterns: ShotPatternRegistry,
   ) {}
 
   createPlayer(stats: PlayerStats, height: number): Player {
@@ -25,32 +28,34 @@ export class EntityFactory {
     return new Player(world.width / 2, height * player.yRatio, player, new Weapon(weapon, stats), stats);
   }
 
-  /** 적 id 또는 엘리트 id를 받아 실제 적 데이터를 돌려준다. 엘리트는 바탕 적에 배율을 덧씌운다. */
-  resolveEnemy(id: string): EnemyDef {
-    const plain = this.config.enemies[id];
-    if (plain) return plain;
-    const elite = this.config.elites[id];
-    if (!elite) throw new Error(`Unknown enemy: '${id}'`);
-    const base = this.config.enemies[elite.base];
-    if (!base) throw new Error(`Unknown elite base: '${elite.base}'`);
+  /** 적 id로 데이터를 찾는다. elite를 주면 그 적에 엘리트 배율을 덧씌운다. */
+  resolveEnemy(id: string, elite?: EliteDef): EnemyDef {
+    const base = this.config.enemies[id];
+    if (!base) throw new Error(`Unknown enemy: '${id}'`);
+    if (!elite) return base;
     return {
       ...base,
-      id: elite.id,
+      name: `${elite.title} ${base.name}`,
       hp: base.hp * elite.hpMul,
       radius: base.radius * elite.radiusMul,
       xp: base.xp * elite.xpMul,
       move: elite.move,
       moveParams: elite.moveParams,
       holds: true,
-      elite: true,
+      tier: 'elite',
     };
   }
 
-  createEnemy(enemyId: string, x: number, difficulty: Difficulty, target: Vec2): Enemy {
-    const def = this.resolveEnemy(enemyId);
+  createEnemy(enemyId: string, x: number, difficulty: Difficulty, target: Vec2, elite?: EliteDef): Enemy {
+    const def = this.resolveEnemy(enemyId, elite);
     const move = this.moves.get(def.move)(def.moveParams);
-    const gun = def.gun ? new EnemyGun(def.gun) : null;
-    return new Enemy(x, -def.radius * 1.4, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, gun, target);
+    return new Enemy(x, -def.radius * 1.4, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, this.arm(def), target);
+  }
+
+  /** 쏘는 적의 공격 묶음. 쏘지 않는 적이면 null. */
+  private arm({ guns, switchSec }: EnemyDef): EnemyArsenal | null {
+    if (!guns?.length) return null;
+    return new EnemyArsenal(guns.map((g) => new EnemyGun(g, this.shotPatterns.get(g.pattern), this.config.enemyFire)), switchSec ?? Infinity);
   }
 
   createProjectile(spec: ProjectileSpec): Projectile {

@@ -1,33 +1,42 @@
-import type { EnemyGunDef } from '../../config/types.js';
+import type { EnemyFireDef, EnemyGunDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { ProjectileSpec } from '../entities/Projectile.js';
+import type { ShotPattern } from './ShotPatternRegistry.js';
 
-/** 적의 조준 사격. 목표 방향으로 일정 간격마다 한 발. */
+export type Fire = (spec: ProjectileSpec) => void;
+
+/** 적의 공격 하나. 일정 간격마다 정해진 모양(ShotPattern)으로 쏜다. */
 export class EnemyGun {
   private cooldown: number;
+  private volley = 0;
+  /** 이번 발사에서 잇달아 쏠 남은 횟수 */
+  private burstLeft = 0;
 
-  constructor(private readonly def: EnemyGunDef) {
+  constructor(
+    private readonly def: EnemyGunDef,
+    private readonly pattern: ShotPattern,
+    private readonly fireDef: EnemyFireDef,
+  ) {
     this.cooldown = def.warmupSec;
   }
 
-  update(dt: number, from: Vec2, target: Vec2, fire: (spec: ProjectileSpec) => void): void {
+  update(dt: number, from: Vec2, target: Vec2, fire: Fire): void {
     this.cooldown -= dt;
     if (this.cooldown > 0) return;
-    this.cooldown += this.def.interval;
-    const dx = target.x - from.x;
-    const dy = target.y - from.y;
-    const len = Math.hypot(dx, dy) || 1;
-    fire({
-      x: from.x,
-      y: from.y,
-      vx: (dx / len) * this.def.bulletSpeed,
-      vy: (dy / len) * this.def.bulletSpeed,
-      damage: this.def.damage,
-      radius: this.def.radius,
-      pierce: 0,
-      shape: this.def.shape,
-      tag: 'enemy',
-      hostile: true,
-    });
+    const { burst, interval } = this.def;
+    if (this.burstLeft <= 0) this.burstLeft = burst?.count ?? 1;
+    this.shoot(from, target, fire);
+    this.burstLeft--;
+    this.cooldown += this.burstLeft > 0 && burst ? burst.gapSec : interval * this.fireDef.intervalScale;
+  }
+
+  private shoot(from: Vec2, target: Vec2, fire: Fire): void {
+    const { def } = this;
+    const speed = def.bulletSpeed * this.fireDef.bulletSpeedScale;
+    const aim = Math.atan2(target.y - from.y, target.x - from.x);
+    for (const a of this.pattern(aim, this.volley, def.params)) {
+      fire({ x: from.x, y: from.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, damage: def.damage, radius: def.radius, pierce: 0, shape: def.shape, tag: 'enemy', hostile: true });
+    }
+    this.volley++;
   }
 }

@@ -6,6 +6,7 @@ import type { Renderer } from '../core/Renderer.js';
 import type { SceneManager } from '../core/SceneManager.js';
 import type { IStorage } from '../core/storage/IStorage.js';
 import type { MovePatternRegistry } from './movement/MovePatternRegistry.js';
+import type { ShotPatternRegistry } from './weapons/ShotPatternRegistry.js';
 import type { SkillRegistry } from './skills/SkillRegistry.js';
 import type { IStageView } from './stage/StageFrame.js';
 
@@ -30,5 +31,6 @@ export interface GameContext {
   layout: () => LayoutDef;
   moves: MovePatternRegistry;
   skills: SkillRegistry;
+  shotPatterns: ShotPatternRegistry;
   ui: UiHooks;
 }

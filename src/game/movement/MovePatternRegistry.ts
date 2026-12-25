@@ -1,7 +1,11 @@
 import { Registry } from '../../core/Registry.js';
+import { Bounce } from './Bounce.js';
+import { Chase } from './Chase.js';
 import { Hold } from './Hold.js';
 import { HoldCharge } from './HoldCharge.js';
+import { Hop } from './Hop.js';
 import type { MovePatternFactory } from './IMovePattern.js';
+import { Plunge } from './Plunge.js';
 import { StraightDown } from './StraightDown.js';
 import { ZigZag } from './ZigZag.js';
 
@@ -16,6 +20,10 @@ export const registerMovePatterns = (moves: MovePatternRegistry): void => {
   moves
     .register('straightDown', () => new StraightDown())
     .register('zigzag', (p) => new ZigZag(p))
+    .register('bounce', (p) => new Bounce(p))
+    .register('chase', (p) => new Chase(p))
+    .register('plunge', (p) => new Plunge(p))
+    .register('hop', (p) => new Hop(p))
     .register('hold', (p) => new Hold(p))
     .register('holdCharge', (p) => new HoldCharge(p));
 };

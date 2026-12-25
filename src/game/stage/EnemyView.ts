@@ -18,11 +18,11 @@ export class EnemyView {
 
   render(g: G, enemies: readonly Enemy[], time: number): void {
     for (const e of enemies) {
-      if (e.isElite) this.ring(g, e, time);
+      if (e.tier === 'elite') this.ring(g, e, time);
       g.save();
       g.translate(e.x, e.y);
       g.rotate(Math.sin(e.age * 2.4) * 0.1);
-      stamp(g, enemySprite(e.def.shape, e.radius, Math.sin(e.age * 20), e.isElite, e.isFlashing), 0, 0, e.isFlashing ? 1.08 : 1);
+      stamp(g, enemySprite(e.def.shape, e.radius, Math.sin(e.age * 20), e.tier, e.isFlashing), 0, 0, e.isFlashing ? look.hitScale[e.tier] : 1);
       g.restore();
     }
     for (const e of enemies) if (e.alert) this.alert(g, e);

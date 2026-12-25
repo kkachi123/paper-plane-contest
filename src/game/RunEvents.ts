@@ -1,7 +1,7 @@
 import type { Enemy } from './entities/Enemy.js';
 import type { Projectile } from './entities/Projectile.js';
 
-/** 한 판 동안 시스템끼리 주고받는 이벤트. v0.3의 플레이 기록도 여기에 귀를 기울인다. */
+/** 한 판 동안 시스템끼리 주고받는 이벤트. 소리와 플레이 기록도 여기에 귀를 기울인다. */
 export interface RunEvents {
   enemyKilled: { enemy: Enemy };
   enemyEscaped: { enemy: Enemy };
@@ -12,6 +12,9 @@ export interface RunEvents {
   levelUp: { level: number };
   /** 비행기가 다음 단계로 진화함 */
   planeEvolved: { stage: number };
+  /** 보스가 곧 나타남. 거리 진행이 멈춘다 */
+  bossWarned: { name: string };
+  bossDefeated: { name: string };
   /** 새 풍경에 들어섬. home이면 지구를 한 바퀴 돌아 출발 풍경으로 온 것 */
   biomeEntered: { name: string; home: boolean };
 }
