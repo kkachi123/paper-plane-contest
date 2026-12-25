@@ -23,7 +23,7 @@ export class CollisionSystem {
     for (const p of this.world.projectiles) {
       if (!p.alive || p.hostile) continue;
       for (const e of this.world.enemies) {
-        if (!e.alive || p.hasHit(e.id)) continue;
+        if (!e.alive || !e.inPlay || p.hasHit(e.id)) continue;
         if (!circlesOverlap(p.x, p.y, p.radius, e.x, e.y, e.radius)) continue;
         p.onHit(e.id);
         this.events.emit('projectileHit', { projectile: p, enemy: e });

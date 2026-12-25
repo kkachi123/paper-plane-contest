@@ -1,9 +1,9 @@
-import type { Bounds, RenderKit } from './entities/Entity.js';
+import type { Bounds } from './entities/Entity.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { Player } from './entities/Player.js';
 import type { Projectile } from './entities/Projectile.js';
 
-/** 한 판 동안의 엔티티를 담고, 갱신·정리·그리기 순서를 책임진다. */
+/** 한 판 동안의 엔티티를 담고, 갱신·정리 순서를 책임진다. 그리기는 무대(stage)가 읽어서 한다. */
 export class World {
   readonly enemies: Enemy[] = [];
   readonly projectiles: Projectile[] = [];
@@ -31,12 +31,6 @@ export class World {
   cleanup(): void {
     World.removeDead(this.enemies);
     World.removeDead(this.projectiles);
-  }
-
-  render(kit: RenderKit): void {
-    for (const p of this.projectiles) p.render(kit);
-    for (const e of this.enemies) e.render(kit);
-    this.player.render(kit);
   }
 
   private static removeDead(list: { alive: boolean }[]): void {

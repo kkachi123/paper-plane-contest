@@ -2,7 +2,7 @@ import type { EnemyDef, HitDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { IMovePattern, Movable } from '../movement/IMovePattern.js';
 import type { EnemyGun } from '../weapons/EnemyGun.js';
-import type { Bounds, IDamageable, RenderKit } from './Entity.js';
+import type { Bounds, IDamageable } from './Entity.js';
 import { Entity } from './Entity.js';
 import { Health } from '../components/Health.js';
 
@@ -45,6 +45,11 @@ export class Enemy extends Entity implements IDamageable, Movable {
     return this.flash > 0;
   }
 
+  /** 판 안에 들어왔는지. 멀리서 다가오는 동안은 맞지도 때리지도 않는다 */
+  get inPlay(): boolean {
+    return this.y >= -this.radius;
+  }
+
   get isElite(): boolean {
     return this.def.elite === true;
   }
@@ -64,14 +69,5 @@ export class Enemy extends Entity implements IDamageable, Movable {
       this.escaped = true;
       this.alive = false;
     }
-  }
-
-  render(kit: RenderKit): void {
-    kit.shapes.get(this.def.shape)(kit.r, this.x, this.y, this.radius, kit.theme, { flash: this.flash > 0, seed: this.id });
-    if (this.alert) {
-      const h = this.hitDef;
-      kit.r.text(h.alertText, this.x, this.y - this.radius - h.alertGap, { size: h.alertSize, color: kit.theme.red, align: 'center', weight: 700 });
-    }
-    if (this.isElite) kit.r.circle(this.x, this.y, this.radius + this.hitDef.eliteOutlineGap, null, kit.theme.red, this.hitDef.eliteOutlineWidth);
   }
 }

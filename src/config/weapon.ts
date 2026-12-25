@@ -6,5 +6,5 @@ export const weapon: WeaponDef = {
   damage: 10,
   bulletRadius: 4,
   muzzleOffsetY: 16,
-  shape: 'inkDot',
+  shape: 'paperShot',
 };

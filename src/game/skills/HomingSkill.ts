@@ -63,7 +63,7 @@ export class HomingSkill implements ISkill {
     let best: Enemy | null = null;
     let bestD = Infinity;
     for (const e of this.ctx.world.enemies) {
-      if (!e.alive || e.y < 0) continue;
+      if (!e.alive || !e.inPlay) continue;
       const dd = (e.x - m.x) ** 2 + (e.y - m.y) ** 2;
       if (dd < bestD) {
         bestD = dd;

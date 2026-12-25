@@ -1,9 +1,9 @@
 import type { IStorage } from '../core/storage/IStorage.js';
 
-const KEY = 'bestScore';
+const KEY = 'bestMeters';
 
-/** 최고 기록 저장과 비교. */
-export class BestScore {
+/** 최고 거리(m) 저장과 비교. */
+export class BestRecord {
   constructor(private readonly storage: IStorage) {}
 
   get value(): number {
@@ -11,9 +11,9 @@ export class BestScore {
   }
 
   /** 새 기록이면 저장하고 true. */
-  submit(score: number): boolean {
-    if (score <= this.value) return false;
-    this.storage.set(KEY, score);
+  submit(meters: number): boolean {
+    if (meters <= this.value) return false;
+    this.storage.set(KEY, meters);
     return true;
   }
 }

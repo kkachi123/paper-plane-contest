@@ -5,4 +5,5 @@ export const level: LevelDef = {
   growth: 1.3,
   offerCount: 3,
   pickDelaySec: 0.35,
+  decidedSec: 0.6,
 };

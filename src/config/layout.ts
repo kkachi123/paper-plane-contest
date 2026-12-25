@@ -1,86 +1,97 @@
 import type { ButtonStyle } from '../core/ui/CanvasButton.js';
 import type { Rect } from '../core/math.js';
 import { theme } from './theme.js';
+import { world } from './world.js';
 
 /** 글자 크기(논리 px). */
-const type = {
-  hero: 64,
-  title: 52,
-  heading: 44,
-  score: 26,
-  emphasis: 24,
-  body: 20,
-  label: 18,
-  small: 15,
-} as const;
+const type = { hero: 60, title: 56, heading: 40, distance: 30, score: 25, emphasis: 22, body: 18, label: 16, small: 14 } as const;
 
-/** 화면 배치, 글자 크기, 버튼 모양. 화면 좌표는 모두 여기에 둔다. */
-export const layout = {
-  type,
-  primaryButton: { fill: theme.ink, stroke: theme.inkDark, textColor: theme.white, fontSize: 26, radius: 14 } satisfies ButtonStyle,
-  secondaryButton: { fill: theme.paper, stroke: theme.ink, textColor: theme.ink, fontSize: 20, radius: 12 } satisfies ButtonStyle,
-  smallButton: { fill: theme.paper, stroke: theme.ink, textColor: theme.ink, fontSize: 18, radius: 10 } satisfies ButtonStyle,
-  title: {
-    planeY: 150,
-    planeSize: 30,
-    bobAmp: 6,
-    bobSpeed: 2.2,
-    titleY: 250,
-    howToY: 292,
-    howTo2Y: 318,
-    bestY: 586,
-    versionY: 618,
-    start: { x: 80, y: 360, w: 200, h: 60 } satisfies Rect,
-    tuning: { x: 80, y: 436, w: 200, h: 48 } satisfies Rect,
-    diagram: { x: 80, y: 496, w: 200, h: 48 } satisfies Rect,
-  },
-  result: {
-    /** 결과 화면에서 배경이 흐르는 속도 배율 */
-    bgSpeed: 0.3,
-    headingY: 120,
-    scoreY: 200,
-    bestY: 238,
-    statsY: 286,
-    skillsTitleY: 330,
-    skillsY: 358,
-    skillLineGap: 26,
-    skillsPerLine: 2,
-    retry: { x: 80, y: 486, w: 200, h: 60 } satisfies Rect,
-    toTitle: { x: 80, y: 560, w: 200, h: 48 } satisfies Rect,
-  },
-  levelUp: {
-    titleY: 132,
-    hintY: 166,
-    cardX: 28,
-    cardW: 304,
-    cardH: 108,
-    firstCardY: 196,
-    cardGap: 14,
-    cardRadius: 14,
-    padX: 16,
-    tagY: 26,
-    nameY: 56,
-    descY: 88,
-    /** 레벨 점 크기와 간격 */
-    dotR: 4,
-    dotGap: 12,
-  },
-  hud: {
-    /** 점수·체력 뒤에 까는 띠의 높이 */
-    bandH: 76,
-    pause: { x: 296, y: 12, w: 52, h: 36 } satisfies Rect,
-    heartX: 20,
-    heartY: 30,
-    heartSize: 9,
-    heartGap: 24,
-    /** 이보다 최대 체력이 많으면 하트 하나와 숫자로 줄여 그린다 */
-    heartsMax: 7,
-    timeX: 20,
-    timeY: 58,
-    scoreX: 284,
-    scoreY: 38,
-    xpBar: { x: 20, y: 70, w: 320, h: 5 } satisfies Rect,
-  },
-} as const;
+const outline = 7;
+const rect = (x: number, y: number, w: number, h: number): Rect => ({ x, y, w, h });
 
-export type LayoutDef = typeof layout;
+/**
+ * 화면 배치. 너비는 항상 360, 높이는 기기 비율에 따라 달라지므로 높이를 받아 좌표를 만든다.
+ * 위쪽 것은 위 끝에서, 아래쪽 것은 아래 끝(h)에서 잰다.
+ */
+export const createLayout = (h: number) => {
+  const cx = world.width / 2;
+  /** 가장 작은 화면보다 남는 높이. 사이 간격과 캐릭터 크기에 나눠 준다 */
+  const spare = h - world.minHeight;
+  return {
+    type,
+    outline,
+    centerX: cx,
+    primaryButton: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 27, radius: 18, lift: 5 } satisfies ButtonStyle,
+    secondaryButton: { fill: theme.white, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 4 } satisfies ButtonStyle,
+    smallButton: { fill: theme.white, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 10, lift: 3 } satisfies ButtonStyle,
+    title: {
+      topY: 66 + spare * 0.12,
+      bottomY: 124 + spare * 0.12,
+      questionY: 156 + spare * 0.14,
+      questionGap: 23,
+      hero: { x: cx, y: h - 206 - spare * 0.14, size: 41 + spare * 0.07 },
+      start: rect(70, h - 178 - spare * 0.06, 220, 62),
+      tuning: rect(70, h - 100 - spare * 0.03, 104, 42),
+      diagram: rect(186, h - 100 - spare * 0.03, 104, 42),
+      bestY: h - 34,
+      versionY: h - 13,
+    },
+    result: {
+      headingY: 56 + spare * 0.1,
+      distanceY: 118 + spare * 0.12,
+      bestY: 146 + spare * 0.13,
+      hero: { x: cx, y: 316 + spare * 0.45, size: 43 + spare * 0.12 },
+      panel: rect(24, 326 + spare * 0.48, 312, 122),
+      statsY: 26,
+      planeY: 50,
+      skillsY: 75,
+      skillLineGap: 20,
+      skillsPerLine: 3,
+      retry: rect(70, h - 138 - spare * 0.08, 220, 60),
+      toTitle: rect(110, h - 62 - spare * 0.05, 140, 42),
+    },
+    levelUp: {
+      titleY: 50 + spare * 0.2,
+      hero: { x: cx, y: 194 + spare * 0.4, size: 36 + spare * 0.07 },
+      hintY: 222 + spare * 0.42,
+      cardX: 24,
+      cardW: 312,
+      cardH: 104,
+      firstCardY: 238 + spare * 0.44,
+      cardGap: 12,
+      cardRadius: 18,
+      padX: 18,
+      tagY: 26,
+      nameY: 56,
+      descY: 84,
+      dotR: 4.5,
+      dotGap: 14,
+    },
+    hud: {
+      pause: rect(300, 12, 46, 32),
+      heartX: 24,
+      heartY: 29,
+      heartSize: 10,
+      heartGap: 25,
+      /** 이보다 최대 체력이 많으면 하트 하나와 숫자로 줄여 그린다 */
+      heartsMax: 4,
+      distanceX: cx,
+      distanceY: 39,
+      levelX: 14,
+      levelY: 66,
+      xpBar: rect(56, 56, 290, 9),
+    },
+    /** 응원석: 평소 자리(좌하단)와 튀어나오는 자리(좌상단). hide는 숨을 때 움직이는 거리 */
+    cheer: {
+      corner: { x: 40, y: h - 12, size: 17, hideX: 0, hideY: 90 },
+      pop: { x: 46, y: 168, size: 23, hideX: -110, hideY: 0 },
+      bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12 },
+    },
+    /** 진화와 새 풍경을 알리는 큰 글자 */
+    banner: { y: h * 0.33, subGap: 32 },
+    mark: { dotR: 0.13, dotGap: 0.42, above: 3.75, bangSize: 1.7 },
+  };
+};
+
+export type LayoutDef = ReturnType<typeof createLayout>;
+export type ActorSpot = { x: number; y: number; size: number };

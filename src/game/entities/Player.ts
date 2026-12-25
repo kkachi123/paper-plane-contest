@@ -1,7 +1,7 @@
 import { clamp, type Vec2 } from '../../core/math.js';
-import type { HitDef, PlayerDef } from '../../config/types.js';
+import type { PlayerDef } from '../../config/types.js';
 import { Health } from '../components/Health.js';
-import type { Bounds, IDamageable, RenderKit } from './Entity.js';
+import type { Bounds, IDamageable } from './Entity.js';
 import { Entity } from './Entity.js';
 import type { Weapon } from '../weapons/Weapon.js';
 import type { PlayerStats } from '../PlayerStats.js';
@@ -13,7 +13,6 @@ export class Player extends Entity implements IDamageable {
     x: number,
     y: number,
     private readonly def: PlayerDef,
-    private readonly hitDef: HitDef,
     readonly weapon: Weapon,
     private readonly stats: PlayerStats,
   ) {
@@ -51,13 +50,5 @@ export class Player extends Entity implements IDamageable {
   update(dt: number): void {
     this.radius = this.def.radius;
     this.health.update(dt);
-  }
-
-  render(kit: RenderKit): void {
-    const left = this.health.invincibleLeft;
-    const blinking = left > 0 && Math.floor(left / this.hitDef.playerBlinkSec) % 2 === 0;
-    const draw = () => kit.shapes.get(this.def.shape)(kit.r, this.x, this.y, this.def.drawSize, kit.theme, { flash: blinking, seed: 0 });
-    if (blinking) kit.r.withAlpha(this.hitDef.playerBlinkAlpha, draw);
-    else draw();
   }
 }

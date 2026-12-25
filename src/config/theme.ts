@@ -1,21 +1,14 @@
 import type { ThemeDef } from './types.js';
 
-/** 공책 위 낙서 세계: 미색 종이, 파란 볼펜, 연필 회색, 빨간 펜. */
+/** 맑은 하늘 아래 열린 엉터리 비행기 대회: 남색 외곽선, 흰 글자, 산호색 강조. */
 export const theme: ThemeDef = {
-  font: "'Gaegu', 'Noto Sans KR', system-ui, sans-serif",
-  paper: '#fbf7ea',
-  rule: '#bcd3ea',
-  margin: '#e9a3a3',
-  ink: '#2457c5',
-  inkDark: '#173b8c',
-  pencil: '#8a8d93',
-  pencilDark: '#4b4e55',
-  red: '#d8343a',
+  font: "'Jua', 'Noto Sans KR', system-ui, sans-serif",
+  navy: '#1d3557',
   white: '#ffffff',
-  paperShade: '#efeadb',
-  eraser: '#f4b6bf',
-  overlay: 'rgba(251, 247, 234, 0.86)',
-  dim: 'rgba(31, 36, 48, 0.55)',
-  ruleGap: 32,
-  marginX: 44,
+  sky: '#dcecf7',
+  coral: '#ff5d73',
+  gold: '#ffcf3f',
+  muted: '#52657f',
+  empty: '#b9c8d8',
+  dim: 0.62,
 };

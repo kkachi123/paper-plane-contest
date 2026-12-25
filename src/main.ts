@@ -1,5 +1,6 @@
 import { createConfig } from './config/index.js';
-import { layout } from './config/layout.js';
+import { createLayout, type LayoutDef } from './config/layout.js';
+import { look } from './config/look.js';
 import { text } from './config/text.js';
 import { createTuningParams } from './config/tuning.js';
 import { Game } from './core/Game.js';
@@ -15,47 +16,58 @@ import { PlayScene } from './game/scenes/PlayScene.js';
 import { ResultScene } from './game/scenes/ResultScene.js';
 import { SceneKeys } from './game/scenes/SceneKeys.js';
 import { TitleScene } from './game/scenes/TitleScene.js';
-import { registerNotebookShapes } from './game/shapes/notebookShapes.js';
-import { ShapeRegistry } from './game/shapes/ShapeRegistry.js';
 import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
+import { StageView } from './game/stage/StageView.js';
+
+const FONT_WAIT_MS = 1500;
+
+const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
+  const el = document.getElementById(id);
+  if (!(el instanceof type)) throw new Error(`Missing #${id}`);
+  return el;
+};
 
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
 const boot = async (): Promise<void> => {
   const config = createConfig();
-  const stage = document.getElementById('stage');
-  const canvas = document.getElementById('game');
-  if (!(stage instanceof HTMLElement) || !(canvas instanceof HTMLCanvasElement)) throw new Error('Missing #stage or #game');
+  const host = element('stage', HTMLElement);
+  const canvas = element('ui', HTMLCanvasElement);
+  const { width, minHeight, maxHeight, maxDt } = config.world;
 
   try {
-    await Promise.race([document.fonts.load(`700 20px ${config.theme.font}`), new Promise((r) => setTimeout(r, 1500))]);
+    await Promise.race([document.fonts.load(`20px ${config.theme.font}`, `${text.titleTop}${text.titleBottom}`), new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
   } catch {
     /* 글꼴을 못 불러와도 기본 글꼴로 진행 */
   }
 
   const storage = new BrowserStorage('note-pilot:');
   const tuningStore = new TuningStore(createTuningParams(config), storage);
-  const renderer = new Renderer(canvas, config.world.width, config.world.height, config.theme.font);
+  const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
+  const stage = new StageView(element('view', HTMLCanvasElement), config);
+  let layout: LayoutDef = createLayout(renderer.height);
+  renderer.onResize((cssW, cssH, logicalH) => {
+    layout = createLayout(logicalH);
+    stage.resize(cssW, cssH, logicalH);
+  });
+
   const input = new PointerInput(canvas, (x, y) => renderer.toLogical(x, y), { tapMaxMove: 12, tapMaxSec: 0.4 });
   const scenes = new SceneManager();
-  const game = new Game(scenes, renderer, config.world.maxDt);
-  const panel = new TuningPanel(stage, tuningStore, text.tuningPanel, (open) => game.setPaused(open));
-
-  const shapes = new ShapeRegistry();
-  registerNotebookShapes(shapes);
+  const game = new Game(scenes, renderer, maxDt);
+  const panel = new TuningPanel(host, tuningStore, text.tuningPanel, (open) => game.setPaused(open));
   const moves = new MovePatternRegistry();
-  registerMovePatterns(moves);
+  registerMovePatterns(moves, config.spawn.approach);
   const skills = new SkillRegistry();
   registerSkills(skills);
 
   const ctx: GameContext = {
     renderer,
+    stage,
     input,
     storage,
     scenes,
     config,
     text,
-    layout,
-    shapes,
+    layout: () => layout,
     moves,
     skills,
     ui: {
@@ -75,6 +87,6 @@ boot().catch((err: unknown) => {
   const box = document.getElementById('error');
   if (box) {
     box.hidden = false;
-    box.textContent = `오류: ${err instanceof Error ? err.message : String(err)}`;
+    box.textContent = `게임을 열지 못했어요. 새로고침해도 같으면 다른 브라우저에서 열어 주세요. (${err instanceof Error ? err.message : String(err)})`;
   }
 });

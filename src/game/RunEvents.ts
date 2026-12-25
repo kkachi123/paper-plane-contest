@@ -10,4 +10,8 @@ export interface RunEvents {
   playerHit: { hp: number; cause: string };
   playerDied: { cause: string };
   levelUp: { level: number };
+  /** 비행기가 다음 단계로 진화함 */
+  planeEvolved: { stage: number };
+  /** 새 풍경에 들어섬. home이면 지구를 한 바퀴 돌아 출발 풍경으로 온 것 */
+  biomeEntered: { name: string; home: boolean };
 }

@@ -1,14 +1,3 @@
-import type { Renderer } from '../../core/Renderer.js';
-import type { ThemeDef } from '../../config/types.js';
-import type { ShapeRegistry } from '../shapes/ShapeRegistry.js';
-
-/** 엔티티를 그릴 때 필요한 도구 묶음. */
-export interface RenderKit {
-  r: Renderer;
-  shapes: ShapeRegistry;
-  theme: ThemeDef;
-}
-
 /** 월드 경계. 화면 밖으로 나간 엔티티를 정리할 때 쓴다. */
 export interface Bounds {
   width: number;
@@ -28,7 +17,6 @@ export abstract class Entity {
   ) {}
 
   abstract update(dt: number, bounds: Bounds): void;
-  abstract render(kit: RenderKit): void;
 }
 
 /** 피해를 받을 수 있는 대상. */

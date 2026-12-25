@@ -1,5 +1,5 @@
 import type { SkillDef } from '../../config/types.js';
-import type { RenderKit } from '../entities/Entity.js';
+import type { Vec2 } from '../../core/math.js';
 import type { ISkill, SkillContext } from './ISkill.js';
 import type { SkillRegistry } from './SkillRegistry.js';
 
@@ -54,8 +54,9 @@ export class SkillInventory {
     for (const e of this.owned.values()) e.skill.update?.(dt);
   }
 
-  render(kit: RenderKit): void {
-    for (const e of this.owned.values()) e.skill.render?.(kit);
+  /** 기체 곁을 도는 구체들의 위치. */
+  orbs(): Vec2[] {
+    return [...this.owned.values()].flatMap((e) => e.skill.orbs?.() ?? []);
   }
 
   dispose(): void {

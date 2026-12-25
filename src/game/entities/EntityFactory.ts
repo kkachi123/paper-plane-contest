@@ -20,9 +20,9 @@ export class EntityFactory {
     private readonly moves: MovePatternRegistry,
   ) {}
 
-  createPlayer(stats: PlayerStats): Player {
-    const { world, player, weapon, hit } = this.config;
-    return new Player(world.width / 2, world.height * player.yRatio, player, hit, new Weapon(weapon, stats), stats);
+  createPlayer(stats: PlayerStats, height: number): Player {
+    const { world, player, weapon } = this.config;
+    return new Player(world.width / 2, height * player.yRatio, player, new Weapon(weapon, stats), stats);
   }
 
   /** 적 id 또는 엘리트 id를 받아 실제 적 데이터를 돌려준다. 엘리트는 바탕 적에 배율을 덧씌운다. */
@@ -38,7 +38,6 @@ export class EntityFactory {
       id: elite.id,
       hp: base.hp * elite.hpMul,
       radius: base.radius * elite.radiusMul,
-      score: base.score * elite.scoreMul,
       xp: base.xp * elite.xpMul,
       move: elite.move,
       moveParams: elite.moveParams,
@@ -51,7 +50,7 @@ export class EntityFactory {
     const def = this.resolveEnemy(enemyId);
     const move = this.moves.get(def.move)(def.moveParams);
     const gun = def.gun ? new EnemyGun(def.gun) : null;
-    return new Enemy(x, -def.radius, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, gun, target);
+    return new Enemy(x, -this.config.spawn.approach.depth, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, gun, target);
   }
 
   createProjectile(spec: ProjectileSpec): Projectile {

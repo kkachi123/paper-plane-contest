@@ -1,7 +1,6 @@
 import { circlesOverlap } from '../../core/math.js';
 import type { SkillDef } from '../../config/types.js';
-import type { RenderKit } from '../entities/Entity.js';
-import { num, str, type ISkill, type SkillContext } from './ISkill.js';
+import { num, type ISkill, type SkillContext } from './ISkill.js';
 
 /** 기체 주위를 도는 구체. 닿은 적에게 일정 간격으로 피해를 준다. */
 export class OrbitSkill implements ISkill {
@@ -34,12 +33,6 @@ export class OrbitSkill implements ISkill {
       }
     }
     for (const [id, t] of this.nextHit) if (t <= this.time) this.nextHit.delete(id);
-  }
-
-  render(kit: RenderKit): void {
-    const draw = kit.shapes.get(str(this.def, 'shape'));
-    const r = num(this.def, 'orbRadius');
-    for (const o of this.orbs()) draw(kit.r, o.x, o.y, r, kit.theme, { flash: false, seed: 0 });
   }
 
   /** 구체들의 현재 위치. */

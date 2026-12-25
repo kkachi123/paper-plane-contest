@@ -1,37 +1,44 @@
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
-import { BestScore } from '../BestScore.js';
+import { BestRecord } from '../BestRecord.js';
+import { poses } from '../character/poses.js';
 import type { GameContext } from '../GameContext.js';
-import { NotebookBackground } from '../view/NotebookBackground.js';
+import { Scenery } from '../scenery/Scenery.js';
+import { emptyFrame } from '../stage/StageFrame.js';
+import { label } from '../view/label.js';
 import { SceneKeys, type RunResult } from './SceneKeys.js';
 
+const DIM = 0.3;
+
+/** 해냈다는 얼굴로 V를 하며 날아간 거리를 보여 준다. */
 export class ResultScene implements IScene {
-  private readonly bg: NotebookBackground;
+  private readonly scenery = new Scenery();
   private readonly retry: CanvasButton;
   private readonly toTitle: CanvasButton;
-  private readonly best: BestScore;
-  private result: RunResult = { score: 0, time: 0, kills: 0, level: 1, skills: [] };
+  private readonly best: BestRecord;
+  private result!: RunResult;
   private isNewBest = false;
+  private time = 0;
 
   constructor(private readonly ctx: GameContext) {
-    const { layout, text, config } = ctx;
-    this.bg = new NotebookBackground(config.world, config.theme);
-    this.retry = new CanvasButton(layout.result.retry, text.retry, layout.primaryButton);
-    this.toTitle = new CanvasButton(layout.result.toTitle, text.toTitle, layout.secondaryButton);
-    this.best = new BestScore(ctx.storage);
+    const { layout, text } = ctx;
+    this.retry = new CanvasButton(() => layout().result.retry, text.retry, layout().primaryButton);
+    this.toTitle = new CanvasButton(() => layout().result.toTitle, text.toTitle, layout().secondaryButton);
+    this.best = new BestRecord(ctx.storage);
   }
 
   enter(data?: unknown): void {
     this.result = data as RunResult;
-    this.isNewBest = this.best.submit(this.result.score);
+    this.isNewBest = this.best.submit(this.result.meters);
+    this.time = 0;
     this.ctx.input.consumeTap();
   }
 
   exit(): void {}
 
   update(dt: number): void {
-    this.bg.update(dt * this.ctx.layout.result.bgSpeed);
+    this.time += dt;
     const tap = this.ctx.input.consumeTap();
     this.ctx.input.consumeDragDelta();
     if (this.retry.hit(tap)) this.ctx.scenes.change(SceneKeys.play);
@@ -39,25 +46,26 @@ export class ResultScene implements IScene {
   }
 
   render(r: Renderer): void {
-    const { theme: t, world } = this.ctx.config;
     const { text } = this.ctx;
-    const L = this.ctx.layout.result;
-    const type = this.ctx.layout.type;
-    const cx = world.width / 2;
-    this.bg.render(r);
-    r.text(text.gameOver, cx, L.headingY, { size: type.heading, color: t.red, align: 'center', weight: 700 });
-    r.text(String(this.result.score), cx, L.scoreY, { size: type.hero, color: t.ink, align: 'center', weight: 700 });
-    if (this.isNewBest) r.text(text.newBest, cx, L.bestY, { size: type.emphasis, color: t.red, align: 'center', weight: 700 });
-    else r.text(`${text.best} ${this.best.value}`, cx, L.bestY, { size: type.body, color: t.pencilDark, align: 'center' });
+    const t = this.ctx.config.theme;
+    const { result: L, type, centerX: cx } = this.ctx.layout();
     const res = this.result;
-    const line = `${text.survived} ${Math.floor(res.time)}${text.seconds}  ·  ${text.kills} ${res.kills}  ·  ${text.level} ${res.level}`;
-    r.text(line, cx, L.statsY, { size: type.body, color: t.pencilDark, align: 'center' });
-    r.text(text.skills, cx, L.skillsTitleY, { size: type.label, color: t.ink, align: 'center', weight: 700 });
-    const names = res.skills.map((s) => `${s.name} ${text.lv}${s.level}`);
-    if (names.length === 0) r.text(text.noSkills, cx, L.skillsY, { size: type.label, color: t.pencil, align: 'center' });
+    this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, dim: DIM, actor: { ...L.hero, pose: poses.victory(this.time) } });
+
+    const meters = (m: number): string => `${m.toLocaleString('ko-KR')}${text.meter}`;
+    label(r, t, text.finished, cx, L.headingY, type.heading, { color: t.gold });
+    label(r, t, meters(res.meters), cx, L.distanceY, type.hero);
+    label(r, t, this.isNewBest ? text.newBest : `${text.best} ${meters(this.best.value)}`, cx, L.bestY, this.isNewBest ? type.emphasis : type.body, { color: this.isNewBest ? t.coral : t.white, ...(this.isNewBest ? { outline: { color: t.white, width: 6 } } : {}) });
+
+    const p = L.panel;
+    r.roundRect(p.x, p.y, p.w, p.h, 16, t.white, t.navy, 3);
+    const row = (str: string, y: number, size: number, color: string): void => r.text(str, cx, p.y + y, { size, color, align: 'center', maxWidth: p.w - 24 });
+    row(`${text.survived} ${Math.floor(res.time)}${text.seconds} · ${text.kills} ${res.kills} · ${text.level} ${res.level}`, L.statsY, type.body, t.navy);
+    row(res.plane, L.planeY, type.label, t.coral);
+    const names = res.skills.map((s) => `${s.name} ${s.level}`);
+    if (names.length === 0) row(text.noSkills, L.skillsY, type.small, t.muted);
     for (let i = 0; i * L.skillsPerLine < names.length; i++) {
-      const row = names.slice(i * L.skillsPerLine, (i + 1) * L.skillsPerLine).join('  ·  ');
-      r.text(row, cx, L.skillsY + i * L.skillLineGap, { size: type.label, color: t.pencilDark, align: 'center' });
+      row(names.slice(i * L.skillsPerLine, (i + 1) * L.skillsPerLine).join(' · '), L.skillsY + i * L.skillLineGap, type.small, t.muted);
     }
     this.retry.render(r);
     this.toTitle.render(r);

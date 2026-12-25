@@ -1,4 +1,4 @@
-import type { Bounds, RenderKit } from './Entity.js';
+import type { Bounds } from './Entity.js';
 import { Entity } from './Entity.js';
 
 /** 탄의 종류. 명중 효과가 어떤 탄에 반응할지 고를 때 쓴다. */
@@ -14,6 +14,7 @@ export interface ProjectileSpec {
   radius: number;
   /** 추가로 관통할 수 있는 적 수 */
   pierce: number;
+  /** 탄 모양 id(config/shots.ts) */
   shape: string;
   tag: ProjectileTag;
   /** 적이 쏜 탄이면 true(기체만 맞힌다) */
@@ -65,10 +66,5 @@ export class Projectile extends Entity {
     const side = m + (bounds.margin?.side ?? 0);
     const top = m + (bounds.margin?.top ?? 0);
     if (this.y < -top || this.y > bounds.height + m || this.x < -side || this.x > bounds.width + side) this.alive = false;
-  }
-
-  render(kit: RenderKit): void {
-    const angle = Math.atan2(this.vy, this.vx);
-    kit.shapes.get(this.spec.shape)(kit.r, this.x, this.y, this.radius, kit.theme, { flash: false, seed: 0, angle });
   }
 }

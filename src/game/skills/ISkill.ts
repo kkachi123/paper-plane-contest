@@ -1,6 +1,6 @@
 import type { EventBus } from '../../core/EventBus.js';
 import type { SkillDef } from '../../config/types.js';
-import type { RenderKit } from '../entities/Entity.js';
+import type { Vec2 } from '../../core/math.js';
 import type { EntityFactory } from '../entities/EntityFactory.js';
 import type { PlayerStats } from '../PlayerStats.js';
 import type { RunEvents } from '../RunEvents.js';
@@ -18,13 +18,13 @@ export interface SkillContext {
 
 /**
  * 스킬 하나. 레벨업 때 고르면 단계가 오르고 onLevel이 불린다.
- * 매 프레임 일하는 스킬(추가 무기)만 update/render를 구현한다.
+ * 매 프레임 일하는 스킬(추가 무기)만 update를 구현하고, 기체 곁에 보여 줄 것이 있으면 orbs로 위치만 알려 준다.
  */
 export interface ISkill {
   readonly def: SkillDef;
   onLevel(level: number): void;
   update?(dt: number): void;
-  render?(kit: RenderKit): void;
+  orbs?(): Vec2[];
   dispose?(): void;
 }
 

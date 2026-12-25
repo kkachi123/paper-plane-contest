@@ -6,9 +6,13 @@ export const SceneKeys = {
 } as const;
 
 export interface RunResult {
-  score: number;
+  meters: number;
+  /** 결과 화면 배경을 이어 그릴 거리(px) */
+  distance: number;
   time: number;
   kills: number;
   level: number;
+  /** 마지막 비행기 이름 */
+  plane: string;
   skills: { name: string; level: number }[];
 }
