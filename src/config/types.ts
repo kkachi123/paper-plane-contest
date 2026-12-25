@@ -104,7 +104,7 @@ export interface SpawnPhase {
   elites: string[];
   /** 엘리트 등장 주기(초). 0이면 나오지 않음 */
   eliteEverySec: number;
-  /** 이 구간에서 위쪽에 머무는 적의 상한. 전체 상한(maxHolders)과 비교해 작은 쪽을 쓴다 */
+  /** 이 구간에서 위쪽에 머무는 적의 상한(엘리트는 예외). 전체 상한(maxHolders)과 비교해 작은 쪽을 쓴다 */
   maxHolders: number;
 }
 

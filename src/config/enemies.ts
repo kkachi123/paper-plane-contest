@@ -50,7 +50,7 @@ export const eliteCharge: Record<string, number> = {
   stopY: 130,
   sway: 70,
   swayFrequency: 0.3,
-  chargeEverySec: 3.5,
+  chargeEverySec: 2.2,
   windupSec: 0.7,
   chargeSpeed: 380,
   returnSpeed: 170,

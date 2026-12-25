@@ -29,8 +29,8 @@ export class SpawnSystem {
     }
     if (phase.eliteEverySec > 0 && phase.elites.length > 0) {
       this.eliteTimer = Math.min(this.eliteTimer + dt, phase.eliteEverySec);
-      // 머무는 적이 꽉 차 있으면 자리가 날 때까지 엘리트를 미룬다
-      if (this.eliteTimer >= phase.eliteEverySec && this.hasRoom(phase)) {
+      // 엘리트는 구간 상한과 상관없이 나오고, 전체 상한까지 꽉 찼을 때만 자리가 날 때까지 미룬다
+      if (this.eliteTimer >= phase.eliteEverySec && this.holders().length < this.def.maxHolders) {
         this.eliteTimer = 0;
         this.spawn(phase.elites[Math.floor(this.random() * phase.elites.length)], diff);
       }
