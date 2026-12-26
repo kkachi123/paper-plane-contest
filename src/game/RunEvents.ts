@@ -34,6 +34,10 @@ export interface RunEvents {
   itemTaken: { def: ItemDef; x: number; y: number };
   /** 아이템으로 돌진을 시작함 */
   surged: { sec: number };
+  /** 기세가 가득 참 */
+  momentumFilled: object;
+  /** 떼 하나를 모두 잡음. 자리는 마지막 적이 있던 곳 */
+  squadSwept: { x: number; y: number; size: number };
   /** 번개가 이 자리들을 차례로 이음 */
   zapped: { path: readonly Vec2[] };
   /** 눈꽃이 터진 자리 */

@@ -158,6 +158,8 @@ export const createLayout = (h: number) => {
       distanceY: 39,
       /** 거리 글자 오른쪽에 붙는 속도 */
       speed: { gap: 10, right: 300 },
+      /** 속도 글자 바로 아래에 놓는 기세 막대. drop은 거리 글자의 기준선에서 잰다 */
+      momentum: { drop: 5, w: 58, h: 7 },
       /** 맞은 순간 하트가 떨리는 폭(px) */
       heartShake: 4,
       levelX: 14,

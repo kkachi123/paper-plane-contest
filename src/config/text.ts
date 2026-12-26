@@ -4,7 +4,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: testSave.on ? 'v0.15 수정 1 테스트용' : 'v0.15 수정 1',
+  version: testSave.on ? 'v0.16 테스트용' : 'v0.16',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -43,6 +43,9 @@ export const text = {
   fusedNow: '합체!',
   revived: '다시 일어났다!',
   arrived: '도착!',
+  /** 떼를 모두 잡았을 때, 기세가 가득 찼을 때 비행기 위에 뜨는 말 */
+  swept: '싹쓸이!',
+  fullMomentum: '기세 최고!',
   lap: '지구 한 바퀴!',
   skillTypes: { stat: '능력치', projectile: '탄 변형', weapon: '추가 무기', fusion: '합체!' },
   upgrade: {

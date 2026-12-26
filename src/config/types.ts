@@ -1,3 +1,5 @@
+import type { MomentumDef } from './momentum.js';
+import type { SquadRuleDef } from './squads.js';
 import type { ItemDef, ItemRuleDef } from './items.js';
 import type { PlanePartDef } from './planeParts.js';
 /** 설정 데이터의 형태. 수치와 콘텐츠 목록은 모두 이 타입을 따르는 config 파일에만 둔다. */
@@ -491,6 +493,8 @@ export interface GameConfig {
   hit: HitDef;
   fx: FxDef;
   cruise: CruiseDef;
+  momentum: MomentumDef;
+  squads: SquadRuleDef;
   items: readonly ItemDef[];
   itemRule: ItemRuleDef;
   stage: StageDef;

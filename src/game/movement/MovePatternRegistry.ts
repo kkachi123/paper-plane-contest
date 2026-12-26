@@ -7,6 +7,7 @@ import { Hop } from './Hop.js';
 import type { MovePatternFactory } from './IMovePattern.js';
 import { Plunge } from './Plunge.js';
 import { StraightDown } from './StraightDown.js';
+import { Winding } from './Winding.js';
 import { ZigZag } from './ZigZag.js';
 
 export class MovePatternRegistry extends Registry<MovePatternFactory> {
@@ -20,6 +21,7 @@ export const registerMovePatterns = (moves: MovePatternRegistry): void => {
   moves
     .register('straightDown', () => new StraightDown())
     .register('zigzag', (p) => new ZigZag(p))
+    .register('winding', (p) => new Winding(p))
     .register('bounce', (p) => new Bounce(p))
     .register('chase', (p) => new Chase(p))
     .register('plunge', (p) => new Plunge(p))

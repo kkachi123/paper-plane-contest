@@ -18,6 +18,8 @@ export interface HudState {
   gold: number;
   /** 초속(m). 거리가 멈춘 보스전에는 null */
   speed: number | null;
+  /** 기세 0~1 */
+  momentum: number;
   /** 방금 맞은 정도, 골드가 들어온 정도(0~1) */
   hurt: number;
   goldPop: number;
@@ -49,7 +51,10 @@ export class Hud {
     label(r, t, distance, h.distanceX, h.distanceY, type.distance);
     if (s.speed !== null) {
       const x = h.distanceX + r.measure(distance, type.distance) / 2 + h.speed.gap;
-      label(r, t, `${this.text.perSecond} ${s.speed.toFixed(1)}${this.text.meter}`, x, h.distanceY, type.small, { align: 'left', maxWidth: h.speed.right - x });
+      const full = s.momentum > 0.98;
+      label(r, t, `${this.text.perSecond} ${s.speed.toFixed(1)}${this.text.meter}`, x, h.distanceY, type.small, { align: 'left', maxWidth: h.speed.right - x, ...(full && { color: t.gold }) });
+      const { drop, w, h: thick } = h.momentum;
+      this.gauge(r, { x, y: h.distanceY + drop, w: Math.min(w, h.speed.right - x), h: thick }, s.momentum, full ? t.gold : t.white);
     }
     if (s.bosses.length === 0) {
       label(r, t, `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });

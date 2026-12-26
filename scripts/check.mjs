@@ -82,6 +82,18 @@ export const check = async (js, extend = () => {}) => {
       fly(run, Math.min(def.sec, 6) + 1);
     });
   }
+  for (const shape of config.squads.shapes) {
+    test(`적 떼 '${shape.id}'`, () => {
+      for (const count of [config.squads.size.min, config.squads.size.max]) {
+        const run = open();
+        run.squads.send(count, 1, shape);
+        const { enemies } = run.world;
+        need(enemies.length === count, '수가 다르다');
+        need(enemies.every((e) => e.y < 0 && e.x > e.radius && e.x < config.world.width - e.radius), '화면 밖에서 나오거나 좌우로 삐져나온다');
+        fly(run, 6);
+      }
+    });
+  }
   for (const plane of free) {
     plane.steps.forEach((_, level) => test(`비행기 '${plane.name}' ${level}단계`, () => {
       need(planes.some((p) => p.id === modelAt(plane.model, level)), `모형 '${plane.model}'이 없다`);

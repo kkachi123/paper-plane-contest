@@ -24,6 +24,8 @@ export interface EnemyExtra {
   rank?: BossRank;
   /** 여럿이 함께 나온 보스의 자리 */
   spot?: BossSpot | null;
+  /** 떼를 지을 때 저마다의 이동 대신 쓰는 이동 */
+  drill?: { move: string; moveParams: Record<string, number> };
 }
 
 /** config 데이터로 엔티티를 만든다. 생성 규칙이 한곳에 모인다. */
@@ -59,9 +61,9 @@ export class EntityFactory {
     };
   }
 
-  createEnemy(enemyId: string, x: number, difficulty: Difficulty, target: Vec2, { elite, rank, spot }: EnemyExtra = {}): Enemy {
+  createEnemy(enemyId: string, x: number, difficulty: Difficulty, target: Vec2, { elite, rank, spot, drill }: EnemyExtra = {}): Enemy {
     const base = this.resolveEnemy(enemyId, elite);
-    const def = rank ? { ...base, ...rank } : base;
+    const def = rank || drill ? { ...base, ...rank, ...drill } : base;
     const { hpMul, speedMul, heat } = difficulty;
     const move = this.moves.get(def.move)(this.moveParams(def, heat, spot));
     const fireRateMul = heat.fireRateMul * (spot?.fireRateMul ?? 1);

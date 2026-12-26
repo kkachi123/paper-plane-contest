@@ -3,6 +3,14 @@ import type { EventBus } from '../../core/EventBus.js';
 import type { PlayerStats } from '../PlayerStats.js';
 import type { RunEvents } from '../RunEvents.js';
 
+/** 나는 속도를 끌어올리는 것 하나. 새로 생기면 CruiseSystem.add로 보탠다. */
+export interface PaceSource {
+  /** 제 속도에 곱하는 배율. 1이면 그대로 */
+  readonly boost: number;
+  /** 스치는 바람의 세기(0~1) */
+  readonly wind: number;
+}
+
 /** 앞으로 나는 빠르기. 레벨이 오를수록 빨라지고, 스킬을 고른 직후에는 잠깐 질주한다. */
 export class CruiseSystem {
   private level = 1;
@@ -11,6 +19,7 @@ export class CruiseSystem {
   /** 돌진: 남은 시간과 배율 */
   private surgeLeft = 0;
   private surgeBoost = 1;
+  private readonly sources: PaceSource[] = [];
 
   constructor(
     private readonly events: EventBus<RunEvents>,
@@ -26,10 +35,14 @@ export class CruiseSystem {
     return 1 + this.def.perLevel * (this.level - 1);
   }
 
-  /** 처음 속도에 곱하는 배율 */
+  /** 처음 속도에 곱하는 배율. 여럿이 겹치면 가장 센 것 하나만 따른다 */
   get power(): number {
     const { dash } = this.def;
-    return this.pace * Math.max(1 + (dash.boost - 1) * this.dashing, 1 + (this.surgeBoost - 1) * this.surging);
+    return this.pace * Math.max(1 + (dash.boost - 1) * this.dashing, 1 + (this.surgeBoost - 1) * this.surging, ...this.sources.map((s) => s.boost));
+  }
+
+  add(source: PaceSource): void {
+    this.sources.push(source);
   }
 
   /** 아이템으로 돌진하는 중인지 */
@@ -40,7 +53,7 @@ export class CruiseSystem {
   /** 스치는 바람의 세기(0~1). 부품이 붙을수록 많아지고 질주할 때 가장 세다 */
   get wind(): number {
     const { wind } = this.def;
-    return Math.min(1, Math.max(this.parts * wind.perPart, this.dashing * wind.dash, this.surging * wind.dash));
+    return Math.min(1, Math.max(this.parts * wind.perPart, this.dashing * wind.dash, this.surging * wind.dash, ...this.sources.map((s) => s.wind)));
   }
 
   dash(): void {

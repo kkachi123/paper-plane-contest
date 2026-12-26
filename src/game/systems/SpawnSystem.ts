@@ -1,6 +1,6 @@
-import { lerp } from '../../core/math.js';
+import { lerp, type Vec2 } from '../../core/math.js';
 import type { EliteDef, EnemyRole, HeatStepDef, SpawnDef, SpawnPhase } from '../../config/types.js';
-import type { Difficulty, EntityFactory } from '../entities/EntityFactory.js';
+import type { Difficulty, EnemyExtra, EntityFactory } from '../entities/EntityFactory.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { World } from '../World.js';
 
@@ -47,11 +47,27 @@ export class SpawnSystem {
 
   /** 머물지 않는 적 하나를 speedMul배 빠르게 더 보낸다. 빠르게 지나가느라 못 만난 적을 채우는 데 쓴다. */
   rush(speedMul: number): void {
-    const cast = this.cast();
-    const phase = this.phase(this.elapsed);
-    const role = this.pickWeighted((Object.entries(phase.weights) as [EnemyRole, number][]).filter(([r]) => !this.factory.resolveEnemy(cast[r]).holds));
-    const diff = this.difficulty(this.elapsed, phase);
-    if (role) this.spawn(role, { ...diff, speedMul: diff.speedMul * speedMul });
+    const role = this.passerby();
+    if (role) this.spawn(role, this.hurried(speedMul));
+  }
+
+  /** 머물지 않는 적 한 종류로 떼를 세운다. spots는 떼의 앞 가운데에서 잰 자리, centerX는 적의 반경에 맞춰 떼의 가운데를 정한다. */
+  squad(spots: readonly Vec2[], drill: EnemyExtra['drill'], speedMul: number, centerX: (radius: number) => number): Enemy[] {
+    const role = this.passerby();
+    if (!role) return [];
+    const id = this.cast()[role];
+    const x = centerX(this.factory.resolveEnemy(id).radius);
+    return spots.map((s) => {
+      const e = this.factory.createEnemy(id, x + s.x, this.hurried(speedMul), this.world.player, { drill });
+      e.y += s.y;
+      this.world.addEnemy(e);
+      return e;
+    });
+  }
+
+  /** 지금 구간에서 적이 나오는 간격(초) */
+  get interval(): number {
+    return this.phase(this.elapsed).interval * this.def.intervalScale;
   }
 
   phase(elapsed: number): SpawnPhase {
@@ -65,6 +81,18 @@ export class SpawnSystem {
     const lateSteps = phase === last ? Math.floor((elapsed - last.fromSec) / this.def.late.everySec) : 0;
     const hpMul = phase.hpMul * this.def.late.hpMul ** lateSteps * this.def.hpScale;
     return { hpMul, speedMul: phase.speedMul * this.def.speedScale, heat: this.heat() };
+  }
+
+  /** 머물지 않고 지나가는 적의 역할 하나 */
+  private passerby(): EnemyRole | null {
+    const cast = this.cast();
+    const all = Object.entries(this.phase(this.elapsed).weights) as [EnemyRole, number][];
+    return this.pickWeighted(all.filter(([r]) => !this.factory.resolveEnemy(cast[r]).holds));
+  }
+
+  private hurried(speedMul: number): Difficulty {
+    const diff = this.difficulty(this.elapsed, this.phase(this.elapsed));
+    return { ...diff, speedMul: diff.speedMul * speedMul };
   }
 
   /** 위쪽에 머무는 적(쏘는 적, 엘리트). */

@@ -14,6 +14,8 @@ export class Enemy extends Entity implements IDamageable, Movable {
   private readonly maxHp: number;
   speed: number;
   age = 0;
+  /** 화면에 들어온 뒤 지난 시간(초) */
+  shownFor = 0;
   warning: ChargeWarning | null = null;
   private flash = 0;
   /** 얼어 있는 남은 시간, 그동안 느려지는 비율과 더 아픈 비율 */
@@ -97,6 +99,7 @@ export class Enemy extends Entity implements IDamageable, Movable {
 
   update(realDt: number, bounds: Bounds): void {
     this.ice.left -= realDt;
+    if (this.inPlay) this.shownFor += realDt;
     this.flash = Math.max(0, this.flash - realDt);
     const dt = realDt * this.pace;
     this.age += dt;

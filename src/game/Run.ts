@@ -28,8 +28,10 @@ import { ItemSystem } from './systems/ItemSystem.js';
 import { JourneySystem } from './systems/JourneySystem.js';
 import { HeatRules } from './systems/HeatRules.js';
 import { LevelSystem } from './systems/LevelSystem.js';
+import { MomentumSystem } from './systems/MomentumSystem.js';
 import { MusicSystem } from './systems/MusicSystem.js';
 import { SpawnSystem } from './systems/SpawnSystem.js';
+import { SquadSystem } from './systems/SquadSystem.js';
 import { World } from './World.js';
 
 /** 비행 한 번. 판마다 새로 만들고, 시스템을 정해진 순서로 실행만 한다(규칙은 각 시스템과 스킬이 가진다). */
@@ -47,6 +49,8 @@ export class Run {
   readonly boss: BossSystem;
   readonly gold: GoldSystem;
   readonly cruise: CruiseSystem;
+  readonly momentum: MomentumSystem;
+  readonly squads: SquadSystem;
   readonly feedback: FeedbackSystem;
   readonly items: ItemSystem;
   private readonly abilities: IAbility[];
@@ -80,6 +84,9 @@ export class Run {
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
     this.cruise = new CruiseSystem(events, config.cruise, stats);
+    this.momentum = new MomentumSystem(events, config.momentum);
+    this.cruise.add(this.momentum);
+    this.squads = new SquadSystem(events, config.squads, this.spawner, config.world.width);
     const { plane } = ctx.closet;
     const reach = { world, stats, events, combat, level: this.level, cruise: this.cruise };
     this.abilities = ctx.hangar.abilities(plane).map((def) => ctx.abilities.get(def.kind)(def, reach));
@@ -120,6 +127,7 @@ export class Run {
     const before = { x: p.x, y: p.y };
     this.evolution.update();
     this.cruise.update(dt);
+    this.momentum.update(dt, this.boss.active);
     p.moveBy(drag, world.bounds);
     const moved = { x: p.x - before.x, y: p.y - before.y };
     p.weapon.update(dt, p, (volley) => {
@@ -130,7 +138,10 @@ export class Run {
     for (const a of this.abilities) a.update?.(dt);
     this.items.update(dt);
     this.boss.update(dt, this.log.distance);
-    if (!this.boss.active) this.spawner.update(dt, this.log.time);
+    if (!this.boss.active) {
+      this.spawner.update(dt, this.log.time);
+      this.squads.update(dt, this.momentum.boost - 1, this.momentum.value);
+    }
     this.guns.update(dt);
     world.update(dt);
     this.collision.update();

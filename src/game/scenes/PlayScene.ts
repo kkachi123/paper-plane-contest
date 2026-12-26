@@ -75,6 +75,8 @@ export class PlayScene implements IScene {
     events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
     events.on('itemTaken', ({ def }) => this.toast.show(def.name));
+    events.on('squadSwept', () => this.toast.show(text.swept));
+    events.on('momentumFilled', () => this.toast.show(text.fullMomentum));
     events.on('skillFused', ({ def }) => this.banner.show(text.fusedNow, def.name));
     events.on('revived', () => this.banner.show('', text.revived));
     events.on('itemAppeared', () => {
@@ -285,7 +287,7 @@ export class PlayScene implements IScene {
     }
     this.guide.render(r);
     if (this.phase === 'launch') return;
-    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), speed: this.phase === 'fly' ? run.speed : null, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop, skills: run.skills.summary() });
+    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), speed: this.phase === 'fly' ? run.speed : null, momentum: run.momentum.value, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop, skills: run.skills.summary() });
     if (this.phase === 'fly') this.buttons.render(r);
     if (this.phase === 'fly') this.toast.render(r, p);
     this.banner.render(r);
