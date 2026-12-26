@@ -85,6 +85,23 @@ export const check = async (js, extend = () => {}) => {
       need(before === build.stages.length, '스킬을 모두 모아도 끝 단계에 닿지 않는다');
     });
   }
+  for (const { id, name, ultimate } of config.groups) {
+    test(`분류 '${name}'의 천하제일 기술 '${ultimate.name}'`, () => {
+      iconOf(ultimate);
+      const { slots, ultimateLevel } = config.skillRule;
+      const mine = config.skills.filter((s) => s.group === id && s.maxLevel >= ultimateLevel);
+      need(mine.length >= slots, `스킬이 ${slots}종보다 적어 열 수 없다`);
+      const run = open();
+      let gained = 0;
+      let used = 0;
+      run.events.on('ultimateGained', () => gained++);
+      run.events.on('ultimateUnleashed', () => used++);
+      for (const def of mine.slice(0, slots)) for (let i = 0; i < ultimateLevel; i++) run.skills.learn(def);
+      need(gained === 1, '조건을 채워도 열리지 않는다');
+      fly(run, 6);
+      need(used > 0, '저절로 나가지 않는다');
+    });
+  }
   for (const def of config.items) {
     test(`아이템 '${def.name}'`, () => {
       iconOf(def);

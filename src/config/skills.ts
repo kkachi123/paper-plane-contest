@@ -1,8 +1,8 @@
 import { badges } from './badges.js';
 import type { SkillDef, SkillRuleDef } from './types.js';
 
-/** 칸을 쓰는 스킬은 slots개까지만 가진다. 다시 뽑기는 한 판에 rerolls번이고, 같은 분류의 레벨을 stagePoints만큼 모을 때마다 빌드 스킬이 한 단계 오른다. */
-export const skillRule: SkillRuleDef = { slots: 5, rerolls: 2, stagePoints: 3 };
+/** 칸을 쓰는 스킬은 slots개까지만 가진다. 칸을 모두 한 분류로 채우고 저마다 ultimateLevel까지 올리면 천하제일 기술이 열린다. 다시 뽑기는 한 판에 rerolls번이고, 같은 분류의 레벨을 stagePoints만큼 모을 때마다 빌드 스킬이 한 단계 오른다. */
+export const skillRule: SkillRuleDef = { slots: 5, rerolls: 2, stagePoints: 3, ultimateLevel: 2 };
 
 /**
  * 스킬 목록. 새 스킬은 항목을 추가하고, 새 동작이 필요할 때만 kind 구현을 하나 등록한다.
@@ -20,4 +20,9 @@ export const skills: SkillDef[] = [
   { id: 'lightning', badge: badges.lightning, kind: 'lightning', group: 'weather', name: '번개', desc: '가까운 적에게 번개 +1줄기', maxLevel: 3, params: { interval: 1.6, damage: 32, strikes: 1, chillSec: 0 } },
   { id: 'boomerang', badge: badges.boomerang, kind: 'boomerang', group: 'gear', name: '부메랑', desc: '날아갔다 돌아오는 부메랑 +1개', maxLevel: 3, params: { interval: 2.2, damage: 26, radius: 13, speed: 430, range: 330, spreadDeg: 24, shape: 'boomerang' } },
   { id: 'tornado', badge: badges.tornado, kind: 'tornado', group: 'weather', name: '회오리', desc: '천천히 나아가며 계속 때림', maxLevel: 3, params: { interval: 3.4, damage: 9, damagePerLevel: 3, radius: 20, radiusPerLevel: 5, speed: 105, sway: 70, swaySpeed: 2.6, hitEverySec: 0.25, shape: 'tornado' } },
+  { id: 'ricochet', badge: badges.ricochet, kind: 'ricochet', group: 'shot', name: '도탄', desc: '맞힌 탄이 옆 적에게 +1번 튕김', maxLevel: 3, params: { reach: 220, speed: 620, damageRatio: 1, aloneRatio: 0.4 } },
+  { id: 'hail', badge: badges.hail, kind: 'hail', group: 'weather', name: '우박', desc: '적 머리 위로 우박 +2개', maxLevel: 3, params: { interval: 2, count: 2, damage: 22, radius: 10, reach: 46, speed: 640, stagger: 46, shape: 'hailstone' } },
+  { id: 'rainCloud', badge: badges.rainCloud, kind: 'rainCloud', group: 'weather', name: '먹구름', desc: '앞쪽 위에 머물며 비로 계속 때림', maxLevel: 3, params: { interval: 5, damage: 7, halfWidth: 44, halfWidthPerLevel: 12, hitEverySec: 0.25, lastSec: 3, lastSecPerLevel: 0.7, top: 96, ahead: 400, rain: 330, shape: 'rainCloud' } },
+  { id: 'paperBlade', badge: badges.paperBlade, kind: 'paperBlade', group: 'gear', name: '종이 칼', desc: '앞을 크게 벰, 가까울수록 셈', maxLevel: 3, params: { interval: 1.7, intervalPerLevel: -0.25, damage: 44, farRatio: 0.5, radius: 34, radiusPerLevel: 8, ahead: 26, speed: 560, range: 420, shape: 'slash' } },
+  { id: 'waterBalloon', badge: badges.waterBalloon, kind: 'waterBalloon', group: 'gear', name: '물풍선', desc: '적이 몰린 곳에 던져 크게 터뜨림', maxLevel: 3, params: { interval: 2.6, damage: 50, reach: 58, reachPerLevel: 8, radius: 10, flySec: 0.55, arc: 70, shape: 'waterBalloon' } },
 ];

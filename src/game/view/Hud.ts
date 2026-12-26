@@ -70,16 +70,38 @@ export class Hud {
     label(r, t, number, left + nameW, y, size, { align: 'left', color });
   }
 
-  /** 가진 스킬의 아이콘과 단계. */
+  /** 가진 스킬의 아이콘과 단계. 천하제일 기술은 단계 대신 테두리로 다음에 나갈 때를 알린다. */
   private skills(r: Renderer, skills: readonly SkillSummary[]): void {
     const { theme: t, text } = this;
     const { right, y, size, gap, levelY, levelSize, alpha, column } = this.layout().hud.skills;
     r.withAlpha(alpha, () => [false, true].forEach((build) => skills.filter((s) => s.build === build).forEach((s, i) => {
       const top = y + i * (size + gap);
       const x = right - size - (build ? column : 0);
-      badge(r, t, s.badge, x, top, size, build ? t.gold : t.navy);
-      label(r, t, build ? `${s.level}${text.stage}` : `${text.lv}.${s.level}`, x + size / 2, top + levelY, levelSize);
+      badge(r, t, s.badge, x, top, size, build && s.charge === undefined ? t.gold : t.navy);
+      if (s.charge !== undefined) this.ready(r, { x, y: top, w: size, h: size }, s.charge);
+      else label(r, t, build ? `${s.level}${text.stage}` : `${text.lv}.${s.level}`, x + size / 2, top + levelY, levelSize);
     })));
+  }
+
+  /** 아이콘 테두리가 위쪽 가운데부터 한 바퀴 차오른다. */
+  private ready(r: Renderer, { x, y, w, h }: Rect, charge: number): void {
+    const c = r.ctx;
+    const { ringWidth, corner } = this.layout().hud.skills;
+    const round = w * corner;
+    c.save();
+    c.beginPath();
+    c.moveTo(x + w / 2, y);
+    c.arcTo(x + w, y, x + w, y + h, round);
+    c.arcTo(x + w, y + h, x, y + h, round);
+    c.arcTo(x, y + h, x, y, round);
+    c.arcTo(x, y, x + w, y, round);
+    c.closePath();
+    const around = 4 * w - (8 - 2 * Math.PI) * round;
+    c.setLineDash([around * charge, around]);
+    c.strokeStyle = this.theme.gold;
+    c.lineWidth = ringWidth;
+    c.stroke();
+    c.restore();
   }
 
   private gauge(r: Renderer, bar: Rect, ratio: number, color: string): void {

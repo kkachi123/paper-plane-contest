@@ -22,9 +22,10 @@ export abstract class PeriodicSkill implements ISkill {
     this.release();
   }
 
-  /** 단계가 올라 더 자주 나가는 스킬은 바꿔 쓴다. */
-  protected get interval(): number {
-    return num(this.def, 'interval');
+  /** params에 intervalPerLevel을 적으면 단계마다 그만큼 달라진다. */
+  private get interval(): number {
+    const { intervalPerLevel: faster = 0 } = this.def.params;
+    return num(this.def, 'interval') + Number(faster) * (this.level - 1);
   }
 
   protected abstract release(): void;

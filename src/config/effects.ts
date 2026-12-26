@@ -30,6 +30,13 @@ export const fx: FxDef = {
   guard: { rings: 3, streaks: 20, color: '#4fb8e8', shake: 0.8, reach: 110 },
   /** 불사조가 다시 일어남: 물결과 흩날리는 깃털 */
   revive: { rings: 5, streaks: 0, color: '#ffb02e', shake: 1.4, reach: 260, feathers: 44, featherColors: ['#ffd23f', '#ff9a3c', '#e25fb8', '#ffffff'] },
+  splashes: {
+    ice: { color: '#3a9bee', light: '#d6f1ff', drops: 7, dropSize: 6, dropKind: 'scrap', sec: 0.34 },
+    water: { color: '#27b3e6', light: '#c9f4ff', drops: 12, dropSize: 4, dropKind: 'spark', sec: 0.4 },
+  },
+  ultimate: { white: 0.45, shake: 1.2, ring: 170, color: '#ffd23f' },
+  /** 눈보라: 비스듬히 몰아치는 눈 줄기와 군데군데 피는 눈꽃 */
+  blizzard: { gapSec: 0.05, flakes: 2, flakeSize: 46, streaks: 5, speed: 900, color: '#ffffff' },
   zap: { width: 4.2, sec: 0.34, glow: 15, color: '#ffe14d', edge: '#6a4df0', sparks: 6, sparkSpeed: 190, sparkSec: 0.32 },
   frost: { size: 46, sec: 0.55, color: '#3a9bee', mist: 5 },
   /** 로켓 돌진 동안 화면을 스치는 줄기: 간격(초), 한 번에 나오는 수, 빠르기(px/s), 길이 */
@@ -82,6 +89,12 @@ export const shots: Record<string, ShotDef> = {
   tornado: { color: '#17a596', light: '#dffaf4', size: 1, tail: 0, figure: 'tornado' },
   orbShot: { color: '#1f9ae8', light: '#d9f5ff', size: 1.1, tail: 60, figure: 'orb' },
   typhoon: { color: '#4a66ea', light: '#d3dcff', size: 1.7, tail: 160, figure: 'gale', spin: 0.035 },
+  hailstone: { color: '#2f8fe8', light: '#d6f1ff', size: 1, tail: 46, figure: 'hail' },
+  rainCloud: { color: '#5b7390', light: '#a8e0ff', size: 1, tail: 0, figure: 'cloud' },
+  slash: { color: '#7a4be0', light: '#efe6ff', size: 1, tail: 0, figure: 'slash' },
+  waterBalloon: { color: '#27b3e6', light: '#d9f8ff', size: 1, tail: 30, figure: 'balloon' },
+  fleetPlane: { color: '#ff8a00', light: '#ffffff', size: 1, tail: 70, figure: 'fleet' },
+  greatSword: { color: '#7a4be0', light: '#ffffff', size: 1, tail: 0, figure: 'sword' },
   // 적의 탄: 머리 그림(art)과 꼬리 심의 색만 다르고, 빨간 테두리와 꼬리는 모두 같다
   bolt: hostile('bolt', '#ffe27a'),
   feather: hostile('feather', '#cfdcff'),

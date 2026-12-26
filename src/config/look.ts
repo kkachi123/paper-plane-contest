@@ -30,6 +30,11 @@ export const look = {
   /** 도는 날: 맞는 범위에 견준 크기, 휩쓴 자국이 이어지는 각도(라디안)와 나눠 그리는 마디 수 */
   blade: { size: 1.25, sweep: 2.4, steps: 16 },
   /** 태풍 부메랑을 감고 도는 바람 띠 */
+  /** 먹구름의 비: 빗줄기 수(구름 반폭 1px마다), 빠르기, 길이. 나타나고 사라지는 시간. 우박은 1px마다 tumble만큼 구른다 */
+  rain: { perPx: 0.5, speed: 520, length: 28, width: 2.6, alpha: 0.95, veil: 0.55, inSec: 0.25, outSec: 0.4, tumble: 0.012 },
+  /** 거대 종이 검: 손잡이 길이, 휩쓴 자리가 남는 각도(라디안)와 진하기. 휩쓴 빛은 반지름 trailRadius로 그려 두고 늘리며, 휘두르는 동안의 grow까지 서서히 진해진다 */
+  greatSword: { hilt: 34, shade: '#cfc2ee', guard: '#ffcf3f', lag: 1.1, steps: 14, trail: 0.42, trailRadius: 100, grow: 0.35, fade: 0.2 },
+  fleet: { colors: ['#ff8a00', '#4fb8e8', '#7ed08a', '#c79bf0', '#ffcf3f'] },
   gale: { bands: 2, arc: 1.3, width: 2, alpha: 0.5 },
   /** 빛 구슬: 둘레를 돌 때의 반지름과, 뒤로 남는 꼬리의 구슬 수, 간격(라디안), 줄어드는 비율 */
   orb: { r: 8, ghosts: 6, gap: 0.15, shrink: 0.86, fade: 0.68 },

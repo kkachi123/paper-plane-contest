@@ -36,6 +36,10 @@ export class FeedbackSystem {
     events.on('guarded', () => this.play('guard'));
     events.on('fireworked', () => this.play('firework'));
     events.on('zapped', () => this.play('zap'));
+    events.on('splashed', ({ style }) => this.play(style));
+    events.on('swung', () => this.play('swing'));
+    events.on('ultimateGained', () => this.play('build'));
+    events.on('ultimateUnleashed', () => this.play('ultimate'));
     events.on('buildRaised', () => this.play('build'));
     events.on('squadSwept', () => this.play('sweep'));
     events.on('momentumRaised', ({ top }) => this.play(top ? 'momentum' : 'momentumUp'));

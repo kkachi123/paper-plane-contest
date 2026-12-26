@@ -11,7 +11,7 @@ let nextId = 1;
 export class Enemy extends Entity implements IDamageable, Movable {
   readonly id = nextId++;
   readonly health: Health;
-  private readonly maxHp: number;
+  readonly maxHp: number;
   speed: number;
   age = 0;
   /** 화면에 들어온 뒤 지난 시간(초) */

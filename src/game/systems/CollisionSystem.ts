@@ -21,14 +21,17 @@ export class CollisionSystem {
 
   private playerShots(): void {
     for (const p of this.world.projectiles) {
-      if (!p.alive || p.hostile) continue;
+      if (!p.alive || p.hostile || p.spec.hollow) continue;
       for (const e of this.world.enemies) {
         if (!e.alive || !e.inPlay || p.hasHit(e.id)) continue;
         if (!circlesOverlap(p.x, p.y, p.radius, e.x, e.y, e.radius)) continue;
         p.onHit(e.id);
         this.events.emit('projectileHit', { projectile: p, enemy: e });
-        this.combat.damageEnemy(e, p.damage);
-        if (!p.alive) break;
+        if (p.spec.strike) p.spec.strike(e);
+        else this.combat.damageEnemy(e, p.damage);
+        if (p.alive) continue;
+        this.events.emit('projectileSpent', { projectile: p, enemy: e });
+        break;
       }
     }
   }

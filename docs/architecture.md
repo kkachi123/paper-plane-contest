@@ -1,25 +1,26 @@
 # 천하제일 비행기 대회 구조도
 
-v0.17 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.18 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-주황은 v0.17 수정 1에서 바뀐 클래스입니다. 새로 생긴 클래스는 없습니다.
+초록은 v0.18에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 안 맞고 날면 계속 빨라짐 | MomentumSystem, MomentumConfig | 적을 1초 안에 잡아야 빨라지던 규칙을 없앰. 떼와 보스마다 따로 주던 몫도 없어져 규칙이 '1초마다, 처치마다, 맞으면'의 세 가지로 줄어듦 |
-| 최고 초속을 정함 | IPaceSource, CruiseSystem | 배율을 돌려주는 대신 "지금 속도에서 어디까지 가는지"를 답함. 레벨로 빨라진 만큼이 곱해져 끝없이 빨라지지 않음 |
-| 빠를수록 경험치를 더 받음 | LevelSystem, MomentumConfig | 느리게 날며 적을 더 잡는 쪽이 유리해지지 않게 함. LevelSystem은 배율을 받기만 하고 기세를 모름 |
-| 적 떼의 양을 데이터로 정함 | SquadSystem, SquadConfig | 속도에 비례하면 초속 100m에서 적이 너무 많아짐. 기세에 비례하게 바꿈 |
+| 새 스킬 5종 | RicochetSkill, HailSkill, RainCloudSkill, PaperBladeSkill, WaterBalloonSkill | 분류마다 스킬을 5종으로 맞춤. 도탄 말고는 모두 PeriodicSkill을 이어받아 "때가 되면 무엇을 내보낼지"만 적음 |
+| 천하제일 기술 | Ultimate, PaperFleet, Blizzard, GreatSword | 힘이 차면 나가고, 적이 없으면 기다리고, 보스는 한 번에 정해진 몫까지만 깎는 규칙을 Ultimate 한 곳에 둠. 하위 클래스는 벌어지는 일만 정함 |
+| 기술을 데이터로 정함 | SkillGroupConfig, UltimateData, SkillRuleConfig | 분류마다 기술 하나를 가짐. 여는 조건(모든 칸이 Lv 2)은 규칙 데이터에 둠 |
+| 여는 순간을 가림 | SkillInventory, SkillDraft | 가진 스킬을 아는 곳이 열릴 때를 가리고 알리기만 함. 카드, 이름, 외침, 소리는 저마다 그 알림을 들음 |
+| 탄이 할 수 있는 일을 늘림 | Bullet | 튕기기, 모습만 있는 탄, 수명, 맞았을 때 할 일. 구름이나 큰 칼도 탄 하나로 다뤄 새 목록을 만들지 않음 |
 
 ## 구조 점검
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
-| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 분류, 빌드 스킬, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
-| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 아이템, 비행기를 하나씩 써 보고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
+| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 분류, 빌드 스킬, 천하제일 기술, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
+| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 천하제일 기술, 아이템, 비행기를 하나씩 써 보고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
 | 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
 | 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
@@ -145,7 +146,9 @@ class AutoWeapon {
 class Bullet {
   <<MonoBehaviour>>
   +Tag : BulletTag
+  +Spent : float
   +Launch(spec)
+  +Bounce(velocity, keep)
   -OnTriggerEnter2D(other)
 }
 class BulletPool {
@@ -289,14 +292,14 @@ MomentumSystem ..> RunEvents : MomentumRaised, MomentumBroken 발행
 HudView ..> CruiseSystem : 초속
 HudView ..> MomentumSystem : 초속의 색
 LevelSystem ..> MomentumSystem : 경험치 배율
-cssClass "MomentumSystem,CruiseSystem,IPaceSource,LevelSystem,SquadSystem" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 SquadSystem ..> MomentumSystem : 기세만큼 적을 모음
 SquadSystem --> EnemySpawner : 떼 세우기
 SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
+cssClass "Bullet" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -663,7 +666,7 @@ ItemView ..> RunEvents : ItemTaken 구독
 
 ## ④ 스킬
 
-스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다. 분류(SkillGroupConfig)는 같은 분류의 스킬 레벨을 모은 점수로 빌드 스킬을 켜고 키웁니다. 빌드 스킬은 단계마다 켜지는 부분(BuildPart)의 묶음이고, 부분 하나하나가 똑같은 ISkill입니다.
+스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다. 분류(SkillGroupConfig)는 같은 분류의 스킬 레벨을 모은 점수로 빌드 스킬을 켜고 키웁니다. 빌드 스킬은 단계마다 켜지는 부분(BuildPart)의 묶음이고, 부분 하나하나가 똑같은 ISkill입니다. 다섯 칸을 한 분류로 채우고 모두 Lv 2까지 올리면 그 분류의 천하제일 기술(Ultimate)이 열립니다.
 
 ```mermaid
 classDiagram
@@ -678,12 +681,14 @@ class SkillInventory {
   +LevelOf(id) int
   +CanLearn(config) bool
   +Groups() GroupState[]
+  +ToUltimate(extra) UltimateProgress
   +Learn(config)
 }
 class SkillDraft {
   <<C# 클래스>>
   +RerollsLeft : int
   +Slots : SkillSummary[]
+  +ToUltimate : UltimateProgress
   +Deal() SkillOffer[]
   +Reroll(shown) SkillOffer[]
 }
@@ -691,6 +696,7 @@ class SkillRuleConfig {
   <<ScriptableObject>>
   +slots, rerolls : int
   +stagePoints : int
+  +ultimateLevel : int
 }
 class SkillGroupConfig {
   <<ScriptableObject>>
@@ -698,6 +704,13 @@ class SkillGroupConfig {
   +color : Color
   +buildName : string
   +stages : string[]
+}
+class UltimateData {
+  <<Serializable>>
+  +displayName : string
+  +interval : float
+  +bossShare : float
+  +CreateRuntime(ctx) ISkill
 }
 class BuildPart {
   <<Serializable>>
@@ -790,6 +803,36 @@ class Squadron {
 class Typhoon {
   <<C# 클래스>>
 }
+class RicochetSkill {
+  <<C# 클래스>>
+}
+class HailSkill {
+  <<C# 클래스>>
+}
+class RainCloudSkill {
+  <<C# 클래스>>
+}
+class PaperBladeSkill {
+  <<C# 클래스>>
+}
+class WaterBalloonSkill {
+  <<C# 클래스>>
+}
+class PaperFleet {
+  <<C# 클래스>>
+}
+class Blizzard {
+  <<C# 클래스>>
+}
+class GreatSword {
+  <<C# 클래스>>
+}
+class Ultimate {
+  <<abstract C# 클래스>>
+  +Charge : float
+  #Release()*
+  #Hurt(enemy)
+}
 class PeriodicSkill {
   <<abstract C# 클래스>>
   -timer : float
@@ -826,7 +869,9 @@ SkillInventory --> SkillGroupConfig : 점수를 세고 단계 올리기
 SkillConfig --> SkillGroupConfig : 분류
 SkillGroupConfig *-- BuildPart
 BuildPart ..> ISkill : 생성
-SkillInventory ..> RunEvents : BuildRaised 발행
+SkillGroupConfig *-- UltimateData
+UltimateData ..> ISkill : 생성
+SkillInventory ..> RunEvents : BuildRaised, UltimateGained 발행
 LevelUpView *-- GroupBarsView
 SkillConfig ..> ISkill : 생성
 SkillInventory o-- ISkill
@@ -842,8 +887,20 @@ PeriodicSkill <|-- HomingSkill
 PeriodicSkill <|-- LightningSkill
 PeriodicSkill <|-- BoomerangSkill
 PeriodicSkill <|-- TornadoSkill
+PeriodicSkill <|-- HailSkill
+PeriodicSkill <|-- RainCloudSkill
+PeriodicSkill <|-- PaperBladeSkill
+PeriodicSkill <|-- WaterBalloonSkill
 PeriodicSkill <|-- Squadron
 PeriodicSkill <|-- Typhoon
+ISkill <|.. RicochetSkill
+ISkill <|.. Ultimate
+Ultimate <|-- PaperFleet
+Ultimate <|-- Blizzard
+Ultimate <|-- GreatSword
+RicochetSkill ..> RunEvents : ProjectileSpent 구독
+HailSkill ..> RunEvents : ProjectileSpent 구독
+Ultimate ..> RunEvents : UltimateUnleashed 발행
 ISkill <|.. IceSkill
 ISkill <|.. Storm
 ISkill <|.. HitBurst
@@ -867,6 +924,11 @@ class BadgeConfig {
   +color : Color
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
+UltimateData --> BadgeConfig : 비행 화면 아이콘
+cssClass "RicochetSkill,HailSkill,RainCloudSkill,PaperBladeSkill,WaterBalloonSkill,Ultimate,PaperFleet,Blizzard,GreatSword,UltimateData" added
+cssClass "SkillInventory,SkillDraft,SkillRuleConfig,SkillGroupConfig" changed
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -1226,8 +1288,6 @@ Formation --> MovePattern : 떼가 함께 쓰는 이동
 Formation <|-- VeeFormation
 Formation <|-- RowsFormation
 Formation <|-- RingFormation
-cssClass "MomentumConfig,SquadConfig" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록

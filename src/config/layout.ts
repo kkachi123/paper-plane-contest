@@ -173,7 +173,7 @@ export const createLayout = (h: number) => {
       xpBar: rect(56, 56, 290, 9),
       gold: { x: 346, y: 84 },
       /** 가진 스킬: 골드 아래 오른쪽 끝에 세로로 놓는다. levelY는 아이콘 위 끝에서 잰 단계 글자의 자리. 빌드 스킬은 column만큼 왼쪽 줄에 놓는다 */
-      skills: { right: 346, y: 94, size: 26, gap: 10, levelY: 29, levelSize: 12, alpha: 0.92, column: 36 },
+      skills: { right: 346, y: 94, size: 26, gap: 10, levelY: 29, levelSize: 12, alpha: 0.92, column: 36, ringWidth: 4, corner: 0.26 },
       /** 튀어나온 동전이 빨려 드는 자리 */
       coinTo: { x: 322, y: 79 },
       /** 보스전에는 레벨 줄 자리에 보스 이름과 체력 막대가 들어간다 */

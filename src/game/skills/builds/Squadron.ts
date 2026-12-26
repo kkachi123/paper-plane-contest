@@ -6,10 +6,6 @@ import { seek } from '../targeting.js';
 export class Squadron extends PeriodicSkill {
   private turn = 0;
 
-  protected override get interval(): number {
-    return super.interval + num(this.def, 'intervalPerLevel') * (this.level - 1);
-  }
-
   protected release(): void {
     const { def: d, ctx: { world } } = this;
     const count = num(d, 'count') + num(d, 'countPerLevel') * (this.level - 1);

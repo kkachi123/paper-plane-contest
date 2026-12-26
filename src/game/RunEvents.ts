@@ -1,4 +1,5 @@
 import type { GroupDef } from '../config/groups.js';
+import type { SplashStyle } from '../config/types.js';
 import type { Vec2 } from '../core/math.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { ItemDef } from '../config/items.js';
@@ -12,6 +13,8 @@ export interface RunEvents {
   shotFired: { from: Vec2; shape: string; volley: readonly ProjectileSpec[] };
   /** 기체 탄이 적에게 맞음(분열탄 같은 명중 효과가 구독) */
   projectileHit: { projectile: Projectile; enemy: Enemy };
+  /** 기체 탄이 적에게 맞아 힘을 다함. 피해를 준 뒤이며, 듣는 쪽이 다시 날릴 수 있다 */
+  projectileSpent: { projectile: Projectile; enemy: Enemy };
   playerHit: { hp: number; cause: string };
   playerDied: { cause: string };
   levelUp: { level: number };
@@ -44,6 +47,16 @@ export interface RunEvents {
   zapped: { path: readonly Vec2[] };
   /** 눈꽃이 터진 자리 */
   frosted: Vec2;
+  /** 우박이나 물풍선이 터짐. style은 config/effects.ts의 splashes에 적은 모습 */
+  splashed: { x: number; y: number; reach: number; style: SplashStyle };
+  /** 칼을 휘두름 */
+  swung: object;
+  /** 눈보라가 sec초 동안 화면을 덮음 */
+  blizzarded: { sec: number };
+  /** 다섯 칸을 한 분류로 채워 천하제일 기술을 얻음 */
+  ultimateGained: { group: GroupDef };
+  /** 천하제일 기술이 나감 */
+  ultimateUnleashed: object;
   /** 분류 점수가 차서 빌드 스킬이 켜지거나 한 단계 오름 */
   buildRaised: { group: GroupDef; stage: number };
   /** 쓰러졌다가 다시 일어남 */

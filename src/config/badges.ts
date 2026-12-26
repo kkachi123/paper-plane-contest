@@ -4,7 +4,7 @@ export interface BadgeDef {
   color: string;
 }
 
-const colors = { attack: '#ff8a5c', shot: '#ffcf3f', weather: '#58b7e6', gear: '#9b7cf0', life: '#5cc28d', growth: '#58b7e6', build: '#3b4a86', item: '#ffffff' } as const;
+const colors = { attack: '#ff8a5c', shot: '#ffcf3f', weather: '#58b7e6', gear: '#9b7cf0', life: '#5cc28d', growth: '#58b7e6', build: '#3b4a86', ultimate: '#8a2f6b', item: '#ffffff' } as const;
 
 const badge = (art: string, kind: keyof typeof colors): BadgeDef => ({ art, color: colors[kind] });
 
@@ -23,6 +23,14 @@ export const badges = {
   storm: badge('storm', 'build'),
   snowBurst: badge('snowBurst', 'build'),
   squadron: badge('squadron', 'build'),
+  ricochet: badge('ricochet', 'shot'),
+  hail: badge('hail', 'weather'),
+  rainCloud: badge('rainCloud', 'weather'),
+  paperBlade: badge('paperBlade', 'gear'),
+  waterBalloon: badge('waterBalloon', 'gear'),
+  paperFleet: badge('paperFleet', 'ultimate'),
+  blizzard: badge('blizzard', 'ultimate'),
+  greatSword: badge('greatSword', 'ultimate'),
   crispPaper: badge('crispPaper', 'attack'),
   rubberBand: badge('rubberBand', 'attack'),
   thickPaper: badge('thickPaper', 'life'),

@@ -31,6 +31,10 @@ export const sound: SoundConfig = {
     guard: { layers: [{ wave: 'triangle', from: 1400, to: 700, sec: 0.2, gain: 0.32 }, { wave: 'noise', from: 4200, to: 1600, sec: 0.18, gain: 0.5 }, { wave: 'sine', from: 260, to: 120, sec: 0.2, gain: 0.5 }] },
     firework: { layers: [0, 0.09, 0.2, 0.3, 0.42].flatMap((at, i): SoundLayer[] => [{ wave: 'noise', from: 2400 - i * 200, to: 400, sec: 0.26, gain: 0.5, at }, { wave: 'sine', from: 190 - i * 12, to: 60, sec: 0.2, gain: 0.55, at }]) },
     zap: { layers: [{ wave: 'noise', from: 5200, to: 900, sec: 0.1, gain: 0.28 }, { wave: 'sawtooth', from: 1500, to: 240, sec: 0.08, gain: 0.07 }] },
+    shatter: { layers: [{ wave: 'noise', from: 6200, to: 2600, sec: 0.09, gain: 0.3 }, { wave: 'triangle', from: 2300, to: 1500, sec: 0.08, gain: 0.12 }] },
+    splash: { layers: [{ wave: 'noise', from: 1500, to: 420, sec: 0.16, gain: 0.4 }, { wave: 'sine', from: 520, to: 180, sec: 0.12, gain: 0.25 }] },
+    swing: { layers: [{ wave: 'noise', from: 900, to: 3600, sec: 0.13, gain: 0.26 }] },
+    ultimate: { layers: [{ wave: 'noise', from: 300, to: 3400, sec: 0.5, gain: 0.5 }, { wave: 'sine', from: 170, to: 46, sec: 0.5, gain: 0.9 }, ...tune('triangle', 0.3, 0.07, 0.24, [523, 784, 1047])] },
     revive: { layers: [{ wave: 'noise', from: 260, to: 2800, sec: 0.7, gain: 0.5 }, ...tune('triangle', 0.32, 0.1, 0.34, [392, 523, 659, 1047, 1568])] },
     deny: { layers: tune('square', 0.12, 0.1, 0.1, [196, 165]) },
     // 화면을 만질 때: 종이를 톡 건드리고, 넘기고, 접는 소리

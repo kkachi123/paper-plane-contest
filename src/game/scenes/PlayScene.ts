@@ -89,6 +89,7 @@ export class PlayScene implements IScene {
     events.on('momentumRaised', ({ top }) => this.pickUp(top));
     events.on('momentumBroken', () => this.stall());
     events.on('buildRaised', ({ group, stage }) => this.banner.show(stage === 1 ? text.buildOn : text.buildUp, `${group.build.name} ${stage}${text.stage}`));
+    events.on('ultimateGained', ({ group }) => this.banner.show(`${text.ultimate}!`, group.ultimate.name));
     events.on('revived', () => this.banner.show('', text.revived));
     events.on('itemAppeared', () => {
       if (this.ctx.tips.take('item')) this.banner.show('', text.tips.item);

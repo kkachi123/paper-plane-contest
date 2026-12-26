@@ -12,6 +12,8 @@ export interface SkillSummary {
   build: boolean;
   /** 칸을 쓰지 않는지 */
   slotless: boolean;
+  /** 천하제일 기술이면 다음에 나갈 힘이 찬 정도(0~1) */
+  charge?: number;
 }
 
 /** 분류 하나가 지금 얼마나 모였는지 */
@@ -23,17 +25,27 @@ export interface GroupState {
   stage: number;
 }
 
+/** 천하제일 기술에 얼마나 다가갔는지 */
+export interface UltimateProgress {
+  group: GroupDef;
+  /** 정해진 레벨까지 올린 스킬 수와 필요한 수 */
+  ready: number;
+  need: number;
+}
+
 interface Owned {
   def: SkillDef;
   skill: ISkill;
   level: number;
 }
 
-/** 한 판 동안 가진 스킬과 단계, 칸, 분류 점수, 빌드 스킬. 어떤 카드를 보여 줄지는 SkillDraft가 정한다. */
+/** 한 판 동안 가진 스킬과 단계, 칸, 분류 점수, 빌드 스킬, 천하제일 기술. 어떤 카드를 보여 줄지는 SkillDraft가 정한다. */
 export class SkillInventory {
   private readonly owned = new Map<string, Owned>();
   /** 분류마다 지금 단계와, 켜진 빌드 스킬의 부분들 */
   private readonly builds: { def: GroupDef; stage: number; parts: Map<string, ISkill> }[];
+
+  private ultimate: { def: GroupDef; skill: ISkill } | null = null;
 
   constructor(
     readonly defs: readonly SkillDef[],
@@ -71,6 +83,17 @@ export class SkillInventory {
     });
   }
 
+  /** 칸이 한 칸 이하로 남고 모두 한 분류일 때만 알려 준다. 이미 얻었거나 섞였으면 null. extra를 주면 그 스킬을 한 단계 올렸을 때를 센다. */
+  toUltimate(extra?: SkillDef): UltimateProgress | null {
+    const levels = new Map([...this.owned.values()].filter((o) => !o.def.slotless).map((o) => [o.def, o.level]));
+    if (extra && !extra.slotless) levels.set(extra, (levels.get(extra) ?? 0) + 1);
+    const { slots, ultimateLevel } = this.rule;
+    const kinds = new Set([...levels.keys()].map((d) => d.group));
+    const group = this.builds.find((b) => kinds.has(b.def.id))?.def;
+    if (this.ultimate || !group || kinds.size > 1 || levels.size < slots - 1) return null;
+    return { group, ready: [...levels.values()].filter((l) => l >= ultimateLevel).length, need: slots };
+  }
+
   learn(def: SkillDef): void {
     let mine = this.owned.get(def.id);
     if (!mine) {
@@ -80,11 +103,14 @@ export class SkillInventory {
     mine.level = Math.min(def.maxLevel, mine.level + 1);
     mine.skill.onLevel(mine.level);
     this.grow();
+    this.crown();
   }
 
-  /** 비행 화면과 결과 화면용: 가진 스킬, 그리고 켜진 빌드 스킬. */
+  /** 비행 화면과 결과 화면용: 가진 스킬, 그리고 켜진 빌드 스킬과 천하제일 기술. */
   summary(): SkillSummary[] {
+    const top = this.ultimate;
     return [
+      ...(top ? [{ badge: top.def.ultimate.badge, level: 0, build: true, slotless: true, charge: top.skill.charge ?? 1 }] : []),
       ...[...this.owned.values()].map(({ def, level }) => ({ badge: def.badge, level, build: false, slotless: def.slotless === true })),
       ...this.builds.filter((b) => b.stage > 0).map(({ def, stage }) => ({ badge: def.build.badge, level: stage, build: true, slotless: true })),
     ];
@@ -113,6 +139,16 @@ export class SkillInventory {
   private *active(): Iterable<ISkill> {
     for (const o of this.owned.values()) yield o.skill;
     for (const b of this.builds) yield* b.parts.values();
+    if (this.ultimate) yield this.ultimate.skill;
+  }
+
+  /** 다섯 칸이 모두 한 분류이고 정해진 레벨까지 올랐으면 천하제일 기술을 얻는다. */
+  private crown(): void {
+    const to = this.toUltimate();
+    if (!to || to.ready < to.need) return;
+    const { group } = to;
+    this.ultimate = { def: group, skill: this.registry.get(group.ultimate.kind)(group.ultimate, this.ctx) };
+    this.ctx.events.emit('ultimateGained', { group });
   }
 
   /** 점수가 찬 분류의 빌드 스킬을 올린다. */
