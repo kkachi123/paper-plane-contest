@@ -7,6 +7,7 @@ import { look } from './config/look.js';
 import { transition } from './config/transition.js';
 import { biomes } from './config/scenery.js';
 import { createSettings } from './config/settings.js';
+import { testSave } from './config/testSave.js';
 import { text } from './config/text.js';
 import type { GameConfig } from './config/types.js';
 import { AudioDevice } from './core/audio/AudioDevice.js';
@@ -34,6 +35,7 @@ import { TipBook } from './game/guide/TipBook.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
 import { BestRecord } from './game/records/BestRecord.js';
 import { Career } from './game/records/Career.js';
+import { bringSave, fillSave } from './game/records/openSave.js';
 import { importPlayLog } from './game/records/importPlayLog.js';
 import { RunCheckpoint } from './game/records/RunCheckpoint.js';
 import { RunSettlement } from './game/records/RunSettlement.js';
@@ -65,7 +67,9 @@ const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
 const boot = async (createTools?: (config: GameConfig, storage: IStorage) => DevTools): Promise<void> => {
   const config = createConfig();
-  const storage = new BrowserStorage('note-pilot:');
+  const mainSave = new BrowserStorage('note-pilot:');
+  const storage = testSave.on ? new BrowserStorage(testSave.prefix) : mainSave;
+  if (testSave.on) bringSave(mainSave, storage, testSave);
   const tools = createTools?.(config, storage);
   const host = element('stage', HTMLElement);
   const canvas = element('ui', HTMLCanvasElement);
@@ -89,6 +93,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const settlement = new RunSettlement(best, career, wallet, closet, checkpoint);
   const recovered = settlement.recover();
   closet.collect();
+  if (testSave.on) fillSave(wallet, closet, testSave);
 
   const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
   const stage = new StageView(element('view', HTMLCanvasElement), config, () => closet.outfit());

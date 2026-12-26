@@ -38,6 +38,12 @@ export class Closet {
     if (fresh.length > 0) this.storage.set(EARNED, [...had, ...fresh]);
   }
 
+  /** 모두 얻은 것으로 저장한다(테스트용). 새로 얻었다는 표시는 하지 않는다. */
+  openAll(): void {
+    const all = this.items.map((i) => i.id);
+    for (const key of [BOUGHT, EARNED, SEEN]) this.storage.set(key, all);
+  }
+
   /** 조건을 얼마나 채웠는지. 조건으로 얻는 것이 아니면 null. */
   achieved({ unlock: u }: ClosetItem): number | null {
     return u.kind === 'free' || u.kind === 'gold' ? null : Math.min(u.amount, this.progress[u.kind]());
