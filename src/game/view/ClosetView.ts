@@ -3,19 +3,21 @@ import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { poses } from '../character/poses.js';
 import type { GameContext } from '../GameContext.js';
+import { coinWidth, priceTag } from './goldLabel.js';
 import { drawCharacter } from '../stage/CharacterView.js';
 import { planeSprite } from '../stage/PlaneView.js';
 import { stamp } from '../stage/sprites.js';
+
+const SEPARATOR = ' · ';
 
 /** 꾸미기 화면의 칸, 설명, 비행기 미리보기를 그린다. */
 export class ClosetView {
   constructor(private readonly ctx: GameContext) {}
 
-  /** 버튼 글자: 가진 것이면 던지기, 아니면 가격이나 잠김. */
+  /** 버튼 글자: 가진 것이면 던지기, 아니면 해금. 값이나 조건은 버튼이 아니라 칸과 설명에 적는다. */
   actionText(item: ClosetItem): string {
     const { closet, text } = this.ctx;
-    if (closet.owns(item)) return text.start;
-    return item.unlock.kind === 'gold' ? `${text.closet.buy} ${item.unlock.amount.toLocaleString('ko-KR')}` : text.closet.locked;
+    return closet.owns(item) ? text.start : text.closet.unlock;
   }
 
   /** 무대 오른쪽에 떠 있는 비행기. */
@@ -26,7 +28,8 @@ export class ClosetView {
 
   tile(r: Renderer, c: Rect, item: ClosetItem, picked: boolean): void {
     const { closet, config: { theme: t } } = this.ctx;
-    const { closet: { tile: L }, type } = this.ctx.layout();
+    const all = this.ctx.layout();
+    const { closet: { tile: L }, type } = all;
     const owned = closet.owns(item);
     const worn = closet.worn(item.slot) === item;
     r.roundRect(c.x, c.y, c.w, c.h, L.radius, owned ? t.white : t.empty, picked ? t.coral : t.navy, picked ? 5 : 3);
@@ -35,19 +38,35 @@ export class ClosetView {
       if (item.slot === 'plane') stamp(r.ctx, planeSprite(item.model), x, c.y + L.planeY, L.planeScale);
       else drawCharacter(r.ctx, { x, y: c.y + L.heroY, size: L.heroSize, pose: poses.ready(0), outfit: closet.outfit(item) }, closet.outfit());
     });
-    r.text(owned ? item.name : this.price(item), x, c.y + c.h - L.nameUp, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
+    const y = c.y + c.h - L.nameUp;
+    if (!owned && item.unlock.kind === 'gold') priceTag(r, t, all, item.unlock.amount, x - coinWidth(r, all, item.unlock.amount, type.small) / 2, y, type.small, t.navy);
+    else r.text(owned ? item.name : this.goal(item, 'short'), x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
     if (worn) this.check(r, c);
     else if (closet.isNew(item)) this.newDot(r, c);
   }
 
+  /** 이름, 능력, 해금하는 데 드는 값이나 조건. */
   info(r: Renderer, item: ClosetItem): void {
     const { closet, config: { theme: t } } = this.ctx;
-    const { closet: { info: L }, type } = this.ctx.layout();
+    const all = this.ctx.layout();
+    const { closet: { info: L }, type } = all;
     r.roundRect(L.x, L.y, L.w, L.h, L.radius, t.white, t.navy, 3);
+    const locked = !closet.owns(item);
+    const price = locked && item.unlock.kind === 'gold' ? item.unlock.amount : null;
+    const words = [item.slot === 'plane' ? item.ability.desc : '', locked ? this.goal(item, 'long') : ''].filter((w) => w !== '').join(SEPARATOR);
+    const alone = words === '' && price === null;
     const x = L.x + L.w / 2;
-    const lines = [...(item.slot === 'plane' ? [item.ability.desc] : []), ...(closet.owns(item) || item.unlock.kind === 'gold' ? [] : [this.condition(item)])];
-    r.text(item.name, x, L.y + (lines.length ? L.nameY : L.aloneY), { size: type.body, color: t.navy, align: 'center' });
-    r.text(lines.join(' · '), x, L.y + L.descY, { size: type.label, color: t.coral, align: 'center', maxWidth: L.w - 20 });
+    r.text(item.name, x, L.y + (alone ? L.aloneY : L.nameY), { size: type.body, color: t.navy, align: 'center' });
+    const y = L.y + L.descY;
+    if (price === null) {
+      r.text(words, x, y, { size: type.label, color: t.coral, align: 'center', maxWidth: L.w - 20 });
+      return;
+    }
+    const lead = words === '' ? '' : `${words}${SEPARATOR}`;
+    const leadW = r.measure(lead, type.label);
+    const left = x - (leadW + coinWidth(r, all, price, type.label)) / 2;
+    r.text(lead, left, y, { size: type.label, color: t.coral });
+    priceTag(r, t, all, price, left + leadW, y, type.label, t.navy);
   }
 
   /** 새로 얻은 것이 있다는 점. */
@@ -72,19 +91,11 @@ export class ClosetView {
     g.stroke();
   }
 
-  /** 칸에 적는 짧은 값: 가격 또는 채운 정도. */
-  private price(item: ClosetItem): string {
-    const { unlock: u } = item;
-    if (u.kind === 'free') return '';
-    const { text } = this.ctx;
-    const amount = u.amount.toLocaleString('ko-KR');
-    return u.kind === 'gold' ? `${text.gold} ${amount}` : text.closet.goals[u.kind].short.replace('{n}', amount);
-  }
-
-  private condition(item: ClosetItem): string {
+  /** 기록으로 얻는 조건. short는 칸에, long은 채운 정도와 함께 설명에 적는다. 기록으로 얻는 것이 아니면 빈 글자. */
+  private goal(item: ClosetItem, form: 'short' | 'long'): string {
     const { unlock: u } = item;
     if (u.kind === 'free' || u.kind === 'gold') return '';
     const { text, closet } = this.ctx;
-    return text.closet.goals[u.kind].long.replace('{n}', u.amount.toLocaleString('ko-KR')).replace('{now}', (closet.achieved(item) ?? 0).toLocaleString('ko-KR'));
+    return text.closet.goals[u.kind][form].replace('{n}', u.amount.toLocaleString('ko-KR')).replace('{now}', (closet.achieved(item) ?? 0).toLocaleString('ko-KR'));
   }
 }
