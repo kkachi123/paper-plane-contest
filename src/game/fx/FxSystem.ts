@@ -1,3 +1,4 @@
+import { Later } from '../../core/Later.js';
 import { Pool } from '../../core/Pool.js';
 import type { Vec2 } from '../../core/math.js';
 import type { FxDef } from '../../config/types.js';
@@ -47,7 +48,7 @@ export class FxSystem {
   readonly list: Fx[] = [];
   readonly screen: ScreenFx = { shake: 0, edge: 0, white: 0, goldPop: 0 };
   private readonly pieces = new Pool(() => ({}) as Fx);
-  private queue: { left: number; run: () => void }[] = [];
+  private readonly queue = new Later();
 
   /** coinTo는 동전이 빨려 드는 자리(골드 표시) */
   constructor(
@@ -79,7 +80,7 @@ export class FxSystem {
 
   /** sec초 뒤에 실행한다. */
   later(sec: number, run: () => void): void {
-    this.queue.push({ left: sec, run });
+    this.queue.add(sec, run);
   }
 
   update(dt: number): void {
@@ -88,8 +89,7 @@ export class FxSystem {
     s.edge = Math.max(0, s.edge - dt * def.edgeFade);
     s.white = Math.max(0, s.white - dt * def.whiteFade);
     s.goldPop = Math.max(0, s.goldPop - dt * def.goldPopFade);
-    for (const q of this.queue) if ((q.left -= dt) <= 0) q.run();
-    this.queue = this.queue.filter((q) => q.left > 0);
+    this.queue.update(dt);
     for (const f of this.list) {
       f.life -= dt;
       if (f.kind === 'coin' && f.max - f.life > def.coinFly.scatterSec) this.collect(f, dt);

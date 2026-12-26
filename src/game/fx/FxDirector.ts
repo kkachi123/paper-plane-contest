@@ -1,4 +1,4 @@
-import type { FxDef, ShotDef, WaveDef } from '../../config/types.js';
+import type { FxDef, ShotDef, SplashDef, WaveDef } from '../../config/types.js';
 import type { EventBus } from '../../core/EventBus.js';
 import type { Vec2 } from '../../core/math.js';
 import type { Bounds } from '../entities/Entity.js';
@@ -52,6 +52,10 @@ export class FxDirector {
     events.on('fireworked', () => this.firework());
     events.on('zapped', ({ path }) => this.zap(path));
     events.on('frosted', (at) => this.frost(at));
+    events.on('splashed', ({ style, ...at }) => this.splash(at, def.splashes[style]));
+    events.on('ultimateUnleashed', () => this.unleash());
+    events.on('blizzarded', ({ sec }) => this.blizzard(sec));
+    events.on('ultimateGained', () => this.evolve());
     events.on('buildRaised', () => this.evolve());
     events.on('revived', (at) => this.rise(at));
     events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
@@ -88,6 +92,34 @@ export class FxDirector {
     fx.add({ kind: 'frost', x, y, size: d.size, color: d.color, sec: d.sec, under: true });
     if (fx.list.length > busy) return;
     for (let i = 0; i < d.mist; i++) fx.burst(40 + Math.random() * 60, { kind: 'puff', x, y, size: 5 + Math.random() * 5, color: paper, sec: d.sec * 0.7, under: true });
+  }
+
+  /** 우박이나 물풍선이 깨짐: 넓게 번지고 조각이 둘레로 튄다. */
+  private splash({ x, y, reach }: Vec2 & { reach: number }, d: SplashDef): void {
+    const { fx, def: { busy } } = this;
+    fx.add({ kind: 'glow', x, y, size: reach, color: d.color, sec: d.sec, under: true });
+    fx.add({ kind: 'ring', x, y, size: reach, color: d.light, sec: d.sec, under: true });
+    if (fx.list.length > busy) return;
+    for (let i = 0; i < d.drops; i++) fx.burst(reach * (1.6 + Math.random() * 2.6), { kind: d.dropKind, x, y, size: d.dropSize * (0.6 + Math.random() * 0.8), color: i % 2 ? d.color : d.light, sec: d.sec * (0.8 + Math.random() * 0.5), under: true });
+  }
+
+  /** 천하제일 기술이 나가는 순간: 금빛 고리와 함께 화면이 번쩍인다. */
+  private unleash(): void {
+    const { fx, def: { ultimate: d, paper }, plane: { x, y } } = this;
+    for (const [i, color] of [d.color, paper, d.color].entries()) fx.add({ kind: 'ring', x, y, size: d.ring * (1 - i * 0.25), color, sec: 0.45 + i * 0.08 });
+    fx.hitScreen('white', d.white);
+    fx.hitScreen('shake', d.shake);
+  }
+
+  /** 눈보라가 덮는 동안 눈 줄기가 비스듬히 몰아치고 군데군데 눈꽃이 핀다. */
+  private blizzard(sec: number): void {
+    const { fx, area, def: { blizzard: d, frost } } = this;
+    for (let t = 0; t < sec; t += d.gapSec) {
+      fx.later(t, () => {
+        for (let i = 0; i < d.streaks; i++) fx.add({ kind: 'streak', x: Math.random() * area.width * 1.3, y: Math.random() * area.height * 0.7 - 40, vx: -d.speed * 0.6, vy: d.speed, size: 4, color: d.color, sec: 0.4, under: true });
+        if (Math.random() < d.flakes * 0.4) fx.add({ kind: 'frost', x: Math.random() * area.width, y: Math.random() * area.height * 0.7, size: d.flakeSize, color: frost.color, sec: 0.7, under: true });
+      });
+    }
   }
 
   /** 불사조가 다시 일어남: 큰 물결과 함께 깃털이 흩날린다. */

@@ -336,6 +336,8 @@ export interface SkillRuleDef {
   rerolls: number;
   /** 빌드 스킬이 한 단계 오르는 데 드는 분류 점수. 스킬 레벨 하나가 1점이다 */
   stagePoints: number;
+  /** 천하제일 기술이 열리려면 모든 칸의 스킬이 이 레벨까지 올라야 한다 */
+  ultimateLevel: number;
 }
 
 /** 화면을 읽기 쉽게 맞추는 값. */
@@ -393,7 +395,24 @@ export interface WaveDef {
   shake: number;
 }
 
+/** 덩어리가 깨지며 둘레로 튀는 모습의 종류 */
+export type SplashStyle = 'ice' | 'water';
+
+/** 번짐과 고리, 튀는 조각. 크기는 터진 넓이의 배수다 */
+export interface SplashDef {
+  color: string;
+  light: string;
+  drops: number;
+  dropSize: number;
+  dropKind: 'scrap' | 'spark';
+  sec: number;
+}
+
 export interface FxDef {
+  splashes: Record<SplashStyle, SplashDef>;
+  /** 천하제일 기술이 나가는 순간과, 눈보라가 덮는 동안 */
+  ultimate: { white: number; shake: number; ring: number; color: string };
+  blizzard: { gapSec: number; flakes: number; flakeSize: number; streaks: number; speed: number; color: string };
   /** 등급마다 흩날리는 조각, 고리, 연기, 별의 수와 화면 흔들림 */
   kill: Record<EnemyTier, { scraps: number; rings: number; puffs: number; stars: number; shake: number }>;
   /** 보스를 쓰러뜨린 자리에서 잇달아 터지는 연출과 색종이 */

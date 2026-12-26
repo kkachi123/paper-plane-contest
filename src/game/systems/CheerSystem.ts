@@ -43,6 +43,7 @@ export class CheerSystem {
       }),
       events.on('bossWarned', () => this.say('boss')),
       events.on('bossDefeated', () => this.say('bossDefeated')),
+      events.on('ultimateGained', () => this.say('ultimate')),
       events.on('planeEvolved', () => this.say('evolved')),
       events.on('biomeEntered', ({ home }) => this.say(home ? 'lap' : 'biome')),
     ];

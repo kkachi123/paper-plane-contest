@@ -24,6 +24,8 @@ export interface ISkill {
   update?(dt: number): void;
   orbs?(): Vec2[];
   dispose?(): void;
+  /** 힘을 모아 나가는 스킬이 찬 정도(0~1) */
+  readonly charge?: number;
 }
 
 /** kind 이름으로 등록하는 스킬 생성 함수. */
