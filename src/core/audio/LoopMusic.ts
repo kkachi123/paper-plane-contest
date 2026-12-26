@@ -30,17 +30,17 @@ export class LoopMusic implements IMusic {
     const turn = ++this.turn;
     this.fadeOut();
     if (id === null) return;
-    const wave = this.wave(id);
+    this.prepare(id);
     this.device.whenReady((ctx) => {
       const startAt = ctx.currentTime + delaySec;
-      void wave.then((samples) => {
-        if (turn === this.turn) this.start(ctx, this.buffer(ctx, id, samples), startAt);
+      void this.load(ctx, id).then((buffer) => {
+        if (turn === this.turn) this.start(ctx, buffer, startAt);
       });
     });
   }
 
   prepare(id: string): void {
-    void this.wave(id);
+    if (!this.buffers.has(id)) void this.wave(id);
   }
 
   duck(on: boolean): void {
@@ -59,13 +59,17 @@ export class LoopMusic implements IMusic {
     return wave;
   }
 
-  private buffer(ctx: AudioContext, id: string, samples: Float32Array<ArrayBuffer>): AudioBuffer {
+  /** 틀 수 있게 옮긴 곡. 옮기고 나면 만들 때 쓴 원본은 버려, 같은 곡이 메모리를 두 번 차지하지 않게 한다. */
+  private async load(ctx: AudioContext, id: string): Promise<AudioBuffer> {
+    const samples = this.buffers.has(id) ? null : await this.wave(id);
     let buffer = this.buffers.get(id);
-    if (!buffer) {
+    if (!buffer && samples) {
       buffer = ctx.createBuffer(1, samples.length, this.def.sampleRate);
       buffer.copyToChannel(samples, 0);
       this.buffers.set(id, buffer);
+      this.waves.delete(id);
     }
+    if (!buffer) throw new Error(`Music is missing: '${id}'`);
     return buffer;
   }
 

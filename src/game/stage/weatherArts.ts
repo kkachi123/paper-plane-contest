@@ -1,7 +1,7 @@
 import type { WeatherKind } from '../../config/scenery.js';
 import { weather as cfg } from '../../config/weather.js';
 import { seeded } from '../../core/math.js';
-import { disc, halo, oval, sprite, stamp, TAU, type G, type Sprite } from './sprites.js';
+import { disc, halo, oval, poly, sprite, stamp, TAU, type G, type Sprite } from './sprites.js';
 
 /** 날씨 하나를 그리는 데 필요한 것. power는 세기(0~1). */
 export interface Sky {
@@ -24,6 +24,16 @@ const wrap = (v: number, span: number, margin: number): number => (((v % (span +
 const fill = (g: G, s: Sky, color: string, alpha: number): void => {
   g.globalAlpha = alpha;
   g.fillStyle = color;
+  g.fillRect(-s.bleed, -s.bleed, s.w + s.bleed * 2, s.h + s.bleed * 2);
+};
+
+/** 위아래 빛깔이 다른 얇은 막 */
+const wash = (g: G, s: Sky, c: { top: string; bottom: string; alpha: number }): void => {
+  const f = g.createLinearGradient(0, 0, 0, s.h);
+  f.addColorStop(0, c.top);
+  f.addColorStop(1, c.bottom);
+  g.globalAlpha = c.alpha * s.power;
+  g.fillStyle = f;
   g.fillRect(-s.bleed, -s.bleed, s.w + s.bleed * 2, s.h + s.bleed * 2);
 };
 
@@ -61,6 +71,7 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
   },
   pollen: (g, s) => flutter(g, s, cfg.pollen),
   leaves: (g, s) => flutter(g, s, cfg.leaves),
+  wattle: (g, s) => flutter(g, s, cfg.wattle),
   moonlight: (g, s) => {
     const c = cfg.moonlight;
     glowAt(g, c.color, c.moon, s.w * 0.8, 0, c.moonAlpha * s.power);
@@ -146,14 +157,29 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
     }
     g.stroke();
   },
-  dusk: (g, s) => {
-    const c = cfg.dusk;
-    const f = g.createLinearGradient(0, 0, 0, s.h);
-    f.addColorStop(0, c.top);
-    f.addColorStop(1, c.bottom);
-    g.globalAlpha = c.alpha * s.power;
-    g.fillStyle = f;
-    g.fillRect(-s.bleed, -s.bleed, s.w + s.bleed * 2, s.h + s.bleed * 2);
+  dusk: (g, s) => wash(g, s, cfg.dusk),
+  dawn: (g, s) => wash(g, s, cfg.dawn),
+  cityGlow: (g, s) => {
+    const c = cfg.cityGlow;
+    for (let i = 0; i < c.count; i++) {
+      const y = wrap(seeded(i, 2) * 900 + s.distance, s.h, c.glow);
+      const lit = 0.65 + 0.35 * Math.sin(s.time * (0.8 + seeded(i, 3)) + i * 2);
+      glowAt(g, c.colors[i % c.colors.length], c.glow * (0.7 + seeded(i, 4) * 0.6), seeded(i, 1) * s.w, y, c.alpha * s.power * lit);
+    }
+  },
+  skyLantern: (g, s) => {
+    const c = cfg.skyLantern;
+    for (let i = 0; i < c.count; i++) {
+      const near = 0.7 + seeded(i, 3) * 0.6;
+      const x = wrap(seeded(i, 1) * 400 + Math.sin(s.time * 0.5 + i * 2) * 12, s.w, 20);
+      const y = wrap(seeded(i, 2) * 900 + s.distance * c.drift * near - s.time * c.rise, s.h, 24);
+      const r = c.size * near;
+      stamp(g, halo(c.color, c.glow), x, y, near, c.alpha * s.power);
+      g.globalAlpha = s.power;
+      poly(g, [[x - r, y - r * 1.1], [x + r, y - r * 1.1], [x + r * 0.7, y + r], [x - r * 0.7, y + r]], c.color);
+      oval(g, x, y + r * 0.2, r * 0.45, r * 0.6, c.core);
+      oval(g, x, y + r, r * 0.72, r * 0.2, c.frame);
+    }
   },
   mist: (g, s) => {
     const c = cfg.mist;

@@ -44,9 +44,12 @@ const volley = {
   lance: (p) => `창처럼 이어진 ${p.length}발이 ${p.lines}갈래`,
   sweep: (p) => `${p.count}발씩 아래쪽을 좌우로 쓸기`,
 };
-const bullets = { bolt: '번개', feather: '깃털', seed: '홀씨', sting: '벌침', acorn: '도토리', moon: '초승달', spike: '가시', inkDrop: '먹물', snowball: '눈뭉치', icicle: '고드름', nut: '나사', plasma: '플라스마', bandage: '붕대', sandBall: '모래', coffeeDrop: '커피 방울', croissant: '크루아상', spark: '불꽃', rocketCracker: '폭죽', bambooLeaf: '댓잎' };
+const bullets = { bolt: '번개', feather: '깃털', seed: '홀씨', sting: '벌침', acorn: '도토리', moon: '초승달', spike: '가시', inkDrop: '먹물', snowball: '눈뭉치', icicle: '고드름', nut: '나사', plasma: '플라스마', eucalyptus: '유칼립투스 잎', glove: '글러브', redRock: '붉은 돌', mustard: '머스터드', trafficLight: '신호등', canLid: '쓰레기통 뚜껑', riceCake: '떡', spiritFire: '도깨비불', roofTile: '기와', bandage: '붕대', sandBall: '모래', coffeeDrop: '커피 방울', croissant: '크루아상', spark: '불꽃', rocketCracker: '폭죽', bambooLeaf: '댓잎' };
 const flights = {
   swirl: () => '휘어 나가는 탄',
+  bounce: (p) => `양옆 벽에 ${p.times}번 튕기는 탄`,
+  stopGo: (p) => `${p.goSec}초 날고 ${p.waitSec}초 멈췄다가 ${p.boost}배로 다시 출발하는 탄`,
+  chase: (p) => `${p.chaseSec}초 동안 비행기 쪽으로 휘는 탄`,
   comeback: (p) => `${p.turnSec}초에 멈췄다 되돌아오는 탄`,
   firework: (p) => `${p.fuseSec}초 뒤 터져 ${p.count}발로 퍼지는 탄`,
 };

@@ -46,7 +46,7 @@ export class EnemyGun {
     const aim = Math.atan2(target.y - from.y, target.x - from.x);
     for (const { angle, x = from.x, pace = 1 } of this.pattern({ aim, volley: this.volley, from, target }, def.params)) {
       const spec: ProjectileSpec = { x, y: from.y, vx: Math.cos(angle) * speed * pace, vy: Math.sin(angle) * speed * pace, damage: def.damage, radius: def.radius, pierce: 0, shape: def.shape, tag: 'enemy', hostile: true };
-      if (def.flight && this.flight) spec.steer = this.flight(def.flight, spec, fire);
+      if (def.flight && this.flight) spec.steer = this.flight(def.flight, spec, fire, target);
       fire(spec);
     }
     this.volley++;

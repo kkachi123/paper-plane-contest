@@ -129,6 +129,150 @@ const still: Record<Exclude<LandmarkKind, 'wall'>, (g: G) => void> = {
       box(g, s * 80 - 4, -85, 8, 3, '#e9c46a');
     }
   },
+  /** 바닷가의 오페라하우스: 조개껍데기 지붕이 겹겹이 */
+  opera: (g) => {
+    g.fillStyle = 'rgba(120,70,50,.18)';
+    g.fillRect(-112, -8, 240, 18);
+    box(g, -118, -26, 236, 26, '#d9a98a');
+    for (let i = 0; i < 3; i++) box(g, -118, -20 + i * 7, 236, 2, '#c08e70');
+    /** 뒤로 젖혀진 지붕 하나. 앞면은 그늘진 유리, 등은 흰 타일 */
+    const shell = (x: number, w: number, h: number, dir: number): void => {
+      const tip: P = [x + dir * w, -26 - h];
+      g.lineWidth = 2.2;
+      g.lineJoin = 'round';
+      g.strokeStyle = '#8fa3bd';
+      g.fillStyle = '#6f87a8';
+      g.beginPath();
+      g.moveTo(...tip);
+      g.quadraticCurveTo(x + dir * w * 1.12, -26 - h * 0.4, x + dir * w * 0.86, -26);
+      g.lineTo(x + dir * w * 0.4, -26);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(x, -26);
+      g.quadraticCurveTo(x + dir * w * 0.12, -26 - h * 0.82, ...tip);
+      g.quadraticCurveTo(x + dir * w * 0.72, -26 - h * 0.5, x + dir * w * 0.62, -26);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      strokes(g, '#d3deea', 1.6, [[x + dir * w * 0.28, -29], [x + dir * w * 0.62, -26 - h * 0.7]]);
+    };
+    for (const [x, w, h] of [[-36, 66, 118], [-72, 54, 84], [-106, 46, 54]]) shell(x, w, h, 1);
+    for (const [x, w, h] of [[112, 48, 74], [116, 30, 40]]) shell(x, w, h, -1);
+  },
+  /** 사막 한가운데의 거대한 붉은 바위 */
+  redMesa: (g) => {
+    g.fillStyle = 'rgba(120,50,30,.2)';
+    g.beginPath();
+    g.ellipse(14, 0, 168, 16, 0, 0, Math.PI * 2);
+    g.fill();
+    poly(g, [[-160, 0], [-146, -40], [-112, -74], [-60, -88], [10, -94], [78, -84], [126, -58], [152, -22], [160, 0]], '#c9603c');
+    poly(g, [[-146, -40], [-112, -74], [-60, -88], [10, -94], [78, -84], [126, -58], [96, -64], [20, -74], [-56, -68], [-108, -52]], '#e88a5e');
+    for (let i = 0; i < 11; i++) strokes(g, 'rgba(140,56,34,.45)', 2.4, [[-126 + i * 25, -58 - Math.sin((i / 10) * Math.PI) * 14], [-134 + i * 26.5, -8]]);
+  },
+  /** 층층이 좁아지는 고층 빌딩 */
+  skyscraper: (g) => {
+    g.fillStyle = 'rgba(50,56,96,.2)';
+    g.fillRect(-58, -10, 146, 20);
+    const block = (half: number, low: number, high: number): void => {
+      box(g, -half, -high, half * 2, high - low, '#7f88b4');
+      box(g, half * 0.42, -high, half * 0.58, high - low, '#6670a0');
+      box(g, -half - 3, -high - 4, half * 2 + 6, 5, '#a9b2d6');
+      const n = Math.round((half * 2 - 6) / 13);
+      const gap = (half * 2) / n;
+      for (let y = low + 8; y < high - 12; y += 17) for (let i = 0; i < n; i++) box(g, -half + gap * (i + 0.5) - 3, -y - 10, 6, 9, (i * 7 + y * 3) % 5 < 3 ? '#ffe39a' : '#4f5988');
+    };
+    block(68, 0, 84);
+    block(50, 84, 172);
+    block(33, 172, 240);
+    block(17, 240, 272);
+    poly(g, [[-15, -274], [15, -274], [5, -302], [-5, -302]], '#a9b2d6');
+    strokes(g, '#e7ebfa', 3, [[0, -300], [0, -328]]);
+    disc(g, 0, -328, 4, '#ff6d7e');
+  },
+  /** 강을 가로지르는 돌기둥 현수교 */
+  bridge: (g) => {
+    box(g, -220, -34, 440, 8, 'rgba(50,56,96,.2)');
+    const TOWER = 92;
+    const cable = (x: number): number => (Math.abs(x) < TOWER ? 52 + 88 * (x / TOWER) ** 2 : 140 - (Math.abs(x) - TOWER) * 0.72);
+    const at = (from: number, to: number): P[] => Array.from({ length: 13 }, (_, i): P => [from + ((to - from) * i) / 12, -cable(from + ((to - from) * i) / 12)]);
+    for (let x = -204; x <= 204; x += 17) if (cable(x) > 58) strokes(g, 'rgba(231,235,250,.75)', 1.3, [[x, -cable(x)], [x, -52]]);
+    for (const s of [-1, 1]) {
+      const x = s * TOWER;
+      box(g, x - 21, -146, 42, 146, '#b98f7c');
+      box(g, x + 9, -146, 12, 146, '#9f7767');
+      box(g, x - 25, -152, 50, 9, '#d5b09c');
+      for (const w of [-1, 1]) {
+        g.fillStyle = '#6f7aa6';
+        g.beginPath();
+        g.moveTo(x + w * 9 - 6, -62);
+        g.lineTo(x + w * 9 - 6, -112);
+        g.quadraticCurveTo(x + w * 9 - 5, -124, x + w * 9, -130);
+        g.quadraticCurveTo(x + w * 9 + 5, -124, x + w * 9 + 6, -112);
+        g.lineTo(x + w * 9 + 6, -62);
+        g.fill();
+      }
+    }
+    strokes(g, '#e7ebfa', 3, at(-TOWER, TOWER), at(-220, -TOWER), at(TOWER, 220));
+    box(g, -220, -56, 440, 14, '#8a6d72');
+    box(g, -220, -58, 440, 4, '#e0c3b4');
+    for (let x = -210; x < 215; x += 28) box(g, x, -50, 14, 2, '#ffe39a');
+  },
+  /** 산 위에 솟은 전망 탑 */
+  hillTower: (g) => {
+    g.fillStyle = 'rgba(60,90,70,.2)';
+    g.beginPath();
+    g.ellipse(10, -2, 116, 15, 0, 0, Math.PI * 2);
+    g.fill();
+    poly(g, [[-112, 0], [-84, -36], [-48, -62], [-10, -78], [22, -76], [60, -54], [92, -28], [112, 0]], '#6fa078');
+    poly(g, [[-112, 0], [-84, -36], [-48, -62], [-10, -78], [22, -76], [-6, -44], [-30, 0]], '#8bb98c');
+    for (let i = 0; i < 9; i++) disc(g, -82 + i * 20.5, -12 - ((i * 37) % 28), 9, i % 3 ? '#7fb082' : '#e2a064');
+    box(g, -26, -92, 52, 18, '#e7ecf4');
+    box(g, -30, -96, 60, 6, '#c3ccdc');
+    box(g, -9, -218, 18, 126, '#f4f7fb');
+    box(g, 3, -218, 6, 126, '#c9d2e0');
+    poly(g, [[-13, -216], [13, -216], [30, -234], [-30, -234]], '#c3ccdc');
+    box(g, -32, -252, 64, 18, '#5b6c96');
+    for (let i = 0; i < 6; i++) box(g, -29 + i * 10, -249, 7, 12, '#ffe39a');
+    box(g, -34, -258, 68, 7, '#f4f7fb');
+    box(g, -21, -270, 42, 12, '#dbe2ee');
+    strokes(g, '#e8746a', 5, [[0, -270], [0, -298]]);
+    strokes(g, '#ffffff', 3, [[0, -298], [0, -326]]);
+    disc(g, 0, -326, 3.6, '#ff6d7e');
+  },
+  /** 돌단 위의 큰 한옥: 처마가 들린 두 겹 기와지붕 */
+  palace: (g) => {
+    const roof = (y: number, half: number, h: number): void => {
+      g.fillStyle = '#4c5a74';
+      g.beginPath();
+      g.moveTo(-half - 20, y - 13);
+      g.quadraticCurveTo(-half * 0.6, y + 2, 0, y + 1);
+      g.quadraticCurveTo(half * 0.6, y + 2, half + 20, y - 13);
+      g.quadraticCurveTo(half * 0.86, y - h * 0.6, half * 0.7, y - h);
+      g.lineTo(-half * 0.7, y - h);
+      g.quadraticCurveTo(-half * 0.86, y - h * 0.6, -half - 20, y - 13);
+      g.fill();
+      strokes(g, '#6f7f9d', 2, ...Array.from({ length: 13 }, (_, i): P[] => [[(i - 6) * half * 0.155, y - 3], [(i - 6) * half * 0.112, y - h + 3]]));
+      strokes(g, '#e6ebf4', 4, [[-half * 0.7, y - h], [half * 0.7, y - h]]);
+      strokes(g, '#5fae93', 4, [[-half * 0.9, y + 3], [half * 0.9, y + 3]]);
+    };
+    g.fillStyle = 'rgba(60,80,70,.2)';
+    g.fillRect(-122, -8, 262, 18);
+    box(g, -128, -22, 256, 22, '#d5d3c8');
+    box(g, -128, -13, 256, 2, '#b3b1a4');
+    box(g, -30, -22, 60, 26, '#e9e7dc');
+    for (let i = 0; i < 3; i++) box(g, -30, -15 + i * 7, 60, 2, '#b3b1a4');
+    box(g, -106, -64, 212, 42, '#f0e2c4');
+    for (let i = 0; i < 7; i++) {
+      box(g, -108 + i * 34.6, -64, 8, 42, '#b8483e');
+      if (i < 6) box(g, -96 + i * 34.6, -56, 18, 28, '#5f9a86');
+    }
+    roof(-62, 112, 32);
+    box(g, -64, -116, 128, 24, '#b8483e');
+    for (let i = 0; i < 6; i++) box(g, -56 + i * 20, -112, 12, 16, '#f0e2c4');
+    roof(-112, 74, 32);
+  },
 };
 
 /** 성벽을 잇는 점, 흉벽, 망루 사이의 거리(px) */

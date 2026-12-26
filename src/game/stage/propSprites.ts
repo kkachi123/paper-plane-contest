@@ -197,6 +197,108 @@ const props: Record<PropKind, (g: G, seed: number) => void> = {
     poly(g, [[-44, 26], [-25, -4], [-14, -h + 8], [0, -h], [-3, -8], [-10, 30]], '#9bbf98');
     poly(g, [[-14, -h + 8], [0, -h], [12, -h + 12], [4, -h + 18], [-4, -h + 14]], '#c4dcb8');
   },
+  /** 유칼립투스: 푸르스름한 잎이 성글게 뭉친다 */
+  gum: (g, s) => canopy(g, s, 17, s % 4 === 0 ? ['#8a9f62', '#a8ba78', '#c5d398'] : ['#5f9a86', '#7fb59c', '#a4d0b6']),
+  redRock: (g, s) => {
+    oval(g, 4, 9, 22, 8, 'rgba(120,50,30,.18)');
+    const h = 14 + (s % 3) * 5;
+    poly(g, [[-21, 9], [-17, -h * 0.6], [-6, -h], [9, -h * 0.85], [19, -h * 0.2], [22, 9]], '#c9603c');
+    poly(g, [[-17, -h * 0.6], [-6, -h], [9, -h * 0.85], [3, -h * 0.4], [-9, -h * 0.3]], '#ee9a70');
+  },
+  tuft: (g, s) => {
+    for (let i = 0; i < 7; i++) {
+      const a = -Math.PI / 2 + (i - 3) * 0.32;
+      poly(g, [[-2.4 + (i - 3), 6], [Math.cos(a) * 15, 6 + Math.sin(a) * (13 + seeded(s, i) * 6)], [2.4 + (i - 3), 6]], i % 2 ? '#d9b95e' : '#b9a24c');
+    }
+  },
+  surfboard: (g, s) => {
+    g.rotate(((s % 5) - 2) * 0.24);
+    oval(g, 4, 4, 8, 25, 'rgba(120,70,50,.18)');
+    oval(g, 0, 0, 8, 25, '#ffffff');
+    oval(g, 0, 0, 6, 22, ['#ff8a70', '#5fb8d8', '#ffd05a'][s % 3]);
+    g.fillStyle = '#ffffff';
+    g.fillRect(-1, -21, 2, 42);
+  },
+  /** 불 켜진 빌딩 */
+  tower: (g, s) => {
+    const w = 15 + (s % 4) * 2.5;
+    const top = 26 + ((s * 7) % 5) * 5;
+    const [front, side] = [['#8089b6', '#666fa0'], ['#9a86b0', '#7d6a98'], ['#7d9ab8', '#617f9f']][s % 3];
+    g.fillStyle = 'rgba(50,56,96,.2)';
+    g.fillRect(-w + 6, 14, w * 2 + 4, 16);
+    g.fillStyle = front;
+    g.fillRect(-w, -top, w * 2, top + 26);
+    g.fillStyle = side;
+    g.fillRect(w * 0.5, -top, w * 0.5, top + 26);
+    g.fillStyle = '#c3cae6';
+    g.fillRect(-w - 1.5, -top - 3, w * 2 + 3, 4);
+    for (let y = -top + 6; y < 20; y += 10) {
+      for (let i = 0; i < 3; i++) {
+        g.fillStyle = seeded(s * 31 + i, y + 90) < 0.6 ? '#ffe39a' : '#525b8a';
+        g.fillRect(-w + 3.5 + (i * (w * 2 - 6)) / 3, y, 5, 5.4);
+      }
+    }
+  },
+  /** 옥상의 나무 물탱크 */
+  waterTank: (g) => {
+    g.strokeStyle = '#5b5470';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    for (const [a, b] of [[-9, -11], [0, 0], [9, 11]]) (g.moveTo(a, 4), g.lineTo(b, 20));
+    g.moveTo(-10, 13);
+    g.lineTo(10, 13);
+    g.stroke();
+    g.fillStyle = '#b07f62';
+    g.fillRect(-12, -12, 24, 18);
+    g.fillStyle = '#8f6350';
+    for (let i = 0; i < 4; i++) g.fillRect(-7 + i * 5, -12, 1.4, 18);
+    poly(g, [[-15, -11], [15, -11], [0, -24]], '#6b7196');
+  },
+  hydrant: (g) => {
+    oval(g, 3, 11, 9, 3.4, 'rgba(50,56,96,.2)');
+    g.fillStyle = '#e8574a';
+    g.fillRect(-4.6, -6, 9.2, 17);
+    g.fillRect(-8.4, -2, 16.8, 5);
+    g.fillRect(-6.4, 8.6, 12.8, 3.4);
+    disc(g, 0, -6.4, 5.2, '#f27c6e');
+    disc(g, 0, 0.6, 2.2, '#ffd0c6');
+  },
+  /** 작은 기와집 */
+  hanok: (g, s) => {
+    const w = 25 + (s % 3) * 3;
+    g.fillStyle = 'rgba(60,80,70,.18)';
+    g.fillRect(-w + 4, 2, w * 2, 22);
+    g.fillStyle = '#f7eedb';
+    g.fillRect(-w + 3, -4, w * 2 - 6, 23);
+    g.fillStyle = '#a86a48';
+    for (let i = 0; i < 4; i++) g.fillRect(-w + 3 + (i * (w * 2 - 9)) / 3, -4, 3, 23);
+    g.fillRect(-w + 3, 17, w * 2 - 6, 3);
+    g.fillStyle = s % 2 ? '#4c5a74' : '#5b6a84';
+    g.beginPath();
+    g.moveTo(-w - 7, -8);
+    g.quadraticCurveTo(0, 6, w + 7, -8);
+    g.quadraticCurveTo(w * 0.8, -15, w * 0.66, -26);
+    g.lineTo(-w * 0.66, -26);
+    g.quadraticCurveTo(-w * 0.8, -15, -w - 7, -8);
+    g.fill();
+    g.strokeStyle = '#8795b0';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    for (let i = -3; i <= 3; i++) (g.moveTo(i * w * 0.27, -4), g.lineTo(i * w * 0.19, -24));
+    g.stroke();
+    g.fillStyle = '#e6ebf4';
+    g.fillRect(-w * 0.68, -28, w * 1.36, 3);
+  },
+  /** 장독대 */
+  jars: (g, s) => {
+    for (const [x, y, r] of [[-12, -3, 9], [9, -5, 10.5], [-1, 8, 8 + (s % 2)]]) {
+      oval(g, x + 2, y + r * 0.8, r, r * 0.4, 'rgba(60,80,70,.2)');
+      oval(g, x, y, r, r * 0.95, '#8a5a44');
+      oval(g, x - r * 0.35, y - r * 0.1, r * 0.2, r * 0.45, '#b98468');
+      oval(g, x, y - r * 0.72, r * 0.72, r * 0.3, '#6b4334');
+      disc(g, x, y - r * 0.9, r * 0.17, '#a87458');
+    }
+  },
   star: (g, s) => star(g, 5 + (s % 4), 4, 0.36, '#fff6cf', Math.PI / 4),
 };
 

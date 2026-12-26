@@ -181,8 +181,8 @@ export const createLayout = (h: number) => {
       panel: rect(18, h / 2 - 264, 324, 528),
       row: { y: 68, gap: 27, padX: 22 },
       bossTitleY: 156,
-      /** 보스 초상 칸: 한 줄에 셋 */
-      boss: { y: 206, columns: 3, cellW: 100, cellH: 98, size: 19, nameY: 42, timesY: 58 },
+      /** 보스 초상 칸: 한 줄에 넷 */
+      boss: { y: 206, columns: 4, cellW: 77, cellH: 98, size: 17, nameY: 42, timesY: 58 },
       close: { w: 130, h: 42, bottom: 60 },
     },
     countdown: { y: h * 0.4, size: 110, popFrom: 1.6 },

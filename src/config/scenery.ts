@@ -1,8 +1,9 @@
 export type PropKind = 'tree' | 'blossom' | 'bush' | 'flower' | 'pine' | 'snowPine' | 'rock' | 'peak' | 'island' | 'tent' | 'cone' | 'ball' | 'planet' | 'ringPlanet' | 'star'
-  | 'palm' | 'dune' | 'pot' | 'smallPyramid' | 'autumn' | 'parasol' | 'lamp' | 'roof' | 'bamboo' | 'lantern' | 'mountain';
+  | 'palm' | 'dune' | 'pot' | 'smallPyramid' | 'autumn' | 'parasol' | 'lamp' | 'roof' | 'bamboo' | 'lantern' | 'mountain'
+  | 'gum' | 'redRock' | 'tuft' | 'surfboard' | 'tower' | 'waterTank' | 'hydrant' | 'hanok' | 'jars';
 
 /** 어느 곳인지 한눈에 알려 주는 큰 볼거리. 그리는 법은 stage/landmarkArts.ts에 있다. */
-export type LandmarkKind = 'pyramids' | 'eiffel' | 'arch' | 'wall' | 'gate';
+export type LandmarkKind = 'pyramids' | 'eiffel' | 'arch' | 'wall' | 'gate' | 'opera' | 'redMesa' | 'skyscraper' | 'bridge' | 'hillTower' | 'palace';
 
 export interface LandmarkDef {
   kind: LandmarkKind;
@@ -16,7 +17,7 @@ export interface LandmarkDef {
 }
 
 /** 하늘에서 벌어지는 일. 그리는 법은 stage/weatherArts.ts에 종류별로 있다. */
-export type WeatherKind = 'cloudShadow' | 'pollen' | 'moonlight' | 'firefly' | 'gloom' | 'rain' | 'snow' | 'milkyWay' | 'twinkle' | 'sandstorm' | 'dusk' | 'leaves' | 'mist';
+export type WeatherKind = 'cloudShadow' | 'pollen' | 'moonlight' | 'firefly' | 'gloom' | 'rain' | 'snow' | 'milkyWay' | 'twinkle' | 'sandstorm' | 'dusk' | 'leaves' | 'mist' | 'wattle' | 'cityGlow' | 'dawn' | 'skyLantern';
 
 export interface WeatherDef {
   kind: WeatherKind;
@@ -77,10 +78,28 @@ export const biomes: BiomeDef[] = [
   },
   // 흐린 바다: 왕문어에게 다가갈수록 비바람이 세진다
   { id: 'sea', name: '비바람 바다', music: 'sea', ground: '#e2dcc3', groundAlt: '#e9e4d0', shore: '#cfe6e6', water: '#97bfd1', riverWidth: 1700, density: 0.7, props: { island: 3, rock: 2 }, weather: [{ kind: 'gloom', from: 0.1, to: 1 }, { kind: 'rain', from: 0.1, to: 1 }], shadow: 0.8 },
+  // 호주: 옥빛 바다가 붉은 땅 사이로 들어온다
+  {
+    id: 'australia', name: '호주', music: 'australia', ground: '#eebc9c', groundAlt: '#f5cfb2', shore: '#fdf0d2', water: '#74cfd2', riverWidth: 118, density: 2.6,
+    props: { gum: 5, tuft: 5, redRock: 3, surfboard: 1 }, weather: [{ kind: 'cloudShadow', from: 0.7, to: 0.7 }, { kind: 'wattle', from: 1, to: 1 }], shadow: 1,
+    landmarks: [{ kind: 'opera', at: 330, x: 180, wide: 250, high: 150 }, { kind: 'redMesa', at: 1900, x: 180, wide: 340, high: 120 }, { kind: 'opera', at: 3200, x: 190, wide: 250, high: 150 }],
+  },
   // 흐린 겨울: 눈이 내린다
   { id: 'snow', name: '눈 내리는 설산', music: 'snow', ground: '#c5d1e4', groundAlt: '#d3dcec', shore: '#dfe7f3', water: '#a3c4e0', riverWidth: 38, density: 2.6, props: { snowPine: 6, peak: 2, rock: 2 }, weather: [{ kind: 'snow', from: 0.7, to: 1 }], shadow: 0.8 },
+  // 뉴욕: 불 켜진 빌딩 숲의 저녁
+  {
+    id: 'newYork', name: '뉴욕', music: 'newYork', ground: '#a6abc8', groundAlt: '#b3b8d2', shore: '#8f96b6', water: '#7494c4', riverWidth: 74, density: 3,
+    props: { tower: 7, waterTank: 1.2, lamp: 2, tree: 2, hydrant: 1.5 }, weather: [{ kind: 'gloom', from: 0.15, to: 0.5 }, { kind: 'cityGlow', from: 0.5, to: 1 }], shadow: 0.9,
+    landmarks: [{ kind: 'skyscraper', at: 330, x: 180, wide: 170, high: 330 }, { kind: 'bridge', at: 1750, x: 180, wide: 400, high: 160 }, { kind: 'skyscraper', at: 3000, x: 250, wide: 170, high: 330 }],
+  },
   // 짙은 남색 우주: 강 대신 은하수가 흐르고, 땅이 없어 그림자도 없다
   { id: 'space', name: '우주', music: 'space', ground: '#5561a0', groundAlt: '#5f6bab', shore: '#5561a0', water: '#5561a0', riverWidth: -90, density: 1.8, props: { star: 5, planet: 1.6, ringPlanet: 0.8 }, weather: [{ kind: 'milkyWay', from: 1, to: 1 }, { kind: 'twinkle', from: 1, to: 1 }], shadow: 0 },
+  // 서울: 등이 떠오르는 새벽의 한강. 한 바퀴를 마치고 운동장으로 돌아간다
+  {
+    id: 'seoul', name: '서울', music: 'seoul', ground: '#b4c9a4', groundAlt: '#c3d5b1', shore: '#e4e3c4', water: '#8db6d6', riverWidth: 92, density: 2.8,
+    props: { hanok: 5, pine: 3, autumn: 3, jars: 2 }, weather: [{ kind: 'dawn', from: 1, to: 0.4 }, { kind: 'skyLantern', from: 1, to: 1 }], shadow: 0.9,
+    landmarks: [{ kind: 'hillTower', at: 330, x: 180, wide: 230, high: 330 }, { kind: 'palace', at: 1900, x: 180, wide: 290, high: 170 }, { kind: 'hillTower', at: 3200, x: 110, wide: 230, high: 330 }],
+  },
 ];
 
 export const scenery = {

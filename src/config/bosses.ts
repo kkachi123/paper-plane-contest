@@ -99,11 +99,27 @@ const list: EnemyDef[] = [
     ],
   },
   {
+    ...common, id: 'kangarooBoxer', name: '캥거루 복서', radius: 45, shape: 'kangarooBoxer', scrapColor: '#c98a56', move: 'holdCharge', moveParams: charging,
+    lateGuns: [shot({ shape: 'glove', pattern: 'fan', params: { count: 5, spreadDeg: 150 }, flight: { kind: 'bounce', params: { times: 1, width } }, interval: 1.15, bulletSpeed: 215 })],
+    guns: [
+      shot({ shape: 'glove', pattern: 'fan', params: { count: 2, spreadDeg: 90 }, flight: { kind: 'bounce', params: { times: 1, width } }, burst: { count: 3, gapSec: 0.22 }, interval: 1.9, bulletSpeed: 215 }),
+      shot({ shape: 'redRock', pattern: 'fan', params: { count: 6, spreadDeg: 84 }, burst: { count: 2, gapSec: 0.35 }, interval: 2, bulletSpeed: 165 }),
+    ],
+  },
+  {
     ...common, id: 'snowmanKing', name: '눈사람 대장', radius: 46, shape: 'snowman', scrapColor: '#dcebff', move: 'holdCharge', moveParams: charging,
     lateGuns: [shot({ shape: 'icicle', pattern: 'lance', params: { lines: 3, spreadDeg: 50, length: 5, slow: 0.65 }, interval: 1.6, bulletSpeed: 215 })],
     guns: [
       shot({ shape: 'icicle', pattern: 'ring', params: { count: 14, turnDeg: 13 }, interval: 1.6, bulletSpeed: 135 }),
       shot({ shape: 'icicle', pattern: 'fan', params: { count: 3, spreadDeg: 30 }, burst: { count: 3, gapSec: 0.25 }, interval: 2.1, bulletSpeed: 190 }),
+    ],
+  },
+  {
+    ...common, id: 'raccoonBoss', name: '너구리 대장', radius: 45, shape: 'raccoonBoss', scrapColor: '#8f9ab0', moveParams: { stopY: 172, sway: 95, swayFrequency: 0.16 },
+    lateGuns: [shot({ shape: 'trafficLight', pattern: 'ring', params: { count: 14, turnDeg: 13 }, flight: { kind: 'stopGo', params: { goSec: 0.7, waitSec: 0.6, boost: 1.5 } }, interval: 1.4, bulletSpeed: 185 })],
+    guns: [
+      shot({ shape: 'trafficLight', pattern: 'fan', params: { count: 7, spreadDeg: 120 }, flight: { kind: 'stopGo', params: { goSec: 0.7, waitSec: 0.6, boost: 1.5 } }, burst: { count: 2, gapSec: 0.4 }, interval: 2.1, bulletSpeed: 185 }),
+      shot({ shape: 'canLid', pattern: 'fan', params: { count: 3, spreadDeg: 34 }, burst: { count: 4, gapSec: 0.2 }, interval: 2.1, bulletSpeed: 190 }),
     ],
   },
   {
@@ -113,6 +129,14 @@ const list: EnemyDef[] = [
       shot({ shape: 'plasma', pattern: 'ring', params: { count: 5, turnDeg: 11 }, interval: 0.3, bulletSpeed: 145 }),
       shot({ shape: 'plasma', pattern: 'fan', params: { count: 9, spreadDeg: 130 }, interval: 1.4, bulletSpeed: 160 }),
       shot({ shape: 'plasma', pattern: 'ring', params: { count: 3, turnDeg: -17 }, interval: 0.24, bulletSpeed: 155 }),
+    ],
+  },
+  {
+    ...common, id: 'haetae', name: '해태', radius: 48, shape: 'haetae', scrapColor: '#4fa3b5', move: 'holdCharge', moveParams: charging,
+    lateGuns: [shot({ shape: 'spiritFire', pattern: 'fan', params: { count: 5, spreadDeg: 130 }, flight: { kind: 'chase', params: { turnDeg: 70, chaseSec: 1 } }, interval: 1.1, bulletSpeed: 180 })],
+    guns: [
+      shot({ shape: 'spiritFire', pattern: 'fan', params: { count: 3, spreadDeg: 110 }, flight: { kind: 'chase', params: { turnDeg: 70, chaseSec: 1 } }, burst: { count: 2, gapSec: 0.4 }, interval: 1.9, bulletSpeed: 180 }),
+      shot({ shape: 'roofTile', pattern: 'ring', params: { count: 6, turnDeg: 11 }, interval: 0.42, bulletSpeed: 150 }),
     ],
   },
 ];

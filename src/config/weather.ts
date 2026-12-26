@@ -14,6 +14,14 @@ export const weather = {
   /** 위에서 번지는 노을 */
   dusk: { top: '#ff9f7a', bottom: '#c99adf', alpha: 0.2 },
   leaves: { count: 18, size: 4.4, alpha: 0.85, drift: 0.7, wind: 22, colors: ['#e07a45', '#f0a94f', '#c9574a'] },
+  /** 노란 아카시아 꽃송이 */
+  wattle: { count: 20, size: 3.6, alpha: 0.85, drift: 0.7, wind: 20, colors: ['#ffd84a', '#ffe88a', '#ffffff'] },
+  /** 건물 사이에서 번지는 간판 불빛 */
+  cityGlow: { count: 12, colors: ['#ff8fc4', '#7fe0ff', '#ffd76a'], glow: 46, alpha: 0.5 },
+  /** 동트기 전의 하늘빛 */
+  dawn: { top: '#8f8fe0', bottom: '#ffb59a', alpha: 0.26 },
+  /** 하늘로 떠오르는 등불 */
+  skyLantern: { count: 9, color: '#ffb457', core: '#ffe9b0', frame: '#d9743a', glow: 20, size: 5, alpha: 0.7, rise: 14, drift: 0.55 },
   mist: { count: 6, color: '#ffffff', alpha: 0.42, wide: 210, high: 46, wind: 13, drift: 0.85 },
   milkyWay: { colors: ['#8f8be0', '#b79be8', '#7fa8ea'], glow: 64, gap: 48, spread: 46, alpha: 0.62, dust: '#ffffff', dustGap: 7 },
   twinkle: { count: 46, color: '#ffffff', size: 1.3 },
