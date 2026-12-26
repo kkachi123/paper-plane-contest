@@ -46,7 +46,6 @@ export const text = {
   buildOn: '빌드 완성!',
   buildUp: '빌드 강화!',
   ultimate: '천하제일 기술',
-  ultimateAfter: '천하제일 기술까지 보스 {n}마리 더',
   revived: '다시 일어났다!',
   arrived: '도착!',
   /** 떼를 모두 잡았을 때, 가장 빨라졌거나 맞아서 느려졌을 때 비행기 위에 뜨는 말 */
