@@ -16,6 +16,8 @@ export interface ProjectileSpec {
   radius: number;
   /** 추가로 관통할 수 있는 적 수 */
   pierce: number;
+  /** 내 탄의 그림을 키우는 배율. 없으면 제 크기 */
+  scale?: number;
   /** 탄 모양 id(config/shots.ts) */
   shape: string;
   tag: ProjectileTag;

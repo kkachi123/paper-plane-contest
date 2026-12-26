@@ -18,7 +18,8 @@ export class HeavyShotSkill implements ISkill, IProjectileModifier {
   }
 
   apply(specs: ProjectileSpec[]): ProjectileSpec[] {
-    return specs.map((s) => ({ ...s, damage: s.damage * this.grown('damage'), radius: s.radius * this.grown('radius') }));
+    const size = this.grown('radius');
+    return specs.map((s) => ({ ...s, damage: s.damage * this.grown('damage'), radius: s.radius * size, scale: size }));
   }
 
   private grown(key: string): number {
