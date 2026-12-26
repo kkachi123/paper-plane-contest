@@ -10,8 +10,6 @@ import { addLoop, fading, halo, poly, silhouette, sprite, SpriteRing, stamp, tra
 import type { PlaneLook } from './StageFrame.js';
 
 const SUN = unit([-0.62, 0.78, 0.1]);
-/** 미리 그려 두는 그림의 크기(논리 px) */
-const SPRITE = 120;
 const P = look.plane;
 const WHITE = '#ffffff';
 const TRAIL = P.trailLook;
@@ -53,6 +51,19 @@ const panelsOf = (id: string, parts: number, tint?: string): Panel[] => {
   return list;
 };
 
+const reaches = new Map<string, number>();
+
+/** 어느 쪽으로 기울여도 잘리지 않는 그림 한 장의 크기(모형 단위). 가장 먼 꼭짓점으로 정한다. */
+const roomOf = (id: string, parts = 0): number => {
+  const key = `${id}:${parts}`;
+  let reach = reaches.get(key);
+  if (reach === undefined) {
+    reach = Math.max(...panelsOf(id, parts).flatMap((f) => f.points.map((p) => Math.hypot(...p))));
+    reaches.set(key, reach);
+  }
+  return Math.ceil(reach + look.outline) * 2;
+};
+
 /** 접힌 종이를 비스듬히 내려다본 각도로 펼쳐 그린다. 면마다 햇빛 방향으로 명암을 준다. */
 const drawPlane = (g: G, id: string, scale: number, roll: number, pitch: number, tint?: string, parts = 0): void => {
   const [cr, sr, cp, sp] = [Math.cos(roll), Math.sin(roll), Math.cos(pitch), Math.sin(pitch)];
@@ -88,7 +99,7 @@ const drawPlane = (g: G, id: string, scale: number, roll: number, pitch: number,
 export const wingSpan = (id: string): number => defOf(id).tip[0];
 
 /** 한 자세로 미리 그려 둔 비행기. 여러 대를 한꺼번에 띄우거나 손에 들 때 쓴다. */
-export const planeSprite = (id: string, tint?: string): Sprite => sprite(`plane:${id}:${tint ?? ''}`, SPRITE, (g) => drawPlane(g, id, 1, 0, P.pitch, tint));
+export const planeSprite = (id: string, tint?: string): Sprite => sprite(`plane:${id}:${tint ?? ''}`, roomOf(id), (g) => drawPlane(g, id, 1, 0, P.pitch, tint));
 
 /** 비행기와 그림자, 날개 끝 비행운, 로켓 불꽃, 레벨이 올라 붙은 부품. */
 export class PlaneView {
@@ -142,7 +153,7 @@ export class PlaneView {
   private posed(p: PlaneLook, parts: number, roll: number, pitch: number): Sprite {
     const { rollStep, pitchStep } = P.poses;
     const [r, t] = [Math.round(roll / rollStep), Math.round(pitch / pitchStep)];
-    return this.poses.get(`${p.model}:${p.tint ?? ''}:${parts}:${r}:${t}`, SPRITE * P.scale, (g) => drawPlane(g, p.model, P.scale, r * rollStep, t * pitchStep, p.tint, parts));
+    return this.poses.get(`${p.model}:${p.tint ?? ''}:${parts}:${r}:${t}`, roomOf(p.model, parts) * P.scale, (g) => drawPlane(g, p.model, P.scale, r * rollStep, t * pitchStep, p.tint, parts));
   }
 
   hide(): void {

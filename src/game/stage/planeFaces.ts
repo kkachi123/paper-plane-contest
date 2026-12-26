@@ -8,13 +8,21 @@ export interface Face {
 /** 흰 종이는 옆면과 아랫면을 푸르스름하게 칠해 두께가 읽히게 한다. */
 const paper = { top: '#ffffff', under: '#cfdeee', edge: '#9db4d0', light: ['#ffffff', '#eef4fb', '#cfdeee'] };
 
-const sub = (a: P3, b: P3): P3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: P3, b: P3): P3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const unit = (a: P3): P3 => {
   const l = Math.hypot(...a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
-export const faceNormal = (p: P3[]): P3 => unit(cross(sub(p[1], p[0]), sub(p[2], p[0])));
+/** 면이 바라보는 쪽. 휘어진 면도 있어 모든 꼭짓점을 쓴다. 일부만 쓰면 좌우로 뒤집은 면이 서로 다른 쪽을 본다 */
+export const faceNormal = (p: readonly P3[]): P3 => {
+  let [x, y, z] = [0, 0, 0];
+  p.forEach(([ax, ay, az], i) => {
+    const [bx, by, bz] = p[(i + 1) % p.length];
+    x += (ay - by) * (az + bz);
+    y += (az - bz) * (ax + bx);
+    z += (ax - bx) * (ay + by);
+  });
+  return unit([x, y, z]);
+};
 
 /** 패널에 두께를 주어 윗면, 아랫면, 옆면으로 펼치고 좌우 대칭으로 만든다. 모든 면은 바깥을 향한다. */
 export function planeFaces(panels: readonly PanelDef[]): Face[] {

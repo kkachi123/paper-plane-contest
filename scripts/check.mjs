@@ -5,8 +5,8 @@ import { join } from 'node:path';
 /** js 폴더의 게임을 검사한다. extend로 설정을 바꿔 새 콘텐츠를 시험할 수 있다. 문제 목록을 돌려준다. */
 export const check = async (js, extend = () => {}) => {
   const load = (f) => import(join(js, f));
-  const [{ createConfig }, { closet }, { planes, modelAt }, { badgeArts }, { figures }, { Run }] = await Promise.all(
-    ['config/index.js', 'config/closet.js', 'config/planes.js', 'game/view/badgeArts.js', 'game/stage/figures.js', 'game/Run.js'].map(load));
+  const [{ createConfig }, { closet }, { planes, modelAt }, { badgeArts }, { figures }, { planeFaces, faceNormal }, { Run }] = await Promise.all(
+    ['config/index.js', 'config/closet.js', 'config/planes.js', 'game/view/badgeArts.js', 'game/stage/figures.js', 'game/stage/planeFaces.js', 'game/Run.js'].map(load));
   const registry = async (file, type, fill, from = file) => {
     const made = new (await load(file))[type]();
     (await load(from))[fill](made);
@@ -91,6 +91,16 @@ export const check = async (js, extend = () => {}) => {
       health.update(9);
       health.takeDamage(health.hp);
     }));
+  }
+  // 좌우로 짝인 면이 서로 다른 쪽을 보면 한쪽 날개가 그려지지 않는다
+  for (const { id, panels } of planes) {
+    test(`비행기 모형 '${id}'의 좌우`, () => {
+      const faces = planeFaces(panels).map((f) => faceNormal(f.points));
+      for (let i = 0; i < faces.length; i += 2) {
+        const [a, b] = [faces[i], faces[i + 1]];
+        need(Math.hypot(a[0] + b[0], a[1] - b[1], a[2] - b[2]) < 1e-6, `${i / 2}번째 면이 좌우 대칭이 아니다`);
+      }
+    });
   }
   return problems;
 };
