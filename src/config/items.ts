@@ -44,7 +44,7 @@ export const itemRule: ItemRuleDef = {
 /** 새 아이템은 항목을 추가하고, 새 동작이 필요할 때만 kind 구현을 하나 등록한다. */
 export const items: readonly ItemDef[] = [
   {
-    id: 'boost', kind: 'boost', name: '로켓 돌진!', badge: badges.boost, color: '#ff9a2e', sec: 3, weight: 1, early: 3, room: 1800, bubble: true,
+    id: 'boost', kind: 'boost', name: '로켓 돌진!', badge: badges.boost, color: '#ff9a2e', sec: 3, weight: 1, early: 3, room: 5000, bubble: true,
     // 지나친 거리만큼의 적을 짧은 동안 몰아서 보내 레벨이 뒤처지지 않게 한다
     params: { speed: 4, reach: 62, damage: 250, foeEverySec: 0.28, foeSpeed: 2, graceSec: 0.6 },
   },

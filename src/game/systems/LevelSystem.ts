@@ -14,8 +14,10 @@ export class LevelSystem {
     private readonly events: EventBus<RunEvents>,
     private readonly def: LevelDef,
     private readonly stats: PlayerStats,
+    /** 지금 나는 빠르기에 따라 경험치에 곱하는 값 */
+    private readonly swift: () => number,
   ) {
-    this.off = events.on('enemyKilled', ({ enemy }) => this.gain(enemy.def.xp * this.stats.xpMul));
+    this.off = events.on('enemyKilled', ({ enemy }) => this.gain(enemy.def.xp * this.stats.xpMul * this.swift()));
   }
 
   /** 다음 레벨까지 필요한 경험치. */

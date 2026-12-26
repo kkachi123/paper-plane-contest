@@ -13,7 +13,7 @@ interface Squad {
 }
 
 /**
- * 빨라진 만큼 만나지 못하고 지나친 적을 모아 떼로 내보낸다. 그래서 1m마다 만나는 적의 수는 빨라져도 비슷하다.
+ * 빠를수록 적을 더 많이 모아 떼로 내보낸다. 빨리 날아도 하늘이 비지 않는다.
  * 한 떼를 하나도 놓치지 않고 잡으면 알린다.
  */
 export class SquadSystem {
@@ -31,12 +31,12 @@ export class SquadSystem {
     events.on('enemyKilled', ({ enemy }) => this.fell(enemy));
   }
 
-  /** speedUp은 기세로 빨라진 비율(0이면 그대로), fill은 지금 기세(0~1). */
-  update(dt: number, speedUp: number, fill: number): void {
-    const { size, speedMul, maxAlive } = this.def;
+  /** fill은 지금 기세(0~1). */
+  update(dt: number, fill: number): void {
+    const { size, speedMul, maxAlive, extra } = this.def;
     this.squads = this.squads.filter((s) => s.members.some((e) => e.alive));
     const count = Math.round(lerp(size.min, size.max, fill));
-    this.owed = Math.min(count, this.owed + (dt / this.spawner.interval) * speedUp);
+    this.owed = Math.min(count, this.owed + (dt / this.spawner.interval) * extra * fill);
     if (this.owed < count || this.alive + count > maxAlive) return;
     this.owed = 0;
     this.send(count, lerp(speedMul.min, speedMul.max, fill));

@@ -63,9 +63,9 @@ export class StageView implements IStageView {
     const hero = this.heroOutfit();
     const k = f.screen.shake * look.shakePx;
     g.setTransform(this.scale, 0, 0, this.scale, Math.sin(f.time * 71) * k * this.scale, Math.cos(f.time * 83) * k * this.scale);
-    this.land.render(g, f.scenery, f.distance, this.h, f.time);
+    this.land.render(g, f.scenery, f.distance, this.h, f.time, f.rush);
     for (const a of f.crowd) drawCharacter(g, a, hero);
-    if (f.wind > 0) drawWind(g, f.time, f.wind, this.w, this.h);
+    if (f.wind > 0) drawWind(g, f.time, f.distance, f.wind, f.rush, this.w, this.h);
     if (f.actor && f.dim === 0) drawCharacter(g, f.actor, hero);
 
     enemies.lanes(g, f.enemies);
