@@ -18,6 +18,7 @@ export const badges = {
   missile: badge('missile', 'helper'),
   repair: badge('repair', 'life'),
   crispPaper: badge('crispPaper', 'attack'),
+  rubberBand: badge('rubberBand', 'attack'),
   thickPaper: badge('thickPaper', 'life'),
   magnet: badge('magnet', 'shot'),
   book: badge('book', 'growth'),

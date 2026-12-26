@@ -1,3 +1,4 @@
+import type { Closet } from '../closet/Closet.js';
 import type { Wallet } from '../economy/Wallet.js';
 import type { SkillSummary } from '../skills/SkillInventory.js';
 import type { BestRecord } from './BestRecord.js';
@@ -21,18 +22,21 @@ export interface SettledRun extends RunResult {
   previousBest: number;
 }
 
-/** 판이 끝나면(추락하든 그만두든) 골드와 기록을 남긴다. */
+/** 판이 끝나면(추락하든 그만두든) 골드와 기록을 남기고, 기록으로 얻은 것을 옷장에 넣는다. */
 export class RunSettlement {
   constructor(
     private readonly best: BestRecord,
     private readonly career: Career,
     private readonly wallet: Wallet,
+    private readonly closet: Closet,
   ) {}
 
   settle(run: RunResult): SettledRun {
     this.wallet.add(run.gold);
     this.career.add(run.meters, run.bosses);
     const previousBest = this.best.value;
-    return { ...run, previousBest, isNewBest: this.best.submit(run.meters) };
+    const isNewBest = this.best.submit(run.meters);
+    this.closet.collect();
+    return { ...run, previousBest, isNewBest };
   }
 }

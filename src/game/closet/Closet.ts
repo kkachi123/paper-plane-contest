@@ -6,6 +6,7 @@ import type { Wallet } from '../economy/Wallet.js';
 const BOUGHT = 'closetBought';
 const WORN = 'closetWorn';
 const SEEN = 'closetSeen';
+const EARNED = 'closetEarned';
 
 /** 조건으로 얻는 것들을 재는 값: 지금까지 쓰러뜨린 보스 수, 한 판에 지구를 돈 최고 바퀴 수, 최고 거리(m). */
 export type Progress = Record<Exclude<UnlockDef['kind'], 'free' | 'gold'>, () => number>;
@@ -27,7 +28,14 @@ export class Closet {
   owns(item: ClosetItem): boolean {
     const { unlock: u } = item;
     if (u.kind === 'free') return true;
-    return u.kind === 'gold' ? this.bought.includes(item.id) : this.progress[u.kind]() >= u.amount;
+    return u.kind === 'gold' ? this.bought.includes(item.id) : this.earned.includes(item.id) || this.reached(item);
+  }
+
+  /** 조건을 채운 것을 얻은 것으로 저장한다. 한 번 얻으면 기록이나 조건이 달라져도 다시 잠기지 않는다. 판이 끝날 때와 게임을 켤 때 부른다. */
+  collect(): void {
+    const had = this.earned;
+    const fresh = this.items.filter((i) => this.reached(i) && !had.includes(i.id)).map((i) => i.id);
+    if (fresh.length > 0) this.storage.set(EARNED, [...had, ...fresh]);
   }
 
   /** 조건을 얼마나 채웠는지. 조건으로 얻는 것이 아니면 null. */
@@ -91,6 +99,16 @@ export class Closet {
   private get news(): ClosetItem[] {
     const seen = this.storage.get<string[]>(SEEN, []);
     return this.items.filter((i) => this.achieved(i) !== null && this.owns(i) && !seen.includes(i.id));
+  }
+
+  /** 지금 기록으로 조건을 채웠는지. */
+  private reached({ unlock: u }: ClosetItem): boolean {
+    return u.kind !== 'free' && u.kind !== 'gold' && this.progress[u.kind]() >= u.amount;
+  }
+
+  /** 기록으로 얻은 것들. 저장이 없던 때에 얻은 것은 옷장에서 본 목록으로 되찾는다. */
+  private get earned(): string[] {
+    return [...new Set([...this.storage.get<string[]>(EARNED, []), ...this.storage.get<string[]>(SEEN, [])])];
   }
 
   private get bought(): string[] {

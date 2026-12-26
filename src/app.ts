@@ -81,6 +81,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const lapMeters = (scenery.biomeLength * biomes.length) / config.world.pxPerMeter;
   const progress = { bosses: () => career.bossKills, laps: () => Math.floor(best.value / lapMeters), meters: () => best.value };
   const closet = new Closet(closetItems, heroOutfit, progress, storage, wallet);
+  closet.collect();
 
   const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
   const stage = new StageView(element('view', HTMLCanvasElement), config, () => closet.outfit());
@@ -128,7 +129,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     abilities,
     best,
     career,
-    settlement: new RunSettlement(best, career, wallet),
+    settlement: new RunSettlement(best, career, wallet, closet),
     scenes,
     config,
     text,

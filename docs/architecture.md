@@ -984,6 +984,7 @@ class UpgradeStep {
   +chance : float
   +cost : int
   +show : ShowKind
+  +gain : float
 }
 class Attempt {
   <<C# 클래스>>
@@ -1016,7 +1017,6 @@ class UpgradeConfig {
   <<ScriptableObject>>
   +displayName : string
   +stat : StatKey
-  +perLevel : float
   +unit : Percent | Count
   +steps : UpgradeStep[]
 }
@@ -1095,6 +1095,7 @@ class Closet {
   +Owns(item) bool
   +Buy(item) bool
   +Wear(item) bool
+  +Collect()
 }
 class ClosetItemConfig {
   <<abstract ScriptableObject>>
@@ -1135,6 +1136,9 @@ class RunController {
 class CharacterActor {
   <<MonoBehaviour>>
 }
+class RunSettlement {
+  <<C# 클래스>>
+}
 class PlaneAbility {
   <<abstract>>
   +Begin(context)
@@ -1167,6 +1171,7 @@ class CombatService {
   <<C# 클래스>>
 }
 ClosetView --> Closet
+RunSettlement ..> Closet : 판이 끝나면 얻은 것 저장
 Closet --> ClosetItemConfig
 Closet --> Wallet : 골드로 사기
 Closet ..> Career : 보스 수로 얻기

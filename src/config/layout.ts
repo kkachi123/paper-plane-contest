@@ -62,19 +62,19 @@ export const createLayout = (h: number) => {
     upgrade: {
       titleY: 46 + spare * 0.12,
       gold: { x: cx, y: 78 + spare * 0.14 },
-      card: { x: 14, y: 92 + spare * 0.2, w: 332, h: 88, gap: 6 + spare * 0.06, radius: 16 },
+      card: { x: 14, y: 90 + spare * 0.16, w: 332, h: 78, gap: 5 + spare * 0.07, radius: 16 },
       padX: 11,
       badge: { size: 50, gap: 10 },
-      nameY: 25,
-      effectY: 45,
-      chanceY: 65,
+      nameY: 22,
+      effectY: 41,
+      chanceY: 59,
       /** 단계 막대. 구간이 바뀌는 곳에 금을 긋는다 */
-      bar: { y: 73, w: 146, h: 7 },
-      buy: { w: 94, h: 40, right: 11, y: 14 },
+      bar: { y: 65, w: 146, h: 7 },
+      buy: { w: 94, h: 38, right: 11, y: 10 },
       /** 확정까지 남은 횟수. 버튼 아래 */
-      sureY: 76,
-      start: rect(70, h - 126 - spare * 0.1, 220, 56),
-      toTitle: rect(115, h - 54 - spare * 0.07, 130, 38),
+      sureY: 68,
+      start: rect(24, h - 78 - spare * 0.12, 200, 50),
+      toTitle: rect(236, h - 78 - spare * 0.12, 100, 50),
     },
     /** 출전 준비: 위에는 주인공과 비행기, 가운데는 고르는 칸, 아래는 설명과 버튼 */
     closet: {

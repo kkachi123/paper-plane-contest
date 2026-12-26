@@ -84,11 +84,12 @@ export interface EnemyGunDef {
 /** 강화 연출의 종류. 그리는 법은 game/enhance에 종류별로 있다. */
 export type ShowKind = 'fold' | 'hammer' | 'parts' | 'fusion';
 
-/** 강화 한 단계: 처음 성공 확률(0~1), 가격, 연출. */
+/** 강화 한 단계: 처음 성공 확률(0~1), 가격, 연출, 이 단계에서 오르는 양. */
 export interface UpgradeStep {
   chance: number;
   cost: number;
   show: ShowKind;
+  gain: number;
 }
 
 /** 실패를 달래는 규칙. */
@@ -108,7 +109,6 @@ export interface UpgradeDef {
   effect: string;
   unit: 'percent' | 'count';
   stat: StatKey;
-  perLevel: number;
   steps: readonly UpgradeStep[];
 }
 

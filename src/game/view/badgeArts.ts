@@ -130,6 +130,13 @@ export const badgeArts: Record<string, (g: G) => void> = {
     for (const y of [-0.24, 0, 0.24]) stroke(g, '#a9bcd6', 0.06, shape([-0.36, y], [0.02, y]));
     ink(g, upArrow(0.32, 0.22, 0.42));
   },
+  /** 쌩쌩 고무줄: 새총처럼 당긴 고무줄에 걸린 비행기 */
+  rubberBand: (g) => {
+    stroke(g, '#8a5a2b', 0.17, shape([-0.5, -0.5], [-0.5, 0.02], [0, 0.34], [0.5, 0.02], [0.5, -0.5]));
+    stroke(g, '#8a5a2b', 0.19, shape([0, 0.34], [0, 0.7]));
+    stroke(g, RED, 0.1, shape([-0.5, -0.42], [0, 0.12], [0.5, -0.42]));
+    ink(g, [closed([0, -0.72], [0.28, 0.1], [0, -0.02], [-0.28, 0.1]), PAPER]);
+  },
   /** 두꺼운 종이: 겹겹이 쌓은 종이와 하트 */
   thickPaper: (g) => {
     for (const [i, c] of ['#b9cbe6', '#d6e2f3', PAPER].entries()) {

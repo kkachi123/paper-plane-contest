@@ -26,6 +26,9 @@ export interface Attempt {
   odds: Odds;
 }
 
+/** level단계까지 오른 양을 모두 더한 값. */
+export const gainAt = ({ steps }: UpgradeDef, level: number): number => steps.slice(0, level).reduce((sum, s) => sum + s.gain, 0);
+
 /** 영구 강화: 단계 저장, 가격과 확률, 강화 시도, 능력치 적용. 실패해도 단계는 내려가지 않는다. */
 export class UpgradeService {
   constructor(
@@ -79,7 +82,7 @@ export class UpgradeService {
 
   /** 판을 시작할 때 강화한 만큼 능력치에 더한다. */
   applyTo(stats: PlayerStats): void {
-    for (const d of this.defs) stats[d.stat] += d.perLevel * this.level(d);
+    for (const d of this.defs) stats[d.stat] += gainAt(d, this.level(d));
   }
 
   clear(): void {
