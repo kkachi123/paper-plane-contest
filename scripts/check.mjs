@@ -82,6 +82,11 @@ export const check = async (js, extend = () => {}) => {
       fly(run, Math.min(def.sec, 6) + 1);
     });
   }
+  test('기세 단계', () => {
+    const { stages, hold } = config.momentum;
+    need(stages.length > 0 && stages[stages.length - 1].at < 1, '가장 높은 단계에 닿을 수 없다');
+    need(stages.every((s, i) => s.at - (stages[i - 1]?.at ?? 0) > hold && s.boost > (stages[i - 1]?.boost ?? 1)), '낮은 단계부터 적지 않았거나 단계 사이가 너무 좁다');
+  });
   for (const shape of config.squads.shapes) {
     test(`적 떼 '${shape.id}'`, () => {
       for (const count of [config.squads.size.min, config.squads.size.max]) {

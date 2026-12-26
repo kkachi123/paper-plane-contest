@@ -46,6 +46,8 @@ export class FxDirector {
     events.on('dashWaved', (at) => this.wave(at, def.dashWave));
     events.on('itemTaken', ({ def: d, x, y }) => this.take(x, y, d.color));
     events.on('surged', ({ sec }) => this.surge(sec));
+    events.on('momentumRaised', ({ stage, color }) => this.pickUp(stage, color));
+    events.on('momentumBroken', () => this.sputter());
     events.on('guarded', (at) => this.wave({ ...at, reach: def.guard.reach }, def.guard));
     events.on('fireworked', () => this.firework());
     events.on('zapped', ({ path }) => this.zap(path));
@@ -160,6 +162,24 @@ export class FxDirector {
     fx.add({ kind: 'ring', x: plane.x, y: plane.y, size: def.dash.ring, color: def.paper, sec: 0.45 });
     for (let i = 0; i < def.dash.streaks; i++) {
       fx.add({ kind: 'streak', x: plane.x + (Math.random() - 0.5) * 70, y: plane.y + Math.random() * 20, vy: 420 + Math.random() * 380, size: 3.5, color: def.paper, sec: 0.35 + Math.random() * 0.3 });
+    }
+  }
+
+  /** 기세가 오름: 단계 색 고리를 뒤에 남기고 바람을 가른다. */
+  private pickUp(stage: number, color: string): void {
+    const { fx, def: { momentum: d, paper }, plane } = this;
+    const { x, y } = plane;
+    for (const [i, c] of [color, paper].entries()) fx.add({ kind: 'ring', x, y, size: (d.ring + d.ringPerStage * stage) * (1 - i * 0.25), color: c, sec: 0.45 });
+    for (let i = 0; i < d.streaks + d.streaksPerStage * stage; i++) {
+      fx.add({ kind: 'streak', x: x + (Math.random() - 0.5) * 90, y: y + Math.random() * 30, vy: 420 + Math.random() * 380, size: 4, color: i % 2 ? color : paper, sec: 0.35 + Math.random() * 0.3 });
+    }
+  }
+
+  /** 기세가 꺾임: 꼬리 불꽃이 꺼지며 연기가 뒤로 흩어진다. */
+  private sputter(): void {
+    const { fx, def: { momentum: d }, plane } = this;
+    for (let i = 0; i < d.smoke; i++) {
+      fx.add({ kind: 'puff', x: plane.x + (Math.random() - 0.5) * 22, y: plane.y + 22, vx: (Math.random() - 0.5) * 90, vy: 60 + Math.random() * 150, size: d.smokeSize * (0.7 + Math.random() * 0.8), color: d.smokeColor, sec: d.smokeSec * (0.7 + Math.random() * 0.6) });
     }
   }
 

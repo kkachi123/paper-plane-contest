@@ -16,6 +16,7 @@ import { Banner } from '../view/Banner.js';
 import { CheerView } from '../view/CheerView.js';
 import { GuideView } from '../view/GuideView.js';
 import { Hud } from '../view/Hud.js';
+import { MomentumGauge } from '../view/MomentumGauge.js';
 import { LevelUpOverlay } from '../view/LevelUpOverlay.js';
 import { CountdownWindow } from '../windows/CountdownWindow.js';
 import { PauseWindow } from '../windows/PauseWindow.js';
@@ -49,7 +50,10 @@ export class PlayScene implements IScene {
   private saveDue = false;
   /** 떼를 모두 잡았다고 마지막으로 칭찬한 때 */
   private praisedAt = -Infinity;
+  /** 기세 단계마다 마지막으로 올랐다고 말한 때 */
+  private cheeredAt = new Map<number, number>();
   private readonly toast: ItemToast;
+  private gauge!: MomentumGauge;
   /** 이번 판 비행기의 겉모습 */
   private flair: FlairDef = {};
 
@@ -71,6 +75,8 @@ export class PlayScene implements IScene {
     const { config, text } = this.ctx;
     this.run = new Run(this.ctx, this.ctx.renderer.height);
     this.motion = new PlaneMotion(config.intro);
+    this.gauge = new MomentumGauge(config.theme, text, this.ctx.layout, config.momentum);
+    this.cheeredAt.clear();
     this.flair = this.ctx.hangar.flair(this.ctx.closet.plane);
     const { events } = this.run;
     events.on('shotFired', () => this.motion.kick());
@@ -82,7 +88,11 @@ export class PlayScene implements IScene {
       this.praisedAt = this.time;
       this.toast.show(text.swept);
     });
-    events.on('momentumFilled', () => this.toast.show(text.fullMomentum));
+    events.on('momentumRaised', ({ stage, top }) => this.pickUp(stage, top));
+    events.on('momentumBroken', ({ from, to }) => {
+      this.gauge.broken(from, to);
+      this.toast.show(text.momentumBroken);
+    });
     events.on('skillFused', ({ def }) => this.banner.show(text.fusedNow, def.name));
     events.on('revived', () => this.banner.show('', text.revived));
     events.on('itemAppeared', () => {
@@ -124,6 +134,7 @@ export class PlayScene implements IScene {
     this.phaseTime += dt;
     this.banner.update(dt);
     this.toast.update(dt);
+    this.gauge.update(dt);
     this.guide.update(dt);
     if (this.phase === 'launch') this.updateLaunch(dt);
     else if (this.phase === 'fly') {
@@ -154,6 +165,17 @@ export class PlayScene implements IScene {
   private warnFirstCharge(): void {
     const { tips, text } = this.ctx;
     if (tips.isNew('charge') && this.run.world.enemies.some((e) => e.warning) && tips.take('charge')) this.banner.show('', text.tips.charge);
+  }
+
+  /** 기세가 오른 순간: 비행기가 치고 나가고 막대가 번쩍인다. 처음이면 왜 빨라졌는지 알려 준다. */
+  private pickUp(stage: number, top: boolean): void {
+    const { config, text, tips } = this.ctx;
+    this.motion.thrust();
+    this.gauge.raised();
+    if (tips.take('momentum')) this.banner.show('', text.tips.momentum);
+    if (this.time - (this.cheeredAt.get(stage) ?? -Infinity) < config.momentum.sayEverySec) return;
+    this.cheeredAt.set(stage, this.time);
+    this.toast.show(top ? text.fullMomentum : text.momentumStage.replace('{n}', String(stage)));
   }
 
   private pause(): void {
@@ -226,7 +248,9 @@ export class PlayScene implements IScene {
 
   private planeLook(): PlaneLook | null {
     const look = this.posedPlane(this.ctx.hangar.model(this.ctx.closet.plane));
-    return look && { ...look, parts: this.run.evolution.parts, flair: this.run.cruise.isSurging ? { ...this.flair, ...boostFlair } : this.flair };
+    // 돌진이 기세보다, 기세가 평소 모습보다 앞선다
+    const over = this.phase !== 'fly' ? {} : this.run.cruise.isSurging ? boostFlair : this.run.momentum.current?.flair;
+    return look && { ...look, parts: this.run.evolution.parts, flair: { ...this.flair, ...over } };
   }
 
   /** 옆에서 같이 나는 분신들. 고른 비행기와 같은 모양이다. */
@@ -293,7 +317,9 @@ export class PlayScene implements IScene {
     }
     this.guide.render(r);
     if (this.phase === 'launch') return;
-    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), speed: this.phase === 'fly' ? run.speed : null, momentum: run.momentum.value, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop, skills: run.skills.summary() });
+    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), speed: this.phase === 'fly' ? run.speed : null, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop, skills: run.skills.summary() });
+    // 보스전에는 이 자리에 보스의 체력이 들어가고, 기세도 멈춰 있다
+    if (this.phase === 'fly' && !run.boss.active) this.gauge.render(r, run.momentum.value, run.momentum.stage);
     if (this.phase === 'fly') this.buttons.render(r);
     if (this.phase === 'fly') this.toast.render(r, p);
     this.banner.render(r);

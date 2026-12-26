@@ -143,6 +143,8 @@ export const createLayout = (h: number) => {
       dotGap: 14,
       /** 카드가 아래에서 차례로 올라온다 */
       enter: { rise: 40, sec: 0.2, gapSec: 0.07 },
+      /** 이번에 채워질 점이 깜빡이는 빠르기와 가장 옅을 때의 선명함 */
+      blink: { speed: 6, min: 0.2 },
       /** 고른 카드가 커졌다 돌아오는 폭(px)과 시간 */
       chosen: { grow: 9, sec: 0.28 },
     },
@@ -158,8 +160,12 @@ export const createLayout = (h: number) => {
       distanceY: 39,
       /** 거리 글자 오른쪽에 붙는 속도 */
       speed: { gap: 10, right: 300 },
-      /** 속도 글자 바로 아래에 놓는 기세 막대. drop은 거리 글자의 기준선에서 잰다 */
-      momentum: { drop: 5, w: 58, h: 7 },
+      /** 경험치 막대 아래의 기세 막대. 단계마다 한 칸이고 오른쪽에 속도 배율이 붙는다. shard는 꺾일 때 떨어지는 조각 */
+      momentum: {
+        labelX: 14, x: 56, y: 73, w: 150, h: 13, gap: 5, mulGap: 9, size: 15, baseline: 12,
+        flash: 4, flashSec: 0.45,
+        shard: { count: 9, size: 9, sec: 0.8, spread: 16, hop: 14, fall: 74, jolt: 3 },
+      },
       /** 맞은 순간 하트가 떨리는 폭(px) */
       heartShake: 4,
       levelX: 14,
@@ -199,7 +205,7 @@ export const createLayout = (h: number) => {
     countdown: { y: h * 0.4, size: 110, popFrom: 1.6 },
     /** 응원하러 튀어나오는 자리(좌상단). hide는 숨을 때 움직이는 거리 */
     cheer: {
-      spot: { x: 34, y: 139, size: 18, hideX: -90, hideY: 0 },
+      spot: { x: 34, y: 160, size: 18, hideX: -90, hideY: 0 },
       bubble: { gap: 12, padX: 11, h: 31, tail: 7, radius: 12, margin: 6 },
     },
     /** 던질 때마다 나오는 조작 안내. 손가락이 좌우로 reach만큼 오간다 */

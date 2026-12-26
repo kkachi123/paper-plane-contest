@@ -1,19 +1,17 @@
 # 천하제일 비행기 대회 구조도
 
-v0.16 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.16 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.16에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.16 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 빨리 쓸어버릴수록 차오르는 기세 | MomentumSystem, MomentumConfig | 처치와 피격 이벤트만 듣고 기세를 셈. 전투 코드는 기세를 모름 |
-| 속도를 끌어올리는 요소를 하나씩 보탬 | IPaceSource, CruiseSystem | 새 요소가 생겨도 CruiseSystem을 고치지 않고 Add로 더함. 겹치면 가장 센 것만 따름 |
-| 떼로 나오는 적 | SquadSystem, SquadConfig, Formation | 빨라져서 만나지 못한 만큼의 적을 모아 떼로 냄. 새 모양은 Formation 에셋 하나로 늘림 |
-| 적을 세우는 일은 한곳에서 | EnemySpawner | 어떤 적이 얼마나 센지는 EnemySpawner가 정하고, 떼는 자리와 이동만 넘김 |
-| 앞선 적을 따라가는 뱀 모양 이동 | WindingPattern | 높이로 굽은 길을 정해 줄지어 나오면 저절로 뱀처럼 움직임 |
-| 기세 막대 | HudView | 속도 글자 아래에서 기세를 보여 줌 |
+| 기세를 단계로 나눔 | MomentumStage, MomentumConfig | 단계마다 기준, 속도, 색, 불꽃을 한 줄에 적음. 줄 하나를 더하면 막대의 칸과 단계가 함께 늘어남 |
+| 오르고 꺾이는 순간을 알림 | MomentumSystem | 단계가 바뀔 때만 이벤트를 냄. 소리, 효과, 막대, 문구는 각자 듣고 움직임 |
+| 기세 막대를 따로 둠 | MomentumGauge, HudView | 번쩍임과 떨어지는 조각을 스스로 관리해 HudView가 커지지 않음 |
+| 카드에 지금 레벨과 고른 뒤의 레벨 | SkillCardView | 고르면 될 레벨만 적혀 이미 다 키운 스킬처럼 보이던 문제를 고침 |
 
 ## 구조 점검
 
@@ -273,7 +271,9 @@ class IPaceSource {
 class MomentumSystem {
   <<MonoBehaviour>>
   +Value : float
+  +Stage : int
   -Gain(amount)
+  -Lose()
 }
 class SquadSystem {
   <<MonoBehaviour>>
@@ -284,14 +284,23 @@ class SquadSystem {
 CruiseSystem o-- IPaceSource
 IPaceSource <|.. MomentumSystem
 MomentumSystem ..> RunEvents : EnemyKilled, PlayerHit 구독
+MomentumSystem ..> RunEvents : MomentumRaised, MomentumBroken 발행
+class MomentumGauge {
+  <<MonoBehaviour>>
+  -shards : Shard[]
+  +Raised()
+  +Broken(from, to)
+}
+MomentumGauge ..> RunEvents : 단계가 바뀐 때 구독
+MomentumGauge --> MomentumSystem : 기세 읽기
 SquadSystem ..> MomentumSystem : 빨라진 만큼 적을 모음
 SquadSystem --> EnemySpawner : 떼 세우기
 SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "IPaceSource,MomentumSystem,SquadSystem" added
-cssClass "CruiseSystem,EnemySpawner,HudView" changed
+cssClass "MomentumGauge" added
+cssClass "MomentumSystem,HudView" changed
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
@@ -804,6 +813,8 @@ class RunEvents {
 LevelUpView ..> SkillInventory : 고른 카드 전달
 LevelUpView --> SkillDraft : 카드 받기, 다시 뽑기
 LevelUpView *-- SkillCardView
+cssClass "SkillCardView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 SkillDraft --> SkillInventory : 무엇을 가졌는지
 SkillDraft --> SkillRuleConfig
 SkillInventory ..> SkillConfig : 카드 후보
@@ -1177,10 +1188,18 @@ BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
 class MomentumConfig {
   <<ScriptableObject>>
-  +boost, swiftSec : float
+  +stages : MomentumStage[]
+  +hold, swiftSec : float
   +gainKill, gainSquad, gainBoss : float
   +hitLoss, fade : float
 }
+class MomentumStage {
+  <<Serializable>>
+  +at, boost : float
+  +color : Color
+  +flair : PlaneFlair
+}
+MomentumConfig *-- MomentumStage
 class SquadConfig {
   <<ScriptableObject>>
   +sizeMin, sizeMax : int
@@ -1197,8 +1216,10 @@ Formation --> MovePattern : 떼가 함께 쓰는 이동
 Formation <|-- VeeFormation
 Formation <|-- RowsFormation
 Formation <|-- RingFormation
-cssClass "MomentumConfig,SquadConfig,Formation,VeeFormation,RowsFormation,RingFormation,WindingPattern" added
+cssClass "MomentumStage" added
+cssClass "MomentumConfig" changed
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1738,7 +1759,7 @@ ClockEffect ..> FoeClock
 | config/*.ts | ScriptableObject 에셋 | 구조도 ⑤ |
 | Player | PlayerController, PlayerMover, Health, AutoWeapon | 구조도 ① |
 | Enemy, Projectile, Weapon | Enemy, Bullet, AutoWeapon | 구조도 ① |
-| MomentumSystem, config/momentum, PaceSource | MomentumSystem, MomentumConfig, IPaceSource | 구조도 ①, ⑤ |
+| MomentumSystem, view/MomentumGauge, config/momentum, PaceSource | MomentumSystem, MomentumGauge, MomentumConfig, IPaceSource | 구조도 ①, ⑤ |
 | SquadSystem, config/squads, squads/formations | SquadSystem, SquadConfig, Formation과 하위 클래스 | 구조도 ①, ⑤ |
 | SpawnSystem, LevelSystem, FlightLog | EnemySpawner, LevelSystem, FlightLog | 구조도 ① |
 | EvolutionSystem, JourneySystem | 같은 이름 | 구조도 ① |

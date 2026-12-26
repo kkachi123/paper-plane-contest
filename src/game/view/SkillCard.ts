@@ -16,7 +16,7 @@ export class SkillCard {
     private readonly layout: () => LayoutDef,
   ) {}
 
-  render(r: Renderer, rect: Rect, C: CardShape, o: SkillOffer, picked: boolean): void {
+  render(r: Renderer, rect: Rect, C: CardShape, o: SkillOffer, picked: boolean, time: number): void {
     const t = this.theme;
     const L = this.layout().levelUp;
     const { type } = this.layout();
@@ -28,14 +28,17 @@ export class SkillCard {
     const right = rect.x + rect.w - L.padX;
     r.text(`${this.text.skillTypes[o.def.type]}${isNew ? ` · ${this.text.newSkill}` : ''}`, left, rect.y + C.tagY, { size: type.small, color: isNew || o.fusion ? t.coral : t.muted });
     r.text(o.def.name, left, rect.y + C.nameY, { size: type.score, color: t.navy });
-    if (!o.fusion) r.text(`${this.text.lv} ${o.nextLevel}`, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
+    if (!o.fusion) r.text(`${this.text.lv} ${isNew ? o.nextLevel : `${o.nextLevel - 1} → ${o.nextLevel}`}`, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
     r.text(o.def.desc, edge, rect.y + C.descY, { size: type.label, color: t.muted, maxWidth: right - edge - (o.fusion ? 0 : L.pair.w) });
     this.pair(r, o, right, rect.y + (o.fusion ? C.fusedY : C.descY));
     if (o.fusion) return;
     // 끝이 없는 스킬은 점으로 셀 수 없어 단계 숫자만 보인다
     for (let k = 0; Number.isFinite(o.def.maxLevel) && k < o.def.maxLevel; k++) {
       const x = right - L.dotR - (o.def.maxLevel - 1 - k) * L.dotGap;
-      r.circle(x, rect.y + C.tagY - L.dotR, L.dotR, k < o.nextLevel ? t.gold : t.empty, t.navy, 2);
+      const y = rect.y + C.tagY - L.dotR;
+      r.circle(x, y, L.dotR, k < o.nextLevel - 1 ? t.gold : t.empty, t.navy, 2);
+      // 고르면 채워질 점만 깜빡인다
+      if (k === o.nextLevel - 1) r.withAlpha(picked ? 1 : L.blink.min + (1 - L.blink.min) * (0.5 + 0.5 * Math.sin(time * L.blink.speed)), () => r.circle(x, y, L.dotR, t.gold, t.navy, 2));
     }
   }
 

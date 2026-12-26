@@ -34,8 +34,10 @@ export interface RunEvents {
   itemTaken: { def: ItemDef; x: number; y: number };
   /** 아이템으로 돌진을 시작함 */
   surged: { sec: number };
-  /** 기세가 가득 참 */
-  momentumFilled: object;
+  /** 기세가 한 단계 오름. top이면 가장 높은 단계, color는 그 단계의 색 */
+  momentumRaised: { stage: number; top: boolean; color: string };
+  /** 맞아서 기세의 단계가 내려감. 잃기 전과 뒤의 기세(0~1) */
+  momentumBroken: { from: number; to: number };
   /** 떼 하나를 모두 잡음. 자리는 마지막 적이 있던 곳 */
   squadSwept: { x: number; y: number; size: number };
   /** 번개가 이 자리들을 차례로 이음 */

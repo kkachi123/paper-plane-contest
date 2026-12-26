@@ -419,6 +419,8 @@ export interface FxDef {
   zap: { width: number; sec: number; glow: number; color: string; edge: string; sparks: number; sparkSpeed: number; sparkSec: number };
   /** 눈꽃이 터진 자리에 퍼졌다 녹는 눈꽃 무늬와 서리 김 */
   frost: { size: number; sec: number; color: string; mist: number };
+  /** 기세가 오르고 꺾일 때. 고리와 바람은 단계가 높을수록 커지고 많아진다 */
+  momentum: { ring: number; ringPerStage: number; streaks: number; streaksPerStage: number; smoke: number; smokeSize: number; smokeColor: string; smokeSec: number };
   surge: { gapSec: number; streaks: number; speed: number; size: number; sec: number; colors: readonly string[] };
   firework: { pops: number; gapSec: number; streaks: number; reach: number; white: number; shake: number; colors: readonly string[] };
   /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
