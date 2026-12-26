@@ -1,16 +1,18 @@
 # 천하제일 비행기 대회 구조도
 
-v0.10 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.11 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.10 수정 2에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.11에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 사라진 탄과 효과 조각을 다시 씀 | BulletPool, Bullet, FxPlayer | 만들고 버리기를 되풀이하지 않음. 쏘는 쪽은 `Fire` 하나만 알면 되고, 거두는 일은 풀이 맡음 |
-
-그림을 한 장에 모으는 방식(아틀라스)은 만들어 보고 뺐습니다. 아이폰 브라우저에서 재 보니 끊기지 않는 탄 수가 오히려 줄었습니다. 유니티는 그리는 방식이 달라, 옮길 때 스프라이트 아틀라스와 동적 배칭을 다시 재서 정합니다.
+| 비행기 능력을 세 단계로 키움 | Hangar, AbilityStep, PlaneItemConfig | 단계마다 앞 단계에 덧씌울 능력만 데이터에 적음. 옷장(얻고 입기)과 격납고(키우기)의 책임을 나눔 |
+| 새 능력 두 가지 | GustAbility, DashWaveAbility | 능력을 상속한 클래스만 더하고 판 진행 코드는 그대로. 비행기 하나가 능력을 여러 개 가질 수 있음 |
+| 단계마다 커지는 이펙트 | FlairConfig, FlairPlayer, PlaneView | 겉모습을 규칙과 떼어 놓아, 이펙트를 바꿔도 세기가 달라지지 않음 |
+| 코디 자리 다섯 곳 | WearItemConfig, CharacterActor | 옷 조각마다 그림 하나. 새 코디는 항목과 그림만 추가 |
+| 옆으로 넘기는 목록 | ScrollSnap | 어느 화면에서든 쓰는 부품. 유니티에서는 ScrollRect에 쪽 맞춤만 더함 |
 
 ## 구조 점검
 
@@ -241,10 +243,6 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "BulletPool" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Bullet" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -557,6 +555,14 @@ class ChargeLaneView {
   <<MonoBehaviour>>
   +Show(warning)
 }
+class FlairPlayer {
+  <<MonoBehaviour>>
+  -flair : FlairConfig
+  -OnDeparted()
+  -OnExploded(at)
+}
+FlairPlayer --> FxPlayer : 흩날리는 조각
+PlaneView ..> FlairPlayer : 같은 겉모습 값
 class BulletView {
   <<MonoBehaviour>>
   -trail : TrailRenderer
@@ -578,7 +584,9 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
-cssClass "FxPlayer" changed
+cssClass "FlairPlayer" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "PlaneView,CharacterActor" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1132,7 +1140,7 @@ EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
 
 ## ⑦ 비행기와 코디
 
-비행기는 특수 능력이 있고, 주인공의 머리띠·옷·머리는 겉모습만 바꿉니다.
+비행기는 특수 능력이 있고 골드로 세 단계까지 키웁니다. 주인공의 모자·옷·머리·얼굴·등은 겉모습만 바꿉니다.
 
 ```mermaid
 classDiagram
@@ -1141,6 +1149,29 @@ class ClosetView {
   <<MonoBehaviour>>
   -OnTile(item)
   -OnBuy()
+  -OnRaise()
+}
+class ScrollSnap {
+  <<MonoBehaviour>>
+  +Page : int
+  +Open(count, page)
+}
+class Hangar {
+  <<C# 클래스>>
+  +Level(plane) int
+  +Raise(plane) bool
+  +Abilities(plane) AbilityConfig[]
+  +Flair(plane) FlairConfig
+}
+class AbilityStep {
+  <<Serializable>>
+  +cost : int
+  +abilities : AbilityConfig[]
+  +flair : FlairConfig
+}
+class FlairConfig {
+  <<Serializable>>
+  +flame, trail, dust
 }
 class Closet {
   <<C# 클래스>>
@@ -1161,7 +1192,7 @@ class ClosetItemConfig {
 class PlaneItemConfig {
   <<ScriptableObject>>
   +prefab : GameObject
-  +ability : AbilityConfig
+  +steps : AbilityStep[]
 }
 class WearItemConfig {
   <<ScriptableObject>>
@@ -1210,6 +1241,13 @@ class RamAbility {
 }
 class BombAbility {
   +interval, damage, blast : float
+  +count : int
+}
+class GustAbility {
+  +reach : float
+}
+class DashWaveAbility {
+  +damage, reach : float
 }
 class PlayerStats {
   <<C# 클래스>>
@@ -1226,6 +1264,13 @@ class CombatService {
   <<C# 클래스>>
 }
 ClosetView --> Closet
+ClosetView --> ScrollSnap : 옆으로 넘기기
+ClosetView --> Hangar : 능력 강화
+Hangar --> Wallet : 단계 값
+Hangar --> ISaveStore
+Hangar --> PlaneItemConfig
+PlaneItemConfig *-- AbilityStep
+AbilityStep *-- FlairConfig
 RunSettlement ..> Closet : 판이 끝나면 얻은 것 저장
 Closet --> ClosetItemConfig
 Closet --> Wallet : 골드로 사기
@@ -1235,10 +1280,13 @@ Closet --> ISaveStore
 ClosetItemConfig <|-- PlaneItemConfig
 ClosetItemConfig <|-- WearItemConfig
 ClosetItemConfig *-- UnlockRule
-PlaneItemConfig --> PlaneAbility
+AbilityStep --> PlaneAbility
 CharacterActor ..> Closet : 지금 옷차림
 RunController ..> Closet : 고른 비행기
+RunController ..> Hangar : 지금 단계의 능력들
 RunController --> PlaneAbility : 시작할 때 만들고 매 프레임 실행
+PlaneAbility <|-- GustAbility : 글라이더 3단계
+PlaneAbility <|-- DashWaveAbility : 제트 3단계
 PlaneAbility <|-- StatsAbility : 글라이더, 천하제일
 PlaneAbility <|-- HeadStartAbility : 그냥 종이비행기
 PlaneAbility <|-- RamAbility : 제트
@@ -1248,6 +1296,10 @@ HeadStartAbility ..> LevelSystem
 RamAbility ..> CruiseSystem
 RamAbility ..> CombatService
 BombAbility ..> CombatService
+cssClass "ScrollSnap,Hangar,AbilityStep,FlairConfig,GustAbility,DashWaveAbility" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "ClosetView,PlaneItemConfig,WearItemConfig,BombAbility,CharacterActor" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -1283,6 +1335,10 @@ BombAbility ..> CombatService
 | badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
 | Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |
+| Hangar | 같은 이름의 C# 클래스 | 구조도 ⑦ |
+| Pager | ScrollRect와 쪽 맞춤 컴포넌트 | ScrollSnap (구조도 ⑦) |
+| FlairSystem, config/flairs | 비행기 프리팹의 파티클과 TrailRenderer 설정 | FlairPlayer (구조도 ③), FlairConfig (구조도 ⑦) |
+| wearArts | 코디마다의 스프라이트를 캐릭터 뼈대 자리에 붙임 | CharacterActor (구조도 ③) |
 | abilities/* | PlaneAbility를 상속한 클래스 | 구조도 ⑦ |
 | EnhanceShow, enhance/acts | 강화 화면 프리팹과 연출별 Timeline | EnhanceView, EnhanceAct (구조도 ⑥) |
 | SwarmView | 주인공 둘레를 도는 프리팹과 Animator 클립 | HeroSwarmView (구조도 ③) |

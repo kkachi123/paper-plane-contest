@@ -1,5 +1,6 @@
 import { isStatKey } from '../PlayerStats.js';
 import { BombAbility } from './BombAbility.js';
+import { DashWaveAbility } from './DashWaveAbility.js';
 import { num, type AbilityRegistry } from './IAbility.js';
 import { RamAbility } from './RamAbility.js';
 
@@ -21,6 +22,18 @@ export const registerAbilities = (abilities: AbilityRegistry): void => {
       level.grantPicks(num(d, 'picks'));
       return {};
     })
+    /** 맞은 순간 바람이 일어 둘레의 탄을 날려 보낸다 */
+    .register('gust', (d, { events, world }) => {
+      events.on('playerHit', ({ hp }) => {
+        if (hp <= 0) return;
+        const { x, y } = world.player;
+        const reach = num(d, 'reach');
+        world.clearHostile({ x, y }, reach);
+        events.emit('gusted', { x, y, reach });
+      });
+      return {};
+    })
+    .register('dashWave', (d, c) => new DashWaveAbility(d, c))
     .register('ram', (d, c) => new RamAbility(d, c))
     .register('bomb', (d, c) => new BombAbility(d, c));
 };

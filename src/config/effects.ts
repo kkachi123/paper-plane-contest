@@ -22,6 +22,8 @@ export const fx: FxDef = {
   dash: { ring: 74, streaks: 12 },
   shield: 46,
   blast: { puffs: 12, stars: 8, shake: 1.5, white: 0.25 },
+  gust: { rings: 4, streaks: 18, color: '#a5f3d6', shake: 0.4 },
+  dashWave: { rings: 3, streaks: 22, color: '#8cc8ff', shake: 1.1 },
   coinFly: { scatterSec: 0.3, pull: 26, reach: 16 },
   edgeFade: 1.7,
   whiteFade: 2.4,

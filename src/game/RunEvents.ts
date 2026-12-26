@@ -23,6 +23,12 @@ export interface RunEvents {
   bombFired: Record<string, never>;
   /** 폭발탄이 터짐 */
   exploded: { x: number; y: number; radius: number };
+  /** 맞은 순간 바람이 둘레의 탄을 날려 보냄 */
+  gusted: { x: number; y: number; reach: number };
+  /** 질주 끝에 충격파가 퍼짐 */
+  dashWaved: { x: number; y: number; reach: number };
+  /** 던져진 비행기의 조작을 넘겨받음 */
+  departed: object;
   /** 보스가 곧 나타남. 거리 진행이 멈춘다 */
   bossWarned: object;
   /** 예고가 끝나고 보스가 날아 들어옴 */

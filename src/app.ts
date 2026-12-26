@@ -26,6 +26,7 @@ import { WindowStack } from './core/ui/WindowStack.js';
 import { AbilityRegistry } from './game/abilities/IAbility.js';
 import { registerAbilities } from './game/abilities/registerAbilities.js';
 import { Closet } from './game/closet/Closet.js';
+import { Hangar } from './game/closet/Hangar.js';
 import { UpgradeService } from './game/economy/UpgradeService.js';
 import { Wallet } from './game/economy/Wallet.js';
 import type { GameContext } from './game/GameContext.js';
@@ -83,6 +84,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const lapMeters = (scenery.biomeLength * biomes.length) / config.world.pxPerMeter;
   const progress = { bosses: () => career.bossKills, laps: () => Math.floor(best.value / lapMeters), meters: () => best.value };
   const closet = new Closet(closetItems, heroOutfit, progress, storage, wallet);
+  const hangar = new Hangar(storage, wallet, (plane) => closet.owns(plane));
   const checkpoint = new RunCheckpoint(storage);
   const settlement = new RunSettlement(best, career, wallet, closet, checkpoint);
   const recovered = settlement.recover();
@@ -131,6 +133,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     wallet,
     upgrades: new UpgradeService(config.upgrades, config.enhanceRule, storage, wallet),
     closet,
+    hangar,
     abilities,
     best,
     career,

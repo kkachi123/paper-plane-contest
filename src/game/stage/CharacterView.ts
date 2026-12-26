@@ -1,11 +1,12 @@
 import { character as c } from '../../config/character.js';
-import type { Outfit } from '../../config/crowd.js';
+import type { HairId, Outfit } from '../../config/crowd.js';
 import { look } from '../../config/look.js';
 import type { ArmPose, Pose } from '../character/poses.js';
 import { paintFace } from './faces.js';
 import { planeSprite, wingSpan } from './PlaneView.js';
 import { disc, inked, oval, stamp, TAU, type G, type Piece } from './sprites.js';
 import type { Actor } from './StageFrame.js';
+import { backArts, cutArts, faceArts, hatArts, type Place } from './wearArts.js';
 
 type V3 = readonly [number, number, number];
 
@@ -57,6 +58,15 @@ export const drawCharacter = (g: G, a: Actor, hero: Outfit): void => {
     const [cs, sn] = [Math.cos(c.viewTilt), Math.sin(c.viewTilt)];
     return { x: bx, y: -((by + p.hop) * cs - bz * sn), depth: bz * cs + by * sn };
   };
+  const at: Place = (x, y, z) => place([x, y, z]);
+  const cut = cutArts[o.cut ?? 'track'];
+  const away = Math.cos(p.turn) < 0;
+  const back = o.back && backArts[o.back.id];
+  const worn = (): void => {
+    if (away) cut.behind?.(g, at, o);
+    if (back && o.back) back.draw(g, at, away, o.back.color);
+    if (!away) cut.behind?.(g, at, o);
+  };
   const arms = { right: armLine(p.right, 1, place), left: armLine(p.left, -1, place) };
   const middle = place([0, SHOULDER.y, 0]).depth;
   const front = (l: ArmLine): boolean => (l.elbow.depth + l.hand.depth) / 2 > middle;
@@ -66,9 +76,16 @@ export const drawCharacter = (g: G, a: Actor, hero: Outfit): void => {
   g.scale(a.size, a.size);
   if (a.podium) podium(g);
   else oval(g, 0, 0.02, 0.85, 0.24, 'rgba(13,42,51,.16)');
+  // 등에 멘 것과 꼬리는 앞모습에서는 몸에 가려지고, 뒷모습에서는 몸을 가린다
+  if (!away) worn();
   legs(g, p, o, place);
   for (const l of [arms.left, arms.right]) if (!front(l)) arm(g, l, o);
   torso(g, p, o, place);
+  if (Math.cos(p.turn) > 0.2) {
+    cut.front(g, at, o);
+    if (o.back) back?.strap?.(g, at, o.back.color);
+  }
+  if (away) worn();
   head(g, p, o, place([0, HEAD_Y, 0]), a.size < SIMPLE_BELOW);
   if (a.holding) hold(g, arms.right.hand, a.holding, a.paper);
   for (const l of [arms.left, arms.right]) if (front(l)) arm(g, l, o);
@@ -106,11 +123,10 @@ const legs = (g: G, p: Pose, o: Outfit, place: (v: V3) => Point): void => {
 const torso = (g: G, p: Pose, o: Outfit, place: (v: V3) => Point): void => {
   const at = place([0, 1.12, 0]);
   inked(g, [[(k) => k.ellipse(at.x, at.y, 0.72 * (2 - p.squash), 0.7 * p.squash, -p.tilt, 0, TAU), o.suit]], c.outline);
-  if (Math.cos(p.turn) > 0.2) line(g, [place([0, 1.62, 0.5]), place([0, 0.72, 0.6])], 0.08, o.stripe ?? c.stripe);
 };
 
 /** 정수리 장식과 머리카락 덩어리. 새 머리 모양은 항목만 추가한다. */
-const hairStyles: Record<Outfit['style'], (hair: string) => Piece[]> = {
+const hairStyles: Record<HairId, (hair: string) => Piece[]> = {
   spiky: (hair) => [-0.42, 0, 0.42].map((a, i): Piece => [(k) => spike(k, a, i === 1 ? 0.42 : 0.32), hair]),
   bob: (hair) => [[(k) => k.ellipse(0, 0.16, 1.24, 1.06, 0, 0, TAU), hair]],
   buns: (hair) => [-1, 1].map((s): Piece => [(k) => k.arc(s * 0.86, -0.74, 0.4, 0, TAU), hair]),
@@ -123,6 +139,19 @@ const hairStyles: Record<Outfit['style'], (hair: string) => Piece[]> = {
   }),
   /** 각성 머리: 위로 크게 치솟은 불꽃 */
   blaze: (hair) => [-0.8, -0.42, 0.42, 0.8, 0].map((a): Piece => [(k) => spike(k, a, 1.05 - Math.abs(a) * 0.5, 0.36), hair]),
+  /** 말총머리: 뒤로 높이 묶어 한쪽으로 늘어뜨린다 */
+  ponytail: (hair) => [[(k) => k.ellipse(1.22, -0.62, 0.36, 0.86, -0.75, 0, TAU), hair], [(k) => k.arc(0.72, -1, 0.19, 0, TAU), '#ff5d73']],
+  twintails: (hair) => [-1, 1].flatMap((s): Piece[] => [[(k) => k.ellipse(s * 1.46, 0.3, 0.34, 0.86, s * -0.28, 0, TAU), hair], [(k) => k.arc(s * 1.14, -0.42, 0.19, 0, TAU), '#ffd23f']]),
+  /** 번개 머리: 지그재그로 솟은 세 줄기 */
+  bolt: (hair) => [-0.62, 0, 0.62].map((x): Piece => [(k) => {
+    const tall = x === 0 ? 1.15 : 0.8;
+    for (const [i, [dx, dy]] of [[-0.3, 0], [-0.16, 0.55], [-0.36, 0.5], [0.12, 1], [0.04, 0.62], [0.28, 0.66], [0.3, 0]].entries()) {
+      const at = [x * 1.1 + dx + x * dy * 0.4, -0.78 + Math.abs(x) * 0.2 - dy * tall] as const;
+      if (i) k.lineTo(...at);
+      else k.moveTo(...at);
+    }
+    k.closePath();
+  }, hair]),
   short: (hair) => [[(k) => k.ellipse(0, -0.12, 1.14, 0.96, 0, 0, TAU), hair]],
 };
 
@@ -139,15 +168,19 @@ const head = (g: G, p: Pose, o: Outfit, at: Point, simple: boolean): void => {
   const facing = Math.cos(yaw);
   const shift = Math.sin(yaw) * 0.85;
   const away = facing < 0.15;
+  const cut = cutArts[o.cut ?? 'track'];
+  const hat = o.hat && hatArts[o.hat];
+  // 두건이 달린 옷은 머리카락 대신 옷 색으로 머리를 감싼다
+  const hair = cut.hood ? o.suit : o.hair;
   g.save();
   g.translate(at.x, at.y);
   g.rotate(-(p.tilt + p.headTilt));
   // 머리띠 매듭은 뒤통수 쪽에서 휘날린다
   if (o.band && !away) knot(g, o.band, -1, -0.36);
   inked(g, [
-    ...hairStyles[o.style](o.hair),
+    ...(cut.hood || hat?.covers ? [] : hairStyles[o.style](o.hair)),
     ...[-1, 1].map((s): Piece => [(k) => k.arc(s * 1.08, 0.12, 0.18, 0, TAU), o.skin]),
-    [(k) => k.ellipse(0, 0, HEAD.rx, HEAD.ry, 0, 0, TAU), o.hair],
+    [(k) => k.ellipse(0, 0, HEAD.rx, HEAD.ry, 0, 0, TAU), hair],
   ], c.outline);
   g.save();
   g.beginPath();
@@ -176,10 +209,13 @@ const head = (g: G, p: Pose, o: Outfit, at: Point, simple: boolean): void => {
     g.scale(Math.min(1, facing + 0.1), 1);
     if (o.band && o.mark) disc(g, 0, -0.42, 0.13, o.mark);
     paintFace(g, p.face, simple);
+    if (o.face) faceArts[o.face](g);
     g.restore();
   }
   g.restore();
   if (o.band && away) knot(g, o.band, 0, -0.44);
+  cut.head?.(g, o, away);
+  hat?.draw(g);
   g.restore();
 };
 

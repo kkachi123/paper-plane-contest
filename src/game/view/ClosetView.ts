@@ -1,4 +1,5 @@
-import type { ClosetItem, PlaneItem } from '../../config/closet.js';
+import type { ClosetItem, PlaneItem, WearSlot } from '../../config/closet.js';
+import type { Outfit } from '../../config/crowd.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { poses } from '../character/poses.js';
@@ -6,7 +7,7 @@ import type { GameContext } from '../GameContext.js';
 import { coinWidth, priceTag } from './goldLabel.js';
 import { drawCharacter } from '../stage/CharacterView.js';
 import { planeSprite } from '../stage/PlaneView.js';
-import { stamp } from '../stage/sprites.js';
+import { poly, stamp, starPoints } from '../stage/sprites.js';
 
 const SEPARATOR = ' · ';
 
@@ -36,13 +37,67 @@ export class ClosetView {
     const x = c.x + c.w / 2;
     r.withAlpha(owned ? 1 : L.lockedAlpha, () => {
       if (item.slot === 'plane') stamp(r.ctx, planeSprite(item.model), x, c.y + L.planeY, L.planeScale);
-      else drawCharacter(r.ctx, { x, y: c.y + L.heroY, size: L.heroSize, pose: poses.ready(0), outfit: closet.outfit(item) }, closet.outfit());
+      // 머리 모양은 모자나 두건에 가려지지 않게 벗겨서 보여 준다
+      else this.fitting(r, c, item.slot, item.slot === 'hair' ? { ...closet.outfit(item), hat: undefined, cut: undefined } : closet.outfit(item));
     });
     const y = c.y + c.h - L.nameUp;
     if (!owned && item.unlock.kind === 'gold') priceTag(r, t, all, item.unlock.amount, x - coinWidth(r, all, item.unlock.amount, type.small) / 2, y, type.small, t.navy);
     else r.text(owned ? item.name : this.goal(item, 'short'), x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
     if (worn) this.check(r, c);
     else if (closet.isNew(item)) this.newDot(r, c);
+  }
+
+  /** 칸 안에서 걸쳐 본 주인공. 칸 밖으로 나간 부분은 자른다. */
+  private fitting(r: Renderer, c: Rect, slot: WearSlot, outfit: Outfit): void {
+    const { closet: { fitting, tile: fit }, type } = this.ctx.layout();
+    const at: { y: number; size: number; turn?: number } = fitting[slot];
+    const g = r.ctx;
+    g.save();
+    g.beginPath();
+    g.rect(c.x + 2, c.y + 2, c.w - 4, c.h - fit.nameUp - type.small - 2);
+    g.clip();
+    drawCharacter(g, { x: c.x + c.w / 2, y: c.y + at.y, size: at.size, pose: { ...poses.ready(0), turn: at.turn ?? 0 }, outfit }, outfit);
+    g.restore();
+  }
+
+  /** 몇 쪽 가운데 몇 번째인지. 한 쪽뿐이면 그리지 않는다. */
+  dots(r: Renderer, pages: number, page: number): void {
+    if (pages < 2) return;
+    const { theme: t } = this.ctx.config;
+    const { closet: { dots: L }, centerX } = this.ctx.layout();
+    for (let i = 0; i < pages; i++) r.circle(centerX + (i - (pages - 1) / 2) * L.gap, L.y, L.r, i === page ? t.gold : t.white, t.navy, 2);
+  }
+
+  /** 강화 버튼의 자리. */
+  raiseRect(): Rect {
+    const { info, ability: { raise: b } } = this.ctx.layout().closet;
+    return { x: info.x + info.w - b.right - b.w, y: info.y + b.y, w: b.w, h: b.h };
+  }
+
+  /** 가진 비행기: 이름과 별, 지금 능력, 다음 단계에서 좋아지는 점과 값. */
+  private ability(r: Renderer, item: PlaneItem): void {
+    const { hangar, text, config: { theme: t } } = this.ctx;
+    const all = this.ctx.layout();
+    const { closet: { info: L, ability: A }, type } = all;
+    const next = hangar.next(item);
+    const button = this.raiseRect();
+    const left = L.x + A.padX;
+    const wide = (next ? button.x - A.padX / 2 : L.x + L.w - A.padX) - left;
+    const lower = next ? 0 : (A.nextY - A.descY) / 2;
+    r.text(item.name, left, L.y + A.nameY + lower / 2, { size: type.body, color: t.navy });
+    const g = r.ctx;
+    for (let i = 1; i < item.steps.length; i++) {
+      g.save();
+      g.translate(left + r.measure(item.name, type.body) + A.starGap * i, L.y + A.nameY + lower / 2 - type.body * 0.34);
+      g.rotate(-Math.PI / 2);
+      poly(g, starPoints(5, A.starR + 2, A.starR / 2 + 2), t.navy);
+      poly(g, starPoints(5, A.starR, A.starR / 2), i <= hangar.level(item) ? t.gold : t.empty);
+      g.restore();
+    }
+    r.text(hangar.now(item).desc, left, L.y + A.descY + lower, { size: next ? type.small : type.label, color: t.coral, maxWidth: wide });
+    if (!next) return;
+    r.text(`${text.closet.next}: ${next.gain}`, left, L.y + A.nextY, { size: type.small, color: t.navy, maxWidth: wide });
+    priceTag(r, t, all, next.cost, button.x + (button.w - coinWidth(r, all, next.cost, type.label)) / 2, L.y + A.priceY, type.label, t.navy);
   }
 
   /** 이름, 능력, 해금하는 데 드는 값이나 조건. */
@@ -52,8 +107,12 @@ export class ClosetView {
     const { closet: { info: L }, type } = all;
     r.roundRect(L.x, L.y, L.w, L.h, L.radius, t.white, t.navy, 3);
     const locked = !closet.owns(item);
+    if (!locked && item.slot === 'plane') {
+      this.ability(r, item);
+      return;
+    }
     const price = locked && item.unlock.kind === 'gold' ? item.unlock.amount : null;
-    const words = [item.slot === 'plane' ? item.ability.desc : '', locked ? this.goal(item, 'long') : ''].filter((w) => w !== '').join(SEPARATOR);
+    const words = [item.slot === 'plane' ? item.steps[0].desc : '', locked ? this.goal(item, 'long') : ''].filter((w) => w !== '').join(SEPARATOR);
     const alone = words === '' && price === null;
     const x = L.x + L.w / 2;
     r.text(item.name, x, L.y + (alone ? L.aloneY : L.nameY), { size: type.body, color: t.navy, align: 'center' });

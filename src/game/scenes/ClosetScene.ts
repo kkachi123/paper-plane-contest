@@ -1,10 +1,11 @@
-import type { ClosetItem, SlotId } from '../../config/closet.js';
+import { slots, type ClosetItem, type PlaneItem, type SlotId } from '../../config/closet.js';
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
 import { pointInRect, type Rect, type Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton, type ButtonStyle } from '../../core/ui/CanvasButton.js';
+import { Pager } from '../../core/ui/Pager.js';
 import { poses, type PoseId } from '../character/poses.js';
 import type { GameContext } from '../GameContext.js';
 import { Scenery } from '../scenery/Scenery.js';
@@ -14,13 +15,13 @@ import { goldLabel } from '../view/goldLabel.js';
 import { label } from '../view/label.js';
 import { SceneKeys } from './SceneKeys.js';
 
-const SLOTS: readonly SlotId[] = ['plane', 'band', 'suit', 'hair'];
-
-/** 비행기와 옷을 고르는 화면. 가진 것은 누르면 바로 갈아입고, 없는 것은 걸쳐 보고 살 수 있다. */
+/** 비행기와 옷을 고르는 화면. 가진 것은 누르면 바로 갈아입고, 없는 것은 걸쳐 보고 살 수 있다. 가진 비행기는 능력을 키울 수 있다. */
 export class ClosetScene implements IScene {
   private readonly scenery = new Scenery();
   private readonly buttons: ButtonGroup<UiMoment>;
+  private readonly raiseButton: ButtonGroup<UiMoment>;
   private readonly view: ClosetView;
+  private readonly pager: Pager;
   private slot: SlotId = 'plane';
   private picked: ClosetItem;
   private time = 0;
@@ -31,10 +32,12 @@ export class ClosetScene implements IScene {
     const { layout, text, scenes, closet } = ctx;
     this.picked = closet.worn(this.slot);
     this.view = new ClosetView(ctx);
+    this.pager = new Pager(layout().closet.pager);
+    this.raiseButton = new ButtonGroup(ctx.cues).add(new CanvasButton(() => this.view.raiseRect(), text.closet.raise, () => (ctx.hangar.canRaise(this.plane) ? layout().goldButton : layout().mutedButton)), 'bought', () => this.raise());
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().closet.action, () => this.view.actionText(this.picked), () => this.actionStyle()), 'start', () => this.act())
       .add(new CanvasButton(() => layout().closet.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
-    SLOTS.forEach((slot, i) =>
+    slots.forEach((slot, i) =>
       this.buttons.add(new CanvasButton(() => this.tabRect(i), text.closet.slots[slot], () => (this.slot === slot ? layout().closet.tabOn : layout().closet.tabOff)), 'tap', () => this.open(slot)),
     );
   }
@@ -54,8 +57,9 @@ export class ClosetScene implements IScene {
     this.time += dt;
     if (this.mood && this.time - this.mood.since > this.ctx.layout().closet.moodSec) this.mood = null;
     const { input } = this.ctx;
-    input.consumeDragDelta();
+    if (this.pager.update(dt, input.consumeDragDelta().x, input.touching)) this.ctx.cues.play('step');
     const tap = input.consumeTap();
+    if (this.raising && this.raiseButton.update(tap, input.pressing)) return;
     if (!this.buttons.update(tap, input.pressing) && tap) this.pick(tap);
   }
 
@@ -63,6 +67,25 @@ export class ClosetScene implements IScene {
     this.leaveSlot();
     this.slot = slot;
     this.picked = this.ctx.closet.worn(slot);
+    const list = this.ctx.closet.list(slot);
+    this.pager.open(Math.ceil(list.length / this.perPage), Math.floor(list.indexOf(this.picked) / this.perPage));
+  }
+
+  private get perPage(): number {
+    const { columns, rows } = this.ctx.layout().closet.tile;
+    return columns * rows;
+  }
+
+  /** 설명 칸에 강화 버튼이 있는지: 가진 비행기를 보고 있고 더 키울 수 있을 때 */
+  private get raising(): boolean {
+    return this.picked.slot === 'plane' && this.ctx.closet.owns(this.picked) && this.ctx.hangar.next(this.picked) !== null;
+  }
+
+  private raise(): UiMoment {
+    const { hangar } = this.ctx;
+    if (!hangar.raise(this.plane)) return 'deny';
+    this.dressed('hype');
+    return hangar.next(this.plane) ? 'bought' : 'enhanceGrand';
   }
 
   /** 보고 있던 칸의 새것 표시를 지운다. */
@@ -72,7 +95,10 @@ export class ClosetScene implements IScene {
 
   private pick(tap: Vec2): void {
     const { closet, cues } = this.ctx;
-    const item = closet.list(this.slot).find((_, i) => pointInRect(tap, this.tileRect(i)));
+    const item = closet.list(this.slot).find((_, i) => {
+      const at = this.tileRect(i);
+      return at !== null && pointInRect(tap, at);
+    });
     if (!item) return;
     this.picked = item;
     if (closet.worn(this.slot) === item) cues.play('tap');
@@ -108,9 +134,13 @@ export class ClosetScene implements IScene {
     return { x: t.x + i * (t.w + t.gap), y: t.y, w: t.w, h: t.h };
   }
 
-  private tileRect(i: number): Rect {
+  /** i번째 칸의 자리. 다른 쪽에 있어 보이지 않으면 null */
+  private tileRect(i: number): Rect | null {
     const { tile: t } = this.ctx.layout().closet;
-    return { x: t.x + (i % t.columns) * (t.w + t.gap), y: t.y + Math.floor(i / t.columns) * (t.h + t.gap), w: t.w, h: t.h };
+    const left = this.pager.place(Math.floor(i / this.perPage));
+    if (left === null) return null;
+    const k = i % this.perPage;
+    return { x: left + t.x + (k % t.columns) * (t.w + t.gap), y: t.y + Math.floor(k / t.columns) * (t.h + t.gap), w: t.w, h: t.h };
   }
 
   private actor(): Actor {
@@ -120,7 +150,7 @@ export class ClosetScene implements IScene {
   }
 
   /** 보여 줄 비행기: 고르는 중이면 그것, 아니면 지금 타는 것. */
-  private get plane(): Extract<ClosetItem, { slot: 'plane' }> {
+  private get plane(): PlaneItem {
     return this.picked.slot === 'plane' ? this.picked : this.ctx.closet.plane;
   }
 
@@ -132,10 +162,15 @@ export class ClosetScene implements IScene {
     label(r, t, text.closet.title, centerX, L.titleY, type.distance, { color: t.gold });
     goldLabel(r, t, all, wallet.gold, L.gold.x, L.gold.y, type.body, 'right');
     this.view.plane(r, this.plane, this.time);
-    closet.list(this.slot).forEach((item, i) => this.view.tile(r, this.tileRect(i), item, item === this.picked));
+    closet.list(this.slot).forEach((item, i) => {
+      const at = this.tileRect(i);
+      if (at) this.view.tile(r, at, item, item === this.picked);
+    });
+    this.view.dots(r, this.pager.pages, this.pager.page);
     this.view.info(r, this.picked);
+    if (this.raising) this.raiseButton.render(r);
     this.buttons.render(r);
-    SLOTS.forEach((slot, i) => {
+    slots.forEach((slot, i) => {
       if (closet.list(slot).some((item) => closet.isNew(item))) this.view.newDot(r, this.tabRect(i));
     });
   }

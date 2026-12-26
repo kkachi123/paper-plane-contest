@@ -1,3 +1,9 @@
+export type HairId = 'spiky' | 'bob' | 'buns' | 'short' | 'topknot' | 'afro' | 'blaze' | 'ponytail' | 'twintails' | 'bolt';
+export type HatId = 'paper' | 'crown' | 'helmet';
+export type CutId = 'track' | 'taekwondo' | 'space' | 'dino';
+export type FaceWearId = 'bandage' | 'glasses' | 'shades' | 'goggles' | 'moustache';
+export type BackId = 'cape' | 'bag' | 'wings' | 'jetpack';
+
 /** 옷차림. 캐릭터 하나의 색과 머리 모양. */
 export interface Outfit {
   skin: string;
@@ -5,11 +11,16 @@ export interface Outfit {
   suit: string;
   /** 머리띠 색. 없으면 두르지 않는다 */
   band?: string;
-  style: 'spiky' | 'bob' | 'buns' | 'short' | 'topknot' | 'afro' | 'blaze';
-  /** 지퍼 줄 색. 없으면 흰색 */
+  style: HairId;
+  /** 옷 모양. 없으면 운동복 */
+  cut?: CutId;
+  /** 옷 장식(지퍼, 띠, 배)의 색 */
   stripe?: string;
   /** 머리띠 가운데 점 색 */
   mark?: string;
+  hat?: HatId;
+  face?: FaceWearId;
+  back?: { id: BackId; color: string };
 }
 
 /** 주인공의 처음 옷차림: 빨간 머리띠와 파란 운동복. 코디(closet.ts)가 이 위에 덧입힌다. */

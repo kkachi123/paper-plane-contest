@@ -13,6 +13,7 @@ import type { SettingsStore } from '../core/settings/SettingsStore.js';
 import type { WindowStack } from '../core/ui/WindowStack.js';
 import type { AbilityRegistry } from './abilities/IAbility.js';
 import type { Closet } from './closet/Closet.js';
+import type { Hangar } from './closet/Hangar.js';
 import type { UpgradeService } from './economy/UpgradeService.js';
 import type { Wallet } from './economy/Wallet.js';
 import type { TipBook } from './guide/TipBook.js';
@@ -44,6 +45,8 @@ export interface GameContext {
   upgrades: UpgradeService;
   /** 가진 비행기와 코디, 지금 고른 것 */
   closet: Closet;
+  /** 비행기 능력의 단계 */
+  hangar: Hangar;
   abilities: AbilityRegistry;
   best: BestRecord;
   career: Career;

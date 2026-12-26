@@ -88,11 +88,17 @@ export const createLayout = (h: number) => {
       plane: { x: 252, y: 134 + spare * 0.26, scale: 1.45 + spare * 0.003, bob: 5, bobSpeed: 2.2 },
       /** 갈아입고 좋아하는 시간 */
       moodSec: 1.1,
-      tab: { x: 14, y: 220 + spare * 0.5, w: 78, h: 34, gap: 6.6 },
-      tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 16, radius: 11, lift: 0 } satisfies ButtonStyle,
-      tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 16, radius: 11, lift: 3 } satisfies ButtonStyle,
-      tile: { x: 14, y: 266 + spare * 0.55, w: 106, h: 84, gap: 7, columns: 3, radius: 14, planeY: 32, planeScale: 0.62, heroY: 61, heroSize: 13, nameUp: 7, lockedAlpha: 0.55 },
-      info: { x: 14, y: 449 + spare * 0.62, w: 332, h: 58, radius: 14, nameY: 24, descY: 46, aloneY: 36 },
+      tab: { x: 14, y: 219 + spare * 0.5, w: 51, h: 33, gap: 5.2 },
+      tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 11, lift: 0 } satisfies ButtonStyle,
+      tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 15, radius: 11, lift: 3 } satisfies ButtonStyle,
+      tile: { x: 14, y: 261 + spare * 0.55, w: 106, h: 79, gap: 6, columns: 3, rows: 2, radius: 14, planeY: 30, planeScale: 0.6, nameUp: 7, lockedAlpha: 0.55 },
+      /** 칸 안의 주인공: 발 위치와 크기. 머리에 쓰는 것은 머리만 크게, 등에 메는 것은 뒤돌아서 보여 준다 */
+      fitting: { suit: { y: 57, size: 12.5 }, hair: { y: 70, size: 15 }, band: { y: 82, size: 19 }, face: { y: 101, size: 26 }, back: { y: 58, size: 12.5, turn: 2.75 } },
+      pager: { width: world.width, turnPx: 46, settle: 14, edge: 0.3 },
+      dots: { y: 433 + spare * 0.58, gap: 15, r: 3.6 },
+      info: { x: 14, y: 443 + spare * 0.62, w: 332, h: 70, radius: 14, nameY: 30, descY: 53, aloneY: 42 },
+      /** 가진 비행기의 능력: 왼쪽에 이름, 별, 지금 능력, 다음 능력. 오른쪽에 값과 강화 버튼 */
+      ability: { padX: 14, nameY: 23, descY: 43, nextY: 61, starGap: 17, starR: 7.5, priceY: 22, raise: { w: 86, h: 32, right: 10, y: 30 } },
       go: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 21, radius: 14, lift: 4 } satisfies ButtonStyle,
       action: rect(40, h - 78 - spare * 0.12, 170, 50),
       toTitle: rect(222, h - 78 - spare * 0.12, 98, 50),
@@ -118,16 +124,14 @@ export const createLayout = (h: number) => {
       hintY: 222 + spare * 0.42,
       cardX: 24,
       cardW: 312,
-      cardH: 104,
       firstCardY: 238 + spare * 0.44,
-      cardGap: 12,
       cardRadius: 18,
       padX: 18,
       /** 아이콘은 이름 줄 왼쪽에 놓고, 종류와 이름은 그만큼 오른쪽으로 민다 */
-      badge: { y: 13, size: 50, gap: 12 },
-      tagY: 26,
-      nameY: 56,
-      descY: 87,
+      card: { h: 104, gap: 12, badge: { y: 13, size: 50, gap: 12 }, tagY: 26, nameY: 56, descY: 87 },
+      /** 카드가 roomy장보다 많으면 납작한 카드로 바꾼다 */
+      roomy: 3,
+      flatCard: { h: 79 + spare * 0.07, gap: 8, badge: { y: 10, size: 41, gap: 11 }, tagY: 20, nameY: 45, descY: 69 },
       dotR: 4.5,
       dotGap: 14,
       /** 카드가 아래에서 차례로 올라온다 */

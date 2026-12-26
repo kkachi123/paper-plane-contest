@@ -96,29 +96,37 @@ export class LevelUpOverlay {
     });
   }
 
+  /** 카드 수에 맞는 카드 모양 */
+  private get shape(): LayoutDef['levelUp']['card'] {
+    const { card, flatCard, roomy } = this.layout().levelUp;
+    return this.offers.length > roomy ? flatCard : card;
+  }
+
   private cardRect(i: number): Rect {
     const L = this.layout().levelUp;
-    return { x: L.cardX, y: L.firstCardY + i * (L.cardH + L.cardGap), w: L.cardW, h: L.cardH };
+    const { shape } = this;
+    return { x: L.cardX, y: L.firstCardY + i * (shape.h + shape.gap), w: L.cardW, h: shape.h };
   }
 
   private card(r: Renderer, rect: Rect, o: SkillOffer): void {
     const t = this.theme;
     const L = this.layout().levelUp;
     const { type } = this.layout();
+    const C = this.shape;
     const isNew = o.nextLevel === 1;
     r.roundRect(rect.x, rect.y, rect.w, rect.h, L.cardRadius, t.white, this.chosen === o ? t.gold : isNew ? t.coral : t.navy, this.chosen === o ? 7 : 4);
     const edge = rect.x + L.padX;
-    const left = edge + L.badge.size + L.badge.gap;
-    badge(r, t, o.def.badge, edge, rect.y + L.badge.y, L.badge.size);
+    const left = edge + C.badge.size + C.badge.gap;
+    badge(r, t, o.def.badge, edge, rect.y + C.badge.y, C.badge.size);
     const right = rect.x + rect.w - L.padX;
-    r.text(`${this.typeLabel(o.def.type)}${isNew ? ` · ${this.text.newSkill}` : ''}`, left, rect.y + L.tagY, { size: type.small, color: isNew ? t.coral : t.muted });
-    r.text(o.def.name, left, rect.y + L.nameY, { size: type.score, color: t.navy });
-    r.text(`${this.text.lv} ${o.nextLevel}`, right, rect.y + L.nameY, { size: type.label, color: t.muted, align: 'right' });
-    r.text(o.def.desc, edge, rect.y + L.descY, { size: type.label, color: t.muted, maxWidth: right - edge });
+    r.text(`${this.typeLabel(o.def.type)}${isNew ? ` · ${this.text.newSkill}` : ''}`, left, rect.y + C.tagY, { size: type.small, color: isNew ? t.coral : t.muted });
+    r.text(o.def.name, left, rect.y + C.nameY, { size: type.score, color: t.navy });
+    r.text(`${this.text.lv} ${o.nextLevel}`, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
+    r.text(o.def.desc, edge, rect.y + C.descY, { size: type.label, color: t.muted, maxWidth: right - edge });
     // 끝이 없는 스킬은 점으로 셀 수 없어 단계 숫자만 보인다
     for (let k = 0; Number.isFinite(o.def.maxLevel) && k < o.def.maxLevel; k++) {
       const x = right - L.dotR - (o.def.maxLevel - 1 - k) * L.dotGap;
-      r.circle(x, rect.y + L.tagY - L.dotR, L.dotR, k < o.nextLevel ? t.gold : t.empty, t.navy, 2);
+      r.circle(x, rect.y + C.tagY - L.dotR, L.dotR, k < o.nextLevel ? t.gold : t.empty, t.navy, 2);
     }
   }
 

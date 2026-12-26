@@ -1,4 +1,4 @@
-import type { FxDef, ShotDef } from '../../config/types.js';
+import type { FxDef, ShotDef, WaveDef } from '../../config/types.js';
 import type { EventBus } from '../../core/EventBus.js';
 import type { Vec2 } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
@@ -40,7 +40,22 @@ export class FxDirector {
     events.on('dashed', () => this.dash());
     events.on('planeEvolved', () => this.evolve());
     events.on('shielded', ({ sec }) => fx.add({ kind: 'bubble', x: 0, y: 0, size: def.shield, color: shots.bomb.light, sec, anchor: plane }));
+    events.on('gusted', (at) => this.wave(at, def.gust));
+    events.on('dashWaved', (at) => this.wave(at, def.dashWave));
     events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
+  }
+
+  /** 둥글게 퍼지는 물결: 고리가 reach까지 번지고 줄기가 사방으로 뻗는다. */
+  private wave({ x, y, reach }: Vec2 & { reach: number }, { rings, streaks, color, shake }: WaveDef): void {
+    const { fx, def } = this;
+    fx.add({ kind: 'glow', x, y, size: reach, color, sec: 0.35 });
+    for (let i = 0; i < rings; i++) fx.add({ kind: 'ring', x, y, size: reach * (1 - i * 0.16), color: i % 2 ? def.paper : color, sec: 0.36 + i * 0.09 });
+    for (let i = 0; i < streaks; i++) {
+      const a = (i / streaks) * Math.PI * 2;
+      const v = reach * (3 + Math.random() * 2);
+      fx.add({ kind: 'streak', x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: 5, color: i % 2 ? color : def.paper, sec: 0.32 });
+    }
+    fx.hitScreen('shake', shake);
   }
 
   /** 추락하는 비행기에서 피어오르는 연기. */

@@ -1,3 +1,4 @@
+import type { Vec2 } from '../core/math.js';
 import { Pool } from '../core/Pool.js';
 import type { Bounds } from './entities/Entity.js';
 import type { Enemy } from './entities/Enemy.js';
@@ -24,9 +25,9 @@ export class World {
     this.projectiles.push(this.shots.take().launch(spec));
   }
 
-  /** 날아오던 적의 탄을 모두 지운다. */
-  clearHostile(): void {
-    for (const p of this.projectiles) if (p.hostile) p.alive = false;
+  /** 날아오던 적의 탄을 지운다. at을 주면 그 둘레(reach)만 지운다. */
+  clearHostile(at?: Vec2, reach = 0): void {
+    for (const p of this.projectiles) if (p.hostile && (!at || Math.hypot(p.x - at.x, p.y - at.y) < reach)) p.alive = false;
   }
 
   update(dt: number): void {

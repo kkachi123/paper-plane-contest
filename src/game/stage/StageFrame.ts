@@ -1,4 +1,5 @@
 import type { Outfit } from '../../config/crowd.js';
+import type { FlairDef } from '../../config/flairs.js';
 import type { Vec2 } from '../../core/math.js';
 import type { Pose } from '../character/poses.js';
 import type { Enemy } from '../entities/Enemy.js';
@@ -24,6 +25,8 @@ export interface PlaneLook {
   tint?: string;
   /** 레벨이 올라 덧붙은 부품 수 */
   parts?: number;
+  /** 능력을 키워 화려해진 모습 */
+  flair?: FlairDef;
   alpha?: number;
 }
 

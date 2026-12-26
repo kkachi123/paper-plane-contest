@@ -1,17 +1,32 @@
 import type { Outfit } from './crowd.js';
+import type { FlairDef } from './flairs.js';
 
 /** 입고 타는 자리. 자리마다 하나씩 고른다. */
-export type SlotId = 'plane' | 'band' | 'suit' | 'hair';
+export type WearSlot = 'band' | 'suit' | 'hair' | 'face' | 'back';
+export type SlotId = 'plane' | WearSlot;
+
+/** 화면에 늘어놓는 순서. 옷은 이 순서대로 덧입힌다 */
+export const wearSlots: readonly WearSlot[] = ['band', 'suit', 'hair', 'face', 'back'];
+export const slots: readonly SlotId[] = ['plane', ...wearSlots];
 
 /** 얻는 법. 조건을 채우면 저절로 얻고, 골드는 사야 얻는다. */
 export type UnlockDef = { kind: 'free' } | { kind: 'gold' | 'bosses' | 'laps' | 'meters'; amount: number };
 
-/** 비행기의 특수 능력. 동작은 game/abilities에 kind별로 있다. */
+/** 비행기의 특수 능력 하나. 동작은 game/abilities에 kind별로 있다. */
 export interface AbilityDef {
   kind: string;
-  /** 카드에 적는 설명 */
-  desc: string;
   params: Record<string, number | string>;
+}
+
+/** 능력 한 단계. 앞 단계 위에 덧씌운다: 같은 kind는 적은 params만 바꾸고, 없던 kind는 새로 더한다. */
+export interface AbilityStep {
+  /** 이 단계로 올리는 값(골드) */
+  cost: number;
+  /** 이 단계의 능력 전체와, 앞 단계보다 좋아지는 점 */
+  desc: string;
+  gain: string;
+  abilities: AbilityDef[];
+  flair?: FlairDef;
 }
 
 interface ItemBase {
@@ -24,16 +39,24 @@ export interface PlaneItem extends ItemBase {
   slot: 'plane';
   /** 비행기 모형 id(config/planes.ts) */
   model: string;
-  ability: AbilityDef;
+  /** 첫 칸은 처음부터 가진 능력. 다음 칸부터 골드로 올린다 */
+  steps: AbilityStep[];
 }
 
 /** 주인공 코디. 겉모습만 바꾼다. */
 export interface WearItem extends ItemBase {
-  slot: Exclude<SlotId, 'plane'>;
+  slot: WearSlot;
   look: Partial<Outfit>;
 }
 
 export type ClosetItem = PlaneItem | WearItem;
+
+/** 능력을 1, 2, 3단계로 올리는 값. 실패는 없다 */
+const RAISE = [5000, 15000, 40000];
+
+type StepBody = Omit<AbilityStep, 'cost'>;
+/** 처음 능력과 세 단계를 값과 함께 묶는다. */
+const grow = (base: Omit<StepBody, 'gain'>, ...raises: StepBody[]): AbilityStep[] => [{ cost: 0, gain: '', ...base }, ...raises.map((r, i) => ({ cost: RAISE[i], ...r }))];
 
 const free: UnlockDef = { kind: 'free' };
 const gold = (amount: number): UnlockDef => ({ kind: 'gold', amount });
@@ -45,14 +68,54 @@ const meters = (amount: number): UnlockDef => ({ kind: 'meters', amount });
  * 기록으로 얻는 것은 멀리 벌려 둔다. 자동 플레이로 잰 도달 거리: 강화 전 2,400m, 강화 10단계 5,900m, 20단계 8,400m, 최대 강화 10,100m.
  * 먼 목표로 얻는 비행기일수록 더 세다.
  *
- * 자리마다 첫 번째 것을 처음부터 입고 있다. 새 비행기와 옷은 항목만 추가한다(한 자리에 6개까지 한 화면에 보인다).
+ * 자리마다 첫 번째 것을 처음부터 입고 있다. 새 비행기와 옷은 항목만 추가한다. 한 쪽에 6개씩 보이고 넘치면 옆으로 넘긴다.
  */
 export const closet: readonly ClosetItem[] = [
-  { slot: 'plane', id: 'dart', name: '그냥 종이비행기', model: 'dart', unlock: free, ability: { kind: 'headStart', desc: '스킬 1개를 고르고 출발', params: { picks: 1 } } },
-  { slot: 'plane', id: 'glider', name: '글라이더', model: 'glider', unlock: gold(2000), ability: { kind: 'stats', desc: '체력 +1, 맞은 뒤 무적 1초 → 2초', params: { bonusMaxHp: 1, bonusInvincibleSec: 1 } } },
-  { slot: 'plane', id: 'jet', name: '제트', model: 'jet', unlock: gold(3000), ability: { kind: 'ram', desc: '7초마다 질주, 무적으로 들이받기', params: { interval: 7, extraSec: 1, damage: 250, reach: 46 } } },
-  { slot: 'plane', id: 'rocket', name: '로켓', model: 'rocket', unlock: bosses(40), ability: { kind: 'bomb', desc: '10초마다 큰 폭발탄 1발', params: { interval: 10, first: 4, speed: 360, damage: 320, radius: 13, blast: 95, shape: 'bomb' } } },
-  { slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: laps(2), ability: { kind: 'stats', desc: '피해 +20%, 체력 +1, 골드 +50%', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } } },
+  {
+    slot: 'plane', id: 'dart', name: '그냥 종이비행기', model: 'dart', unlock: free,
+    steps: grow(
+      { desc: '스킬 1개를 고르고 출발', abilities: [{ kind: 'headStart', params: { picks: 1 } }] },
+      { desc: '스킬 2개를 고르고 출발', gain: '스킬 2개', abilities: [{ kind: 'headStart', params: { picks: 2 } }], flair: { trail: { width: 1.5, color: '#ffffff' } } },
+      { desc: '스킬 2개, 경험치 +40%', gain: '경험치 +40%', abilities: [{ kind: 'stats', params: { xpMul: 0.4 } }], flair: { trail: { width: 2, color: '#c9ecff' } } },
+      { desc: '스킬 4개, 경험치 +40%, 카드 4장 중 고르기', gain: '스킬 4개, 카드 4장', abilities: [{ kind: 'headStart', params: { picks: 4 } }, { kind: 'stats', params: { bonusCards: 1 } }], flair: { party: true, trail: { width: 2.4, color: '#c9ecff' }, dust: { kind: 'scrap', colors: ['#ff5d73', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0'], perSec: 9, size: 5 } } },
+    ),
+  },
+  {
+    slot: 'plane', id: 'glider', name: '글라이더', model: 'glider', unlock: gold(2000),
+    steps: grow(
+      { desc: '체력 +1, 맞은 뒤 무적 2초', abilities: [{ kind: 'stats', params: { bonusMaxHp: 1, bonusInvincibleSec: 1 } }] },
+      { desc: '체력 +1, 무적 2.5초', gain: '무적 2.5초', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 1.5 } }], flair: { trail: { width: 1.6, color: '#d6fff0' } } },
+      { desc: '체력 +2, 무적 2.5초', gain: '체력 +2', abilities: [{ kind: 'stats', params: { bonusMaxHp: 2 } }], flair: { trail: { width: 2.3, color: '#bdf7e2' } } },
+      { desc: '체력 +3, 무적 3초, 맞으면 주변 탄 제거', gain: '체력 +3, 주변 탄 제거', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 2, bonusMaxHp: 3 } }, { kind: 'gust', params: { reach: 170 } }], flair: { trail: { width: 3, color: '#a5f3d6' } } },
+    ),
+  },
+  {
+    slot: 'plane', id: 'jet', name: '제트', model: 'jet', unlock: gold(3000),
+    steps: grow(
+      { desc: '7초마다 질주, 무적으로 들이받기', abilities: [{ kind: 'ram', params: { interval: 7, extraSec: 1, damage: 250, reach: 46 } }] },
+      { desc: '7초마다 질주, 들이받기 피해 2배', gain: '들이받기 피해 2배', abilities: [{ kind: 'ram', params: { damage: 500 } }], flair: { flame: { scale: 1.3 } } },
+      { desc: '6초마다 질주, 들이받기 피해 2배', gain: '6초마다 질주', abilities: [{ kind: 'ram', params: { interval: 6 } }], flair: { flame: { scale: 1.6 } } },
+      { desc: '6초마다 질주, 피해 2배, 끝에 충격파', gain: '질주 끝에 충격파', abilities: [{ kind: 'dashWave', params: { damage: 500, reach: 240 } }], flair: { flame: { scale: 2.1, color: '#2f8bff', core: '#d8f3ff' }, trail: { width: 1.8, color: '#9fd4ff' } } },
+    ),
+  },
+  {
+    slot: 'plane', id: 'rocket', name: '로켓', model: 'rocket', unlock: bosses(40),
+    steps: grow(
+      { desc: '10초마다 큰 폭발탄 1발', abilities: [{ kind: 'bomb', params: { interval: 10, first: 4, count: 1, gap: 30, speed: 360, damage: 320, radius: 13, blast: 95, shape: 'bomb' } }] },
+      { desc: '10초마다 폭발탄, 폭발 피해 2배', gain: '폭발 피해 2배', abilities: [{ kind: 'bomb', params: { damage: 640 } }], flair: { flame: { scale: 1.3 }, embers: 8 } },
+      { desc: '6초마다 폭발탄, 폭발 피해 2배', gain: '6초마다 폭발탄', abilities: [{ kind: 'bomb', params: { interval: 6 } }], flair: { flame: { scale: 1.6 }, embers: 14 } },
+      { desc: '6초마다 폭발탄 2발, 폭발 피해 2배', gain: '폭발탄 2발씩', abilities: [{ kind: 'bomb', params: { count: 2 } }], flair: { flame: { scale: 2.1 }, embers: 20, dust: { kind: 'puff', colors: ['#ffffff', '#cfd8e3'], perSec: 12, size: 7 } } },
+    ),
+  },
+  {
+    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: laps(2),
+    steps: grow(
+      { desc: '피해 +20%, 체력 +1, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } }] },
+      { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe89a', '#ffcb3d'], perSec: 7, size: 6 } } },
+      { desc: '피해 +50%, 체력 +1, 골드 +100%', gain: '골드 +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe89a', '#ffcb3d'], perSec: 14, size: 7 }, trail: { width: 1.6, color: '#fff1b8' } } },
+      { desc: '피해 +100%, 연사 +50%, 체력 +2, 골드 +100%', gain: '피해 +100%, 연사 +50%, 체력 +2', abilities: [{ kind: 'stats', params: { damageMul: 1, fireRateMul: 0.5, bonusMaxHp: 2 } }], flair: { dust: { kind: 'flare', colors: ['#fff6cf', '#ffe07a', '#ffcb3d'], perSec: 26, size: 9 }, trail: { width: 2.6, color: '#ffe07a' } } },
+    ),
+  },
 
   { slot: 'band', id: 'redBand', name: '빨간 머리띠', unlock: free, look: {} },
   { slot: 'band', id: 'noBand', name: '맨머리', unlock: free, look: { band: undefined } },
@@ -61,12 +124,19 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'band', id: 'blackBand', name: '검은 머리띠', unlock: bosses(15), look: { band: '#2b2f3f' } },
   { slot: 'band', id: 'goldBand', name: '금 머리띠', unlock: laps(1), look: { band: '#ffc21a' } },
 
+  { slot: 'band', id: 'paperHat', name: '종이 모자', unlock: gold(1000), look: { band: undefined, hat: 'paper' } },
+  { slot: 'band', id: 'helmet', name: '비행 헬멧', unlock: bosses(100), look: { band: undefined, hat: 'helmet' } },
+  { slot: 'band', id: 'crown', name: '왕관', unlock: meters(9000), look: { band: undefined, hat: 'crown' } },
+
   { slot: 'suit', id: 'blueSuit', name: '파란 운동복', unlock: free, look: {} },
   { slot: 'suit', id: 'redSuit', name: '빨간 운동복', unlock: gold(500), look: { suit: '#e84a5f' } },
   { slot: 'suit', id: 'yellowSuit', name: '노란 운동복', unlock: gold(500), look: { suit: '#ffcb3d', stripe: '#2b2f3f' } },
   { slot: 'suit', id: 'pinkSuit', name: '분홍 운동복', unlock: gold(800), look: { suit: '#ff9ac0' } },
   { slot: 'suit', id: 'blackSuit', name: '검은 도복', unlock: bosses(120), look: { suit: '#343a4f', stripe: '#ff5d73' } },
   { slot: 'suit', id: 'goldSuit', name: '금빛 도복', unlock: meters(10000), look: { suit: '#f0b21c', stripe: '#fff6cf' } },
+  { slot: 'suit', id: 'taekwondo', name: '태권도복', unlock: gold(1500), look: { suit: '#ffffff', stripe: '#2b2f3f', cut: 'taekwondo' } },
+  { slot: 'suit', id: 'dino', name: '공룡 잠옷', unlock: gold(4000), look: { suit: '#6cc56a', stripe: '#fff1a8', cut: 'dino' } },
+  { slot: 'suit', id: 'space', name: '우주복', unlock: bosses(180), look: { suit: '#eef2f8', stripe: '#ff9a2e', cut: 'space' } },
 
   { slot: 'hair', id: 'spiky', name: '삐죽 머리', unlock: free, look: {} },
   { slot: 'hair', id: 'bowl', name: '바가지 머리', unlock: gold(400), look: { style: 'bob' } },
@@ -74,4 +144,21 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'hair', id: 'topknot', name: '상투', unlock: gold(800), look: { style: 'topknot' } },
   { slot: 'hair', id: 'afro', name: '폭탄 머리', unlock: bosses(70), look: { style: 'afro' } },
   { slot: 'hair', id: 'awake', name: '각성 머리', unlock: meters(8000), look: { style: 'blaze', hair: '#ffd23f' } },
+  { slot: 'hair', id: 'ponytail', name: '말총머리', unlock: gold(600), look: { style: 'ponytail' } },
+  { slot: 'hair', id: 'twintails', name: '양갈래', unlock: gold(600), look: { style: 'twintails', hair: '#8a5630' } },
+  { slot: 'hair', id: 'bolt', name: '번개 머리', unlock: bosses(150), look: { style: 'bolt', hair: '#59c8ff' } },
+
+  { slot: 'face', id: 'bareFace', name: '맨얼굴', unlock: free, look: {} },
+  { slot: 'face', id: 'bandage', name: '반창고', unlock: gold(300), look: { face: 'bandage' } },
+  { slot: 'face', id: 'glasses', name: '동그란 안경', unlock: gold(700), look: { face: 'glasses' } },
+  { slot: 'face', id: 'shades', name: '선글라스', unlock: gold(1500), look: { face: 'shades' } },
+  { slot: 'face', id: 'moustache', name: '콧수염', unlock: bosses(60), look: { face: 'moustache' } },
+  { slot: 'face', id: 'goggles', name: '비행 고글', unlock: laps(3), look: { face: 'goggles' } },
+
+  { slot: 'back', id: 'bareBack', name: '맨등', unlock: free, look: {} },
+  { slot: 'back', id: 'bag', name: '책가방', unlock: gold(800), look: { back: { id: 'bag', color: '#e8653a' } } },
+  { slot: 'back', id: 'redCape', name: '빨간 망토', unlock: gold(1500), look: { back: { id: 'cape', color: '#e84a5f' } } },
+  { slot: 'back', id: 'wings', name: '종이 날개', unlock: gold(3000), look: { back: { id: 'wings', color: '#ffffff' } } },
+  { slot: 'back', id: 'jetpack', name: '제트팩', unlock: bosses(200), look: { back: { id: 'jetpack', color: '#e6ebf2' } } },
+  { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: meters(11000), look: { back: { id: 'cape', color: '#f0b21c' } } },
 ];

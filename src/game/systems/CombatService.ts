@@ -1,6 +1,7 @@
 import type { EventBus } from '../../core/EventBus.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Player } from '../entities/Player.js';
+import type { Vec2 } from '../../core/math.js';
 import type { RunEvents } from '../RunEvents.js';
 
 /**
@@ -12,6 +13,11 @@ export class CombatService {
 
   damageEnemy(enemy: Enemy, amount: number): void {
     if (enemy.takeDamage(amount) && !enemy.alive) this.events.emit('enemyKilled', { enemy });
+  }
+
+  /** 둘레의 적을 한꺼번에 때린다. except는 뺄 적의 id. */
+  blast(enemies: readonly Enemy[], { x, y }: Vec2, reach: number, amount: number, except?: number): void {
+    for (const e of enemies) if (e.alive && e.inPlay && e.id !== except && Math.hypot(e.x - x, e.y - y) < reach + e.radius) this.damageEnemy(e, amount);
   }
 
   /** cause: 맞은 원인(적 이름). */

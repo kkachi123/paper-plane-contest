@@ -1,3 +1,4 @@
+import type { FlairDef } from '../../config/flairs.js';
 import { flight } from '../../config/flight.js';
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
@@ -45,6 +46,8 @@ export class PlayScene implements IScene {
   /** 이번 판을 정산했는지. 정산한 뒤에는 더 적어 두지 않는다 */
   private settled = false;
   private saveDue = false;
+  /** 이번 판 비행기의 겉모습 */
+  private flair: FlairDef = {};
 
   constructor(private readonly ctx: GameContext) {
     const { config, layout, text } = ctx;
@@ -63,6 +66,7 @@ export class PlayScene implements IScene {
     const { config, text } = this.ctx;
     this.run = new Run(this.ctx, this.ctx.renderer.height);
     this.motion = new PlaneMotion(config.intro);
+    this.flair = this.ctx.hangar.flair(this.ctx.closet.plane);
     const { events } = this.run;
     events.on('shotFired', () => this.motion.kick());
     events.on('planeEvolved', () => this.motion.evolve());
@@ -171,6 +175,7 @@ export class PlayScene implements IScene {
     if (u > 0) this.run.log.advance(dt, 1 + (flight.launch.boost - 1) * (1 - Math.min(1, u)));
     if (u >= 1) {
       this.go('fly');
+      this.run.events.emit('departed', {});
       this.run.cheer.say('start');
     }
   }
@@ -203,7 +208,7 @@ export class PlayScene implements IScene {
 
   private planeLook(): PlaneLook | null {
     const look = this.posedPlane(this.ctx.closet.plane.model);
-    return look && { ...look, parts: this.run.evolution.parts };
+    return look && { ...look, parts: this.run.evolution.parts, flair: this.flair };
   }
 
   private posedPlane(model: string): PlaneLook | null {

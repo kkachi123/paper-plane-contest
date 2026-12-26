@@ -28,6 +28,8 @@ export class FeedbackSystem {
     events.on('dashed', () => this.play('dash'));
     events.on('planeEvolved', () => this.play('evolve'));
     events.on('bombFired', () => this.play('bombFire'));
+    events.on('gusted', () => this.play('gust'));
+    events.on('dashWaved', () => this.play('dashWave'));
     events.on('exploded', () => this.play('explode'));
     events.on('biomeEntered', () => this.play('arrive'));
     events.on('bossWarned', () => this.play('bossWarn'));

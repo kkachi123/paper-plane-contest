@@ -11,7 +11,7 @@ export interface FeedbackCue extends Cue {
   slow?: SlowDef;
 }
 
-export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'bombFire' | 'explode' | 'evolve' | 'arrive';
+export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'bombFire' | 'explode' | 'gust' | 'dashWave' | 'evolve' | 'arrive';
 
 /** 판에서 벌어지는 순간마다 어떤 손맛을 줄지 정한 표. */
 export const feedback: Record<FeedbackMoment, FeedbackCue> = {
@@ -27,6 +27,8 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   dash: { sound: 'launch', buzz: [18] },
   bombFire: { sound: 'bombFire', buzz: [20] },
   explode: { sound: 'explode', buzz: [50], slow: { sec: 0.07, scale: 0.15 } },
+  gust: { sound: 'spin' },
+  dashWave: { sound: 'explode', buzz: [35] },
   evolve: { sound: 'evolve', buzz: [30, 30, 60], slow: { sec: 0.45, scale: 0.3 } },
   arrive: { sound: 'arrive' },
 };

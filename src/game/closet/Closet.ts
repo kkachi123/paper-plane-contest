@@ -1,4 +1,4 @@
-import type { ClosetItem, PlaneItem, SlotId, UnlockDef } from '../../config/closet.js';
+import { wearSlots, type ClosetItem, type PlaneItem, type SlotId, type UnlockDef } from '../../config/closet.js';
 import type { Outfit } from '../../config/crowd.js';
 import type { IStorage } from '../../core/storage/IStorage.js';
 import type { Wallet } from '../economy/Wallet.js';
@@ -75,7 +75,7 @@ export class Closet {
   /** 지금 옷차림. trying을 주면 그것을 걸쳐 본 모습. */
   outfit(trying?: ClosetItem): Outfit {
     let look = this.base;
-    for (const slot of ['band', 'suit', 'hair'] as const) {
+    for (const slot of wearSlots) {
       const item = trying?.slot === slot ? trying : this.worn(slot);
       if (item.slot !== 'plane') look = { ...look, ...item.look };
     }

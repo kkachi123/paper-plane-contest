@@ -33,6 +33,10 @@ export class PointerInput implements IInput {
     return this.activeId !== null && this.moved <= this.options.tapMaxMove ? this.startPos : null;
   }
 
+  get touching(): boolean {
+    return this.activeId !== null;
+  }
+
   consumeDragDelta(): Vec2 {
     const d = this.drag;
     this.drag = { x: 0, y: 0 };

@@ -1,3 +1,4 @@
+import type { FlairDef } from '../../config/flairs.js';
 import { look } from '../../config/look.js';
 import { planeParts } from '../../config/planeParts.js';
 import { planes, type PlaneDef } from '../../config/planes.js';
@@ -125,7 +126,7 @@ export class PlaneView {
     const scale = P.scale * p.scale;
     const parts = p.parts ?? 0;
     this.ribbons(g, def, parts, scale, time, p.bank);
-    this.flames(g, def, parts, scale, time);
+    this.flames(g, def, parts, scale, time, p.flair?.flame);
     const roll = Math.sin(time * 1.7) * 0.07 + p.bank * P.bankRoll + p.roll;
     const pitch = P.pitch - p.climb * P.climbPitch;
     if (p.scale === 1) stamp(g, this.posed(p, parts, roll, pitch), 0, 0);
@@ -168,13 +169,15 @@ export class PlaneView {
     }
   }
 
-  private flames(g: G, def: PlaneDef, parts: number, scale: number, time: number): void {
+  private flames(g: G, def: PlaneDef, parts: number, scale: number, time: number, flame?: FlairDef['flame']): void {
     const extra = planeParts.slice(0, parts).flatMap((part) => (part.flames ?? []).map((f) => shift(f, def.mounts[part.mount])));
-    for (const [x, , z] of [...(def.flames ?? []), ...extra]) {
+    const { scale: big = 1, color = look.colors.flame, core = look.colors.flameCore } = flame ?? {};
+    const wide = Math.sqrt(big);
+    for (const [x, , z] of [...(def.flames ?? []), ...(flame ? def.nozzles ?? [] : []), ...extra]) {
       for (const side of [-1, 1]) {
         const long = 1 + Math.sin(time * 47 + side) * 0.2;
-        for (const [r, len, color] of [[5, 26, look.colors.flame], [2.8, 14, look.colors.flameCore]] as const) {
-          g.fillStyle = color;
+        for (const [r, len, fill] of [[5 * wide, 26 * big, color], [2.8 * wide, 14 * big, core]] as const) {
+          g.fillStyle = fill;
           trace(g, [[(x * side - r) * scale, z * scale], [(x * side + r) * scale, z * scale], [x * side * scale, (z + len * long) * scale]]);
           g.fill();
         }
@@ -189,11 +192,12 @@ export class PlaneView {
     if (!show) return;
     const tipX = def.tip[0] * P.scale;
     const tipY = def.tip[2] * P.scale;
-    g.strokeStyle = '#ffffff';
+    const { width, color } = p.flair?.trail ?? { width: 1, color: '#ffffff' };
+    g.strokeStyle = color;
     for (let i = 1; i < t.length; i++) {
       const left = 1 - i / P.trail;
       g.globalAlpha = 0.6 * left;
-      g.lineWidth = 2.6 * left;
+      g.lineWidth = 2.6 * width * left;
       g.beginPath();
       for (const side of [-1, 1]) {
         g.moveTo(t[i - 1].x + side * tipX, t[i - 1].y + tipY + (i - 1) * P.trailGap);

@@ -8,6 +8,8 @@ export interface PlaneDef {
   tip: P3;
   /** 불꽃이 나오는 곳(오른쪽만 적는다) */
   flames?: P3[];
+  /** 평소에는 꺼져 있다가 능력을 키우면 불꽃이 나오는 곳 */
+  nozzles?: P3[];
   /** 덧붙는 부품의 자리 */
   mounts: Record<MountId, P3>;
 }
@@ -60,6 +62,7 @@ export const planes: PlaneDef[] = [
   {
     id: 'jet',
     tip: [27, 17, 18],
+    nozzles: [[2.6, 2, 19]],
     mounts: { wing: [27, 17.4, 14], tail: [0, 3, 19], rocket: [14, 13, 13], crown: [0, 3, -13] },
     panels: jetPanels,
   },

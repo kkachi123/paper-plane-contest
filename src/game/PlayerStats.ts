@@ -8,6 +8,8 @@ export class PlayerStats {
   /** 맞은 뒤 무적 시간과 질주 시간에 더하는 초 */
   bonusInvincibleSec = 0;
   bonusDashSec = 0;
+  /** 레벨업 때 더 나오는 카드 수 */
+  bonusCards = 0;
 }
 
 /** 스킬과 강화가 데이터에서 고를 수 있는 능력치 이름. */

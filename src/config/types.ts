@@ -336,6 +336,13 @@ export interface HitDef {
 }
 
 /** 처치·명중 효과의 양. */
+export interface WaveDef {
+  rings: number;
+  streaks: number;
+  color: string;
+  shake: number;
+}
+
 export interface FxDef {
   /** 등급마다 흩날리는 조각, 고리, 연기, 별의 수와 화면 흔들림 */
   kill: Record<EnemyTier, { scraps: number; rings: number; puffs: number; stars: number; shake: number }>;
@@ -352,6 +359,9 @@ export interface FxDef {
   /** 질주 보호막의 크기와 폭발(번짐, 고리, 연기, 별, 흔들림) */
   shield: number;
   blast: { puffs: number; stars: number; shake: number; white: number };
+  /** 탄을 날려 보내는 바람과 질주 끝의 충격파: 고리 수, 사방으로 뻗는 줄기 수, 색, 흔들림 */
+  gust: WaveDef;
+  dashWave: WaveDef;
   /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
   coinFly: { scatterSec: number; pull: number; reach: number };
   /** 가장자리 붉은빛, 하얀 번쩍임, 골드 숫자가 튀는 것이 잦아드는 속도 */
