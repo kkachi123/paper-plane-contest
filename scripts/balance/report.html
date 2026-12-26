@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강화 기대 거리 분석</title>
+<meta name="claude:search" content="천하제일 비행기 대회 v0.19의 강화별 기대 거리 분석 보고서. 강화 단계마다 몇 m까지 가는지 보여 주는 꺾은선 그래프와 표, 두 강화를 함께 올린 색 지도, 비행기와 빌드 비교, 여러 판을 하며 키웠을 때의 성장 곡선, 조정 의견이 있다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141b2d);--ink:light-dark(#1d2b4a,#eef2fb);--soft:light-dark(#5a6684,#a9b4cf);--line:light-dark(#dfe4ee,#2f3a55);--gold:light-dark(#ffd23f,#e0ae12);--on:#1d2b4a;--panel:light-dark(#fff6d6,#2a2a1e);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00a383,#00a888);--s4:light-dark(#6a4ce2,#9887ef);--heat:light-dark(#257de0,#338ced)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1100px)/2))}
+.gold{background:var(--gold);color:var(--on)}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(25px,3.4vw,34px)}h3{font-size:20px}h2+.two{margin-top:18px}
+p{max-width:68ch;margin:10px 0}.soft{color:var(--soft);font-size:14px}
+.gold ul{margin:14px 0 0;padding-left:20px;max-width:72ch}.gold li{margin:7px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tabs button{min-height:44px;padding:0 16px;font:700 15px/1 inherit;font-family:inherit;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:12px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--ink);font:13px "Noto Sans KR",sans-serif}svg .ax{fill:var(--soft)}
+.plot{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.5;white-space:nowrap;visibility:hidden;z-index:2}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{white-space:normal;font-size:14px;color:var(--soft);font-weight:700}
+tr.main td{font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px}
+.bars{display:grid;gap:8px;margin-top:14px}.bar{display:grid;grid-template-columns:8.2em 1fr 5em;align-items:center;gap:10px;font-size:15px}
+.bar i{display:block;height:20px;border-radius:0 4px 4px 0;background:var(--s1)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:grid;gap:2px;margin-top:12px;font-variant-numeric:tabular-nums;font-size:14px}.heat div{min-height:44px;display:grid;place-items:center;border-radius:4px;text-align:center}.heat .h{color:var(--soft);font-size:13px;min-height:28px}
+table.fix td{white-space:normal;text-align:left;vertical-align:top;border-color:#1d2b4a33}table.fix th{text-align:left;color:var(--on);border-color:#1d2b4a55}section li{max-width:72ch;margin:6px 0}
+details{margin-top:18px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.bar{grid-template-columns:7em 1fr 4.4em;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="band gold">
+<h1>경험치가 가장 세고, 연사는 거의 티가 안 난다</h1>
+<p>v0.19에서 평범한 사람이 강화마다 몇 m까지 가는지 쟀다. 강화 0에서 직접 플레이한 기록(7,000~8,000m)에 맞춘 가상 플레이어가 약 8,650판을 날았다.</p>
+<ul>
+<li>5단계까지 드는 골드는 셋이 같은데, <b>경험치는 +2,390m, 탄 피해는 +1,830m, 연사는 +410m</b>다.</li>
+<li><b>너무 빨리 강해진다.</b> 4~6판째에 벌써 평균 13,700m이고, 끝까지 강화하는 데 비행 시간으로 약 18시간이다. 전에 정한 목표는 약 40시간이다.</li>
+<li><b>사격 빌드가 약하다.</b> 강화 0에서 5,450m로 날씨 빌드(10,130m)의 절반쯤이다.</li>
+<li>체력, 탄 피해, 골드 획득은 문제가 아니다.</li>
+</ul>
+</header>
+
+<section class="band">
+<h2>강화 하나만 올리면 어디까지 갈까</h2>
+<p>옅은 띠는 오차 범위다. 그래프를 누르거나 가리키면 단계별 값이 나온다.</p>
+<div class="tabs"><button data-base="alone" aria-pressed="true">나머지 강화 0</button><button data-base="mid" aria-pressed="false">나머지 강화 중간</button></div>
+<div class="plot" id="curves" data-unit="단계"></div>
+<p class="soft">중간: 탄 피해, 연사, 경험치 10단계와 체력 3단계. 탄 피해만 30단계까지, 체력은 5단계까지 있다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2>100m 더 가는 데 드는 골드</h2>
+<p>골드는 그 단계까지 모두 드는 값이고, 강화에 실패해 다시 누르는 비용도 들어 있다. 비교하기 쉽게 5단계를 굵게 적었다.</p>
+<div class="scroll"><table><thead><tr><th>강화</th><th>거리</th><th>늘어남</th><th>골드</th><th>100m당</th></tr></thead><tbody id="score"></tbody></table></div>
+<details><summary>모든 단계 보기</summary><div class="scroll"><table><thead><tr><th>단계</th><th>경험치</th><th>중간일 때</th><th>탄 피해</th><th>중간일 때</th><th>체력</th><th>중간일 때</th><th>연사</th><th>중간일 때</th></tr></thead><tbody id="all"></tbody></table></div></details>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2>같이 올리면 체력은 그대로, 경험치와 탄 피해는 겹친다</h2>
+<p>경험치 10단계(+3,610m)와 탄 피해 10단계(+2,980m)를 함께 올리면 +6,590m가 아니라 +5,370m다. 체력은 무엇과 올려도 거의 줄지 않는다. 색이 진할수록 멀리 간다(단위 m, 나머지 강화는 0).</p>
+<div class="tabs"><button data-pair="02" aria-pressed="true">탄 피해 × 경험치</button><button data-pair="01" aria-pressed="false">탄 피해 × 연사</button><button data-pair="12" aria-pressed="false">연사 × 경험치</button><button data-pair="03" aria-pressed="false">탄 피해 × 체력</button><button data-pair="23" aria-pressed="false">경험치 × 체력</button></div>
+<div class="heat" id="pair"></div>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2>실제로 키우면 다섯 판 만에 두 배 가까이 간다</h2>
+<p>강화 0에서 시작해, 번 골드로 가장 싼 강화부터 사며 60판을 한 300명의 평균이다. 띠는 가운데 절반이 도달한 범위다. 10판이면 비행 시간으로 약 53분, 60판이면 약 6시간이다.</p>
+<div class="plot" id="growth" data-unit="판째"></div>
+<h3 style="margin-top:32px">처음 10판의 평균 거리: 무엇부터 올릴까</h3>
+<div class="bars" id="order"></div>
+<p class="soft">20판이 지나면 순서에 따른 차이는 거의 사라진다. 골드 획득은 초반에는 티가 안 나지만, 60판째에는 올린 쪽이 약 1,100m 더 간다.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+<h2>빌드와 비행기</h2>
+<div class="two">
+<div><h3>빌드, 강화 0</h3><div class="bars" id="build0"></div></div>
+<div><h3>빌드, 강화 중간</h3><div class="bars" id="build10"></div></div>
+</div>
+<h3 style="margin-top:36px">비행기</h3>
+<div class="scroll"><table><thead><tr><th>비행기</th><th>강화 0, 능력 0</th><th>강화 0, 능력 3</th><th>강화 중간, 능력 0</th><th>강화 중간, 능력 3</th></tr></thead><tbody id="planes"></tbody></table></div>
+<p class="soft">한 칸에 약 50판이라 오차가 ±700m쯤이다. 능력 3단계의 천하제일 비행기, 로켓, 그냥 종이비행기가 강화 0에서 분명히 더 간다. 능력 1, 2단계의 차이는 대부분 이 오차 안이라 아직 판단할 수 없다.</p>
+</section>
+
+<section class="band gold">
+<h2>조정 의견</h2>
+<p>의견일 뿐, 게임에는 아직 넣지 않았다. 예상은 이번에 쌓은 판으로 계산한 값이다.</p>
+<div class="scroll"><table class="fix"><thead><tr><th>무엇</th><th>지금</th><th>추천</th><th>예상 변화</th></tr></thead><tbody>
+<tr><td><b>강화 비용</b></td><td>지금 비용</td><td>모든 단계 2배</td><td>끝까지 약 18 → 36시간, 5판째 약 14,000 → 12,000m</td></tr>
+<tr><td><b>연사</b></td><td>한 단계 +3%</td><td>한 단계 +6%</td><td>5단계 +410 → +800m, 10단계 +800 → +1,890m</td></tr>
+<tr><td><b>사격 빌드</b></td><td>날씨의 절반</td><td>따로 맞추기</td><td>값을 바꿔 가며 다시 재야 한다</td></tr>
+<tr><td>경험치</td><td>한 단계 +10%</td><td>그대로</td><td>가장 세지만 탄 피해의 1.3배라 문제 아님</td></tr>
+<tr><td>탄 피해, 체력, 골드</td><td>지금 값</td><td>그대로</td><td>문제 아님</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="band">
+<h2>얼마나 믿을 수 있을까</h2>
+<p>강화를 매 판 다르게 섞어 4,042판을 날린 뒤 식 하나로 나눠 계산했다. 그 식에 쓰지 않은 조합 20가지를 2,198판 직접 재 보니, 차이는 평균 약 170m였고 가장 큰 것은 580m였다.</p>
+<ul>
+<li>단계별 거리의 오차는 약 ±200~350m다. 그보다 작은 차이는 같다고 보는 것이 맞다.</li>
+<li>평균은 대체로 맞지만 한 판의 운은 크다. 강화 0에서도 가운데 절반이 4,900~9,900m로 흩어진다.</li>
+<li>실력 차이: 강화 0에서 서툰 편은 SKLO, 잘하는 편은 SKHI다. 가장 서툰 10%와 가장 잘하는 10%는 뺐다.</li>
+<li>기준은 한 사람이 말한 7,000~8,000m다. 비행기는 그냥 종이비행기, 능력 0단계로 보았다. 기준이 달라지면 거리는 함께 움직이지만, 강화 사이의 순위는 잘 바뀌지 않는다고 본다.</li>
+<li>시간은 비행 시간만 셌다. 카드 고르기, 강화소, 비행기 능력에 쓰는 골드(한 대에 60,000)는 뺐다.</li>
+</ul>
+<details><summary>검산한 조합 20가지 보기</summary><div class="scroll"><table><thead><tr><th>탄 피해 / 연사 / 경험치 / 체력</th><th>직접 잰 평균</th><th>예상</th><th>가운데 절반</th></tr></thead><tbody id="check"></tbody></table></div></details>
+</section>
+<script>
+{
+const R = /*DATA*/null, G = /*GROW*/null;
+const $ = (id) => document.getElementById(id);
+const m = (v) => Math.round(v).toLocaleString('ko-KR');
+const K = { study: ['경험치 획득', 's3'], power: ['탄 피해', 's1'], armor: ['시작 체력', 's4'], rate: ['연사 속도', 's2'] };
+const NS = 'http://www.w3.org/2000/svg';
+const css = (v) => `var(--${v})`;
+
+/** 선 그래프. series: {name,color,pts:[[x,y,lo,hi]]} */
+function lines(box, { series, xMax, yMin = 0, yMax, xTicks, xName, h = 400, band = false }) {
+  const W = box.clientWidth, small = W < 560, P = { l: 52, r: small ? 86 : 118, t: 14, b: 44 };
+  const X = (v) => P.l + (v / xMax) * (W - P.l - P.r), Y = (v) => h - P.b - ((v - yMin) / (yMax - yMin)) * (h - P.t - P.b);
+  let s = '';
+  for (let y = yMin; y <= yMax; y += small ? 4000 : 2000) s += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text class="ax" x="${P.l - 8}" y="${Y(y) + 4}" text-anchor="end">${m(y)}</text>`;
+  for (const x of xTicks) s += `<text class="ax" x="${X(x)}" y="${h - P.b + 20}" text-anchor="middle">${x}</text>`;
+  s += `<text class="ax" x="${(P.l + W - P.r) / 2}" y="${h - 4}" text-anchor="middle">${xName}</text>`;
+  const labels = [];
+  for (const { name, color, pts } of series) {
+    if (band) s += `<path d="M${pts.map((p) => `${X(p[0])},${Y(p[3])}`).join('L')}L${[...pts].reverse().map((p) => `${X(p[0])},${Y(p[2])}`).join('L')}Z" fill="${css(color)}" opacity=".13"/>`;
+    s += `<path d="M${pts.map((p) => `${X(p[0])},${Y(p[1])}`).join('L')}" fill="none" stroke="${css(color)}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const e = pts.at(-1);
+    labels.push({ x: X(e[0]), y: Y(e[1]), name, color });
+  }
+  labels.sort((a, b) => a.y - b.y).forEach((l, i, a) => {
+    l.t = i && Math.abs(a[i - 1].x - l.x) < 90 ? Math.max(l.y, a[i - 1].t + 18) : l.y;
+    // 끝에는 종이비행기를 그린다
+    s += `<path transform="translate(${l.x},${l.y}) rotate(-18)" d="M-9,-6L11,0L-9,6L-5,0Z" fill="${css(l.color)}" stroke="var(--bg)" stroke-width="2"/>${l.x > W - P.r - 2 ? `<text x="${l.x + 16}" y="${l.t + 5}" style="font-weight:700">${l.name}</text>` : `<text x="${l.x + 4}" y="${l.y - 16}" text-anchor="${small && l.x < 150 ? 'middle' : 'end'}" style="font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px">${l.name}</text>`}`;
+  });
+  s += `<line class="cross" y1="${P.t}" y2="${h - P.b}" stroke="var(--soft)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  box.innerHTML = `<svg height="${h}" role="img" aria-label="${series.map((q) => q.name).join(', ')}">${s}</svg><div class="tip"></div>`;
+  const tip = box.querySelector('.tip'), cross = box.querySelector('.cross');
+  box.onpointermove = (e) => {
+    const x = Math.round(Math.max(xTicks[0], Math.min(xMax, ((e.clientX - box.getBoundingClientRect().left - P.l) / (W - P.l - P.r)) * xMax)));
+    const got = series.map((q) => [q, q.pts.find((p) => p[0] === x)]).filter((q) => q[1]).sort((a, b) => b[1][1] - a[1][1]);
+    if (!got.length) return;
+    tip.innerHTML = `<b>${x}${box.dataset.unit}</b><br>` + got.map(([q, p]) => `${q.name} ${m(p[1])}m`).join('<br>');
+    tip.style.visibility = 'visible';
+    const at = X(x);
+    tip.style.left = (at > W / 2 ? at - tip.offsetWidth - 12 : at + 12) + 'px';
+    tip.style.top = '20px';
+    cross.setAttribute('x1', at); cross.setAttribute('x2', at); cross.setAttribute('visibility', 'visible');
+  };
+  box.onpointerleave = () => { tip.style.visibility = 'hidden'; cross.setAttribute('visibility', 'hidden'); };
+}
+
+let base = 'alone';
+const drawCurves = () => lines($('curves'), { band: true, xMax: 30, yMin: base === 'alone' ? 6000 : 12000, yMax: base === 'alone' ? 18000 : 24000, xTicks: [0, 5, 10, 15, 20, 25, 30], xName: '강화 단계', h: 430,
+  series: Object.entries(K).map(([k, [name, color]]) => ({ name, color, pts: R.curves[`${k}_${base}`].map((v, i) => [i, ...v]) })) });
+const drawGrow = () => lines($('growth'), { xMax: 60, yMin: 6000, yMax: 22000, xTicks: [1, 10, 20, 30, 40, 50, 60], xName: '던진 횟수', h: 360, band: true,
+  series: [{ name: '골고루', color: 's1', pts: G.even.m.map((v, i) => [i + 1, v, G.even.q[0][i], G.even.q[1][i]]) }] });
+for (const b of document.querySelectorAll('[data-base]')) b.onclick = () => {
+  base = b.dataset.base;
+  for (const o of document.querySelectorAll('[data-base]')) o.setAttribute('aria-pressed', o === b);
+  drawCurves();
+};
+
+/* 강화별 성적표 */
+const from = R.curves.power_alone[0][0];
+const pick = { study: [1, 3, 5, 10, 20], power: [1, 3, 5, 10, 20, 30], armor: [1, 2, 3, 5], rate: [1, 3, 5, 10, 20] };
+const line = (k, i, name) => { const v = R.curves[`${k}_alone`][i][0], c = R.cost[k][i]; return `<tr${name ? ' class="main"' : ''}><td>${K[k][0].split(' ').at(k === 'armor' ? 1 : 0).replace('탄', '탄 피해')} ${i}</td><td>${m(v)}m</td><td>+${m(v - from)}m</td><td>${m(c)}</td><td>${v - from > 0 ? m((c / (v - from)) * 100) : '-'}</td></tr>`; };
+$('score').innerHTML = Object.entries(pick).flatMap(([k, l]) => l.map((i) => line(k, i, i === 5))).join('');
+$('all').innerHTML = Array.from({ length: 31 }, (_, i) => `<tr><td>${i}</td>${Object.keys(K).map((k) => { const v = R.curves[`${k}_alone`][i], w = R.curves[`${k}_mid`][i]; return v ? `<td>${m(v[0])}</td><td>${m(w[0])}</td>` : '<td>-</td><td>-</td>'; }).join('')}</tr>`).join('');
+
+/* 두 강화를 함께 */
+const N = ['탄 피해', '연사', '경험치', '체력'];
+const drawPair = (id) => {
+  const { rows, cols, grid } = R.pairs[id], flat = grid.flat(), lo = Math.min(...flat), hi = 17000;
+  const cell = (v) => { const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return `<div style="background:color-mix(in oklab,var(--heat) ${Math.round(6 + t * 62)}%,var(--bg))">${m(v)}</div>`; };
+  $('pair').style.gridTemplateColumns = `4.6em repeat(${cols.length},1fr)`;
+  $('pair').innerHTML = `<div class="h"></div>${cols.map((c) => `<div class="h">${N[id[1]]} ${c}</div>`).join('')}` + rows.map((r, i) => `<div class="h">${N[id[0]]} ${r}</div>${grid[i].map(cell).join('')}`).join('');
+};
+for (const b of document.querySelectorAll('[data-pair]')) b.onclick = () => { for (const o of document.querySelectorAll('[data-pair]')) o.setAttribute('aria-pressed', o === b); drawPair(b.dataset.pair); };
+
+/* 막대 */
+const bars = (id, list, top) => ($(id).innerHTML = list.map(([n, v, c = 's1']) => `<div class="bar"><span>${n}</span><i style="width:${(v / top) * 100}%;background:${css(c)}"></i><span>${m(v)}m</span></div>`).join(''));
+const B = ['사격', '날씨', '무기', '아무거나'];
+bars('build0', R.builds.zero.map((v, i) => [B[i], v]).sort((a, b) => b[1] - a[1]), 20000);
+bars('build10', R.builds.ten.map((v, i) => [B[i], v]).sort((a, b) => b[1] - a[1]), 20000);
+const PL = { dart: '그냥 종이비행기', glider: '글라이더', jet: '제트', rocket: '로켓', phoenix: '불사조', champion: '천하제일 비행기' };
+$('planes').innerHTML = Object.entries(PL).map(([k, n]) => `<tr><td>${n}</td>${[0, 3].map((s) => `<td>${m(R.plane_zero[k + s][0])}m</td>`).join('')}${[0, 3].map((s) => `<td>${m(R.plane_ten[k + s][0])}m</td>`).join('')}</tr>`).join('');
+
+/* 순서 비교와 검산 */
+const O = { even: '싼 것부터 골고루', armor: '체력 먼저', noMagnet: '골드 강화 안 함', study: '경험치 먼저', power: '탄 피해 먼저', magnet: '골드 먼저', rate: '연사 먼저' };
+bars('order', Object.entries(O).map(([k, n]) => [n, G[k].m.slice(0, 10).reduce((a, b) => a + b) / 10]).sort((a, b) => b[1] - a[1]), 16000);
+$('check').innerHTML = R.check.map((c) => `<tr><td>${c.levels.join(' / ')}</td><td>${m(c.real)}m ± ${m(c.err)}</td><td>${m(c.model)}m</td><td>${m(c.half[0])}~${m(c.half[2])}m</td></tr>`).join('');
+
+drawPair('02');
+const wide = new ResizeObserver(() => { drawCurves(); drawGrow(); });
+wide.observe($('curves'));
+}
+</script>
+</body>
+</html>

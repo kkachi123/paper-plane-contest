@@ -42,6 +42,8 @@ cd dist && python3 -m http.server 8000
 | `public` | 게임 페이지 |
 | `docs` | 구조도 문서와 페이지 틀 |
 | `scripts` | 빌드 스크립트, 빌드할 때마다 모든 스킬·분류·천하제일 기술·아이템·비행기를 써 보는 콘텐츠 검사 |
+| `scripts/balance` | 사람처럼 날리는 가상 플레이어로 강화별 기대 거리를 재고 분석하는 도구. `bash scripts/balance/run.sh 폴더`로 다시 잰다 |
+| `docs/balance` | 버전마다 잰 판의 자료와 분석 결과 |
 
 새 적, 스킬, 풍경은 `src/config`에 항목을 더하는 방식으로 넣고, 규칙 코드는 그리기 방식을 모르게 나눠 둡니다.
 
