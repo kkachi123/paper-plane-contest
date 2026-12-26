@@ -355,6 +355,8 @@ export interface ShotDef {
   tail: number;
   /** 빛줄기 대신 그리는 물건(stage/figures). 내 탄에만 있다 */
   figure?: string;
+  /** 멀리 가거나 옆으로 벌어질수록 옅어진다(look.mine). 줄지어 나가는 내 탄에 쓴다 */
+  fades?: boolean;
   /** 머리 그림(stage/shotArts). 적의 탄에만 있다 */
   art?: string;
   /** 1px 날아가는 동안 도는 각도. 0이면 나는 쪽을 향한다 */
@@ -411,8 +413,10 @@ export interface FxDef {
   item: { ring: number; stars: number; streaks: number };
   guard: WaveDef & { reach: number };
   revive: WaveDef & { reach: number; feathers: number; featherColors: readonly string[] };
-  /** 번개 줄기의 굵기, 남는 시간, 맞은 자리의 번짐 */
-  zap: { width: number; sec: number; glow: number; color: string };
+  /** 번개 줄기의 굵기, 남는 시간, 맞은 자리의 번짐과 불꽃. edge는 밝은 땅에서도 보이게 감싸는 빛 */
+  zap: { width: number; sec: number; glow: number; color: string; edge: string; sparks: number; sparkSpeed: number; sparkSec: number };
+  /** 눈꽃이 터진 자리에 퍼졌다 녹는 눈꽃 무늬와 서리 김 */
+  frost: { size: number; sec: number; color: string; mist: number };
   surge: { gapSec: number; streaks: number; speed: number; size: number; sec: number; colors: readonly string[] };
   firework: { pops: number; gapSec: number; streaks: number; reach: number; white: number; shake: number; colors: readonly string[] };
   /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
@@ -422,7 +426,7 @@ export interface FxDef {
   whiteFade: number;
   goldPopFade: number;
   muzzle: { glow: number; flare: number; sec: number; ahead: number };
-  hit: { glow: number; glowSec: number; ring: number; ringSec: number; streaks: number; streakSpeed: number; streakSize: number; streakSec: number; spread: number };
+  hit: { max: number; glow: number; glowSec: number; ring: number; ringSec: number; streaks: number; streakSpeed: number; streakSize: number; streakSec: number; spread: number };
   busy: number;
   spark: string;
   smoke: string;

@@ -10,15 +10,32 @@ export const look = {
   /** 맞는 순간 커지는 비율 */
   hitScale: { normal: 1.16, elite: 1.08, boss: 1.03 },
   /** 맞는 순간 하얗게 덮는 진하기. 계속 맞는 큰 적은 옅게 해서 생김새가 보이게 한다 */
-  hitFlash: { normal: 1, elite: 0.55, boss: 0.28 },
-  /** 언 적을 덮는 색 */
-  chill: { color: '#8fdcff', alpha: 0.55 },
+  hitFlash: { normal: 1, elite: 0.55, boss: 0.16 },
+  /** 언 적을 덮는 색과 진하기. 오래 얼어 있는 큰 적은 옅게 해서 생김새가 보이게 한다 */
+  chill: { color: '#8fdcff', alpha: { normal: 0.5, elite: 0.32, boss: 0.18 } },
   /** 스치는 바람 줄기. 세기가 1이면 count만큼 나온다 */
   wind: { count: 18, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
   /** 빛줄기 탄의 생김새(px). 꼬리의 밝은 심은 폭의 비율 */
-  shot: { body: { w: 4.4, h: 10 }, core: { w: 2.6, h: 7.4 }, halo: 15, haloAlpha: 0.75, tailWidth: 10, tailCore: 0.45, tailAlpha: 0.8 },
+  shot: { body: { w: 4.4, h: 10 }, core: { w: 2.6, h: 7.4 }, halo: 9, haloAlpha: 0.4, tailWidth: 7, tailCore: 0.4, tailAlpha: 0.42, tailBloom: 0.35 },
+  /**
+   * 내 스킬은 테두리 없이 비치는 빛으로만 그린다. 짙은 테두리(ink)는 적과 아이템에만 쓴다.
+   * far: 나아간 거리(px)가 from에서 to로 갈수록 min까지 옅어진다. side: 옆으로 나는 탄일수록 by만큼 더 옅다.
+   */
+  mine: { far: { from: 80, to: 360, min: 0.4 }, side: { from: 0.15, to: 0.65, by: 0.5 } },
+  /** 회오리: 한 바퀴를 이루는 그림 수, 감긴 바람 띠의 수와 길이(라디안)와 굵기, 빨려 오르는 종잇조각 */
+  funnel: { frames: 10, turnPerPx: 0.19, bands: 7, bandArc: 2.6, bandWidth: 0.27, squash: 0.27, scraps: 7, rise: 0.0065, scrapTurn: 0.05, lean: 0.0022, colors: ['#ffffff', '#ffd76a', '#ffffff', '#ffb0c4'] },
+  /** 도는 날: 맞는 범위에 견준 크기, 휩쓴 자국이 이어지는 각도(라디안)와 나눠 그리는 마디 수 */
+  blade: { size: 1.25, sweep: 2.4, steps: 16 },
+  /** 태풍 부메랑을 감고 도는 바람 띠 */
+  gale: { bands: 2, arc: 1.3, width: 2, alpha: 0.5 },
+  /** 빛 구슬: 둘레를 돌 때의 반지름과, 뒤로 남는 꼬리의 구슬 수, 간격(라디안), 줄어드는 비율 */
+  orb: { r: 8, ghosts: 6, gap: 0.15, shrink: 0.86, fade: 0.68 },
+  /** 미사일이 지나온 길에 남는 연기 */
+  smoke: { from: 2.5, to: 6.5, alpha: 0.34, color: '#ffffff' },
+  /** 번개: 꺾이는 간격(px)과 폭, 1초에 모양이 바뀌는 횟수, 잔가지. layers는 굵기 배율, 진하기 */
+  bolt: { step: 24, swing: 12, flicker: 22, twig: { every: 3, length: 30, turn: 0.7 }, glow: { width: 3.4, alpha: 0.3 }, edge: { width: 1.7, alpha: 0.85 }, core: 0.7, strike: 0.55 },
   /** 적의 탄. 머리 그림은 몬스터마다 다르고, 흰 띠와 빨간 띠(px)를 똑같이 둘러 위험하다는 것을 알린다. 크기는 탄 반지름의 비율 */
-  hostileShot: { art: 1.25, white: 1.3, red: 2.4, halo: 2.7, tailWidth: 2 },
+  hostileShot: { art: 1.25, white: 1.3, red: 2.4, halo: 2.7, haloAlpha: 0.75, tailWidth: 2, tailAlpha: 0.8 },
   /** 적이 쏘기 전에 모여드는 붉은 기운 */
   gather: { glow: 24, motes: 6, reach: 26, mote: 2.4, core: 5.5, drop: 0.4 },
   /** 돌진해 지나갈 자리를 알리는 붉은 띠. blink는 1초에 깜빡이는 횟수로, 눈이 부시지 않게 6번을 넘기지 않는다 */
@@ -47,8 +64,6 @@ export const look = {
   flock: { scale: 0.62, alpha: 0.92 },
   colors: {
     elite: '#ff2f45',
-    orb: '#1fa8e8',
-    orbCore: '#e9fbff',
     ring: '#ffffff',
     flame: '#ff9a2e',
     flameCore: '#fff2b0',

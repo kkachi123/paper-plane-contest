@@ -29,7 +29,7 @@ export interface ProjectileSpec {
 }
 
 /** 휘는 탄이 지나온 자리를 남기는 간격(px)과 개수 */
-const TRAIL = { step: 8, count: 8 };
+const TRAIL = { step: 8, count: 22 };
 
 /** 날아가는 탄. 사라진 탄은 World가 거두어 launch로 다시 쏜다. */
 export class Projectile extends Entity {

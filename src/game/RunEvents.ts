@@ -36,6 +36,8 @@ export interface RunEvents {
   surged: { sec: number };
   /** 번개가 이 자리들을 차례로 이음 */
   zapped: { path: readonly Vec2[] };
+  /** 눈꽃이 터진 자리 */
+  frosted: Vec2;
   /** 스킬들이 합쳐짐 */
   skillFused: { def: FusionDef };
   /** 쓰러졌다가 다시 일어남 */

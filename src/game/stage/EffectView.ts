@@ -1,16 +1,16 @@
 import { look } from '../../config/look.js';
 import type { ShotDef, StageDef } from '../../config/types.js';
-import type { Vec2 } from '../../core/math.js';
+import { clamp, type Vec2 } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
 import type { Fx, FxKind } from '../fx/FxSystem.js';
-import { drawOrb } from './figures.js';
+import { flakeSprite } from './figures/ice.js';
+import { orbiting } from './figures/orb.js';
 import { drawHostileShot, drawShot } from './ShotView.js';
 import { disc, halo, oval, poly, stamp, starPoints, TAU, type G } from './sprites.js';
 
 const c = look.colors;
-/** 번개가 꺾이는 간격(px)과 꺾이는 폭 */
-const BOLT = { step: 26, swing: 11, width: 4.5 };
+const Z = look.bolt;
 /** 불꽃 줄기는 이 시간 동안 날아간 만큼 길다 */
 const STREAK_SEC = 0.045;
 
@@ -43,23 +43,46 @@ const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => vo
     g.lineTo(x - f.vx * STREAK_SEC, y - f.vy * STREAK_SEC);
     g.stroke();
   },
-  /** 꺾이며 뻗는 번개. 남색 테두리, 색, 흰 심을 겹쳐 그린다 */
+  /** 꺾이며 뻗는 번개. 파르르 떨리는 굵은 줄기가 번쩍인 뒤, 가는 잔상만 남아 사라진다 */
   bolt: (g, f, t, x, y) => {
-    const n = Math.max(2, Math.round(f.size / BOLT.step));
+    const strike = clamp((t - Z.strike) / (1 - Z.strike), 0, 1);
+    const seed = f.spin * 9 + Math.floor((strike > 0 ? f.life : 0) * Z.flicker) * 1.7;
+    const n = Math.max(2, Math.round(f.size / Z.step));
+    const off = (i: number): number => (i <= 0 || i >= n ? 0 : Math.sin(i * 12.99 + seed * 4.1) * Z.swing);
     g.save();
-    g.globalAlpha = Math.min(1, t * 2);
     g.translate(x, y);
     g.rotate(f.angle);
     g.lineCap = g.lineJoin = 'round';
     g.beginPath();
     g.moveTo(0, 0);
-    for (let i = 1; i < n; i++) g.lineTo((i / n) * f.size, Math.sin(i * 2.4 + f.spin * 3) * BOLT.swing * (i % 2 ? 1 : -1));
-    g.lineTo(f.size, 0);
-    for (const [w, color] of [[2.4, look.ink], [1.5, f.color], [0.6, '#ffffff']] as const) {
-      g.lineWidth = BOLT.width * w * (0.5 + 0.5 * t);
+    for (let i = 1; i <= n; i++) g.lineTo((i / n) * f.size, off(i));
+    if (strike > 0) {
+      for (let i = 1; i < n; i += Z.twig.every) {
+        const [bx, by] = [(i / n) * f.size, off(i)];
+        const a = Math.sign(by || 1) * Z.twig.turn;
+        const l = Z.twig.length * (0.5 + 0.5 * Math.abs(Math.sin(i * 7 + seed)));
+        g.moveTo(bx, by);
+        g.lineTo(bx + Math.cos(a) * l * 0.5, by + Math.sin(a) * l * 0.35);
+        g.lineTo(bx + Math.cos(a) * l, by + Math.sin(a) * l);
+      }
+    }
+    const thick = f.width * (0.35 + 0.65 * strike);
+    const show = Math.min(1, t / Z.strike);
+    for (const [w, color, alpha] of [[Z.glow.width, f.edge, Z.glow.alpha * strike], [Z.edge.width, f.edge, Z.edge.alpha * show], [1, f.color, show], [Z.core, '#ffffff', strike]] as const) {
+      g.lineWidth = thick * w;
       g.strokeStyle = color;
+      g.globalAlpha = alpha;
       g.stroke();
     }
+    g.restore();
+  },
+  /** 눈꽃 무늬가 퍼졌다가 녹는다 */
+  frost: (g, f, t, x, y) => {
+    g.save();
+    g.globalAlpha = Math.min(1, t * 1.6) * 0.85;
+    g.translate(x, y);
+    g.rotate(f.spin * 0.1 + (1 - t) * 0.4);
+    stamp(g, flakeSprite(Math.round(f.size), f.color, '#ffffff'), 0, 0, 0.35 + 0.65 * (1 - t * t * t));
     g.restore();
   },
   spark: (g, f, t, x, y) => {
@@ -131,9 +154,9 @@ const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => vo
   },
 };
 
-/** 효과 조각들을 그린다. 무대 밖(강화 화면)에서도 쓴다. */
-export const drawBursts = (g: G, list: readonly Fx[]): void => {
-  for (const f of list) kinds[f.kind](g, f, f.life / f.max, f.x + (f.anchor?.x ?? 0), f.y + (f.anchor?.y ?? 0));
+/** 효과 조각들을 그린다. under를 적으면 적 아래나 위에 그릴 것만 고른다. 무대 밖(강화 화면)에서도 쓴다. */
+export const drawBursts = (g: G, list: readonly Fx[], under?: boolean): void => {
+  for (const f of list) if (under === undefined || f.under === under) kinds[f.kind](g, f, f.life / f.max, f.x + (f.anchor?.x ?? 0), f.y + (f.anchor?.y ?? 0));
   g.globalAlpha = 1;
 };
 
@@ -171,7 +194,8 @@ export class EffectView {
     for (const p of projectiles) if (p.hostile) drawHostileShot(g, p, this.shots[p.spec.shape], p.radius * this.def.dangerScale);
   }
 
-  orbs(g: G, orbs: readonly Vec2[]): void {
-    for (const o of orbs) drawOrb(g, o);
+  /** 비행기 둘레를 도는 구슬 */
+  orbs(g: G, orbs: readonly Vec2[], plane: Vec2): void {
+    for (const o of orbs) orbiting(g, o, plane, look.orb.r, this.shots.orbShot);
   }
 }

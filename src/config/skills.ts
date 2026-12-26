@@ -28,8 +28,8 @@ export const skills: SkillDef[] = [
  */
 export const fusions: FusionDef[] = [
   { id: 'storm', from: ['multi', 'rapid'], badge: badges.storm, kind: 'storm', type: 'fusion', name: '종이 폭풍', desc: '넓은 부채꼴로 쉬지 않고 쏨', maxLevel: 1, params: { sides: 2, fromDeg: 34, stepDeg: 14, fireRate: 0.4 } },
-  { id: 'thunderSpear', from: ['pierce', 'lightning'], badge: badges.thunderSpear, kind: 'thunderSpear', type: 'fusion', name: '번개 창', desc: '뚫은 적에서 옆으로 번개가 번짐', maxLevel: 1, params: { gapSec: 0.12, jumps: 3, reach: 150, damageRatio: 1 } },
-  { id: 'snowBurst', from: ['split', 'ice'], badge: badges.snowBurst, kind: 'snowBurst', type: 'fusion', name: '눈꽃탄', desc: '맞히면 눈꽃이 터져 둘레를 얼림', maxLevel: 1, params: { gapSec: 0.14, count: 6, speed: 300, radius: 6, damageRatio: 0.6, sec: 1.6, slow: 0.6, weak: 0.4, shape: 'flake' } },
+  { id: 'thunderSpear', from: ['pierce', 'lightning'], badge: badges.thunderSpear, kind: 'thunderSpear', type: 'fusion', name: '번개 창', desc: '뚫은 적에서 옆으로 번개가 번짐', maxLevel: 1, params: { gapSec: 0.12, jumps: 3, reach: 150, damageRatio: 1, shotShape: 'spear' } },
+  { id: 'snowBurst', from: ['split', 'ice'], badge: badges.snowBurst, kind: 'snowBurst', type: 'fusion', name: '눈꽃탄', desc: '맞히면 눈꽃이 터져 둘레를 얼림', maxLevel: 1, params: { gapSec: 0.14, count: 6, speed: 300, radius: 6, damageRatio: 0.6, sec: 1.6, slow: 0.6, weak: 0.4, shape: 'flake', shotShape: 'snowShot' } },
   { id: 'squadron', from: ['homing', 'orbit'], badge: badges.squadron, kind: 'squadron', type: 'fusion', name: '미사일 편대', desc: '돌던 구체가 적에게 날아감', maxLevel: 1, params: { interval: 1, count: 3, distance: 46, speed: 340, turnRate: 7, damage: 31, radius: 8, shape: 'orbShot' } },
   { id: 'typhoon', from: ['boomerang', 'tornado'], badge: badges.typhoon, kind: 'typhoon', type: 'fusion', name: '태풍 부메랑', desc: '크게 돌며 닿는 적을 계속 때림', maxLevel: 1, params: { interval: 4.5, lastSec: 4, damage: 28, radius: 22, distance: 120, lift: 90, turnSpeed: 5.4, hitEverySec: 0.3, edge: 16, shape: 'typhoon' } },
 ];

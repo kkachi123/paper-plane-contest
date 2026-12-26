@@ -29,7 +29,7 @@ export class EnemyView {
       const draw = (tint: string | null, scale = 1, alpha = 1): void => stamp(g, enemySprite(e.def.shape, e.radius, Math.sin(e.age * 20), e.tier, tint), 0, 0, scale, alpha);
       const scale = e.isFlashing ? look.hitScale[e.tier] : 1;
       draw(null, scale);
-      if (e.isChilled) draw(look.chill.color, scale, look.chill.alpha);
+      if (e.isChilled) draw(look.chill.color, scale, look.chill.alpha[e.tier]);
       if (e.isFlashing) draw('#ffffff', scale, look.hitFlash[e.tier]);
       g.restore();
     }

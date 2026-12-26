@@ -17,6 +17,7 @@ export class SnowBurstFusion extends HitFusion {
     const { def: d } = this;
     const count = num(d, 'count');
     const speed = num(d, 'speed');
+    this.ctx.events.emit('frosted', { x: enemy.x, y: enemy.y });
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
       this.ctx.world.fire({

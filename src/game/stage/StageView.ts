@@ -74,7 +74,10 @@ export class StageView implements IStageView {
     for (const p of f.flock) plane.shadow(g, p, look.flock.scale, shade);
     if (f.plane) plane.shadow(g, f.plane, look.plane.scale, shade);
     for (const p of f.flock) plane.small(g, p);
+    // 내 스킬은 모두 적 아래에 그린다
+    if (f.plane) effects.orbs(g, f.orbs, f.plane);
     effects.mine(g, f.projectiles);
+    drawBursts(g, f.fx, true);
     enemies.render(g, f.enemies, f.time);
     if (f.balloon) drawBalloon(g, f.balloon, f.time);
     if (f.plane) {
@@ -82,8 +85,7 @@ export class StageView implements IStageView {
       plane.main(g, f.plane, f.time);
     }
     else plane.hide();
-    effects.orbs(g, f.orbs);
-    drawBursts(g, f.fx);
+    drawBursts(g, f.fx, false);
     effects.gathers(g, f.enemies);
     effects.hostile(g, f.projectiles);
     drawScreenFx(g, f.screen, this.w, this.h);

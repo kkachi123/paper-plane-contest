@@ -30,7 +30,8 @@ export const fx: FxDef = {
   guard: { rings: 3, streaks: 20, color: '#4fb8e8', shake: 0.8, reach: 110 },
   /** 불사조가 다시 일어남: 물결과 흩날리는 깃털 */
   revive: { rings: 5, streaks: 0, color: '#ffb02e', shake: 1.4, reach: 260, feathers: 44, featherColors: ['#ffd23f', '#ff9a3c', '#e25fb8', '#ffffff'] },
-  zap: { width: 5, sec: 0.2, glow: 30, color: '#ffe14d' },
+  zap: { width: 4.2, sec: 0.34, glow: 15, color: '#ffe14d', edge: '#6a4df0', sparks: 6, sparkSpeed: 190, sparkSec: 0.32 },
+  frost: { size: 46, sec: 0.55, color: '#3a9bee', mist: 5 },
   /** 로켓 돌진 동안 화면을 스치는 줄기: 간격(초), 한 번에 나오는 수, 빠르기(px/s), 길이 */
   surge: { gapSec: 0.04, streaks: 2, speed: 1500, size: 11, sec: 0.5, colors: ['#ffffff', '#ffd98a'] },
   /** 폭죽: 터지는 횟수와 간격, 불꽃 줄기 수, 퍼지는 크기 */
@@ -41,8 +42,8 @@ export const fx: FxDef = {
   goldPopFade: 6,
   /** 쏠 때 비행기 앞의 섬광 */
   muzzle: { glow: 22, flare: 15, sec: 0.08, ahead: 20 },
-  /** 맞을 때: 번짐, 고리, 탄이 온 쪽으로 튀는 불꽃 */
-  hit: { glow: 24, glowSec: 0.12, ring: 19, ringSec: 0.2, streaks: 6, streakSpeed: 210, streakSize: 4, streakSec: 0.24, spread: 2.2 },
+  /** 맞을 때: 번짐, 고리, 탄이 온 쪽으로 튀는 불꽃. 한꺼번에 max개까지만 보여 적을 덮지 않는다 */
+  hit: { max: 4, glow: 24, glowSec: 0.12, ring: 19, ringSec: 0.2, streaks: 6, streakSpeed: 210, streakSize: 4, streakSec: 0.24, spread: 2.2 },
   /** 화면에 이만큼 쌓이면 명중 불꽃을 줄인다(느려지는 것을 막는다) */
   busy: 220,
   spark: '#ffb02e',
@@ -66,17 +67,19 @@ const hostile = (art: string, light: string, spin = 0): ShotDef => ({ color: loo
 
 /** 탄 모양 목록. 무기와 스킬은 id로 고른다. 빨강은 적의 탄에만 쓴다. */
 export const shots: Record<string, ShotDef> = {
-  paperShot: { color: '#ff8a00', light: '#ffe08a', size: 1, tail: 60 },
-  pierceShot: { color: '#0aa38c', light: '#b6f7e6', size: 1, tail: 74 },
-  shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 32 },
+  paperShot: { color: '#ff8a00', light: '#ffe08a', size: 1, tail: 42, fades: true },
+  pierceShot: { color: '#0aa38c', light: '#b6f7e6', size: 1, tail: 50, fades: true },
+  spear: { color: '#0a9aa3', light: '#d9fffb', size: 1.1, tail: 60, figure: 'spear', fades: true },
+  shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 28, fades: true },
   bomb: { color: '#ff7a1a', light: '#ffe9a8', size: 2.5, tail: 96 },
-  missile: { color: '#7a4be0', light: '#dccbff', size: 1.15, tail: 64 },
-  iceShot: { color: '#2f9df0', light: '#e3f7ff', size: 1, tail: 66 },
-  flake: { color: '#4fc0f5', light: '#e8faff', size: 1, tail: 0, figure: 'flake', spin: 0.03 },
-  boomerang: { color: '#ff9a2e', light: '#ffe9a8', size: 1, tail: 0, figure: 'boomerang', spin: 0.045 },
-  tornado: { color: '#5fd0c2', light: '#eafffb', size: 1, tail: 0, figure: 'tornado' },
-  orbShot: { color: '#1fa8e8', light: '#e9fbff', size: 1.1, tail: 60, figure: 'orb' },
-  typhoon: { color: '#5b7cf0', light: '#e4eaff', size: 1, tail: 0, figure: 'typhoon', spin: 0.035 },
+  missile: { color: '#7a4be0', light: '#dccbff', size: 1.05, tail: 44, figure: 'missile' },
+  iceShot: { color: '#2f8fe8', light: '#d6f1ff', size: 0.95, tail: 38, figure: 'crystal', fades: true },
+  snowShot: { color: '#2f8fe8', light: '#d6f1ff', size: 1.15, tail: 42, figure: 'crystal', fades: true },
+  flake: { color: '#3a9bee', light: '#ffffff', size: 1, tail: 0, figure: 'flake', spin: 0.03, fades: true },
+  boomerang: { color: '#f07a12', light: '#ffe08a', size: 1.2, tail: 84, figure: 'blade', spin: 0.045 },
+  tornado: { color: '#17a596', light: '#dffaf4', size: 1, tail: 0, figure: 'tornado' },
+  orbShot: { color: '#1f9ae8', light: '#d9f5ff', size: 1.1, tail: 60, figure: 'orb' },
+  typhoon: { color: '#4a66ea', light: '#d3dcff', size: 1.7, tail: 160, figure: 'gale', spin: 0.035 },
   // 적의 탄: 머리 그림(art)과 꼬리 심의 색만 다르고, 빨간 테두리와 꼬리는 모두 같다
   bolt: hostile('bolt', '#ffe27a'),
   feather: hostile('feather', '#cfdcff'),

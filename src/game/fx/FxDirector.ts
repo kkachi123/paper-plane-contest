@@ -49,6 +49,7 @@ export class FxDirector {
     events.on('guarded', (at) => this.wave({ ...at, reach: def.guard.reach }, def.guard));
     events.on('fireworked', () => this.firework());
     events.on('zapped', ({ path }) => this.zap(path));
+    events.on('frosted', (at) => this.frost(at));
     events.on('skillFused', () => this.evolve());
     events.on('revived', (at) => this.rise(at));
     events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
@@ -69,12 +70,22 @@ export class FxDirector {
 
   /** 번개: 자리와 자리 사이를 꺾인 줄기로 잇고, 맞은 곳이 번쩍인다. */
   private zap(path: readonly Vec2[]): void {
-    const { fx, def: { zap: d } } = this;
+    const { fx, def, def: { zap: d } } = this;
     path.slice(1).forEach((to, i) => {
       const from = path[i];
-      fx.add({ kind: 'bolt', x: from.x, y: from.y, angle: Math.atan2(to.y - from.y, to.x - from.x), size: Math.hypot(to.x - from.x, to.y - from.y), color: d.color, sec: d.sec });
-      fx.add({ kind: 'glow', x: to.x, y: to.y, size: d.glow, color: d.color, sec: d.sec });
+      fx.add({ kind: 'bolt', x: from.x, y: from.y, angle: Math.atan2(to.y - from.y, to.x - from.x), size: Math.hypot(to.x - from.x, to.y - from.y), color: d.color, edge: d.edge, width: d.width, sec: d.sec });
+      fx.add({ kind: 'glow', x: to.x, y: to.y, size: d.glow, color: d.edge, sec: d.sec, under: true });
+      if (fx.list.length > this.def.busy) return;
+      for (let k = 0; k < d.sparks; k++) fx.burst(d.sparkSpeed * (0.4 + Math.random() * 0.6), { kind: 'spark', x: to.x, y: to.y, size: 1.4 + Math.random() * 1.6, color: k % 2 ? d.color : def.paper, sec: d.sparkSec });
     });
+  }
+
+  /** 눈꽃이 터짐: 눈꽃 무늬가 퍼졌다 녹고 서리 김이 흩어진다. */
+  private frost({ x, y }: Vec2): void {
+    const { fx, def: { frost: d, paper, busy } } = this;
+    fx.add({ kind: 'frost', x, y, size: d.size, color: d.color, sec: d.sec, under: true });
+    if (fx.list.length > busy) return;
+    for (let i = 0; i < d.mist; i++) fx.burst(40 + Math.random() * 60, { kind: 'puff', x, y, size: 5 + Math.random() * 5, color: paper, sec: d.sec * 0.7, under: true });
   }
 
   /** 불사조가 다시 일어남: 큰 물결과 함께 깃털이 흩날린다. */
@@ -132,8 +143,9 @@ export class FxDirector {
   private hit(x: number, y: number, back: number, { color, light }: ShotDef): void {
     const { fx, def } = this;
     const h = def.hit;
-    fx.add({ kind: 'glow', x, y, size: h.glow, color, sec: h.glowSec });
-    if (fx.list.length > def.busy) return;
+    // 많이 맞는 적일수록 효과가 겹쳐 생김새가 안 보이므로, 보이는 개수를 묶는다
+    if (fx.list.length > def.busy || fx.count('ring', h.ring) >= h.max) return;
+    fx.add({ kind: 'glow', x, y, size: h.glow, color, sec: h.glowSec, under: true });
     fx.add({ kind: 'ring', x, y, size: h.ring, color: def.paper, sec: h.ringSec });
     for (let i = 0; i < h.streaks; i++) {
       const a = back + (Math.random() - 0.5) * h.spread;
