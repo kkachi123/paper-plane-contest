@@ -106,34 +106,35 @@ const longSword = (g: G, length: number, w: number, { color, light }: ShotDef): 
   g.fill();
 };
 
+/** 검이 휩쓴 부채꼴 빛. 화면만 한 그림이라 작게 한 장만 그려 두고 늘려 쓴다. 위쪽이 진하고 시계 반대쪽으로 갈수록 옅다 */
+const trail = ({ color }: ShotDef): Sprite =>
+  still(`swordTrail:${color}`, S.trailRadius, 1, (g) => {
+    const f = g.createRadialGradient(0, 0, 0.15, 0, 0, 0.97);
+    for (const [at, c] of [[0, fading(color)], [0.6, color], [1, '#ffffff']] as const) f.addColorStop(at, c);
+    g.fillStyle = f;
+    const step = S.lag / S.steps;
+    for (let i = 0; i < S.steps; i++) {
+      g.globalAlpha = 1 - i / S.steps;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.arc(0, 0, 0.97, -Math.PI / 2 - step * (i + 1), -Math.PI / 2 - step * i);
+      g.closePath();
+      g.fill();
+    }
+  });
+
 /** 거대 종이 검: 휩쓴 자리에 부채꼴 빛이 남는다. */
 export const sword = (g: G, p: Projectile, def: ShotDef): void => {
   const base = g.globalAlpha;
   const length = p.spec.reach ?? 0;
-  const [from, now] = [Math.atan2(p.spec.vy, p.spec.vx), Math.atan2(p.vy, p.vx)];
-  // 위쪽을 0으로 재면 왼쪽과 오른쪽이 끊기지 않고 이어진다
-  const up = (a: number): number => Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2));
-  const [a, b] = [up(from), up(now)];
-  const lag = Math.sign(b - a) * Math.min(Math.abs(b - a), S.lag);
   const show = Math.min(1, (1 - p.spent) / S.fade);
-  if (lag !== 0) {
-    const f = g.createRadialGradient(0, 0, length * 0.15, 0, 0, length);
-    f.addColorStop(0, fading(def.color));
-    f.addColorStop(0.6, def.color);
-    f.addColorStop(1, '#ffffff');
-    g.fillStyle = f;
-    for (let i = 0; i < S.steps; i++) {
-      const [s, e] = [b - (lag * i) / S.steps, b - (lag * (i + 1)) / S.steps].map((v) => v - Math.PI / 2);
-      g.globalAlpha = base * show * S.trail * (1 - i / S.steps);
-      g.beginPath();
-      g.moveTo(0, 0);
-      g.arc(0, 0, length * 0.97, s, e, e < s);
-      g.closePath();
-      g.fill();
-    }
-  }
-  g.globalAlpha = base * show;
   face(g, p);
+  g.save();
+  // 오른쪽에서 왼쪽으로 벨 때는 뒤집는다
+  g.scale(p.spec.vx < 0 ? 1 : -1, 1);
+  stamp(g, trail(def), 0, 0, length / S.trailRadius, show * S.trail * Math.min(1, p.spent / S.grow));
+  g.restore();
+  g.globalAlpha = base * show;
   longSword(g, length, p.radius * 0.6, def);
   g.globalAlpha = base;
 };
