@@ -170,6 +170,8 @@ export const createLayout = (h: number) => {
       heartShake: 4,
       levelX: 14,
       levelY: 66,
+      /** 레벨 아래의 비행 시간. 보스가 둘이면 그만큼 내려간다 */
+      timeY: 88,
       xpBar: rect(56, 56, 290, 9),
       gold: { x: 346, y: 84 },
       /** 가진 스킬: 골드 아래 오른쪽 끝에 세로로 놓는다. levelY는 아이콘 위 끝에서 잰 단계 글자의 자리. 빌드 스킬은 column만큼 왼쪽 줄에 놓는다 */

@@ -1,3 +1,9 @@
+/** 날고 있는 동안의 시간 표시(분:초). clock과 똑같이 올림해, 화면에 5:00이 보이면 아직 5분 안이다 */
+export const timer = (sec: number): string => {
+  const whole = Math.ceil(sec);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+};
+
 /** 시간(초)을 글자로. 제한 시간을 넘긴 기록이 제한과 같아 보이지 않게 올림한다 */
 export const clock = (sec: number): string => {
   const whole = Math.ceil(sec);
@@ -29,6 +35,7 @@ export const text = {
   best: '최고 기록',
   meter: 'm',
   perSecond: '초속',
+  time: '시간',
   /** 최고 기록일 때만 */
   finished: '해냈다!',
   newBest: '최고 기록이다!',

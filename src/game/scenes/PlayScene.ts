@@ -318,7 +318,7 @@ export class PlayScene implements IScene {
     }
     this.guide.render(r);
     if (this.phase === 'launch') return;
-    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, speed: this.phase === 'fly' && run.speed !== null ? { value: run.speed, color: run.momentum.current?.color } : null, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop, skills: run.skills.summary() });
+    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, sec: run.log.time, level: run.level.level, speed: this.phase === 'fly' && run.speed !== null ? { value: run.speed, color: run.momentum.current?.color } : null, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop, skills: run.skills.summary() });
     if (this.phase === 'fly') this.buttons.render(r);
     if (this.phase === 'fly') this.toast.render(r, p);
     this.banner.render(r);

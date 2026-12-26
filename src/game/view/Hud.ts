@@ -1,5 +1,5 @@
 import type { LayoutDef } from '../../config/layout.js';
-import type { TextDef } from '../../config/text.js';
+import { timer, type TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
@@ -12,6 +12,8 @@ export interface HudState {
   hp: number;
   maxHp: number;
   meters: number;
+  /** 던진 뒤 지난 비행 시간(초). 코디의 제한 시간도 이 시간으로 잰다 */
+  sec: number;
   level: number;
   /** 초속(m)과, 얼마나 빨라졌는지를 나타내는 색(제 속도면 없음). 거리가 멈춘 보스전에는 null */
   speed: { value: number; color?: string } | null;
@@ -27,7 +29,7 @@ export interface HudState {
   skills: readonly SkillSummary[];
 }
 
-/** 체력, 날아간 거리와 초속, 레벨과 경험치 막대, 가진 스킬을 화면 위쪽에 그린다. */
+/** 체력, 날아간 거리와 초속, 비행 시간, 레벨과 경험치 막대, 가진 스킬을 화면 위쪽에 그린다. */
 export class Hud {
   constructor(
     private readonly theme: ThemeDef,
@@ -56,6 +58,7 @@ export class Hud {
       label(r, t, b.name, h.levelX, h.levelY + drop, type.label, { align: 'left', maxWidth: h.bossBar.x - h.levelX - 6 });
       this.gauge(r, { ...h.bossBar, y: h.bossBar.y + drop, w: s.bosses.length > 1 ? h.bossRow.w : h.bossBar.w }, b.hpRatio, t.coral);
     });
+    label(r, t, `${this.text.time} ${timer(s.sec)}`, h.levelX, h.timeY + Math.max(0, s.bosses.length - 1) * h.bossRow.gap, type.label, { align: 'left' });
     goldLabel(r, t, this.layout(), s.gold, h.gold.x, h.gold.y, type.label, 'right', s.goldPop);
     this.skills(r, s.skills);
   }
