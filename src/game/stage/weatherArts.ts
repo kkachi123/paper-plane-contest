@@ -1,7 +1,7 @@
 import type { WeatherKind } from '../../config/scenery.js';
 import { weather as cfg } from '../../config/weather.js';
 import { seeded } from '../../core/math.js';
-import { dot, halo, oval, sprite, stamp, TAU, type G, type Sprite } from './sprites.js';
+import { disc, halo, oval, sprite, stamp, TAU, type G, type Sprite } from './sprites.js';
 
 /** 날씨 하나를 그리는 데 필요한 것. power는 세기(0~1). */
 export interface Sky {
@@ -83,7 +83,7 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
       const lit = s.power * Math.max(0, Math.sin(s.time * (1.1 + seeded(i, 4)) + i * 2)) ** 0.6;
       stamp(g, halo(c.color, c.glow), x, y, 1, c.alpha * lit);
       g.globalAlpha = lit;
-      dot(g, x, y, c.size, c.core);
+      disc(g, x, y, c.size, c.core);
     }
   },
   gloom: (g, s) => fill(g, s, cfg.gloom.color, cfg.gloom.alpha * s.power),
@@ -121,7 +121,7 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
       const near = seeded(i, 3);
       const y = wrap(seeded(i, 2) * 1400 + s.time * c.speed * (0.6 + near * 0.8) + s.distance * 0.5, s.h, 8);
       const x = wrap(seeded(i, 1) * 700 + Math.sin(s.time * 0.8 + i) * 14 + s.time * c.wind, s.w, 8);
-      dot(g, x, y, c.size * (0.5 + near * 0.8), c.color);
+      disc(g, x, y, c.size * (0.5 + near * 0.8), c.color);
     }
   },
   /** 강이 흐르던 자리를 따라 굽이치는 은하수. */
@@ -136,7 +136,7 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
       const d = i * c.dustGap;
       const off = (seeded(i, 3) + seeded(i, 4) - 1) * c.spread * 1.3;
       g.globalAlpha = s.power * (0.4 + seeded(i, 5) * 0.6);
-      dot(g, s.riverX(d) + off, s.distance + s.h - d, 0.6 + seeded(i, 6) * 1.1, c.dust);
+      disc(g, s.riverX(d) + off, s.distance + s.h - d, 0.6 + seeded(i, 6) * 1.1, c.dust);
     }
   },
   twinkle: (g, s) => {
@@ -144,7 +144,7 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
     for (let i = 0; i < c.count; i++) {
       const deep = 0.25 + seeded(i, 3) * 0.35;
       g.globalAlpha = s.power * (0.35 + 0.65 * Math.abs(Math.sin(s.time * (0.5 + seeded(i, 4)) + i)));
-      dot(g, seeded(i, 1) * s.w, wrap(seeded(i, 2) * 900 + s.distance * deep, s.h, 4), c.size * (0.5 + seeded(i, 5)), c.color);
+      disc(g, seeded(i, 1) * s.w, wrap(seeded(i, 2) * 900 + s.distance * deep, s.h, 4), c.size * (0.5 + seeded(i, 5)), c.color);
     }
   },
 };

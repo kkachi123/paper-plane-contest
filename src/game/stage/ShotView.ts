@@ -3,7 +3,7 @@ import type { ShotDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { Projectile } from '../entities/Projectile.js';
 import { shotArts } from './shotArts.js';
-import { fading, inked, oval, paintHalo, place, poly, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
+import { fading, halo, inked, oval, poly, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
 
 const S = look.shot;
 const H = look.hostileShot;
@@ -20,32 +20,26 @@ const tailSprite = (color: string, light: string): Sprite =>
       trace(g, [[-32 * w, -32], [32 * w, -32], [0, 32]]);
       g.fill();
     }
-  }, 'shots');
+  });
 
 /** 빛 번짐과 하얗게 달아오른 심. 위쪽을 향한다 */
 const headSprite = (color: string): Sprite =>
   sprite(`shot:${color}`, S.halo * 2, (g) => {
-    glow(g, color, S.halo);
+    stamp(g, halo(color, S.halo), 0, 0, 1, S.haloAlpha);
     oval(g, 0, 0, S.body.w, S.body.h, color);
     oval(g, 0, -1, S.core.w, S.core.h, '#ffffff');
-  }, 'shots');
-
-const glow = (g: G, color: string, r: number): void => {
-  g.globalAlpha = S.haloAlpha;
-  paintHalo(g, color, r);
-  g.globalAlpha = 1;
-};
+  });
 
 const hostileHead = (art: string, color: string, r: number): Sprite =>
   sprite(`hostile:${art}:${color}:${r}`, r * H.halo * 2, (g) => {
     const pieces = shotArts[art];
     if (!pieces) throw new Error(`Unknown shot art: '${art}'`);
     const unit = r * H.art;
-    glow(g, color, r * H.halo);
+    stamp(g, halo(color, r * H.halo), 0, 0, 1, S.haloAlpha);
     g.scale(unit, unit);
     inked(g, pieces, (H.white + H.red) / unit, color);
     inked(g, pieces, H.white / unit, '#ffffff');
-  }, 'shots');
+  });
 
 /** 빛줄기 탄 하나. 곧게 나는 탄은 그려 둔 꼬리를 늘여 쓰고, 휘는 탄만 지나온 길을 따라 새로 그린다. */
 export const drawShot = (g: G, p: Projectile, def: ShotDef): void => {
@@ -69,7 +63,7 @@ export const drawHostileShot = (g: G, p: Projectile, def: ShotDef, r: number): v
   g.restore();
 };
 
-const straightTail = (g: G, s: Sprite, width: number, length: number): void => place(g, s, -width / 2, 0, width, length);
+const straightTail = (g: G, s: Sprite, width: number, length: number): void => g.drawImage(s.img, -width / 2, 0, width, length);
 
 const ribbon = (g: G, p: Projectile, def: ShotDef): void => {
   const path: readonly Vec2[] = [p, ...p.trail];
@@ -90,11 +84,4 @@ const ribbon = (g: G, p: Projectile, def: ShotDef): void => {
     poly(g, [...path.map((_, i) => side(i, 1)), ...path.map((_, i) => side(last - i, -1))], f);
   }
   g.globalAlpha = 1;
-};
-
-/** 탄 그림을 미리 그려 둔다. 처음 쏘는 순간에 그리느라 멈칫하지 않게 한다. */
-export const prepareShot = (def: ShotDef, radii: readonly number[]): void => {
-  tailSprite(def.color, def.light);
-  if (!def.art) headSprite(def.color);
-  else for (const r of radii) hostileHead(def.art, def.color, r);
 };

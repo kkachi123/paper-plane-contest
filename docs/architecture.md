@@ -8,10 +8,9 @@ v0.10 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입�
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 작은 그림을 한 장에 모음 | GameSprites, BulletView, FxPlayer | 같은 장의 그림은 잇달아 그릴 때 한 번에 묶인다. 유니티에서는 스프라이트 아틀라스와 동적 배칭. 모으는 일은 그림을 만드는 곳 안에서 끝나 쓰는 쪽은 그대로 |
 | 사라진 탄과 효과 조각을 다시 씀 | BulletPool, Bullet, FxPlayer | 만들고 버리기를 되풀이하지 않음. 쏘는 쪽은 `Fire` 하나만 알면 되고, 거두는 일은 풀이 맡음 |
 
-정적 배칭은 움직이지 않는 물체를 묶는 방식이라, 모든 것이 흐르는 이 게임에는 쓰지 않습니다.
+그림을 한 장에 모으는 방식(아틀라스)은 만들어 보고 뺐습니다. 아이폰 브라우저에서 재 보니 끊기지 않는 탄 수가 오히려 줄었습니다. 유니티는 그리는 방식이 달라, 옮길 때 스프라이트 아틀라스와 동적 배칭을 다시 재서 정합니다.
 
 ## 구조 점검
 
@@ -558,14 +557,6 @@ class ChargeLaneView {
   <<MonoBehaviour>>
   +Show(warning)
 }
-class GameSprites {
-  <<SpriteAtlas>>
-  +shots : 탄과 효과 조각
-  +common : 작은 적과 아이콘
-}
-BulletView --> GameSprites : 같은 장의 그림
-FxPlayer --> GameSprites
-EnemyView --> GameSprites : 큰 보스는 따로
 class BulletView {
   <<MonoBehaviour>>
   -trail : TrailRenderer
@@ -587,9 +578,7 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
-cssClass "GameSprites" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "BulletView,FxPlayer,EnemyView" changed
+cssClass "FxPlayer" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1278,7 +1267,6 @@ BombAbility ..> CombatService
 | dev 폴더(수치 조절 판) | 플레이 중 인스펙터 수정 | 생략 |
 | Game (루프) | MonoBehaviour의 Update | 생략 |
 | StageView, sprites | URP 2D 렌더러, SpriteRenderer와 Sorting Layer | 생략 |
-| SpriteSheet | Sprite Atlas 에셋(묶는 일은 유니티가 함) | GameSprites (구조도 ③) |
 | Pool | `UnityEngine.Pool.ObjectPool` | BulletPool (구조도 ①), FxPlayer |
 | enemySprites, enemyArts, propSprites, planes, faces | 스프라이트 이미지와 프리팹 | 생략 |
 | ShotView, shotArts, config/effects의 shots | 탄 프리팹의 SpriteRenderer와 TrailRenderer, ShotConfig | BulletView, ShotConfig (구조도 ③) |

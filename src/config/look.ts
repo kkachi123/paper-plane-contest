@@ -15,8 +15,6 @@ export const look = {
   shot: { body: { w: 4.4, h: 10 }, core: { w: 2.6, h: 7.4 }, halo: 15, haloAlpha: 0.75, tailWidth: 10, tailCore: 0.45, tailAlpha: 0.8 },
   /** 적의 탄. 머리 그림은 몬스터마다 다르고, 흰 띠와 빨간 띠(px)를 똑같이 둘러 위험하다는 것을 알린다. 크기는 탄 반지름의 비율 */
   hostileShot: { art: 1.25, white: 1.3, red: 2.4, halo: 2.7, tailWidth: 2 },
-  /** 미리 그려 두는 효과 조각의 크기(px)와 나눠 두는 단계. 고리는 max보다 크면 그때그때 그린다 */
-  fxSprite: { flare: 15, streak: { length: 16, cap: 8 }, coinSteps: 8, ring: { max: 24, steps: 12 }, scrap: 8 },
   /** 적이 쏘기 전에 모여드는 붉은 기운 */
   gather: { glow: 24, motes: 6, reach: 26, mote: 2.4, core: 5.5, drop: 0.4 },
   /** 돌진해 지나갈 자리를 알리는 붉은 띠. blink는 1초에 깜빡이는 횟수로, 눈이 부시지 않게 6번을 넘기지 않는다 */
