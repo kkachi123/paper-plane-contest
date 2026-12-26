@@ -2,6 +2,7 @@ import { playground as pg, scenery as cfg } from '../../config/scenery.js';
 import type { StageDef } from '../../config/types.js';
 import { lerp, seeded } from '../../core/math.js';
 import { css, type Scenery } from '../scenery/Scenery.js';
+import { drawLandmark } from './landmarkArts.js';
 import { propSprite } from './propSprites.js';
 import { stamp, type G } from './sprites.js';
 import { drawWeather } from './weatherArts.js';
@@ -30,6 +31,9 @@ export class LandView {
     this.ripples(g, s, low, top, y, time);
     const start = distance - (distance % s.lap);
     for (const at of [start, start + s.lap]) this.playground(g, (d) => y(d + at), h);
+    for (const { def, start: at } of s.landmarks(low, top)) {
+      drawLandmark(g, def, { y: (d) => y(d + at), low: low - at, top: top - at, wallX: (d) => s.wallX(d - def.at) });
+    }
     for (const p of s.props(distance - 60, distance + h + 60)) stamp(g, propSprite(p.kind, p.seed, p.tint), p.x, y(p.d), p.size);
     this.veil(g, s, distance, h);
     const sky = { time, distance, w: this.w, h, bleed: BLEED, riverX: (d: number) => s.riverX(d) };

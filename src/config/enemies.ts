@@ -20,14 +20,26 @@ const list: EnemyDef[] = [
   { ...rusher, id: 'pigeon', name: '비둘기', speed: 90, radius: 16, move: 'straightDown', moveParams: {}, shape: 'pigeon', scrapColor: '#aebbd0' },
   { ...weaver, id: 'dodgeball', name: '피구공', speed: 85, radius: 16, move: 'bounce', moveParams: { sideSpeed: 130 }, shape: 'dodgeball', scrapColor: '#ff8a70' },
   { ...gunner, id: 'stormCloud', name: '심술 먹구름', radius: 18, moveParams: { stopY: 150, sway: 18, swayFrequency: 0.25 }, shape: 'stormCloud', scrapColor: '#7d88a6', guns: [shot({ shape: 'bolt', pattern: 'fan', params: { count: 1, spreadDeg: 0 }, interval: 1.7, bulletSpeed: 170 })] },
+  // 이집트
+  { ...rusher, id: 'scarab', name: '쇠똥구리', speed: 115, radius: 16, move: 'plunge', moveParams: { stopY: 60, waitSec: 0.2, acceleration: 240 }, shape: 'scarab', scrapColor: '#2f9fb0' },
+  { ...weaver, id: 'cobra', name: '날개 코브라', speed: 80, radius: 17, move: 'zigzag', moveParams: { amplitude: 75, frequency: 2.1 }, shape: 'cobra', scrapColor: '#5fb36a' },
+  { ...gunner, id: 'mummyCat', name: '미라 고양이', radius: 18, moveParams: { stopY: 145, sway: 22, swayFrequency: 0.22 }, shape: 'mummyCat', scrapColor: '#f4ead2', lateGuns: [shot({ shape: 'bandage', pattern: 'fan', params: { count: 4, spreadDeg: 54 }, burst: { count: 2, gapSec: 0.24 }, interval: 2, bulletSpeed: 170 })], guns: [shot({ shape: 'bandage', pattern: 'fan', params: { count: 2, spreadDeg: 20 }, interval: 2.1, bulletSpeed: 155 })] },
   // 들판
   { ...rusher, id: 'ladybug', name: '무당벌레', speed: 95, radius: 15, move: 'chase', moveParams: { sideSpeed: 28 }, shape: 'ladybug', scrapColor: '#ff5a4a' },
   { ...weaver, id: 'bee', name: '꿀벌', speed: 70, radius: 15, move: 'zigzag', moveParams: { amplitude: 48, frequency: 2.4 }, shape: 'bee', scrapColor: '#ffc93c' },
   { ...gunner, id: 'dandelion', name: '민들레', radius: 18, moveParams: { stopY: 140, sway: 26, swayFrequency: 0.2 }, shape: 'dandelion', scrapColor: '#fff3c4', guns: [shot({ shape: 'seed', pattern: 'fan', params: { count: 3, spreadDeg: 44 }, interval: 2.4, bulletSpeed: 135 })] },
+  // 파리
+  { ...rusher, id: 'baguette', name: '바게트', speed: 120, radius: 16, move: 'plunge', moveParams: { stopY: 80, waitSec: 0.6, acceleration: 380 }, shape: 'baguette', scrapColor: '#e0a254' },
+  { ...weaver, id: 'macaron', name: '마카롱', speed: 90, radius: 16, move: 'bounce', moveParams: { sideSpeed: 150 }, shape: 'macaron', scrapColor: '#8fd8c0' },
+  { ...gunner, id: 'coffee', name: '커피잔', radius: 18, moveParams: { stopY: 145, sway: 28, swayFrequency: 0.2 }, shape: 'coffee', scrapColor: '#8a5a3a', guns: [shot({ shape: 'coffeeDrop', pattern: 'fan', params: { count: 3, spreadDeg: 34 }, burst: { count: 2, gapSec: 0.22 }, interval: 2.9, bulletSpeed: 145 })] },
   // 숲
   { ...rusher, id: 'pinecone', name: '솔방울', speed: 120, radius: 14, move: 'plunge', moveParams: { stopY: 95, waitSec: 0.7, acceleration: 520 }, shape: 'pinecone', scrapColor: '#a9713f' },
   { ...weaver, id: 'squirrel', name: '날다람쥐', speed: 80, radius: 17, move: 'chase', moveParams: { sideSpeed: 85 }, shape: 'squirrel', scrapColor: '#b98d63' },
   { ...gunner, id: 'owl', name: '부엉이', radius: 19, moveParams: { stopY: 145, sway: 10, swayFrequency: 0.3 }, shape: 'owl', scrapColor: '#a98258', guns: [shot({ shape: 'acorn', pattern: 'fan', params: { count: 1, spreadDeg: 0 }, burst: { count: 3, gapSec: 0.18 }, interval: 2.6, bulletSpeed: 185 })] },
+  // 만리장성
+  { ...rusher, id: 'dumpling', name: '만두', speed: 110, radius: 16, move: 'chase', moveParams: { sideSpeed: 45 }, shape: 'dumpling', scrapColor: '#fbeed6' },
+  { ...weaver, id: 'kite', name: '연', speed: 85, radius: 17, move: 'zigzag', moveParams: { amplitude: 105, frequency: 1.5 }, shape: 'kite', scrapColor: '#ffc93c' },
+  { ...gunner, id: 'cracker', name: '폭죽 상자', radius: 18, moveParams: { stopY: 150, sway: 24, swayFrequency: 0.2 }, shape: 'cracker', scrapColor: '#e8483f', guns: [shot({ shape: 'spark', pattern: 'ring', params: { count: 6, turnDeg: 30 }, interval: 2.3, bulletSpeed: 135 })] },
   // 바다
   { ...rusher, id: 'flyingFish', name: '날치', speed: 125, radius: 15, move: 'bounce', moveParams: { sideSpeed: 75 }, shape: 'flyingFish', scrapColor: '#5aa9e6' },
   { ...weaver, id: 'gull', name: '갈매기', speed: 85, radius: 17, move: 'zigzag', moveParams: { amplitude: 95, frequency: 1.7 }, shape: 'gull', scrapColor: '#f4f7fb' },

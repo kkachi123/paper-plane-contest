@@ -1,7 +1,22 @@
-export type PropKind = 'tree' | 'blossom' | 'bush' | 'flower' | 'pine' | 'snowPine' | 'rock' | 'peak' | 'island' | 'tent' | 'cone' | 'ball' | 'planet' | 'ringPlanet' | 'star';
+export type PropKind = 'tree' | 'blossom' | 'bush' | 'flower' | 'pine' | 'snowPine' | 'rock' | 'peak' | 'island' | 'tent' | 'cone' | 'ball' | 'planet' | 'ringPlanet' | 'star'
+  | 'palm' | 'dune' | 'pot' | 'smallPyramid' | 'autumn' | 'parasol' | 'lamp' | 'roof' | 'bamboo' | 'lantern' | 'mountain';
+
+/** 어느 곳인지 한눈에 알려 주는 큰 볼거리. 그리는 법은 stage/landmarkArts.ts에 있다. */
+export type LandmarkKind = 'pyramids' | 'eiffel' | 'arch' | 'wall' | 'gate';
+
+export interface LandmarkDef {
+  kind: LandmarkKind;
+  /** 맵의 시작에서 그림의 아래 끝까지(px) */
+  at: number;
+  /** 가운데의 가로 위치 */
+  x: number;
+  /** 이 넓이만큼 다른 물체를 비워 둔다. high는 at에서 위로 잰다 */
+  wide: number;
+  high: number;
+}
 
 /** 하늘에서 벌어지는 일. 그리는 법은 stage/weatherArts.ts에 종류별로 있다. */
-export type WeatherKind = 'cloudShadow' | 'pollen' | 'moonlight' | 'firefly' | 'gloom' | 'rain' | 'snow' | 'milkyWay' | 'twinkle';
+export type WeatherKind = 'cloudShadow' | 'pollen' | 'moonlight' | 'firefly' | 'gloom' | 'rain' | 'snow' | 'milkyWay' | 'twinkle' | 'sandstorm' | 'dusk' | 'leaves' | 'mist';
 
 export interface WeatherDef {
   kind: WeatherKind;
@@ -29,6 +44,7 @@ export interface BiomeDef {
   /** 물체를 물들이는 빛(밤)과 진하기 */
   tint?: { color: string; amount: number };
   weather: readonly WeatherDef[];
+  landmarks?: readonly LandmarkDef[];
   /** 하늘에 뜬 것들의 그림자 진하기(0~1). 땅이 없는 우주는 0 */
   shadow: number;
 }
@@ -37,10 +53,28 @@ export interface BiomeDef {
 export const biomes: BiomeDef[] = [
   // 맑은 운동회 날: 뭉게구름 그림자가 지나간다
   { id: 'playground', name: '운동장', music: 'playground', ground: '#f3dfae', groundAlt: '#ecd29a', shore: '#e6dcae', water: '#9fd3e6', riverWidth: -90, density: 0.8, props: { tent: 2, cone: 3, ball: 2 }, weather: [{ kind: 'cloudShadow', from: 0.8, to: 0.8 }], shadow: 1 },
+  // 이집트: 주황빛 사막을 나일강이 가로지르고 모래바람이 분다
+  {
+    id: 'egypt', name: '이집트', music: 'egypt', ground: '#f0b46e', groundAlt: '#e8a45c', shore: '#a9c47c', water: '#62b4c4', riverWidth: 50, density: 1.9,
+    props: { palm: 5, dune: 3, pot: 2, smallPyramid: 1.2 }, weather: [{ kind: 'sandstorm', from: 0.5, to: 1 }], shadow: 1,
+    landmarks: [{ kind: 'pyramids', at: 330, x: 180, wide: 330, high: 210 }, { kind: 'pyramids', at: 2700, x: 210, wide: 330, high: 210 }],
+  },
   // 화창한 봄날: 꽃나무와 꽃밭, 떠다니는 꽃잎
   { id: 'field', name: '들판', music: 'field', ground: '#c3e29a', groundAlt: '#d5ecac', shore: '#f0e6b8', water: '#9fd9ee', riverWidth: 58, density: 3.4, props: { tree: 2, blossom: 3, bush: 2, flower: 11 }, weather: [{ kind: 'pollen', from: 1, to: 1 }], shadow: 1 },
+  // 파리: 노을 진 센강과 에펠탑
+  {
+    id: 'paris', name: '파리', music: 'paris', ground: '#ecd3bb', groundAlt: '#f3dfc9', shore: '#d9b9a6', water: '#8fa8d6', riverWidth: 76, density: 2.2,
+    props: { roof: 4, autumn: 4, parasol: 3, lamp: 2 }, weather: [{ kind: 'dusk', from: 0.5, to: 1 }, { kind: 'leaves', from: 1, to: 1 }], shadow: 0.9,
+    landmarks: [{ kind: 'eiffel', at: 330, x: 180, wide: 190, high: 330 }, { kind: 'arch', at: 1750, x: 180, wide: 190, high: 150 }, { kind: 'eiffel', at: 3100, x: 110, wide: 190, high: 330 }],
+  },
   // 달밤: 부엉이의 시간
   { id: 'forest', name: '달밤의 숲', music: 'forest', ground: '#6f92ab', groundAlt: '#7b9fb5', shore: '#86a5b8', water: '#a9cbe6', riverWidth: 44, density: 4.6, props: { pine: 8, tree: 3, rock: 1 }, tint: { color: '#3d5f96', amount: 0.42 }, weather: [{ kind: 'moonlight', from: 1, to: 1 }, { kind: 'firefly', from: 1, to: 1 }], shadow: 1 },
+  // 만리장성: 안개 낀 산등성이를 따라 성벽이 이어진다
+  {
+    id: 'greatWall', name: '만리장성', music: 'greatWall', ground: '#a9c99a', groundAlt: '#b9d5a6', shore: '#a9c99a', water: '#a9c99a', riverWidth: -90, density: 2.4,
+    props: { mountain: 3, bamboo: 4, pine: 3, lantern: 2 }, weather: [{ kind: 'mist', from: 1, to: 0.6 }], shadow: 0.8,
+    landmarks: [{ kind: 'wall', at: 330, x: 180, wide: 0, high: 4670 }, { kind: 'gate', at: 330, x: 180, wide: 250, high: 170 }],
+  },
   // 흐린 바다: 왕문어에게 다가갈수록 비바람이 세진다
   { id: 'sea', name: '비바람 바다', music: 'sea', ground: '#e2dcc3', groundAlt: '#e9e4d0', shore: '#cfe6e6', water: '#97bfd1', riverWidth: 1700, density: 0.7, props: { island: 3, rock: 2 }, weather: [{ kind: 'gloom', from: 0.1, to: 1 }, { kind: 'rain', from: 0.1, to: 1 }], shadow: 0.8 },
   // 흐린 겨울: 눈이 내린다
@@ -60,6 +94,8 @@ export const scenery = {
   xMax: 380,
   /** 물길의 가운데와 굽이치는 폭 */
   riverMid: 180,
+  /** 성벽 너비의 절반 */
+  wallHalf: 24,
   /** 아이들이 서 있는 출발점 앞뒤에는 물체를 두지 않는다(px) */
   clearAhead: 1120,
   clearBehind: 120,

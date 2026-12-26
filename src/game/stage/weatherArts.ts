@@ -36,6 +36,20 @@ const cloud = (seed: number): Sprite =>
     for (let i = 0; i < 6; i++) oval(g, (i - 2.5) * 34, (seeded(seed, i) - 0.5) * 30, 40 + seeded(seed, i + 8) * 16, 30 + seeded(seed, i + 16) * 16, cfg.cloudShadow.color);
   });
 
+type Flakes = { count: number; size: number; alpha: number; drift: number; wind: number; colors: readonly string[] };
+
+/** 하늘거리며 떠가는 얇은 조각들(꽃잎, 낙엽). */
+const flutter = (g: G, s: Sky, c: Flakes): void => {
+  for (let i = 0; i < c.count; i++) {
+    const sway = s.time * (0.6 + seeded(i, 4)) + i;
+    const x = wrap(seeded(i, 1) * 400 + s.time * c.wind + Math.sin(sway) * 18, s.w, 12);
+    const y = wrap(seeded(i, 2) * 900 + s.distance * c.drift * (0.8 + seeded(i, 3) * 0.4), s.h, 12);
+    const r = c.size * (0.7 + seeded(i, 5) * 0.6);
+    g.globalAlpha = c.alpha * s.power;
+    oval(g, x, y, r, r * (0.35 + 0.35 * Math.abs(Math.cos(sway * 1.7))), c.colors[i % c.colors.length], sway);
+  }
+};
+
 /** 하늘 그리기 목록. 새 날씨는 여기에 추가한다. */
 const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
   cloudShadow: (g, s) => {
@@ -45,17 +59,8 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
       stamp(g, cloud(i), wrap(seeded(i, 2) * 400 + s.time * c.wind, s.w, 160), y, 1 + seeded(i, 3) * 0.5, c.alpha * s.power);
     }
   },
-  pollen: (g, s) => {
-    const c = cfg.pollen;
-    for (let i = 0; i < c.count; i++) {
-      const sway = s.time * (0.6 + seeded(i, 4)) + i;
-      const x = wrap(seeded(i, 1) * 400 + s.time * c.wind + Math.sin(sway) * 18, s.w, 12);
-      const y = wrap(seeded(i, 2) * 900 + s.distance * c.drift * (0.8 + seeded(i, 3) * 0.4), s.h, 12);
-      const r = c.size * (0.7 + seeded(i, 5) * 0.6);
-      g.globalAlpha = c.alpha * s.power;
-      oval(g, x, y, r, r * (0.35 + 0.35 * Math.abs(Math.cos(sway * 1.7))), c.colors[i % c.colors.length], sway);
-    }
-  },
+  pollen: (g, s) => flutter(g, s, cfg.pollen),
+  leaves: (g, s) => flutter(g, s, cfg.leaves),
   moonlight: (g, s) => {
     const c = cfg.moonlight;
     glowAt(g, c.color, c.moon, s.w * 0.8, 0, c.moonAlpha * s.power);
@@ -122,6 +127,42 @@ const skies: Record<WeatherKind, (g: G, s: Sky) => void> = {
       const y = wrap(seeded(i, 2) * 1400 + s.time * c.speed * (0.6 + near * 0.8) + s.distance * 0.5, s.h, 8);
       const x = wrap(seeded(i, 1) * 700 + Math.sin(s.time * 0.8 + i) * 14 + s.time * c.wind, s.w, 8);
       disc(g, x, y, c.size * (0.5 + near * 0.8), c.color);
+    }
+  },
+  sandstorm: (g, s) => {
+    const c = cfg.sandstorm;
+    fill(g, s, c.haze, c.hazeAlpha * s.power);
+    g.strokeStyle = c.color;
+    g.lineWidth = c.width;
+    g.lineCap = 'round';
+    g.globalAlpha = c.alpha * s.power;
+    g.beginPath();
+    for (let i = 0; i < c.count; i++) {
+      const near = 0.6 + seeded(i, 3) * 0.8;
+      const x = wrap(seeded(i, 1) * 900 + s.time * c.speed * near, s.w, c.length);
+      const y = wrap(seeded(i, 2) * 900 + s.distance * c.drift, s.h, 20) + Math.sin(s.time * 1.3 + i) * 5;
+      g.moveTo(x - c.length * near, y);
+      g.quadraticCurveTo(x - (c.length * near) / 2, y - 7, x, y);
+    }
+    g.stroke();
+  },
+  dusk: (g, s) => {
+    const c = cfg.dusk;
+    const f = g.createLinearGradient(0, 0, 0, s.h);
+    f.addColorStop(0, c.top);
+    f.addColorStop(1, c.bottom);
+    g.globalAlpha = c.alpha * s.power;
+    g.fillStyle = f;
+    g.fillRect(-s.bleed, -s.bleed, s.w + s.bleed * 2, s.h + s.bleed * 2);
+  },
+  mist: (g, s) => {
+    const c = cfg.mist;
+    const puff = halo(c.color, GLOW);
+    for (let i = 0; i < c.count; i++) {
+      const x = wrap(seeded(i, 1) * 700 + s.time * c.wind * (0.6 + seeded(i, 3)), s.w, c.wide);
+      const y = wrap(i * 173 + s.distance * c.drift, s.h, c.high);
+      g.globalAlpha = c.alpha * s.power;
+      g.drawImage(puff.img, x - c.wide, y - c.high, c.wide * 2, c.high * 2);
     }
   },
   /** 강이 흐르던 자리를 따라 굽이치는 은하수. */

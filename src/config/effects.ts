@@ -72,5 +72,12 @@ export const shots: Record<string, ShotDef> = {
   snowball: hostile('snowball', '#ffffff', SPIN),
   icicle: hostile('icicle', '#bfe8ff'),
   nut: hostile('nut', '#d5deea', SPIN),
+  bandage: hostile('bandage', '#fff6e0', SPIN),
+  sandBall: hostile('sandBall', '#ffe3a8', SPIN),
+  coffeeDrop: hostile('coffeeDrop', '#d9b08c'),
+  croissant: hostile('croissant', '#ffd99a', SPIN),
+  spark: hostile('spark', '#fff0a0', SPIN),
+  rocketCracker: hostile('rocketCracker', '#ffd24a'),
+  bambooLeaf: hostile('bambooLeaf', '#c8efb0'),
   plasma: hostile('plasma', '#a6f5d6', SPIN),
 };

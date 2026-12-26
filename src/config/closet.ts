@@ -10,7 +10,7 @@ export const wearSlots: readonly WearSlot[] = ['band', 'suit', 'hair', 'face', '
 export const slots: readonly SlotId[] = ['plane', ...wearSlots];
 
 /** 얻는 법. 조건을 채우면 저절로 얻고, 골드는 사야 얻는다. */
-export type UnlockDef = { kind: 'free' } | { kind: 'gold' | 'bosses' | 'laps' | 'meters'; amount: number };
+export type UnlockDef = { kind: 'free' } | { kind: 'gold' | 'bosses' | 'meters'; amount: number };
 
 /** 비행기의 특수 능력 하나. 동작은 game/abilities에 kind별로 있다. */
 export interface AbilityDef {
@@ -61,7 +61,6 @@ const grow = (base: Omit<StepBody, 'gain'>, ...raises: StepBody[]): AbilityStep[
 const free: UnlockDef = { kind: 'free' };
 const gold = (amount: number): UnlockDef => ({ kind: 'gold', amount });
 const bosses = (amount: number): UnlockDef => ({ kind: 'bosses', amount });
-const laps = (amount: number): UnlockDef => ({ kind: 'laps', amount });
 const meters = (amount: number): UnlockDef => ({ kind: 'meters', amount });
 
 /**
@@ -108,7 +107,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: laps(2),
+    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: meters(6000),
     steps: grow(
       { desc: '피해 +20%, 체력 +1, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } }] },
       { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe89a', '#ffcb3d'], perSec: 7, size: 6 } } },
@@ -122,7 +121,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'band', id: 'blueBand', name: '파란 머리띠', unlock: gold(300), look: { band: '#3d8bff' } },
   { slot: 'band', id: 'greenBand', name: '초록 머리띠', unlock: gold(300), look: { band: '#2fb86a' } },
   { slot: 'band', id: 'blackBand', name: '검은 머리띠', unlock: bosses(15), look: { band: '#2b2f3f' } },
-  { slot: 'band', id: 'goldBand', name: '금 머리띠', unlock: laps(1), look: { band: '#ffc21a' } },
+  { slot: 'band', id: 'goldBand', name: '금 머리띠', unlock: meters(3000), look: { band: '#ffc21a' } },
 
   { slot: 'band', id: 'paperHat', name: '종이 모자', unlock: gold(1000), look: { band: undefined, hat: 'paper' } },
   { slot: 'band', id: 'helmet', name: '비행 헬멧', unlock: bosses(100), look: { band: undefined, hat: 'helmet' } },
@@ -153,7 +152,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'face', id: 'glasses', name: '동그란 안경', unlock: gold(700), look: { face: 'glasses' } },
   { slot: 'face', id: 'shades', name: '선글라스', unlock: gold(1500), look: { face: 'shades' } },
   { slot: 'face', id: 'moustache', name: '콧수염', unlock: bosses(60), look: { face: 'moustache' } },
-  { slot: 'face', id: 'goggles', name: '비행 고글', unlock: laps(3), look: { face: 'goggles' } },
+  { slot: 'face', id: 'goggles', name: '비행 고글', unlock: meters(9000), look: { face: 'goggles' } },
 
   { slot: 'back', id: 'bareBack', name: '맨등', unlock: free, look: {} },
   { slot: 'back', id: 'bag', name: '책가방', unlock: gold(800), look: { back: { id: 'bag', color: '#e8653a' } } },

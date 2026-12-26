@@ -22,6 +22,7 @@ import type { BestRecord } from './records/BestRecord.js';
 import type { Career } from './records/Career.js';
 import type { RunCheckpoint } from './records/RunCheckpoint.js';
 import type { RunSettlement } from './records/RunSettlement.js';
+import type { ShotFlightRegistry } from './weapons/ShotFlightRegistry.js';
 import type { ShotPatternRegistry } from './weapons/ShotPatternRegistry.js';
 import type { SkillRegistry } from './skills/SkillRegistry.js';
 import type { IStageView } from './stage/StageFrame.js';
@@ -64,4 +65,5 @@ export interface GameContext {
   moves: MovePatternRegistry;
   skills: SkillRegistry;
   shotPatterns: ShotPatternRegistry;
+  shotFlights: ShotFlightRegistry;
 }

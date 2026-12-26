@@ -20,6 +20,12 @@ const instruments: Record<string, InstrumentDef> = {
   synth: { partials: harmonics(1, 0, 0.4, 0, 0.2, 0, 0.1), attack: 0.004, release: 0.08, halfLife: 0.09 },
   /** 무협 영화의 태평소를 흉내 낸 코맹맹이 나팔 */
   suona: { partials: harmonics(1, 0.8, 0.9, 0.5, 0.42, 0.24, 0.16), attack: 0.02, release: 0.07, vibrato: { hz: 5.6, depth: 0.009 } },
+  /** 갈대 피리 */
+  ney: { partials: harmonics(1, 0.1, 0.42, 0.06, 0.16), attack: 0.06, release: 0.14, vibrato: { hz: 5, depth: 0.011 } },
+  /** 살짝 어긋난 두 줄기 소리가 떨리는 손풍금 */
+  accordion: { partials: [...harmonics(1, 0.55, 0.5, 0.3, 0.22, 0.12), { ratio: 1.007, gain: 0.7 }, { ratio: 2.014, gain: 0.35 }], attack: 0.03, release: 0.07 },
+  /** 손톱으로 뜯는 긴 울림의 현악기 */
+  zither: { partials: harmonics(1, 0.62, 0.4, 0.26, 0.15, 0.08), attack: 0.003, release: 0.3, halfLife: 0.26 },
   theremin: { partials: harmonics(1, 0.22, 0.06), attack: 0.09, release: 0.25, vibrato: { hz: 5.8, depth: 0.011 } },
 };
 
@@ -94,6 +100,26 @@ const playground: TrackDef = {
   ],
 };
 
+/** 이집트: 갈대 피리가 뱀처럼 감기는 사막의 가락 */
+const egypt: TrackDef = {
+  bpm: 108,
+  beatsPerBar: 4,
+  chords: ['E', 'E', 'F', 'E', 'E', 'E', 'F', 'E', 'Am', 'G', 'F', 'E', 'Am', 'G', 'F', 'E'],
+  parts: [
+    { kind: 'melody', instrument: 'ney', gain: 0.4, bars: [
+      'E5 - - F5 G#5 - F5 E5', 'F5 - E5 D5 E5 - - .', 'C5 - D5 C5 F5 - E5 D5', 'E5 - - - - - . .',
+      'E5 - - F5 G#5 - A5 B5', 'C6 - B5 A5 G#5 - F5 .', 'A5 - G#5 F5 E5 - D5 C5', 'B4 - D5 F5 E5 - - .',
+      'A5 - - B5 C6 - B5 A5', 'G5 - - A5 B5 - A5 G5', 'F5 - - G5 A5 - G5 F5', 'E5 F5 G#5 - F5 - E5 .',
+      'A5 - C6 - E6 - - D6', 'D6 - B5 - G5 - - A5', 'C6 - A5 - F5 - E5 D5', 'E5 - F5 D5 E5 - - .',
+    ] },
+    { kind: 'chords', instrument: 'pluck', gain: 0.32, octave: 1, patterns: ['0 . 0 1 . 2 1 .', '0 . 0 1 2 . 3 2'] },
+    { kind: 'chords', instrument: 'bass', gain: 0.55, octave: -1, patterns: ['0 . . 0 . . 2 .'] },
+    { kind: 'drum', drum: 'conga', gain: 0.5, patterns: ['x..x..x.', 'x..x.xx.'] },
+    { kind: 'drum', drum: 'rim', gain: 0.3, patterns: ['..x..x.x', '..xx.x.x'] },
+    { kind: 'drum', drum: 'shaker', gain: 0.34, patterns: ['xoxoxoxo'] },
+  ],
+};
+
 /** 들판: 플루트가 바람처럼 흐르는 왈츠 */
 const field: TrackDef = {
   bpm: 156,
@@ -111,6 +137,26 @@ const field: TrackDef = {
     { kind: 'drum', drum: 'shaker', gain: 0.4, patterns: ['x.o.o.', 'x.o.oo'] },
     { kind: 'drum', drum: 'kick', gain: 0.35, patterns: ['x.....'] },
     { kind: 'drum', drum: 'chirp', gain: 0.22, patterns: ['......', '......', '......', '....x.', '......', '......', '..x...', '......'] },
+  ],
+};
+
+/** 파리: 손풍금이 빙글빙글 도는 골목 왈츠 */
+const paris: TrackDef = {
+  bpm: 172,
+  beatsPerBar: 3,
+  chords: ['Am', 'Am', 'Dm', 'Am', 'E7', 'E7', 'Am', 'E7', 'Am', 'Am', 'Dm', 'Am', 'E7', 'E7', 'Am', 'Am', 'Dm', 'G7', 'C', 'F', 'Dm', 'E7', 'Am', 'E7'],
+  parts: [
+    { kind: 'melody', instrument: 'accordion', gain: 0.3, bars: [
+      'E5 - A5 - C6 -', 'B5 A5 G#5 A5 E5 -', 'F5 - A5 - D6 -', 'C6 - - - A5 -', 'B5 - G#5 - E5 -', 'D6 C6 B5 A5 G#5 -', 'A5 - C6 - E6 -', 'E6 - - - . .',
+      'E5 - A5 - C6 -', 'B5 A5 G#5 A5 E5 -', 'F5 - A5 - D6 -', 'C6 - - - A5 -', 'B5 - G#5 - E5 -', 'F5 E5 D5 C5 B4 -', 'A4 - C5 - E5 -', 'A5 - - - . .',
+      'D6 - - C6 A5 F5', 'B5 - - A5 G5 F5', 'E5 - G5 - C6 -', 'A5 - - - C6 -', 'D6 - - C6 A5 F5', 'E5 - G#5 - B5 -', 'A5 - - - - -', 'E5 F5 F#5 G5 G#5 .',
+    ] },
+    { kind: 'chords', instrument: 'accordion', gain: 0.075, patterns: ['. . * . * .'] },
+    { kind: 'chords', instrument: 'pluck', gain: 0.2, patterns: ['. . * . * .'] },
+    { kind: 'chords', instrument: 'bass', gain: 0.6, octave: -1, patterns: ['0 - . . . .', '2 - . . . .'] },
+    { kind: 'chords', instrument: 'xylophone', gain: 0.13, octave: 1, patterns: ['. . . . . .', '. . . . . .', '. . . . . .', '0 1 2 3 2 1'] },
+    { kind: 'drum', drum: 'kick', gain: 0.34, patterns: ['x.....'] },
+    { kind: 'drum', drum: 'hat', gain: 0.24, patterns: ['..x.x.', '..x.xo'] },
   ],
 };
 
@@ -133,6 +179,26 @@ const forest: TrackDef = {
     { kind: 'drum', drum: 'shaker', gain: 0.32, patterns: ['o.x.o.x.'] },
     { kind: 'drum', drum: 'kick', gain: 0.4, patterns: ['x...x...'] },
     { kind: 'drum', drum: 'hoot', gain: 0.24, patterns: ['........', '....x...', '........', '........', '........', '........', '........', '..x.....'] },
+  ],
+};
+
+/** 만리장성: 뜯는 현 위로 피리가 흐르고 북이 산을 울린다 */
+const greatWall: TrackDef = {
+  bpm: 100,
+  beatsPerBar: 4,
+  chords: ['D', 'A', 'Bm', 'G', 'D', 'A', 'G', 'D', 'Bm', 'Bm', 'G', 'A', 'Bm', 'G', 'A', 'D'],
+  parts: [
+    { kind: 'melody', instrument: 'flute', gain: 0.42, bars: [
+      'D5 - E5 F#5 A5 - - -', 'B5 - A5 F#5 E5 - - .', 'F#5 - E5 D5 B4 - D5 -', 'B4 - D5 E5 D5 - - .',
+      'D5 - E5 F#5 A5 - B5 -', 'D6 - B5 A5 E5 - - .', 'B5 - A5 - E5 - F#5 E5', 'D5 - - - - - . .',
+      'F#5 - A5 - B5 - D6 -', 'B5 - A5 F#5 F#5 - - .', 'G5 - B5 - D6 - B5 -', 'A5 - - B5 A5 - E5 .',
+      'F#5 - A5 - B5 - D6 -', 'E6 - D6 B5 D6 - - .', 'B5 - A5 F#5 E5 - F#5 E5', 'D5 - - - - - . .',
+    ] },
+    { kind: 'chords', instrument: 'zither', gain: 0.34, octave: 1, patterns: ['0 1 2 3 . 2 1 .', '0 . 2 1 3 . 2 .'] },
+    { kind: 'chords', instrument: 'bass', gain: 0.5, octave: -1, patterns: ['0 - - . 2 - . .'] },
+    { kind: 'drum', drum: 'taiko', gain: 0.55, patterns: ['x...x...', 'x..xx...', 'x...x...', 'x..xx.xx'] },
+    { kind: 'drum', drum: 'woodblock', gain: 0.32, patterns: ['..x...x.', '..x..xx.'] },
+    { kind: 'drum', drum: 'gong', gain: 0.4, patterns: ['x.......', ...Array<string>(7).fill('........')] },
   ],
 };
 
@@ -237,7 +303,7 @@ export const music: MusicConfig = {
   peak: 0.9,
   instruments,
   drums,
-  tracks: { grandEntrance, playground, field, forest, sea, snow, space, sportsDay },
+  tracks: { grandEntrance, playground, egypt, field, paris, forest, greatWall, sea, snow, space, sportsDay },
   home: 'grandEntrance',
   boss: 'sportsDay',
   bossDelaySec: 1.4,

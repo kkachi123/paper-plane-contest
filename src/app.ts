@@ -5,7 +5,7 @@ import { uiFeedback } from './config/feedback.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
 import { transition } from './config/transition.js';
-import { biomes, scenery } from './config/scenery.js';
+import { biomes } from './config/scenery.js';
 import { createSettings } from './config/settings.js';
 import { text } from './config/text.js';
 import type { GameConfig } from './config/types.js';
@@ -44,6 +44,7 @@ import { SceneKeys } from './game/scenes/SceneKeys.js';
 import { TitleScene } from './game/scenes/TitleScene.js';
 import { UpgradeScene } from './game/scenes/UpgradeScene.js';
 import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
+import { registerShotFlights, ShotFlightRegistry } from './game/weapons/ShotFlightRegistry.js';
 import { registerShotPatterns, ShotPatternRegistry } from './game/weapons/ShotPatternRegistry.js';
 import { PaperCurtain } from './game/view/PaperCurtain.js';
 import { StageView } from './game/stage/StageView.js';
@@ -80,9 +81,8 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const best = new BestRecord(storage);
   const career = new Career(storage);
   const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
-  importPlayLog(storage, career, bossOrder);
-  const lapMeters = (scenery.biomeLength * biomes.length) / config.world.pxPerMeter;
-  const progress = { bosses: () => career.bossKills, laps: () => Math.floor(best.value / lapMeters), meters: () => best.value };
+  importPlayLog(storage, career);
+  const progress = { bosses: () => career.bossKills, meters: () => best.value };
   const closet = new Closet(closetItems, heroOutfit, progress, storage, wallet);
   const hangar = new Hangar(storage, wallet, (plane) => closet.owns(plane));
   const checkpoint = new RunCheckpoint(storage);
@@ -116,6 +116,8 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   registerSkills(skills);
   const shotPatterns = new ShotPatternRegistry();
   registerShotPatterns(shotPatterns);
+  const shotFlights = new ShotFlightRegistry();
+  registerShotFlights(shotFlights);
 
   const abilities = new AbilityRegistry();
   registerAbilities(abilities);
@@ -147,6 +149,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     moves,
     skills,
     shotPatterns,
+    shotFlights,
   };
 
   scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, recovered)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx));

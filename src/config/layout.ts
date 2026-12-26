@@ -178,11 +178,11 @@ export const createLayout = (h: number) => {
       versionGap: 14,
     },
     career: {
-      panel: rect(18, h / 2 - 236, 324, 472),
-      row: { y: 72, gap: 27, padX: 22 },
-      bossTitleY: 172,
+      panel: rect(18, h / 2 - 264, 324, 528),
+      row: { y: 68, gap: 27, padX: 22 },
+      bossTitleY: 156,
       /** 보스 초상 칸: 한 줄에 셋 */
-      boss: { y: 224, columns: 3, cellW: 100, cellH: 98, size: 21, nameY: 42, timesY: 58 },
+      boss: { y: 206, columns: 3, cellW: 100, cellH: 98, size: 19, nameY: 42, timesY: 58 },
       close: { w: 130, h: 42, bottom: 60 },
     },
     countdown: { y: h * 0.4, size: 110, popFrom: 1.6 },

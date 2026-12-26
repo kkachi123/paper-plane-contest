@@ -1,6 +1,7 @@
 import type { EnemyFireDef, EnemyGunDef } from '../../config/types.js';
 import { clamp, type Vec2 } from '../../core/math.js';
 import type { ProjectileSpec } from '../entities/Projectile.js';
+import type { ShotFlight } from './ShotFlightRegistry.js';
 import type { ShotPattern } from './ShotPatternRegistry.js';
 
 export type Fire = (spec: ProjectileSpec) => void;
@@ -17,6 +18,7 @@ export class EnemyGun {
     private readonly pattern: ShotPattern,
     private readonly fireDef: EnemyFireDef,
     private readonly speedMul: number,
+    private readonly flight?: ShotFlight,
   ) {
     this.cooldown = def.warmupSec;
   }
@@ -43,7 +45,9 @@ export class EnemyGun {
     const speed = def.bulletSpeed * this.fireDef.bulletSpeedScale * this.speedMul;
     const aim = Math.atan2(target.y - from.y, target.x - from.x);
     for (const { angle, x = from.x, pace = 1 } of this.pattern({ aim, volley: this.volley, from, target }, def.params)) {
-      fire({ x, y: from.y, vx: Math.cos(angle) * speed * pace, vy: Math.sin(angle) * speed * pace, damage: def.damage, radius: def.radius, pierce: 0, shape: def.shape, tag: 'enemy', hostile: true });
+      const spec: ProjectileSpec = { x, y: from.y, vx: Math.cos(angle) * speed * pace, vy: Math.sin(angle) * speed * pace, damage: def.damage, radius: def.radius, pierce: 0, shape: def.shape, tag: 'enemy', hostile: true };
+      if (def.flight && this.flight) spec.steer = this.flight(def.flight, spec, fire);
+      fire(spec);
     }
     this.volley++;
   }

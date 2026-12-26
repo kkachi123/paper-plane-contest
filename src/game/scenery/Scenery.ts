@@ -1,4 +1,4 @@
-import { biomes, scenery as cfg, type BiomeDef, type PropKind, type WeatherKind } from '../../config/scenery.js';
+import { biomes, scenery as cfg, type BiomeDef, type LandmarkDef, type PropKind, type WeatherKind } from '../../config/scenery.js';
 import { clamp, lerp, seeded } from '../../core/math.js';
 
 export interface Prop {
@@ -81,6 +81,30 @@ export class Scenery {
     return cfg.riverMid + Math.sin(d * 0.0031) * 95 + Math.sin(d * 0.0073 + 1) * 34;
   }
 
+  /** 산등성이를 따라 굽이치는 성벽의 가운데. up은 성벽이 시작한 곳에서 잰 거리 */
+  wallX(up: number): number {
+    return cfg.riverMid + Math.sin(up * 0.0037) * 88 + Math.sin(up * 0.0089) * 26;
+  }
+
+  /** from~to 거리 사이에 보이는 볼거리. start는 그 맵이 시작하는 거리(px) */
+  landmarks(from: number, to: number): { def: LandmarkDef; start: number }[] {
+    const out: { def: LandmarkDef; start: number }[] = [];
+    for (let i = Math.max(0, Math.floor(from / cfg.biomeLength)); i * cfg.biomeLength < to; i++) {
+      const start = i * cfg.biomeLength;
+      for (const def of biomes[i % biomes.length].landmarks ?? []) if (start + def.at < to && start + def.at + def.high > from) out.push({ def, start });
+    }
+    return out;
+  }
+
+  /** 볼거리를 가리지 않게 비워 둘 자리인지 */
+  private taken(d: number, x: number): boolean {
+    return this.landmarks(d, d + 1).some(({ def, start }) => {
+      const up = d - start - def.at;
+      if (def.kind === 'wall') return Math.abs(x - this.wallX(up)) < cfg.wallHalf + 26;
+      return up > -20 && up < def.high && Math.abs(x - def.x) < def.wide / 2 + 16;
+    });
+  }
+
   riverWidth(d: number): number {
     const a = this.at(d);
     // 넓어질 때는 천천히 시작해 하구처럼 벌어지게 한다
@@ -113,7 +137,7 @@ export class Scenery {
       const wet = Math.abs(x - this.riverX(d)) < this.riverWidth(d) / 2 + 20;
       const likesWater = kind === 'island' || def.riverWidth > 1000;
       if (wet !== likesWater) continue;
-      if (this.nearStart(d)) continue;
+      if (this.nearStart(d) || this.taken(d, x)) continue;
       list.push({ kind, x, d, size, seed: Math.floor(r(5) * 1000), tint: def.tint });
     }
     list.sort((p, q) => q.d - p.d);

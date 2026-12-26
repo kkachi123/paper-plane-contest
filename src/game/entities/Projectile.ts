@@ -35,7 +35,7 @@ const TRAIL = { step: 8, count: 8 };
 export class Projectile extends Entity {
   /** 쏜 뒤 날아온 거리(px) */
   travelled = 0;
-  /** 휘는 탄이 지나온 자리(가까운 것부터). 곧게 나는 탄은 비어 있다 */
+  /** 휘는 내 탄이 지나온 자리(가까운 것부터). 곧게 나는 탄은 비어 있다 */
   readonly trail: Vec2[] = [];
   vx = 0;
   vy = 0;
@@ -86,7 +86,7 @@ export class Projectile extends Entity {
   update(dt: number, bounds: Bounds): void {
     if (this.spec.steer) {
       this.spec.steer(this, dt);
-      this.mark();
+      if (!this.hostile) this.mark();
     }
     this.travelled += Math.hypot(this.vx, this.vy) * dt;
     this.x += this.vx * dt;

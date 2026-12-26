@@ -6,7 +6,7 @@ import type { EntityFactory } from '../entities/EntityFactory.js';
 import type { RunEvents } from '../RunEvents.js';
 import type { World } from '../World.js';
 import type { JourneySystem } from './JourneySystem.js';
-import type { LapRules } from './LapRules.js';
+import type { HeatRules } from './HeatRules.js';
 
 type Phase = 'cruise' | 'warn' | 'fight';
 
@@ -28,7 +28,7 @@ export class BossSystem {
     private readonly world: World,
     private readonly factory: EntityFactory,
     private readonly journey: JourneySystem,
-    private readonly laps: LapRules,
+    private readonly rules: HeatRules,
     private readonly def: BossRuleDef,
   ) {
     events.on('enemyKilled', ({ enemy }) => {
@@ -60,18 +60,20 @@ export class BossSystem {
     }
   }
 
-  /** 이 맵의 보스를 세운다. 바퀴 규칙이 여럿을 부르면 바로 앞 맵들의 보스가 함께 나온다. */
+  /** 이 맵의 보스를 세운다. 세기 규칙이 여럿을 부르면 바로 앞 맵들의 보스가 함께 나온다. */
   private arrive(): void {
-    const heat = this.laps.at(this.journey.laps(this.cleared));
+    const heat = this.rules.at(this.cleared, this.journey.encounter(this.cleared).again);
     const { width } = this.world.bounds;
     const count = Math.min(heat.bosses, this.cleared + 1);
     this.bosses = Array.from({ length: count }, (_, i) => {
       const section = this.cleared - i;
       const id = this.journey.encounter(section).boss;
       // 앞 맵의 보스는 앞서 만났을 때의 체력으로 다시 나온다
-      const hpMul = this.def.hpScale * this.def.hpPerLap ** this.journey.laps(section);
+      const { ladder, hpPerRound, hpScale } = this.def;
+      const rank = ladder[section % ladder.length];
+      const hpMul = hpScale * hpPerRound ** Math.floor(section / ladder.length);
       const spot = count > 1 ? this.def.together[i % this.def.together.length] : null;
-      return this.factory.createEnemy(id, width * (spot?.x ?? 0.5), { hpMul, speedMul: 1, heat }, this.world.player, { spot });
+      return this.factory.createEnemy(id, width * (spot?.x ?? 0.5), { hpMul, speedMul: 1, heat }, this.world.player, { rank, spot });
     });
     for (const b of this.bosses) this.world.addEnemy(b);
     this.events.emit('bossArrived', {});

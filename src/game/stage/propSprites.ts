@@ -104,6 +104,99 @@ const props: Record<PropKind, (g: G, seed: number) => void> = {
     g.ellipse(0, 0, 32, 9, -0.35, 0, Math.PI);
     g.stroke();
   },
+  palm: (g, s) => {
+    oval(g, 7, 6, 15, 9, 'rgba(120,70,30,.18)');
+    for (const [r, tone] of [[21, '#5f9a52'], [15, '#83bb63']] as const) {
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + seeded(s, i) * 0.4;
+        const [c, n] = [Math.cos(a), Math.sin(a)];
+        poly(g, [[0, 0], [c * r * 0.6 - n * 4.4, n * r * 0.6 + c * 4.4], [c * r, n * r], [c * r * 0.6 + n * 4.4, n * r * 0.6 - c * 4.4]], tone);
+      }
+    }
+    for (const [x, y] of [[-2, 1], [2, 2], [0, -2]]) disc(g, x, y, 2.4, '#a9703a');
+  },
+  dune: (g, s) => {
+    const w = 26 + (s % 4) * 4;
+    oval(g, 0, 0, w, 11, '#e09c50');
+    oval(g, -3, -3, w * 0.86, 8, '#f9cf8c');
+  },
+  pot: (g, s) => {
+    oval(g, 3, 9, 10, 4, 'rgba(120,70,30,.2)');
+    oval(g, 0, 2, 9, 9.5, '#c4703e');
+    g.fillStyle = s % 2 ? '#4f9fb0' : '#f6dfa6';
+    g.fillRect(-8.6, 0, 17.2, 3.4);
+    g.fillStyle = '#a95a2e';
+    g.fillRect(-4.6, -11, 9.2, 5);
+  },
+  smallPyramid: (g) => {
+    poly(g, [[0, -26], [5, 16], [-32, 12]], '#fbdc9a');
+    poly(g, [[0, -26], [32, 12], [5, 16]], '#cf9349');
+  },
+  autumn: (g, s) => canopy(g, s, 16, s % 2 ? ['#d98a4c', '#eba862', '#f6c784'] : ['#c9705a', '#e08f70', '#f1b08e']),
+  parasol: (g, s) => {
+    const color = ['#e8746a', '#5f9fd0', '#6fb08a'][s % 3];
+    oval(g, 4, 5, 18, 16, 'rgba(110,60,70,.16)');
+    for (let i = 0; i < 8; i++) {
+      const [a, b] = [(i / 8) * TAU, ((i + 1) / 8) * TAU];
+      poly(g, [[0, 0], [Math.cos(a) * 17, Math.sin(a) * 17], [Math.cos((a + b) / 2) * 18.5, Math.sin((a + b) / 2) * 18.5], [Math.cos(b) * 17, Math.sin(b) * 17]], i % 2 ? '#fff6ea' : color);
+    }
+    disc(g, 0, 0, 2.4, '#ffd76a');
+  },
+  lamp: (g) => {
+    disc(g, 0, -15, 13, 'rgba(255,236,160,.45)');
+    g.fillStyle = '#59506a';
+    g.fillRect(-1.6, -12, 3.2, 28);
+    g.fillRect(-5, 14, 10, 3.6);
+    disc(g, 0, -15, 5.4, '#fff0b0');
+    poly(g, [[-5.5, -19], [5.5, -19], [0, -25]], '#59506a');
+  },
+  /** 망사르드 지붕을 얹은 집 */
+  roof: (g, s) => {
+    const w = 25 + (s % 3) * 3;
+    g.fillStyle = 'rgba(110,60,70,.16)';
+    g.fillRect(-w + 5, -4, w * 2, 32);
+    g.fillStyle = ['#fbeadb', '#f6dcc9', '#fdf1e2'][s % 3];
+    g.fillRect(-w, -6, w * 2, 30);
+    poly(g, [[-w - 2, -6], [w + 2, -6], [w - 5, -25], [-w + 5, -25]], '#7f8bb0');
+    poly(g, [[-w + 5, -25], [w - 5, -25], [w - 9, -30], [-w + 9, -30]], '#98a4c6');
+    for (let i = -1; i <= 1; i++) {
+      g.fillStyle = '#ffe7a8';
+      g.fillRect(i * 15 - 3.5, -19, 7, 9);
+      g.fillStyle = '#b98f86';
+      g.fillRect(i * 15 - 4, 2, 8, 13);
+    }
+    g.fillStyle = '#c07a64';
+    g.fillRect(w - 16, -37, 6, 9);
+  },
+  bamboo: (g, s) => {
+    for (let i = 0; i < 4; i++) {
+      const x = (i - 1.5) * 8 + (seeded(s, i) - 0.5) * 4;
+      const h = 30 + seeded(s, i + 5) * 16;
+      g.fillStyle = i % 2 ? '#7fb35c' : '#93c56c';
+      g.fillRect(x - 2.2, 20 - h, 4.4, h);
+      g.fillStyle = '#5f9448';
+      for (let k = 9; k < h; k += 10) g.fillRect(x - 2.6, 20 - k, 5.2, 1.6);
+      for (const d of [-1, 1]) poly(g, [[x, 22 - h], [x + d * 11, 15 - h], [x + d * 13, 21 - h], [x + d * 5, 24 - h]], i % 2 ? '#a5d47c' : '#6fa553');
+    }
+  },
+  lantern: (g) => {
+    g.fillStyle = '#7a5a40';
+    g.fillRect(-13, -20, 2.6, 40);
+    g.fillRect(-13, -20, 16, 2.4);
+    disc(g, 2, -6, 13, 'rgba(255,200,120,.35)');
+    oval(g, 2, -6, 9, 8, '#e8574a');
+    oval(g, 2, -6, 4, 8, '#f58a6e');
+    g.fillStyle = '#f0c75e';
+    g.fillRect(-2.5, -15.4, 9, 2.4);
+    g.fillRect(-2.5, 1, 9, 2.4);
+    g.fillRect(1.2, 3, 1.6, 7);
+  },
+  mountain: (g, s) => {
+    const h = 34 + (s % 3) * 5;
+    poly(g, [[-44, 26], [-25, -4], [-14, -h + 8], [0, -h], [12, -h + 12], [26, -2], [44, 26], [0, 32]], '#7fa587');
+    poly(g, [[-44, 26], [-25, -4], [-14, -h + 8], [0, -h], [-3, -8], [-10, 30]], '#9bbf98');
+    poly(g, [[-14, -h + 8], [0, -h], [12, -h + 12], [4, -h + 18], [-4, -h + 14]], '#c4dcb8');
+  },
   star: (g, s) => star(g, 5 + (s % 4), 4, 0.36, '#fff6cf', Math.PI / 4),
 };
 

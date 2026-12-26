@@ -3,7 +3,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.11',
+  version: 'v0.12',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -57,7 +57,6 @@ export const text = {
     /** 조건으로 얻는 것. short는 칸에, long은 설명에 적는다 */
     goals: {
       bosses: { short: '보스 {n}마리', long: '보스 {now}/{n}마리' },
-      laps: { short: '지구 {n}바퀴', long: '한 판에 지구 {now}/{n}바퀴' },
       meters: { short: '최고 {n}m', long: '최고 기록 {now}/{n}m' },
     },
   },

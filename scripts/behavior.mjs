@@ -7,7 +7,7 @@ const root = new URL('..', import.meta.url).pathname;
 const load = (f) => import(join(root, 'dist/js/config', f));
 const { createConfig } = await load('index.js');
 const { biomes } = await load('scenery.js');
-const { enemies, elites, encounters, boss: rule, enemyFire, laps } = createConfig();
+const { enemies, elites, encounters, boss: rule, enemyFire, heat } = createConfig();
 
 const chart = (...lines) => ['```mermaid', 'stateDiagram-v2', 'direction TB', ...lines, '```'].join('\n');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n');
@@ -44,34 +44,41 @@ const volley = {
   lance: (p) => `창처럼 이어진 ${p.length}발이 ${p.lines}갈래`,
   sweep: (p) => `${p.count}발씩 아래쪽을 좌우로 쓸기`,
 };
-const bullets = { bolt: '번개', feather: '깃털', seed: '홀씨', sting: '벌침', acorn: '도토리', moon: '초승달', spike: '가시', inkDrop: '먹물', snowball: '눈뭉치', icicle: '고드름', nut: '나사', plasma: '플라스마' };
+const bullets = { bolt: '번개', feather: '깃털', seed: '홀씨', sting: '벌침', acorn: '도토리', moon: '초승달', spike: '가시', inkDrop: '먹물', snowball: '눈뭉치', icicle: '고드름', nut: '나사', plasma: '플라스마', bandage: '붕대', sandBall: '모래', coffeeDrop: '커피 방울', croissant: '크루아상', spark: '불꽃', rocketCracker: '폭죽', bambooLeaf: '댓잎' };
+const flights = {
+  swirl: () => '휘어 나가는 탄',
+  comeback: (p) => `${p.turnSec}초에 멈췄다 되돌아오는 탄`,
+  firework: (p) => `${p.fuseSec}초 뒤 터져 ${p.count}발로 퍼지는 탄`,
+};
 const bullet = (e) => (e.guns ? [...new Set(e.guns.map((g) => bullets[g.shape] ?? fail(`탄 '${g.shape}'`)))].join(', ') : '없음');
-const attack = ({ pattern, params, burst, interval }) => {
+const attack = ({ pattern, params, flight, burst, interval }) => {
   const shape = volley[pattern] ?? fail(`공격 모양 '${pattern}'`);
-  return [shape(params) + (burst ? `, ${burst.count}번 연달아` : ''), `${interval}초마다`];
+  const way = flight ? `, ${(flights[flight.kind] ?? fail(`탄이 나는 법 '${flight.kind}'`))(flight.params)}` : '';
+  return [shape(params) + way + (burst ? `, ${burst.count}번 연달아` : ''), `${interval}초마다`];
 };
 const fail = (what) => {
   throw new Error(`docs/behavior.md: ${what}의 설명이 없다. scripts/behavior.mjs에 추가한다`);
 };
 
 const spots = biomes.map((b) => ({ ...b, ...encounters[b.id] }));
+const again = spots.find((b) => b.again).again;
 const roles = { rusher: '돌격', weaver: '변칙', gunner: '사격' };
 const normals = spots.flatMap((b) => Object.keys(roles).map((role) => ({ biome: b.name, role, ...enemies[b.roles[role]] })));
 
 /** 이동, 공격, 분노가 서로 기다리지 않고 함께 도는 보스 한 마리. */
 const bossChart = (e) => {
-  const late = e.lateGuns.map((g, i) => state(`late${i}`, '새 공격(2바퀴째부터)', ...attack(g)));
+  const late = e.lateGuns.map((g, i) => state(`late${i}`, '새 공격(2단계부터)', ...attack(g)));
   const guns = [...e.guns.map((g, i) => state(`gun${i}`, `공격 ${i + 1}`, ...attack(g))), ...late];
   const last = e.guns.length - 1;
   const next = [
     ...e.guns.slice(1).map((_, i) => `gun${i} --> gun${i + 1} : ${e.switchSec}초`),
-    `gun${last} --> gun0 : 1바퀴째`, `gun${last} --> late0 : 2바퀴째부터`, `late0 --> gun0 : ${e.switchSec}초`,
+    `gun${last} --> gun0 : 1단계`, `gun${last} --> late0 : 2단계부터`, `late0 --> gun0 : ${e.switchSec}초`,
   ];
   return chart(
     `state "${e.name}" as boss {`,
     'state "이동" as moving {', ...move(e.move).chart(e.moveParams), '}',
     '--',
-    'state "공격" as attacking {', ...guns, '[*] --> gun0 : 1바퀴째', '[*] --> late0 : 2바퀴째부터', ...next, '}',
+    'state "공격" as attacking {', ...guns, '[*] --> gun0 : 1단계', '[*] --> late0 : 2단계부터', ...next, '}',
     '--',
     'state "기분" as mood {', state('calm', '보통'), state('rage', '분노', `공격과 전환이 ${e.rage.rate}배 빠름`), '[*] --> calm', `calm --> rage : 체력 ${e.rage.below * 100}% 아래`, '}',
     '}',
@@ -118,10 +125,11 @@ const doc = [
     state('cruise', '비행', '거리가 늘어남'), state('warn', '등장 예고', '거리 멈춤, 새 적 없음'), state('fight', '보스전'),
     '[*] --> cruise', 'cruise --> warn : 맵 끝에 닿음', `warn --> fight : ${rule.warnSec}초 지남`, 'fight --> cruise : 보스 처치, 다음 맵으로',
   ),
-  '### 바퀴마다 더해지는 것',
-  table(['바퀴', '적의 탄 빠르기', '발사 빈도', '돌진 빈도', '맵 끝의 보스', '보스의 새 공격'], [
-    ...laps.table.map((l, i) => [`${i + 1}바퀴`, `${l.bulletSpeedMul}배`, `${l.fireRateMul}배`, `${l.chargeRateMul}배`, `${l.bosses}마리`, l.lateGuns ? '씀' : '안 씀']),
-    [`${laps.table.length + 1}바퀴부터`, ...['bulletSpeedMul', 'fireRateMul', 'chargeRateMul'].map((k) => `바퀴마다 +${laps.beyond[k]}배, 최대 ${laps.cap[k]}배`), `${laps.table.at(-1).bosses}마리`, '씀'],
+  '### 멀리 갈수록 더해지는 것',
+  `맵 ${heat.everyMaps}곳을 지날 때마다 한 단계씩 오릅니다. 처음에 만나는 쉬운 맵(${spots.filter((b) => b.again).map((b) => b.name).join(', ')})은 2단계부터 적이 ${again.moveMul}배 빠르게 움직이고 ${again.fireRateMul}배 자주 쏩니다.`,
+  table(['단계', '적의 탄 빠르기', '발사 빈도', '돌진 빈도', '맵 끝의 보스', '보스의 새 공격'], [
+    ...heat.table.map((l, i) => [`${i + 1}단계`, `${l.bulletSpeedMul}배`, `${l.fireRateMul}배`, `${l.chargeRateMul}배`, `${l.bosses}마리`, l.lateGuns ? '씀' : '안 씀']),
+    [`${heat.table.length + 1}단계부터`, ...['bulletSpeedMul', 'fireRateMul', 'chargeRateMul'].map((k) => `단계마다 +${heat.beyond[k]}배, 최대 ${heat.cap[k]}배`), `${heat.table.at(-1).bosses}마리`, '씀'],
   ]),
   `보스가 둘이면 그 맵의 보스와 앞 맵의 보스가 함께 나오고, 겹치지 않게 덜 흔들리며 발사 빈도는 ${rule.together[0].fireRateMul}배로 줄어듭니다. 맞았을 때의 피해는 언제나 1입니다.`,
   ...spots.flatMap((b) => {

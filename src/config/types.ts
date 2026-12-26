@@ -61,12 +61,23 @@ export interface WeaponDef {
   shape: string;
 }
 
+/** 쏜 뒤에 탄이 나는 법. */
+export interface ShotFlightDef {
+  /** ShotFlightRegistry에 등록된 id */
+  kind: string;
+  params: Record<string, number>;
+  /** 새로 퍼지는 탄의 모양. 없으면 원래 탄과 같다 */
+  shape?: string;
+}
+
 /** 적이 쏘는 탄. */
 export interface EnemyGunDef {
   /** 탄이 퍼지는 모양 id(ShotPatternRegistry) */
   pattern: string;
   /** 모양에 넘기는 값(발 수, 벌어지는 각도 등) */
   params: Record<string, number>;
+  /** 쏜 뒤에 탄이 나는 법. 없으면 곧게 난다 */
+  flight?: ShotFlightDef;
   /** 한 번 쏠 때 잇달아 쏘는 횟수와 간격(초). 없으면 한 번 */
   burst?: { count: number; gapSec: number };
   /** 발사 간격(초) */
@@ -143,7 +154,7 @@ export interface EnemyDef {
   scrapColor: string;
   /** 쏘는 적만 가진다. 여러 개면 switchSec마다 다음 공격으로 바꾼다 */
   guns?: EnemyGunDef[];
-  /** 두 바퀴째부터 더해져 가장 먼저 쓰는 공격(LapDef.lateGuns) */
+  /** 둘째 단계부터 더해져 가장 먼저 쓰는 공격(HeatStepDef.lateGuns) */
   lateGuns?: EnemyGunDef[];
   switchSec?: number;
   /** 위쪽에 머물며 아래로 지나가지 않는 적(쓰러뜨려야 사라짐). 동시에 머무는 수에 상한이 걸린다 */
@@ -158,6 +169,8 @@ export interface EnemyDef {
 export interface EncounterDef {
   roles: Record<EnemyRole, string>;
   boss: string;
+  /** 둘째 단계(config/heat)부터 이 맵에만 더 곱하는 세기. 처음에 만나는 쉬운 맵이 나중에 쉬어 가는 곳이 되지 않게 한다 */
+  again?: Partial<HeatDef>;
 }
 
 /** 보스전 진행. */
@@ -168,10 +181,19 @@ export interface BossRuleDef {
   brake: number;
   /** 조절용 체력 배율 */
   hpScale: number;
-  /** 지구를 한 바퀴 돌 때마다 체력에 곱하는 값 */
-  hpPerLap: number;
+  /** 몇 번째로 만나는지에 따른 체력과 보상. 어느 보스든 같은 거리에서는 똑같이 세다 */
+  ladder: BossRank[];
+  /** 순서표를 한 번 다 쓸 때마다 체력에 곱하는 값 */
+  hpPerRound: number;
   /** 여럿이 함께 나올 때 자리. 이 맵의 보스부터 차례로 선다 */
   together: BossSpot[];
+}
+
+/** 보스 한 마리의 체력과 보상. */
+export interface BossRank {
+  hp: number;
+  xp: number;
+  gold: number;
 }
 
 /** 함께 나온 보스 하나의 자리. 서로 겹치지 않게 덜 흔들리고 높이를 달리한다. */
@@ -184,25 +206,29 @@ export interface BossSpot {
   fireRateMul: number;
 }
 
-/** 바퀴가 쌓이며 적이 거세지는 정도(배). */
+/** 멀리 갈수록 적이 거세지는 정도(배). */
 export interface HeatDef {
   bulletSpeedMul: number;
   fireRateMul: number;
   /** 돌진이 잦아지는 정도 */
   chargeRateMul: number;
+  /** 적이 움직이는 빠르기 */
+  moveMul: number;
 }
 
-/** 한 바퀴의 규칙. */
-export interface LapDef extends HeatDef {
+/** 한 단계의 규칙. */
+export interface HeatStepDef extends HeatDef {
   /** 맵 끝에서 함께 나오는 보스 수 */
   bosses: number;
   /** 보스가 lateGuns를 쓰는지 */
   lateGuns: boolean;
 }
 
-export interface LapRuleDef {
-  table: LapDef[];
-  /** 표가 끝난 뒤 한 바퀴마다 더하는 값과 넘지 않는 값 */
+export interface HeatRuleDef {
+  /** 맵 몇 곳마다 한 단계씩 오르는지 */
+  everyMaps: number;
+  table: HeatStepDef[];
+  /** 표가 끝난 뒤 한 단계마다 더하는 값과 넘지 않는 값 */
   beyond: HeatDef;
   cap: HeatDef;
 }
@@ -419,7 +445,7 @@ export interface GameConfig {
   elites: Record<EnemyRole, EliteDef>;
   encounters: Record<string, EncounterDef>;
   boss: BossRuleDef;
-  laps: LapRuleDef;
+  heat: HeatRuleDef;
   enemyFire: EnemyFireDef;
   spawn: SpawnDef;
   level: LevelDef;

@@ -1,18 +1,18 @@
 # 천하제일 비행기 대회 구조도
 
-v0.11 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.12 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.11에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.12에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 비행기 능력을 세 단계로 키움 | Hangar, AbilityStep, PlaneItemConfig | 단계마다 앞 단계에 덧씌울 능력만 데이터에 적음. 옷장(얻고 입기)과 격납고(키우기)의 책임을 나눔 |
-| 새 능력 두 가지 | GustAbility, DashWaveAbility | 능력을 상속한 클래스만 더하고 판 진행 코드는 그대로. 비행기 하나가 능력을 여러 개 가질 수 있음 |
-| 단계마다 커지는 이펙트 | FlairConfig, FlairPlayer, PlaneView | 겉모습을 규칙과 떼어 놓아, 이펙트를 바꿔도 세기가 달라지지 않음 |
-| 코디 자리 다섯 곳 | WearItemConfig, CharacterActor | 옷 조각마다 그림 하나. 새 코디는 항목과 그림만 추가 |
-| 옆으로 넘기는 목록 | ScrollSnap | 어느 화면에서든 쓰는 부품. 유니티에서는 ScrollRect에 쪽 맞춤만 더함 |
+| 적이 세지는 규칙을 바퀴에서 떼어 냄 | HeatRules, HeatRuleConfig | 맵이 늘어 한 바퀴가 길어져도 같은 거리에서 똑같이 세짐. 맵을 더할 때 난이도 코드를 만지지 않음 |
+| 보스의 체력과 보상을 순서표로 | BossRuleConfig, BossRank | 보스 데이터는 공격과 생김새만 가짐. 맵 순서를 바꿔도 세기가 흐트러지지 않음 |
+| 쏜 뒤에 움직이는 탄 | ShotFlight | 탄이 퍼지는 모양(ShotPattern)과 나는 법을 나눠, 어떤 모양에든 휘기, 돌아오기, 터지기를 붙일 수 있음 |
+| 나라를 알려 주는 큰 볼거리 | LandmarkConfig, LandscapeStreamer | 피라미드, 에펠탑, 성벽은 맵 데이터에 자리만 적음 |
+| 쉬운 맵은 다시 만날 때 더 거세짐 | EncounterConfig | 맵마다 곱하는 값 하나. 규칙 코드는 어느 맵인지 모름 |
 
 ## 구조 점검
 
@@ -89,9 +89,10 @@ class BossSystem {
   +Defeated : EnemyConfig[]
   -phase : Cruise, Warn, Fight
 }
-class LapRules {
+class HeatRules {
   <<C# 클래스>>
-  +At(lap) LapDef
+  +Step(section) int
+  +At(section, again) HeatStep
 }
 class PlayerStats {
   <<C# 클래스>>
@@ -160,6 +161,10 @@ class EnemyArsenal {
   -index : int
   +Target : Transform
 }
+class ShotFlight {
+  <<abstract ScriptableObject>>
+  +Steer(bullet, dt)*
+}
 class EnemyGun {
   <<C# 클래스>>
   -cooldown : float
@@ -199,15 +204,16 @@ Enemy o-- EnemyArsenal : 쏘는 적만
 EnemyArsenal o-- EnemyGun : 번갈아 사용
 RunController --> BossSystem
 BossSystem ..> JourneySystem : 맵 끝 거리, 보스 읽기
-BossSystem ..> Enemy : 보스 등장(3바퀴째부터 둘)
-BossSystem --> LapRules : 보스 수, 새 공격
-EnemySpawner --> LapRules : 탄 빠르기, 발사와 돌진 빈도
+BossSystem ..> Enemy : 보스 등장(3단계부터 둘)
+BossSystem --> HeatRules : 보스 수, 새 공격
+EnemySpawner --> HeatRules : 탄 빠르기, 발사와 돌진 빈도
 BossSystem ..> RunEvents : BossWarned, BossDefeated 발행
 BossSystem ..> FlightLog : 나아가는 속도 비율
 EnemySpawner ..> BossSystem : 보스전이면 쉼
 EnemySpawner ..> JourneySystem : 출연표 읽기
 HudView ..> BossSystem : 보스 체력
 EnemyGun ..> BulletPool : 적 탄 발사
+EnemyGun --> ShotFlight : 쏜 탄이 나는 법
 Enemy ..> IDamageable : 기체에 닿으면
 Enemy ..> RunEvents : EnemyKilled 발행
 IDamageable <|.. Health
@@ -243,6 +249,10 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
+cssClass "ShotFlight,HeatRules" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "BossSystem,EnemySpawner,EnemyGun,JourneySystem" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -409,6 +419,7 @@ class LandscapeStreamer {
   <<MonoBehaviour>>
   -chunks : ObjectPool
   +Scroll(distance)
+  -PlaceLandmarks(biome)
 }
 class FxDirector {
   <<MonoBehaviour>>
@@ -584,9 +595,7 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
-cssClass "FlairPlayer" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "PlaneView,CharacterActor" changed
+cssClass "LandscapeStreamer,WeatherView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -739,6 +748,7 @@ class EnemyConfig {
 class EnemyGunData {
   <<Serializable>>
   +pattern : ShotPattern
+  +flight : ShotFlight
   +shot : ShotConfig
   +burstCount : int
   +interval : float
@@ -839,6 +849,7 @@ class BiomeConfig {
   +encounter : EncounterConfig
   +music : AudioClip
   +weather : BiomeWeather[]
+  +landmarks : LandmarkConfig[]
   +propTint : Color
   +shadow : float
 }
@@ -846,16 +857,45 @@ class EncounterConfig {
   <<ScriptableObject>>
   +rusher, weaver, gunner : EnemyConfig
   +boss : EnemyConfig
+  +again : HeatDef
+}
+class BossRank {
+  <<Serializable>>
+  +hp, xp, gold : int
+}
+class LandmarkConfig {
+  <<Serializable>>
+  +prefab : GameObject
+  +at, x : float
+  +clearArea : Vector2
 }
 class BossRuleConfig {
   <<ScriptableObject>>
   +warnSec : float
-  +hpPerLap : float
+  +ladder : BossRank[]
+  +hpPerRound : float
   +together : BossSpot[]
 }
 class ShotPattern {
   <<abstract ScriptableObject>>
   +Lines(moment)* ShotLine[]
+}
+class ShotFlight {
+  <<abstract ScriptableObject>>
+  +Steer(bullet, dt)*
+}
+class SwirlFlight {
+  <<ScriptableObject>>
+  +turnDeg, straightSec : float
+}
+class ComebackFlight {
+  <<ScriptableObject>>
+  +turnSec : float
+}
+class FireworkFlight {
+  <<ScriptableObject>>
+  +fuseSec, speed : float
+  +count : int
 }
 class FanPattern {
   <<ScriptableObject>>
@@ -876,16 +916,18 @@ class LateBossPatterns {
   Lance : 길게 이어진 창
   Sweep : 좌우로 쓸기
 }
-class LapRuleConfig {
+class HeatRuleConfig {
   <<ScriptableObject>>
-  +table : LapDef[]
+  +everyMaps : int
+  +table : HeatStep[]
   +beyond, cap : HeatDef
 }
-class LapDef {
+class HeatStep {
   <<Serializable>>
   +bulletSpeedMul : float
   +fireRateMul : float
   +chargeRateMul : float
+  +moveMul : float
   +bosses : int
   +lateGuns : bool
 }
@@ -941,10 +983,16 @@ CrowdConfig *-- Outfit
 BiomeConfig --> EncounterConfig
 EncounterConfig --> EnemyConfig : 역할별 적, 보스
 EnemyGunData --> ShotPattern
+EnemyGunData --> ShotFlight
+ShotFlight <|-- SwirlFlight
+ShotFlight <|-- ComebackFlight
+ShotFlight <|-- FireworkFlight
+BossRuleConfig *-- BossRank
+BiomeConfig *-- LandmarkConfig
 ShotPattern <|-- FanPattern
 ShotPattern <|-- RingPattern
 ShotPattern <|-- LateBossPatterns
-LapRuleConfig *-- LapDef
+HeatRuleConfig *-- HeatStep
 MovePattern <|-- BouncePattern
 MovePattern <|-- ChasePattern
 MovePattern <|-- PlungePattern
@@ -967,6 +1015,10 @@ class CruiseConfig {
 }
 BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
+cssClass "ShotFlight,SwirlFlight,ComebackFlight,FireworkFlight,BossRank,LandmarkConfig,HeatRuleConfig,HeatStep" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "BossRuleConfig,BiomeConfig,EncounterConfig,EnemyGunData" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1296,10 +1348,6 @@ HeadStartAbility ..> LevelSystem
 RamAbility ..> CruiseSystem
 RamAbility ..> CombatService
 BombAbility ..> CombatService
-cssClass "ScrollSnap,Hangar,AbilityStep,FlairConfig,GustAbility,DashWaveAbility" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "ClosetView,PlaneItemConfig,WearItemConfig,BombAbility,CharacterActor" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -1328,6 +1376,7 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | SceneManager의 가리개, PaperCurtain | SceneLoader와 전환용 Canvas | 구조도 ② |
 | CruiseSystem, config/cruise | 같은 이름 | 구조도 ①, ⑤ |
 | LandView, Scenery | 풍경 조각 프리팹을 이어 붙이는 LandscapeStreamer | 구조도 ③ |
+| landmarkArts | 볼거리 프리팹 (성벽은 Sprite Shape) | LandmarkConfig (구조도 ⑤) |
 | PlaneView, PlaneMotion | PlaneView (기울기, 레벨 부품 붙이기) | 구조도 ③ |
 | CharacterView, poses | 캐릭터 프리팹과 Animator 클립 | CharacterActor (클립 재생만) |
 | CheerSystem, CheerView, SpeechBubble | CheerDirector와 말풍선 UI | 구조도 ③ |
@@ -1350,8 +1399,9 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | Registry, MovePatternRegistry, SkillRegistry | 인스펙터에서 에셋 참조 연결, SkillConfig 하위 클래스 | 생략 |
 | EntityFactory (엘리트 배율, 공격 묶음 조립) | 프리팹과 오브젝트 풀, EliteConfig.Resolve | EnemySpawner, EliteConfig |
 | EnemyGunSystem, EnemyArsenal, EnemyGun | 쏘는 적 프리팹에 붙은 EnemyArsenal 컴포넌트 | 구조도 ① |
-| LapRules, config/laps | LapRules, LapRuleConfig | 구조도 ①, ⑤ |
+| HeatRules, config/heat | HeatRules, HeatRuleConfig | 구조도 ①, ⑤ |
 | ShotPatternRegistry (fan, ring, 보스의 새 공격 6종) | ShotPattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |
+| ShotFlightRegistry (swirl, comeback, firework) | ShotFlight (ScriptableObject)와 하위 클래스 | 구조도 ①, ⑤ |
 | BossSystem | 같은 이름 | 구조도 ① |
 | MusicSystem, LoopMusic, AudioDevice | MusicPlayer와 반복 재생 AudioSource, AudioMixer | MusicPlayer (구조도 ③) |
 | score, TrackRenderer (악보를 파형으로) | 작곡해 넣은 음원 파일(AudioClip) | 생략 |

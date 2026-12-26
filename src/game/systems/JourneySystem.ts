@@ -37,9 +37,9 @@ export class JourneySystem {
     return (section + 1) * cfg.biomeLength - cfg.blend;
   }
 
-  /** section번째 풍경까지 이미 돈 바퀴 수. 생략하면 지금까지 */
-  laps(section = this.section): number {
-    return Math.floor(section / biomes.length);
+  /** 지금까지 지나온 풍경 수 */
+  get passed(): number {
+    return this.section;
   }
 
   update(distance: number): void {

@@ -1,5 +1,5 @@
 import { lerp } from '../../core/math.js';
-import type { EliteDef, EnemyRole, LapDef, SpawnDef, SpawnPhase } from '../../config/types.js';
+import type { EliteDef, EnemyRole, HeatStepDef, SpawnDef, SpawnPhase } from '../../config/types.js';
 import type { Difficulty, EntityFactory } from '../entities/EntityFactory.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { World } from '../World.js';
@@ -19,7 +19,7 @@ export class SpawnSystem {
     /** 지금 풍경에서 역할을 맡은 적 id */
     private readonly cast: () => Record<EnemyRole, string>,
     /** 지금 바퀴의 거센 정도 */
-    private readonly heat: () => LapDef,
+    private readonly heat: () => HeatStepDef,
     private readonly random: () => number = Math.random,
   ) {}
 

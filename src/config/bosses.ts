@@ -6,7 +6,15 @@ export const boss: BossRuleDef = {
   warnSec: 1.6,
   brake: 1.4,
   hpScale: 1,
-  hpPerLap: 2.5,
+  ladder: [
+    { hp: 1100, xp: 20, gold: 25 },
+    { hp: 1700, xp: 32, gold: 40 },
+    { hp: 2200, xp: 46, gold: 60 },
+    { hp: 3100, xp: 64, gold: 85 },
+    { hp: 4000, xp: 84, gold: 115 },
+    { hp: 5000, xp: 110, gold: 150 },
+  ],
+  hpPerRound: 2.5,
   together: [
     { x: 0.7, lift: 45, swayMul: 0.4, fireRateMul: 0.75 },
     { x: 0.3, lift: -15, swayMul: 0.4, fireRateMul: 0.75 },
@@ -16,6 +24,10 @@ export const boss: BossRuleDef = {
 const { width } = world;
 
 const common = {
+  // 체력과 보상은 몇 번째로 만나는지로 정한다(boss.ladder)
+  hp: 1,
+  xp: 0,
+  gold: 0,
   speed: 130,
   contactDamage: 1,
   move: 'hold',
@@ -28,10 +40,10 @@ const common = {
 /** 경고 후 돌진을 섞는 보스의 움직임 */
 const charging = { stopY: 170, sway: 90, swayFrequency: 0.16, chargeEverySec: 4.5, windupSec: 1, chargeSpeed: 420, returnSpeed: 230, bottomMargin: 60 };
 
-/** 풍경 끝을 막아서는 보스. 공격(guns)을 switchSec마다 돌아가며 쓰고, 두 바퀴째부터는 새 공격(lateGuns)을 먼저 쓴다. */
+/** 풍경 끝을 막아서는 보스. 공격(guns)을 switchSec마다 돌아가며 쓰고, 둘째 단계(config/heat)부터는 새 공격(lateGuns)을 먼저 쓴다. */
 const list: EnemyDef[] = [
   {
-    ...common, id: 'pigeonKing', name: '비둘기 대왕', hp: 1100, radius: 40, xp: 20, gold: 25, shape: 'pigeon', scrapColor: '#aebbd0', move: 'holdCharge', moveParams: charging,
+    ...common, id: 'pigeonKing', name: '비둘기 대왕', radius: 40, shape: 'pigeon', scrapColor: '#aebbd0', move: 'holdCharge', moveParams: charging,
     lateGuns: [shot({ shape: 'feather', pattern: 'curtain', params: { count: 11, gap: 4, step: 3, width }, interval: 1.5, bulletSpeed: 150 })],
     guns: [
       shot({ shape: 'feather', pattern: 'fan', params: { count: 3, spreadDeg: 40 }, interval: 1.5, bulletSpeed: 160 }),
@@ -39,7 +51,15 @@ const list: EnemyDef[] = [
     ],
   },
   {
-    ...common, id: 'queenBee', name: '여왕벌', hp: 1700, radius: 40, xp: 32, gold: 40, shape: 'bee', scrapColor: '#ffc93c', moveParams: { stopY: 175, sway: 95, swayFrequency: 0.18 },
+    ...common, id: 'pharaohCat', name: '파라오 고양이', radius: 42, shape: 'pharaohCat', scrapColor: '#f2b93b', moveParams: { stopY: 172, sway: 85, swayFrequency: 0.15 },
+    lateGuns: [shot({ shape: 'sandBall', pattern: 'bloom', params: { count: 20, turnDeg: 17, slow: 0.65 }, flight: { kind: 'swirl', params: { turnDeg: -75, straightSec: 1.8 } }, interval: 1.2, bulletSpeed: 175 })],
+    guns: [
+      shot({ shape: 'sandBall', pattern: 'ring', params: { count: 9, turnDeg: 14 }, flight: { kind: 'swirl', params: { turnDeg: 80, straightSec: 1.6 } }, interval: 1.35, bulletSpeed: 140 }),
+      shot({ shape: 'bandage', pattern: 'fan', params: { count: 3, spreadDeg: 36 }, burst: { count: 2, gapSec: 0.3 }, interval: 2, bulletSpeed: 165 }),
+    ],
+  },
+  {
+    ...common, id: 'queenBee', name: '여왕벌', radius: 40, shape: 'bee', scrapColor: '#ffc93c', moveParams: { stopY: 175, sway: 95, swayFrequency: 0.18 },
     lateGuns: [shot({ shape: 'sting', pattern: 'bloom', params: { count: 16, turnDeg: 11, slow: 0.6 }, interval: 1.5, bulletSpeed: 170 })],
     guns: [
       shot({ shape: 'sting', pattern: 'ring', params: { count: 10, turnDeg: 18 }, interval: 1.5, bulletSpeed: 130 }),
@@ -47,7 +67,15 @@ const list: EnemyDef[] = [
     ],
   },
   {
-    ...common, id: 'owlKing', name: '밤샘 부엉이', hp: 2200, radius: 42, xp: 46, gold: 60, shape: 'owl', scrapColor: '#a98258', move: 'holdCharge', moveParams: charging,
+    ...common, id: 'bulldogBaker', name: '불도그 제빵사', radius: 43, shape: 'bulldogBaker', scrapColor: '#e8b36a', move: 'holdCharge', moveParams: charging,
+    lateGuns: [shot({ shape: 'croissant', pattern: 'fan', params: { count: 7, spreadDeg: 120 }, flight: { kind: 'comeback', params: { turnSec: 1.7 } }, interval: 1.7, bulletSpeed: 430 })],
+    guns: [
+      shot({ shape: 'croissant', pattern: 'fan', params: { count: 4, spreadDeg: 78 }, flight: { kind: 'comeback', params: { turnSec: 1.8 } }, interval: 1.9, bulletSpeed: 390 }),
+      shot({ shape: 'coffeeDrop', pattern: 'fan', params: { count: 5, spreadDeg: 80 }, burst: { count: 2, gapSec: 0.3 }, interval: 2, bulletSpeed: 160 }),
+    ],
+  },
+  {
+    ...common, id: 'owlKing', name: '밤샘 부엉이', radius: 42, shape: 'owl', scrapColor: '#a98258', move: 'holdCharge', moveParams: charging,
     lateGuns: [shot({ shape: 'moon', pattern: 'pincer', params: { count: 2, spreadDeg: 16, inset: 14, width }, burst: { count: 3, gapSec: 0.3 }, interval: 1.9, bulletSpeed: 165 })],
     guns: [
       shot({ shape: 'moon', pattern: 'fan', params: { count: 2, spreadDeg: 24 }, burst: { count: 4, gapSec: 0.2 }, interval: 2, bulletSpeed: 185 }),
@@ -55,7 +83,15 @@ const list: EnemyDef[] = [
     ],
   },
   {
-    ...common, id: 'octopus', name: '왕문어', hp: 3100, radius: 46, xp: 64, gold: 85, shape: 'octopus', scrapColor: '#e8705f',
+    ...common, id: 'pandaMaster', name: '판다 사부', radius: 45, shape: 'pandaMaster', scrapColor: '#3a4158', moveParams: { stopY: 172, sway: 90, swayFrequency: 0.14 },
+    lateGuns: [shot({ shape: 'rocketCracker', pattern: 'fan', params: { count: 3, spreadDeg: 74 }, flight: { kind: 'firework', params: { fuseSec: 1, count: 9, speed: 0.75 }, shape: 'spark' }, interval: 1.7, bulletSpeed: 235 })],
+    guns: [
+      shot({ shape: 'rocketCracker', pattern: 'fan', params: { count: 2, spreadDeg: 60 }, flight: { kind: 'firework', params: { fuseSec: 1, count: 8, speed: 0.7 }, shape: 'spark' }, interval: 1.8, bulletSpeed: 215 }),
+      shot({ shape: 'bambooLeaf', pattern: 'fan', params: { count: 3, spreadDeg: 30 }, burst: { count: 4, gapSec: 0.22 }, interval: 2.2, bulletSpeed: 175 }),
+    ],
+  },
+  {
+    ...common, id: 'octopus', name: '왕문어', radius: 46, shape: 'octopus', scrapColor: '#e8705f',
     lateGuns: [shot({ shape: 'inkDrop', pattern: 'twin', params: { count: 3, turnDeg: 13 }, interval: 0.4, bulletSpeed: 135 })],
     guns: [
       shot({ shape: 'inkDrop', pattern: 'ring', params: { count: 4, turnDeg: 13 }, interval: 0.32, bulletSpeed: 135 }),
@@ -63,7 +99,7 @@ const list: EnemyDef[] = [
     ],
   },
   {
-    ...common, id: 'snowmanKing', name: '눈사람 대장', hp: 4000, radius: 46, xp: 84, gold: 115, shape: 'snowman', scrapColor: '#dcebff', move: 'holdCharge', moveParams: charging,
+    ...common, id: 'snowmanKing', name: '눈사람 대장', radius: 46, shape: 'snowman', scrapColor: '#dcebff', move: 'holdCharge', moveParams: charging,
     lateGuns: [shot({ shape: 'icicle', pattern: 'lance', params: { lines: 3, spreadDeg: 50, length: 5, slow: 0.65 }, interval: 1.6, bulletSpeed: 215 })],
     guns: [
       shot({ shape: 'icicle', pattern: 'ring', params: { count: 14, turnDeg: 13 }, interval: 1.6, bulletSpeed: 135 }),
@@ -71,7 +107,7 @@ const list: EnemyDef[] = [
     ],
   },
   {
-    ...common, id: 'mothership', name: '외계 모선', hp: 5000, radius: 50, xp: 110, gold: 150, shape: 'mothership', scrapColor: '#9ff0d6',
+    ...common, id: 'mothership', name: '외계 모선', radius: 50, shape: 'mothership', scrapColor: '#9ff0d6',
     lateGuns: [shot({ shape: 'plasma', pattern: 'sweep', params: { count: 3, gapDeg: 24, swingDeg: 48, every: 22 }, interval: 0.17, bulletSpeed: 185 })],
     guns: [
       shot({ shape: 'plasma', pattern: 'ring', params: { count: 5, turnDeg: 11 }, interval: 0.3, bulletSpeed: 145 }),
