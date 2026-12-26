@@ -46,7 +46,6 @@ export class Run {
   readonly feedback: FeedbackSystem;
   private readonly ability: IAbility;
   private readonly effects: FxDirector;
-  private readonly factory: EntityFactory;
   private readonly spawner: SpawnSystem;
   private readonly guns: EnemyGunSystem;
   private readonly collision: CollisionSystem;
@@ -58,24 +57,24 @@ export class Run {
     const { events } = this;
     const stats = new PlayerStats();
     ctx.upgrades.applyTo(stats);
-    const factory = (this.factory = new EntityFactory(config, ctx.moves, ctx.shotPatterns));
+    const factory = new EntityFactory(config, ctx.moves, ctx.shotPatterns);
     const world = (this.world = new World(factory.createPlayer(stats, height), { width: config.world.width, height }));
     const combat = new CombatService(events);
     this.journey = new JourneySystem(events, this.scenery, config.encounters);
     const laps = new LapRules(config.laps);
     this.boss = new BossSystem(events, world, factory, this.journey, laps, config.boss);
     this.spawner = new SpawnSystem(config.spawn, factory, world, config.elites, () => this.journey.encounter().roles, () => laps.at(this.journey.laps()));
-    this.guns = new EnemyGunSystem(world, factory);
+    this.guns = new EnemyGunSystem(world);
     this.collision = new CollisionSystem(world, combat, events);
     this.log = new FlightLog(events, config.world);
     this.level = new LevelSystem(events, config.level, stats);
     this.evolution = new EvolutionSystem(events, config.evolution, stats);
-    this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, factory, combat });
+    this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, combat });
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
     this.cruise = new CruiseSystem(events, config.cruise, stats);
     const { ability } = ctx.closet.plane;
-    this.ability = ctx.abilities.get(ability.kind)(ability, { world, stats, events, factory, combat, level: this.level, cruise: this.cruise });
+    this.ability = ctx.abilities.get(ability.kind)(ability, { world, stats, events, combat, level: this.level, cruise: this.cruise });
     this.fx = new FxSystem(config.fx, ctx.layout().hud.coinTo);
     this.effects = new FxDirector(events, this.fx, config.fx, config.shots, world.player, config.world.width);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
@@ -112,7 +111,7 @@ export class Run {
     p.moveBy(drag, world.bounds);
     const moved = { x: p.x - before.x, y: p.y - before.y };
     p.weapon.update(dt, p, (volley) => {
-      for (const spec of volley) world.addProjectile(this.factory.createProjectile(spec));
+      for (const spec of volley) world.fire(spec);
       this.events.emit('shotFired', { from: p, shape: volley[0].shape });
     });
     this.skills.update(dt);

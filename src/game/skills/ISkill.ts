@@ -1,7 +1,6 @@
 import type { EventBus } from '../../core/EventBus.js';
 import type { SkillDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
-import type { EntityFactory } from '../entities/EntityFactory.js';
 import type { PlayerStats } from '../PlayerStats.js';
 import type { RunEvents } from '../RunEvents.js';
 import type { CombatService } from '../systems/CombatService.js';
@@ -12,7 +11,6 @@ export interface SkillContext {
   world: World;
   stats: PlayerStats;
   events: EventBus<RunEvents>;
-  factory: EntityFactory;
   combat: CombatService;
 }
 

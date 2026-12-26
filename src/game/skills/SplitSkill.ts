@@ -21,20 +21,18 @@ export class SplitSkill implements ISkill {
       const speed = num(d, 'speed');
       for (let i = 0; i < count; i++) {
         const a = -Math.PI / 2 + (count === 1 ? 0 : (i / (count - 1) - 0.5) * spread * 2);
-        this.ctx.world.addProjectile(
-          this.ctx.factory.createProjectile({
-            x: enemy.x,
-            y: enemy.y,
-            vx: Math.cos(a) * speed,
-            vy: Math.sin(a) * speed,
-            damage: projectile.damage * num(d, 'damageRatio'),
-            radius: projectile.radius * num(d, 'radiusRatio'),
-            pierce: 0,
-            shape: str(d, 'shape'),
-            tag: 'fragment',
-            ignoreId: enemy.id,
-          }),
-        );
+        this.ctx.world.fire({
+          x: enemy.x,
+          y: enemy.y,
+          vx: Math.cos(a) * speed,
+          vy: Math.sin(a) * speed,
+          damage: projectile.damage * num(d, 'damageRatio'),
+          radius: projectile.radius * num(d, 'radiusRatio'),
+          pierce: 0,
+          shape: str(d, 'shape'),
+          tag: 'fragment',
+          ignoreId: enemy.id,
+        });
       }
     });
   }

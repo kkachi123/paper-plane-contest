@@ -1,3 +1,4 @@
+import { Pool } from '../../core/Pool.js';
 import type { Vec2 } from '../../core/math.js';
 import type { FxDef } from '../../config/types.js';
 
@@ -40,6 +41,7 @@ const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 
 export class FxSystem {
   readonly list: Fx[] = [];
   readonly screen: ScreenFx = { shake: 0, edge: 0, white: 0, goldPop: 0 };
+  private readonly pieces = new Pool(() => ({}) as Fx);
   private queue: { left: number; run: () => void }[] = [];
 
   /** coinTo는 동전이 빨려 드는 자리(골드 표시) */
@@ -49,7 +51,9 @@ export class FxSystem {
   ) {}
 
   add(s: FxSpec): void {
-    this.list.push({ kind: s.kind, x: s.x, y: s.y, vx: s.vx ?? 0, vy: s.vy ?? 0, size: s.size, color: s.color, life: s.sec, max: s.sec, spin: Math.random() * 14 - 7, angle: s.angle ?? 0, anchor: s.anchor });
+    // 다시 쓰는 조각이므로 지난 값이 남지 않게 모두 채운다
+    const all: Required<Omit<Fx, 'anchor'>> & Pick<Fx, 'anchor'> = { kind: s.kind, x: s.x, y: s.y, vx: s.vx ?? 0, vy: s.vy ?? 0, size: s.size, color: s.color, life: s.sec, max: s.sec, spin: Math.random() * 14 - 7, angle: s.angle ?? 0, anchor: s.anchor };
+    this.list.push(Object.assign(this.pieces.take(), all));
   }
 
   /** 사방 아무 쪽으로나 튄다. */
@@ -86,9 +90,7 @@ export class FxSystem {
         f.y += f.vy * dt;
       }
     }
-    let w = 0;
-    for (const f of this.list) if (f.life > 0) this.list[w++] = f;
-    this.list.length = w;
+    this.pieces.sweep(this.list, (f) => f.life > 0);
   }
 
   /** 흩어진 동전이 점점 빠르게 골드 표시로 빨려 든다. */

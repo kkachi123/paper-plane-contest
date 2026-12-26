@@ -31,22 +31,37 @@ export interface ProjectileSpec {
 /** 휘는 탄이 지나온 자리를 남기는 간격(px)과 개수 */
 const TRAIL = { step: 8, count: 8 };
 
+/** 날아가는 탄. 사라진 탄은 World가 거두어 launch로 다시 쏜다. */
 export class Projectile extends Entity {
   /** 쏜 뒤 날아온 거리(px) */
   travelled = 0;
   /** 휘는 탄이 지나온 자리(가까운 것부터). 곧게 나는 탄은 비어 있다 */
   readonly trail: Vec2[] = [];
-  vx: number;
-  vy: number;
-  private pierceLeft: number;
+  vx = 0;
+  vy = 0;
+  spec!: ProjectileSpec;
+  private pierceLeft = 0;
   private readonly hitIds = new Set<number>();
 
-  constructor(readonly spec: ProjectileSpec) {
-    super(spec.x, spec.y, spec.radius);
+  constructor() {
+    super(0, 0, 0);
+  }
+
+  /** 새 탄으로 쏜다. 다시 쓰는 탄에 지난 값이 남지 않게 모두 채운다. */
+  launch(spec: ProjectileSpec): this {
+    this.spec = spec;
+    this.alive = true;
+    this.x = spec.x;
+    this.y = spec.y;
+    this.radius = spec.radius;
+    this.travelled = 0;
+    this.trail.length = 0;
+    this.hitIds.clear();
     this.vx = spec.vx;
     this.vy = spec.vy;
     this.pierceLeft = spec.pierce;
     if (spec.ignoreId !== undefined) this.hitIds.add(spec.ignoreId);
+    return this;
   }
 
   get damage(): number {

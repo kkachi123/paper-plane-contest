@@ -22,14 +22,14 @@ export class BombAbility implements IAbility {
     const target = this.toughest();
     if (!target) return;
     this.timer = num(this.def, 'interval');
-    const { world, factory, stats, events } = this.ctx;
+    const { world, stats, events } = this.ctx;
     const { player } = world;
     const shape = str(this.def, 'shape');
     const speed = num(this.def, 'speed');
     const away = Math.hypot(target.x - player.x, target.y - player.y) || 1;
-    world.addProjectile(factory.createProjectile({
+    world.fire({
       x: player.x, y: player.y, vx: ((target.x - player.x) / away) * speed, vy: ((target.y - player.y) / away) * speed, damage: num(this.def, 'damage') * stats.damageMul, radius: num(this.def, 'radius'), pierce: 0, shape, tag: 'bomb',
-    }));
+    });
     events.emit('bombFired', {});
   }
 

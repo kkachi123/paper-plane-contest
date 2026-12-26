@@ -27,20 +27,18 @@ export class HomingSkill implements ISkill {
     const spread = num(d, 'spreadDeg') * DEG;
     for (let i = 0; i < this.count; i++) {
       const a = -Math.PI / 2 + (this.count === 1 ? 0 : (i / (this.count - 1) - 0.5) * spread * 2);
-      this.ctx.world.addProjectile(
-        this.ctx.factory.createProjectile({
-          x: p.x,
-          y: p.y,
-          vx: Math.cos(a) * speed,
-          vy: Math.sin(a) * speed,
-          damage: num(d, 'damage') * this.ctx.stats.damageMul,
-          radius: num(d, 'radius'),
-          pierce: 0,
-          shape: str(d, 'shape'),
-          tag: 'missile',
-          steer: (m, step) => this.steer(m, step),
-        }),
-      );
+      this.ctx.world.fire({
+        x: p.x,
+        y: p.y,
+        vx: Math.cos(a) * speed,
+        vy: Math.sin(a) * speed,
+        damage: num(d, 'damage') * this.ctx.stats.damageMul,
+        radius: num(d, 'radius'),
+        pierce: 0,
+        shape: str(d, 'shape'),
+        tag: 'missile',
+        steer: (m, step) => this.steer(m, step),
+      });
     }
   }
 

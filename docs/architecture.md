@@ -1,16 +1,17 @@
 # 천하제일 비행기 대회 구조도
 
-v0.10 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.10 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.10 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.10 수정 2에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 도중에 꺼진 판 | RunCheckpoint, RunSettlement | 번 것을 적어 두고 다음에 켤 때 넣어 줌. 정상 종료와 같은 정산을 거치므로 규칙이 한 벌 |
-| 저장 사본 | PlayerPrefsStore | 원본이 깨지면 사본으로 되살림. 저장소 안의 일이라 쓰는 쪽은 그대로 |
-| 처음 한 번만 나오는 안내 | TipBook | 봤는지만 기억하고, 언제 보여 줄지는 각 화면이 정함 |
+| 작은 그림을 한 장에 모음 | GameSprites, BulletView, FxPlayer | 같은 장의 그림은 잇달아 그릴 때 한 번에 묶인다. 유니티에서는 스프라이트 아틀라스와 동적 배칭. 모으는 일은 그림을 만드는 곳 안에서 끝나 쓰는 쪽은 그대로 |
+| 사라진 탄과 효과 조각을 다시 씀 | BulletPool, Bullet, FxPlayer | 만들고 버리기를 되풀이하지 않음. 쏘는 쪽은 `Fire` 하나만 알면 되고, 거두는 일은 풀이 맡음 |
+
+정적 배칭은 움직이지 않는 물체를 묶는 방식이라, 모든 것이 흐르는 이 게임에는 쓰지 않습니다.
 
 ## 구조 점검
 
@@ -137,6 +138,13 @@ class Bullet {
   +Launch(spec)
   -OnTriggerEnter2D(other)
 }
+class BulletPool {
+  <<MonoBehaviour>>
+  -spare : ObjectPool
+  +Fire(spec)
+  +Release(bullet)
+}
+BulletPool o-- Bullet : 사라지면 거두어 다시 씀
 class Enemy {
   <<MonoBehaviour>>
   +Tier : EnemyTier
@@ -198,13 +206,13 @@ BossSystem ..> FlightLog : 나아가는 속도 비율
 EnemySpawner ..> BossSystem : 보스전이면 쉼
 EnemySpawner ..> JourneySystem : 출연표 읽기
 HudView ..> BossSystem : 보스 체력
-EnemyGun ..> Bullet : 적 탄 발사
+EnemyGun ..> BulletPool : 적 탄 발사
 Enemy ..> IDamageable : 기체에 닿으면
 Enemy ..> RunEvents : EnemyKilled 발행
 IDamageable <|.. Health
 Bullet ..> IDamageable : 맞히면
 Bullet ..> RunEvents : ProjectileHit 발행
-AutoWeapon ..> Bullet : 풀에서 꺼내 발사
+AutoWeapon ..> BulletPool : 꺼내 발사
 EnemySpawner ..> Enemy : 풀에서 꺼내 Init
 FlightLog ..> RunEvents : EnemyKilled 구독
 EvolutionSystem ..> RunEvents : LevelUp 구독, PlaneEvolved 발행
@@ -234,6 +242,10 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
+cssClass "BulletPool" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "Bullet" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -546,6 +558,14 @@ class ChargeLaneView {
   <<MonoBehaviour>>
   +Show(warning)
 }
+class GameSprites {
+  <<SpriteAtlas>>
+  +shots : 탄과 효과 조각
+  +common : 작은 적과 아이콘
+}
+BulletView --> GameSprites : 같은 장의 그림
+FxPlayer --> GameSprites
+EnemyView --> GameSprites : 큰 보스는 따로
 class BulletView {
   <<MonoBehaviour>>
   -trail : TrailRenderer
@@ -567,6 +587,10 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
+cssClass "GameSprites" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "BulletView,FxPlayer,EnemyView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -1115,10 +1139,6 @@ EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
-cssClass "RunCheckpoint,TipBook" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "RunSettlement,PlayerPrefsStore,RunController,ResultView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑦ 비행기와 코디
@@ -1258,6 +1278,8 @@ BombAbility ..> CombatService
 | dev 폴더(수치 조절 판) | 플레이 중 인스펙터 수정 | 생략 |
 | Game (루프) | MonoBehaviour의 Update | 생략 |
 | StageView, sprites | URP 2D 렌더러, SpriteRenderer와 Sorting Layer | 생략 |
+| SpriteSheet | Sprite Atlas 에셋(묶는 일은 유니티가 함) | GameSprites (구조도 ③) |
+| Pool | `UnityEngine.Pool.ObjectPool` | BulletPool (구조도 ①), FxPlayer |
 | enemySprites, enemyArts, propSprites, planes, faces | 스프라이트 이미지와 프리팹 | 생략 |
 | ShotView, shotArts, config/effects의 shots | 탄 프리팹의 SpriteRenderer와 TrailRenderer, ShotConfig | BulletView, ShotConfig (구조도 ③) |
 | ChargeLaneView | 띠 스프라이트와 화살표가 흐르는 셰이더 | 구조도 ③ |
@@ -1280,7 +1302,7 @@ BombAbility ..> CombatService
 | Banner, HeadMark | BannerView, 캐릭터 프리팹의 느낌표·점 오브젝트 | BannerView |
 | CollisionSystem (원 충돌 계산) | Collider2D 트리거, 물리 레이어(적 탄은 비행기만 맞힘) | 충돌 뒤 처리만 Bullet, Enemy, PlayerController, Orb에 |
 | CombatService | Health.TakeDamage와 Died 이벤트 | Health |
-| World (엔티티 목록·정리) | 씬 계층과 ObjectPool | 생략 |
+| World (엔티티 목록·정리, 탄 쏘기) | 씬 계층과 ObjectPool | BulletPool |
 | Registry, MovePatternRegistry, SkillRegistry | 인스펙터에서 에셋 참조 연결, SkillConfig 하위 클래스 | 생략 |
 | EntityFactory (엘리트 배율, 공격 묶음 조립) | 프리팹과 오브젝트 풀, EliteConfig.Resolve | EnemySpawner, EliteConfig |
 | EnemyGunSystem, EnemyArsenal, EnemyGun | 쏘는 적 프리팹에 붙은 EnemyArsenal 컴포넌트 | 구조도 ① |

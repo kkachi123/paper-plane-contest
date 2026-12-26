@@ -35,7 +35,7 @@ export class StageView implements IStageView {
     this.w = config.world.width;
     this.h = config.world.minHeight;
     this.land = new LandView(this.w, config.stage);
-    this.effects = new EffectView(config.shots, config.stage);
+    this.effects = new EffectView(config.shots, config.stage, config.enemies);
   }
 
   resize(cssW: number, cssH: number, logicalH: number): void {

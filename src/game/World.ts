@@ -1,12 +1,14 @@
+import { Pool } from '../core/Pool.js';
 import type { Bounds } from './entities/Entity.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { Player } from './entities/Player.js';
-import type { Projectile } from './entities/Projectile.js';
+import { Projectile, type ProjectileSpec } from './entities/Projectile.js';
 
 /** 한 판 동안의 엔티티를 담고, 갱신·정리 순서를 책임진다. 그리기는 무대(stage)가 읽어서 한다. */
 export class World {
   readonly enemies: Enemy[] = [];
   readonly projectiles: Projectile[] = [];
+  private readonly shots = new Pool(() => new Projectile());
 
   constructor(
     readonly player: Player,
@@ -17,8 +19,9 @@ export class World {
     this.enemies.push(e);
   }
 
-  addProjectile(p: Projectile): void {
-    this.projectiles.push(p);
+  /** 탄을 쏜다. 사라진 탄이 있으면 다시 쓴다. */
+  fire(spec: ProjectileSpec): void {
+    this.projectiles.push(this.shots.take().launch(spec));
   }
 
   /** 날아오던 적의 탄을 모두 지운다. */
@@ -34,13 +37,9 @@ export class World {
 
   /** 죽은 엔티티를 제거한다. 충돌 처리 뒤에 호출한다. */
   cleanup(): void {
-    World.removeDead(this.enemies);
-    World.removeDead(this.projectiles);
-  }
-
-  private static removeDead(list: { alive: boolean }[]): void {
     let w = 0;
-    for (const item of list) if (item.alive) list[w++] = item;
-    list.length = w;
+    for (const e of this.enemies) if (e.alive) this.enemies[w++] = e;
+    this.enemies.length = w;
+    this.shots.sweep(this.projectiles, (p) => p.alive);
   }
 }

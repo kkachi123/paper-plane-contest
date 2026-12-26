@@ -8,7 +8,6 @@ import type { ShotPatternRegistry } from '../weapons/ShotPatternRegistry.js';
 import { Weapon } from '../weapons/Weapon.js';
 import { Enemy } from './Enemy.js';
 import { Player } from './Player.js';
-import { Projectile, type ProjectileSpec } from './Projectile.js';
 
 export interface Difficulty {
   hpMul: number;
@@ -80,9 +79,5 @@ export class EntityFactory {
       out.sway = p.sway * spot.swayMul;
     }
     return heat.chargeRateMul !== 1 || spot ? out : p;
-  }
-
-  createProjectile(spec: ProjectileSpec): Projectile {
-    return new Projectile(spec);
   }
 }
