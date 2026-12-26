@@ -31,6 +31,8 @@ export interface UltimateProgress {
   /** 정해진 레벨까지 올린 스킬 수와 필요한 수 */
   ready: number;
   need: number;
+  /** 앞으로 더 이겨야 하는 보스 수 */
+  bossesLeft: number;
 }
 
 interface Owned {
@@ -45,6 +47,7 @@ export class SkillInventory {
   /** 분류마다 지금 단계와, 켜진 빌드 스킬의 부분들 */
   private readonly builds: { def: GroupDef; stage: number; parts: Map<string, ISkill> }[];
 
+  private bossesBeaten = 0;
   private ultimate: { def: GroupDef; skill: ISkill } | null = null;
 
   constructor(
@@ -55,6 +58,10 @@ export class SkillInventory {
     private readonly ctx: SkillContext,
   ) {
     this.builds = groups.map((def) => ({ def, stage: 0, parts: new Map() }));
+    ctx.events.on('bossDefeated', () => {
+      this.bossesBeaten++;
+      this.crown();
+    });
   }
 
   levelOf(id: string): number {
@@ -87,11 +94,11 @@ export class SkillInventory {
   toUltimate(extra?: SkillDef): UltimateProgress | null {
     const levels = new Map([...this.owned.values()].filter((o) => !o.def.slotless).map((o) => [o.def, o.level]));
     if (extra && !extra.slotless) levels.set(extra, (levels.get(extra) ?? 0) + 1);
-    const { slots, ultimateLevel } = this.rule;
+    const { slots, ultimateLevel, ultimateBosses } = this.rule;
     const kinds = new Set([...levels.keys()].map((d) => d.group));
     const group = this.builds.find((b) => kinds.has(b.def.id))?.def;
     if (this.ultimate || !group || kinds.size > 1 || levels.size < slots - 1) return null;
-    return { group, ready: [...levels.values()].filter((l) => l >= ultimateLevel).length, need: slots };
+    return { group, ready: [...levels.values()].filter((l) => l >= ultimateLevel).length, need: slots, bossesLeft: Math.max(0, ultimateBosses - this.bossesBeaten) };
   }
 
   learn(def: SkillDef): void {
@@ -142,10 +149,10 @@ export class SkillInventory {
     if (this.ultimate) yield this.ultimate.skill;
   }
 
-  /** 다섯 칸이 모두 한 분류이고 정해진 레벨까지 올랐으면 천하제일 기술을 얻는다. */
+  /** 다섯 칸이 모두 한 분류이고 정해진 레벨까지 올랐고 보스도 충분히 이겼으면 천하제일 기술을 얻는다. */
   private crown(): void {
     const to = this.toUltimate();
-    if (!to || to.ready < to.need) return;
+    if (!to || to.ready < to.need || to.bossesLeft > 0) return;
     const { group } = to;
     this.ultimate = { def: group, skill: this.registry.get(group.ultimate.kind)(group.ultimate, this.ctx) };
     this.ctx.events.emit('ultimateGained', { group });

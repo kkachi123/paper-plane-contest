@@ -337,6 +337,8 @@ export interface SkillRuleDef {
   stagePoints: number;
   /** 천하제일 기술이 열리려면 모든 칸의 스킬이 이 레벨까지 올라야 한다 */
   ultimateLevel: number;
+  /** 천하제일 기술이 열리려면 보스를 이만큼 이겨야 한다. 운이 좋아도 이보다 빨리 완성되지 않는다 */
+  ultimateBosses: number;
 }
 
 /** 화면을 읽기 쉽게 맞추는 값. */
@@ -384,6 +386,8 @@ export interface HitDef {
   playerBlinkAlpha: number;
   /** 보스가 얼었을 때 느려지는 정도의 비율 */
   bossChill: number;
+  /** 보스가 판에 들어선 뒤 자리를 잡느라 다치지 않는 시간(초) */
+  bossEntrySec: number;
 }
 
 /** 처치·명중 효과의 양. */
@@ -438,6 +442,8 @@ export interface FxDef {
   /** 번개 줄기의 굵기, 남는 시간, 맞은 자리의 번짐과 불꽃. edge는 밝은 땅에서도 보이게 감싸는 빛 */
   zap: { width: number; sec: number; glow: number; color: string; edge: string; sparks: number; sparkSpeed: number; sparkSec: number };
   /** 눈꽃이 터진 자리에 퍼졌다 녹는 눈꽃 무늬와 서리 김 */
+  /** 집중 사격의 조준 고리: 적과의 간격, 굵기, 보이는 시간, 채우는 동안과 다 찼을 때의 색 */
+  aim: { gap: number; width: number; sec: number; color: string; full: string };
   frost: { size: number; sec: number; color: string; mist: number };
   /** 기세가 오르고 꺾일 때. 고리와 바람은 단계가 높을수록 커지고 많아진다 */
   momentum: { ring: number; ringPerStage: number; streaks: number; streaksPerStage: number; smoke: number; smokeSize: number; smokeColor: string; smokeSec: number };

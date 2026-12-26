@@ -66,7 +66,7 @@ export const check = async (js, extend = () => {}) => {
       iconOf(def);
       need(!def.group || config.groups.some((g) => g.id === def.group), `분류 '${def.group}'이 없다`);
       const run = open();
-      for (let i = 0; i < Math.min(3, def.maxLevel); i++) run.skills.learn(def);
+      for (let i = 0; i < Math.min(5, def.maxLevel); i++) run.skills.learn(def);
       fly(run, 12);
     });
   }
@@ -88,7 +88,7 @@ export const check = async (js, extend = () => {}) => {
   for (const { id, name, ultimate } of config.groups) {
     test(`분류 '${name}'의 천하제일 기술 '${ultimate.name}'`, () => {
       iconOf(ultimate);
-      const { slots, ultimateLevel } = config.skillRule;
+      const { slots, ultimateLevel, ultimateBosses } = config.skillRule;
       const mine = config.skills.filter((s) => s.group === id && s.maxLevel >= ultimateLevel);
       need(mine.length >= slots, `스킬이 ${slots}종보다 적어 열 수 없다`);
       const run = open();
@@ -97,6 +97,8 @@ export const check = async (js, extend = () => {}) => {
       run.events.on('ultimateGained', () => gained++);
       run.events.on('ultimateUnleashed', () => used++);
       for (const def of mine.slice(0, slots)) for (let i = 0; i < ultimateLevel; i++) run.skills.learn(def);
+      need(ultimateBosses === 0 || gained === 0, '보스를 이기기 전에 열린다');
+      for (let i = 0; i < ultimateBosses; i++) run.events.emit('bossDefeated', {});
       need(gained === 1, '조건을 채워도 열리지 않는다');
       fly(run, 6);
       need(used > 0, '저절로 나가지 않는다');

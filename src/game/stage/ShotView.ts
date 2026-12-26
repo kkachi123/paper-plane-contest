@@ -56,6 +56,7 @@ export const drawShot = (g: G, p: Projectile, def: ShotDef): void => {
   g.globalAlpha = def.fades ? strength(p) : 1;
   if (def.tail > 0 && p.trail.length > 0) ribbon(g, p, def);
   g.translate(p.x, p.y);
+  if (p.spec.scale) g.scale(p.spec.scale, p.spec.scale);
   if (def.tail > 0 && p.trail.length === 0) {
     g.save();
     face(g, p);

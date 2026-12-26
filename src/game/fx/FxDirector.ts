@@ -53,6 +53,7 @@ export class FxDirector {
     events.on('zapped', ({ path }) => this.zap(path));
     events.on('frosted', (at) => this.frost(at));
     events.on('splashed', ({ style, ...at }) => this.splash(at, def.splashes[style]));
+    events.on('focused', ({ enemy: e, ratio }) => fx.add({ kind: 'aim', x: 0, y: 0, size: e.radius + def.aim.gap, angle: ratio * Math.PI * 2, width: def.aim.width, color: ratio < 1 ? def.aim.color : def.aim.full, sec: def.aim.sec, anchor: e }));
     events.on('ultimateUnleashed', () => this.unleash());
     events.on('blizzarded', ({ sec }) => this.blizzard(sec));
     events.on('ultimateGained', () => this.evolve());

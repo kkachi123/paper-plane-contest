@@ -1,17 +1,20 @@
 # 천하제일 비행기 대회 구조도
 
-v0.18 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.19 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-주황은 v0.18 수정 1에서 바뀐 클래스입니다. 새로 생긴 클래스는 없습니다.
+초록은 v0.19에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다. MultiShotSkill과 Storm은 없앴습니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 일반 몬스터의 체력이 맵 순서를 따름 | EnemySpawner, SpawnConfig, SpawnPhase | 시간을 따르면 빨리 날수록 약한 적만 만남. 지나온 맵의 수를 받아 표에서 배율을 고름 |
-| 7~11번째 보스의 체력 | BossSystem, BossRuleConfig | 순서표를 첫 바퀴 12번까지 적어, 표를 되풀이할 때 7번째가 6번째보다 약해지던 것을 없앰 |
-| 비를 맞은 표시 | RainCloudSkill | 피해를 줄 때마다 튄 자리를 알림. 물방울과 소리는 우박, 물풍선이 쓰던 알림을 그대로 들음 |
-| 바뀐 보스의 기록을 이어받음 | Career | 예전 이름으로 센 횟수를 읽을 때 새 보스에 더함. 저장된 기록은 고치지 않음 |
+| 멀티샷 → 뭉치탄 | HeavyShotSkill | 탄 수가 연사, 분열, 피해와 서로 곱해져 끝없이 세짐. 수 대신 탄 하나를 키움 |
+| 종이 폭풍 → 집중 사격 | Focus | 같은 적을 이어서 맞힐수록 아픔. 보스에는 강하고 떼에는 약해짐. 조준 고리는 Focused를 듣는 FxDirector가 그림 |
+| 가까울수록 센 무기 | CloseHit, HomingSkill, BoomerangSkill, WaterBalloonSkill, Squadron | 거리 규칙 하나를 네 스킬이 함께 씀 |
+| 뚫을수록 약해지는 탄 | Bullet, PierceSkill | 떼를 한 줄로 쓸어버리지 않게 함 |
+| 한 번만 튕기는 도탄, 둘로만 갈라지는 분열탄 | RicochetSkill, SplitSkill | 단계마다 수 대신 세기가 자람 |
+| 천하제일 기술을 얻는 때 | SkillInventory, SkillRuleConfig, LevelUpView | 보스를 이긴 수도 조건에 넣어, 운이 좋아도 너무 빨리 완성되지 않음 |
+| 들어서는 보스는 다치지 않음 | Enemy, Ultimate | 나오자마자 체력이 절반씩 깎이던 것을 막음. 기술은 그동안 기다림 |
 
 ## 구조 점검
 
@@ -161,6 +164,7 @@ class Enemy {
   <<MonoBehaviour>>
   +Tier : EnemyTier
   +HpRatio : float
+  +IsEntering : bool
   +Tempo : float
   +Warning : ChargeWarning
   +Chill(sec, slow, weak)
@@ -297,7 +301,7 @@ SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "BossSystem,EnemySpawner" changed
+cssClass "Bullet,SkillInventory,Enemy" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -661,6 +665,8 @@ class ItemView {
   +ShowRing(item, left)
 }
 ItemView ..> RunEvents : ItemTaken 구독
+cssClass "LevelUpView,FxDirector" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -696,6 +702,8 @@ class SkillRuleConfig {
   +slots, rerolls : int
   +stagePoints : int
   +ultimateLevel : int
+  +ultimateBosses : int
+  +closeRange : CloseRange
 }
 class SkillGroupConfig {
   <<ScriptableObject>>
@@ -760,7 +768,7 @@ class AutoWeapon {
 class StatBoostSkill {
   <<C# 클래스>>
 }
-class MultiShotSkill {
+class HeavyShotSkill {
   <<C# 클래스>>
 }
 class PierceSkill {
@@ -787,8 +795,14 @@ class BoomerangSkill {
 class TornadoSkill {
   <<C# 클래스>>
 }
-class Storm {
+class Focus {
   <<C# 클래스>>
+  -aims : Dictionary
+  -Press(bullet, enemy)
+}
+class CloseHit {
+  <<static C# 클래스>>
+  +Closeness(rule, at) float
 }
 class ThunderSpear {
   <<C# 클래스>>
@@ -870,14 +884,14 @@ SkillGroupConfig *-- BuildPart
 BuildPart ..> ISkill : 생성
 SkillGroupConfig *-- UltimateData
 UltimateData ..> ISkill : 생성
-SkillInventory ..> RunEvents : BuildRaised, UltimateGained 발행
+SkillInventory ..> RunEvents : BossDefeated 구독, BuildRaised와 UltimateGained 발행
 LevelUpView *-- GroupBarsView
 SkillConfig ..> ISkill : 생성
 SkillInventory o-- ISkill
 ISkill ..> SkillContext
 SkillContext --> PlayerStats
 ISkill <|.. StatBoostSkill
-ISkill <|.. MultiShotSkill
+ISkill <|.. HeavyShotSkill
 ISkill <|.. PierceSkill
 ISkill <|.. SplitSkill
 ISkill <|.. OrbitSkill
@@ -897,19 +911,25 @@ ISkill <|.. Ultimate
 Ultimate <|-- PaperFleet
 Ultimate <|-- Blizzard
 Ultimate <|-- GreatSword
-RicochetSkill ..> RunEvents : ProjectileSpent 구독
+RicochetSkill ..> RunEvents : ProjectileHit, ProjectileSpent 구독
 HailSkill ..> RunEvents : ProjectileSpent 구독
 Ultimate ..> RunEvents : UltimateUnleashed 발행
 ISkill <|.. IceSkill
-ISkill <|.. Storm
+ISkill <|.. Focus
+Focus --> ReshapeModifier : 탄 모습 바꾸기
+Focus ..> RunEvents : ProjectileHit 구독, Focused 발행
+HomingSkill ..> CloseHit : 가까울수록 세게
+BoomerangSkill ..> CloseHit
+WaterBalloonSkill ..> CloseHit
+Squadron ..> CloseHit
+CloseHit ..> SkillRuleConfig
 ISkill <|.. HitBurst
 HitBurst <|-- ThunderSpear
 HitBurst <|-- SnowBurst
 IProjectileModifier <|.. IceSkill
-IProjectileModifier <|.. Storm
 IProjectileModifier <|.. ReshapeModifier
 HitBurst ..> RunEvents : ProjectileHit 구독
-IProjectileModifier <|.. MultiShotSkill
+IProjectileModifier <|.. HeavyShotSkill
 IProjectileModifier <|.. PierceSkill
 AutoWeapon o-- IProjectileModifier
 AutoWeapon ..> PlayerStats : 배율 읽기
@@ -924,7 +944,9 @@ class BadgeConfig {
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
 UltimateData --> BadgeConfig : 비행 화면 아이콘
-cssClass "RainCloudSkill" changed
+cssClass "HeavyShotSkill,Focus,CloseHit" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "HomingSkill,BoomerangSkill,WaterBalloonSkill,Squadron,PierceSkill,RicochetSkill,SplitSkill,LightningSkill,SkillInventory,SkillRuleConfig,LevelUpView,Ultimate" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1286,8 +1308,6 @@ Formation --> MovePattern : 떼가 함께 쓰는 이동
 Formation <|-- VeeFormation
 Formation <|-- RowsFormation
 Formation <|-- RingFormation
-cssClass "SpawnConfig,SpawnPhase,BossRuleConfig" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1457,8 +1477,6 @@ EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
-cssClass "Career" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑦ 비행기와 코디
@@ -1646,8 +1664,6 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
-cssClass "Career" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑧ 비행 중 아이템
@@ -1757,8 +1773,6 @@ ShieldEffect ..> Health : 한 번 막기
 FireworkEffect ..> BulletPool : 적 탄 지우기
 TwinsEffect ..> BulletPool : 따라 쏘기
 ClockEffect ..> FoeClock
-cssClass "BossSystem,EnemySpawner" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표

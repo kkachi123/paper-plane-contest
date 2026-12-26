@@ -27,7 +27,7 @@ export class CollisionSystem {
         if (!circlesOverlap(p.x, p.y, p.radius, e.x, e.y, e.radius)) continue;
         p.onHit(e.id);
         this.events.emit('projectileHit', { projectile: p, enemy: e });
-        if (p.spec.strike) p.spec.strike(e);
+        if (p.spec.strike) p.spec.strike(e, p);
         else this.combat.damageEnemy(e, p.damage);
         if (p.alive) continue;
         this.events.emit('projectileSpent', { projectile: p, enemy: e });

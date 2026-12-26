@@ -11,7 +11,7 @@ const badge = (art: string, kind: keyof typeof colors): BadgeDef => ({ art, colo
 export const badges = {
   flame: badge('flame', 'attack'),
   rapid: badge('rapid', 'shot'),
-  fan: badge('fan', 'shot'),
+  heavy: badge('heavy', 'shot'),
   pierce: badge('pierce', 'shot'),
   split: badge('split', 'shot'),
   orbit: badge('orbit', 'gear'),
@@ -20,7 +20,7 @@ export const badges = {
   lightning: badge('lightning', 'weather'),
   boomerang: badge('boomerang', 'gear'),
   tornado: badge('tornado', 'weather'),
-  storm: badge('storm', 'build'),
+  focus: badge('focus', 'build'),
   snowBurst: badge('snowBurst', 'build'),
   squadron: badge('squadron', 'build'),
   ricochet: badge('ricochet', 'shot'),

@@ -6,6 +6,7 @@ export const hit: HitDef = {
   playerBlinkSec: 0.12,
   playerBlinkAlpha: 0.4,
   bossChill: 0.5,
+  bossEntrySec: 1.5,
 };
 
 export const fx: FxDef = {
@@ -39,6 +40,7 @@ export const fx: FxDef = {
   /** 눈보라: 비스듬히 몰아치는 눈 줄기와 군데군데 피는 눈꽃 */
   blizzard: { gapSec: 0.05, flakes: 2, flakeSize: 46, streaks: 5, speed: 900, color: '#ffffff' },
   zap: { width: 4.2, sec: 0.34, glow: 15, color: '#ffe14d', edge: '#6a4df0', sparks: 6, sparkSpeed: 190, sparkSec: 0.32 },
+  aim: { gap: 7, width: 3.5, sec: 0.16, color: '#ffffff', full: '#ffd23f' },
   frost: { size: 46, sec: 0.55, color: '#3a9bee', mist: 5 },
   /** 로켓 돌진 동안 화면을 스치는 줄기: 간격(초), 한 번에 나오는 수, 빠르기(px/s), 길이 */
   /** 기세가 오르면 단계 색 고리와 바람, 꺾이면 꺼진 불꽃에서 나는 연기 */
@@ -80,6 +82,7 @@ export const shots: Record<string, ShotDef> = {
   paperShot: { color: '#ff8a00', light: '#ffe08a', size: 1, tail: 42, fades: true },
   pierceShot: { color: '#0aa38c', light: '#b6f7e6', size: 1, tail: 50, fades: true },
   spear: { color: '#0a9aa3', light: '#d9fffb', size: 1.1, tail: 60, figure: 'spear', fades: true },
+  focusShot: { color: '#e08a00', light: '#fff6c8', size: 1.1, tail: 58, fades: true },
   shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 28, fades: true },
   bomb: { color: '#ff7a1a', light: '#ffe9a8', size: 2.5, tail: 96 },
   missile: { color: '#7a4be0', light: '#dccbff', size: 1.05, tail: 44, figure: 'missile' },

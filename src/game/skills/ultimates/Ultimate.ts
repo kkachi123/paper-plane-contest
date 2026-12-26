@@ -4,7 +4,7 @@ import type { Enemy } from '../../entities/Enemy.js';
 import { num, type ISkill, type SkillContext } from '../ISkill.js';
 import { nearest } from '../targeting.js';
 
-/** 천하제일 기술의 공통 부분. 힘이 차면 저절로 나가고, 적이 없으면 나타날 때까지 기다린다. 무엇이 벌어지는지만 하위 클래스가 정한다. */
+/** 천하제일 기술의 공통 부분. 힘이 차면 저절로 나가고, 적이 없거나 보스가 들어서는 중이면 기다린다. 무엇이 벌어지는지만 하위 클래스가 정한다. */
 export abstract class Ultimate implements ISkill {
   /** 다음에 나갈 힘이 찬 정도(0~1). 얻자마자 한 번 나간다 */
   charge = 1;
@@ -22,7 +22,8 @@ export abstract class Ultimate implements ISkill {
   update(dt: number): void {
     this.steps.update(dt);
     this.charge = Math.min(1, this.charge + dt / num(this.def, 'interval'));
-    if (this.charge < 1 || !nearest(this.ctx.world, this.ctx.world.player)) return;
+    const { enemies, player } = this.ctx.world;
+    if (this.charge < 1 || enemies.some((e) => e.entering) || !nearest(this.ctx.world, player)) return;
     this.charge = 0;
     this.bossLeft = new WeakMap();
     this.ctx.events.emit('ultimateUnleashed', {});

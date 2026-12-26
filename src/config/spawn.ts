@@ -14,7 +14,7 @@ export const spawn: SpawnDef = {
     { fromSec: 60, interval: 0.8, speedMul: 1.1, weights: { rusher: 3, weaver: 2, gunner: 1.5 }, elites: allRoles, eliteEverySec: 26, maxHolders: 4 },
     { fromSec: 120, interval: 0.6, speedMul: 1.15, weights: { rusher: 3, weaver: 2, gunner: 1.5 }, elites: allRoles, eliteEverySec: 20, maxHolders: 10 },
   ],
-  hpByMap: { table: [0.8, 1.4, 2, 3, 4.2, 5.8, 7.5, 9, 10.5, 12.5, 15, 18], beyond: 1.2 },
+  hpByMap: { table: [0.8, 1.4, 2, 2.7, 3.7, 5, 6.6, 8.3, 10, 12.5, 15, 18], beyond: 1.2 },
   intervalScale: 1,
   hpScale: 1,
   speedScale: 1,

@@ -1,5 +1,6 @@
 import { lerp } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
+import { closeness } from './closeHit.js';
 import { num, str } from './ISkill.js';
 import { PeriodicSkill } from './PeriodicSkill.js';
 import { crowded } from './targeting.js';
@@ -24,7 +25,7 @@ export class WaterBalloonSkill extends PeriodicSkill {
         m.y = lerp(from.y, to.y, m.spent) - Math.sin(m.spent * Math.PI) * num(d, 'arc');
         if (m.spent < 1) return;
         events.emit('splashed', { ...to, reach, style: 'water' });
-        combat.blast(world.enemies, to, reach, m.damage);
+        combat.blast(world.enemies, to, reach, m.damage * closeness(d, this.ctx, to));
       },
     });
   }
