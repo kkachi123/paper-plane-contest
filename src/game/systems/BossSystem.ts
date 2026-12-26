@@ -74,9 +74,10 @@ export class BossSystem {
       const section = this.cleared - i;
       const id = this.journey.encounter(section).boss;
       // 앞 맵의 보스는 앞서 만났을 때의 체력으로 다시 나온다
-      const { ladder, hpPerRound, hpScale } = this.def;
-      const rank = ladder[section % ladder.length];
-      const hpMul = hpScale * hpPerRound ** Math.floor(section / ladder.length);
+      const { ladder, beyond, hpScale } = this.def;
+      const listed = section < ladder.length;
+      const rank = ladder[listed ? section : section % beyond.every];
+      const hpMul = hpScale * (listed ? 1 : beyond.hpMul ** Math.floor(section / beyond.every));
       const spot = count > 1 ? this.def.together[i % this.def.together.length] : null;
       return this.factory.createEnemy(id, width * (spot?.x ?? 0.5), { hpMul, speedMul: 1, heat }, this.world.player, { rank, spot });
     });

@@ -1,6 +1,8 @@
 import type { IStorage } from '../../core/storage/IStorage.js';
 
 const KEY = 'career';
+/** 다른 보스로 바뀐 보스. 예전 id로 센 기록을 새 보스가 이어받는다 */
+const RENAMED: Record<string, string> = { pigeonKing: 'vaultBoss' };
 
 export interface CareerData {
   runs: number;
@@ -15,7 +17,13 @@ export class Career {
   constructor(private readonly storage: IStorage) {}
 
   get data(): CareerData {
-    return this.storage.get<CareerData>(KEY, { runs: 0, meters: 0, bosses: {} });
+    const saved = this.storage.get<CareerData>(KEY, { runs: 0, meters: 0, bosses: {} });
+    const bosses: Record<string, number> = {};
+    for (const [id, times] of Object.entries(saved.bosses)) {
+      const now = RENAMED[id] ?? id;
+      bosses[now] = (bosses[now] ?? 0) + times;
+    }
+    return { ...saved, bosses };
   }
 
   get isEmpty(): boolean {

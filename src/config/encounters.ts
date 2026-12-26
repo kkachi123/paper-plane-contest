@@ -5,7 +5,7 @@ const again = { moveMul: 1.5, fireRateMul: 1.25, bulletSpeedMul: 1.1 };
 
 /** 풍경별 출연표. 키는 BiomeDef.id. 풍경을 추가하면 여기에 한 줄을 더한다. */
 export const encounters: Record<string, EncounterDef> = {
-  playground: { roles: { rusher: 'pigeon', weaver: 'dodgeball', gunner: 'stormCloud' }, boss: 'pigeonKing', again },
+  playground: { roles: { rusher: 'shuttlecock', weaver: 'dodgeball', gunner: 'gourd' }, boss: 'vaultBoss', again },
   egypt: { roles: { rusher: 'scarab', weaver: 'cobra', gunner: 'mummyCat' }, boss: 'pharaohCat', again },
   field: { roles: { rusher: 'ladybug', weaver: 'bee', gunner: 'dandelion' }, boss: 'queenBee', again },
   paris: { roles: { rusher: 'baguette', weaver: 'macaron', gunner: 'coffee' }, boss: 'bulldogBaker' },

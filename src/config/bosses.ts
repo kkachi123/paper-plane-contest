@@ -13,8 +13,14 @@ export const boss: BossRuleDef = {
     { hp: 3100, xp: 64, gold: 85 },
     { hp: 4000, xp: 84, gold: 115 },
     { hp: 5000, xp: 110, gold: 150 },
+    { hp: 6000, xp: 20, gold: 25 },
+    { hp: 7000, xp: 32, gold: 40 },
+    { hp: 8000, xp: 46, gold: 60 },
+    { hp: 9500, xp: 64, gold: 85 },
+    { hp: 11000, xp: 84, gold: 115 },
+    { hp: 12500, xp: 110, gold: 150 },
   ],
-  hpPerRound: 2.5,
+  beyond: { every: 6, hpMul: 2.5 },
   together: [
     { x: 0.7, lift: 45, swayMul: 0.4, fireRateMul: 0.75 },
     { x: 0.3, lift: -15, swayMul: 0.4, fireRateMul: 0.75 },
@@ -43,11 +49,11 @@ const charging = { stopY: 170, sway: 90, swayFrequency: 0.16, chargeEverySec: 4.
 /** 풍경 끝을 막아서는 보스. 공격(guns)을 switchSec마다 돌아가며 쓰고, 둘째 단계(config/heat)부터는 새 공격(lateGuns)을 먼저 쓴다. */
 const list: EnemyDef[] = [
   {
-    ...common, id: 'pigeonKing', name: '비둘기 대왕', radius: 40, shape: 'pigeon', scrapColor: '#aebbd0', move: 'holdCharge', moveParams: charging,
-    lateGuns: [shot({ shape: 'feather', pattern: 'curtain', params: { count: 11, gap: 4, step: 3, width }, interval: 1.5, bulletSpeed: 150 })],
+    ...common, id: 'vaultBoss', name: '뜀틀 대장', radius: 40, shape: 'vault', scrapColor: '#eab066', move: 'holdCharge', moveParams: charging,
+    lateGuns: [shot({ shape: 'beanbag', pattern: 'curtain', params: { count: 11, gap: 4, step: 3, width }, interval: 1.5, bulletSpeed: 150 })],
     guns: [
-      shot({ shape: 'feather', pattern: 'fan', params: { count: 3, spreadDeg: 40 }, interval: 1.5, bulletSpeed: 160 }),
-      shot({ shape: 'feather', pattern: 'fan', params: { count: 1, spreadDeg: 0 }, burst: { count: 4, gapSec: 0.16 }, interval: 2, bulletSpeed: 200 }),
+      shot({ shape: 'beanbag', pattern: 'fan', params: { count: 3, spreadDeg: 40 }, interval: 1.5, bulletSpeed: 160 }),
+      shot({ shape: 'beanbag', pattern: 'fan', params: { count: 1, spreadDeg: 0 }, burst: { count: 4, gapSec: 0.16 }, interval: 2, bulletSpeed: 200 }),
     ],
   },
   {

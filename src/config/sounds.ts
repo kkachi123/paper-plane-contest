@@ -33,6 +33,7 @@ export const sound: SoundConfig = {
     zap: { layers: [{ wave: 'noise', from: 5200, to: 900, sec: 0.1, gain: 0.28 }, { wave: 'sawtooth', from: 1500, to: 240, sec: 0.08, gain: 0.07 }] },
     shatter: { layers: [{ wave: 'noise', from: 6200, to: 2600, sec: 0.09, gain: 0.3 }, { wave: 'triangle', from: 2300, to: 1500, sec: 0.08, gain: 0.12 }] },
     splash: { layers: [{ wave: 'noise', from: 1500, to: 420, sec: 0.16, gain: 0.4 }, { wave: 'sine', from: 520, to: 180, sec: 0.12, gain: 0.25 }] },
+    drip: { minGapSec: 0.12, layers: [{ wave: 'sine', from: 1500, to: 760, sec: 0.06, gain: 0.16 }, { wave: 'noise', from: 3400, to: 1800, sec: 0.05, gain: 0.12 }] },
     swing: { layers: [{ wave: 'noise', from: 900, to: 3600, sec: 0.13, gain: 0.26 }] },
     ultimate: { layers: [{ wave: 'noise', from: 300, to: 3400, sec: 0.5, gain: 0.5 }, { wave: 'sine', from: 170, to: 46, sec: 0.5, gain: 0.9 }, ...tune('triangle', 0.3, 0.07, 0.24, [523, 784, 1047])] },
     revive: { layers: [{ wave: 'noise', from: 260, to: 2800, sec: 0.7, gain: 0.5 }, ...tune('triangle', 0.32, 0.1, 0.34, [392, 523, 659, 1047, 1568])] },

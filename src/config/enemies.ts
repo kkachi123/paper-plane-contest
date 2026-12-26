@@ -17,9 +17,9 @@ const gunner = { hp: 80, speed: 80, xp: 3, gold: 2, contactDamage: 1, move: 'hol
 /** 적 목록. 새 적은 항목을 추가하고 config/encounters.ts에서 풍경에 배치한다. */
 const list: EnemyDef[] = [
   // 운동장
-  { ...rusher, id: 'pigeon', name: '비둘기', speed: 90, radius: 16, move: 'straightDown', moveParams: {}, shape: 'pigeon', scrapColor: '#aebbd0' },
+  { ...rusher, id: 'shuttlecock', name: '셔틀콕', speed: 90, radius: 16, move: 'straightDown', moveParams: {}, shape: 'shuttlecock', scrapColor: '#ffffff' },
   { ...weaver, id: 'dodgeball', name: '피구공', speed: 85, radius: 16, move: 'bounce', moveParams: { sideSpeed: 130 }, shape: 'dodgeball', scrapColor: '#ff8a70' },
-  { ...gunner, id: 'stormCloud', name: '심술 먹구름', radius: 18, moveParams: { stopY: 150, sway: 18, swayFrequency: 0.25 }, shape: 'stormCloud', scrapColor: '#7d88a6', guns: [shot({ shape: 'bolt', pattern: 'fan', params: { count: 1, spreadDeg: 0 }, interval: 1.7, bulletSpeed: 170 })] },
+  { ...gunner, id: 'gourd', name: '운동회 박', radius: 18, moveParams: { stopY: 150, sway: 18, swayFrequency: 0.25 }, shape: 'gourd', scrapColor: '#ff5d6c', guns: [shot({ shape: 'beanbag', pattern: 'fan', params: { count: 1, spreadDeg: 0 }, interval: 1.7, bulletSpeed: 170 })] },
   // 이집트
   { ...rusher, id: 'scarab', name: '쇠똥구리', speed: 115, radius: 16, move: 'plunge', moveParams: { stopY: 60, waitSec: 0.2, acceleration: 240 }, shape: 'scarab', scrapColor: '#2f9fb0' },
   { ...weaver, id: 'cobra', name: '날개 코브라', speed: 80, radius: 17, move: 'zigzag', moveParams: { amplitude: 75, frequency: 2.1 }, shape: 'cobra', scrapColor: '#5fb36a' },

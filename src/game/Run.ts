@@ -73,7 +73,7 @@ export class Run {
     this.journey = new JourneySystem(events, this.scenery, config.encounters);
     const heat = new HeatRules(config.heat);
     this.boss = new BossSystem(events, world, factory, this.journey, heat, config.boss);
-    this.spawner = new SpawnSystem(config.spawn, factory, world, config.elites, () => this.journey.encounter().roles, () => heat.at(this.journey.passed, this.journey.encounter().again));
+    this.spawner = new SpawnSystem(config.spawn, factory, world, config.elites, () => this.journey.encounter().roles, () => heat.at(this.journey.passed, this.journey.encounter().again), () => this.journey.passed);
     this.guns = new EnemyGunSystem(world);
     this.collision = new CollisionSystem(world, combat, events);
     this.log = new FlightLog(events, config.world);
