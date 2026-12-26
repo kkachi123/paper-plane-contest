@@ -36,8 +36,8 @@ export const groups: readonly GroupDef[] = [
     id: 'shot', name: '사격', color: '#ffcf3f',
     build: {
       badge: badges.focus, name: '집중 사격',
-      stages: ['한 적을 계속 맞히면 최대 +80%', '최대 +160%까지 아파짐', '최대 +240%까지 아파짐'],
-      parts: [{ id: 'focus', kind: 'focus', from: 1, params: { perHit: 0.12, top: 0.8, keepSec: 1.2, markSec: 0.1, shotShape: 'focusShot' } }],
+      stages: ['한 적을 계속 맞히면 최대 +120%', '최대 +130%까지 아파짐', '최대 +140%까지 아파짐'],
+      parts: [{ id: 'focus', kind: 'focus', from: 1, params: { perHit: 0.2, top: 1.2, topPerLevel: 0.1, keepSec: 2, markSec: 0.1, shotShape: 'focusShot' } }],
     },
     ultimate: { id: 'paperFleet', kind: 'paperFleet', badge: badges.paperFleet, name: '종이비행기 대군', params: { interval: 12, bossShare: 0.15, damage: 60, rows: 6, columns: 8, gapSec: 0.16, radius: 15, speed: 620, drift: 40, shape: 'fleetPlane' } },
   },

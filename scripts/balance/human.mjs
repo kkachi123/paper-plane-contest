@@ -80,9 +80,10 @@ const steps = [[0, 0], ...[34, 78].flatMap((d) => Array.from({ length: 8 }, (_, 
 
 /**
  * 한 판. levels는 강화 단계, build는 키우려는 분류, z는 실력.
+ * watch(run)를 주면 판이 시작하기 전에 불러, 판 안의 일을 엿볼 수 있다.
  * 체력을 넉넉히 주고 다친 만큼을 세어, 체력이 k일 때 어디서 끝났을지를 한 판에서 모두 얻는다(ends[k-1]).
  */
-export const fly = ({ seed, levels = {}, build = 'any', z = 0, plane = 'dart', stage = 0, hearts = 8, me = person(z), limit = 1500 }) => {
+export const fly = ({ seed, levels = {}, build = 'any', z = 0, plane = 'dart', stage = 0, hearts = 8, me = person(z), limit = 1500, watch = null }) => {
   const real = Math.random;
   Math.random = seeded(seed);
   try {
@@ -104,6 +105,7 @@ export const fly = ({ seed, levels = {}, build = 'any', z = 0, plane = 'dart', s
     run.events.on('goldGained', (e) => (gold += e.amount));
     run.events.on('bossDefeated', () => bosses++);
     run.events.on('playerHit', () => { hits++; const m = Math.floor(run.log.meters / 1000); byMap[m] = (byMap[m] ?? 0) + 1; });
+    watch?.(run);
     const past = [];
     const old = new Map();
     let clock = 0, aim = { x: p.x, y: p.y }, away = 0, vx = 0, vy = 0;

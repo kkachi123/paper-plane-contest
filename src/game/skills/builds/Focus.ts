@@ -4,7 +4,7 @@ import type { Projectile } from '../../entities/Projectile.js';
 import { num, str, type ISkill, type SkillContext } from '../ISkill.js';
 import { reshape } from '../reshape.js';
 
-/** 집중 사격: 기본 탄으로 같은 적을 이어서 맞힐수록 더 아프다. keepSec 동안 맞히지 못하면 처음부터 다시 쌓는다. */
+/** 집중 사격: 기본 탄으로 같은 적을 이어서 맞힐수록 더 아프다. 단계가 오르면 쌓이는 한도가 는다. keepSec 동안 맞히지 못하면 처음부터 다시 쌓는다. */
 export class Focus implements ISkill {
   private level = 0;
   private time = 0;
@@ -36,7 +36,7 @@ export class Focus implements ISkill {
     const last = this.aims.get(enemy);
     const hits = last && time - last.at < num(d, 'keepSec') ? last.hits : 0;
     this.aims.set(enemy, { hits: hits + 1, at: time });
-    const top = num(d, 'top') * this.level;
+    const top = num(d, 'top') + num(d, 'topPerLevel') * (this.level - 1);
     const extra = Math.min(top, hits * num(d, 'perHit'));
     if (extra <= 0) return;
     if (time >= this.nextMark) {

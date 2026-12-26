@@ -31,7 +31,7 @@ const armor: UpgradeStep[] = [
 /** 판이 끝난 뒤 골드로 하는 영구 강화. 새 강화는 항목만 추가한다(stat은 PlayerStats의 능력치 이름, 화면에는 5개까지 보인다). */
 export const upgrades: UpgradeDef[] = [
   { id: 'power', badge: badges.crispPaper, name: '빳빳한 종이', effect: '탄 피해', unit: 'percent', stat: 'damageMul', steps: [...twenty(0.1), ...beyond] },
-  { id: 'rate', badge: badges.rubberBand, name: '쌩쌩 고무줄', effect: '연사 속도', unit: 'percent', stat: 'fireRateMul', steps: twenty(0.03) },
+  { id: 'rate', badge: badges.rubberBand, name: '쌩쌩 고무줄', effect: '연사 속도', unit: 'percent', stat: 'fireRateMul', steps: twenty(0.06) },
   { id: 'armor', badge: badges.thickPaper, name: '두꺼운 종이', effect: '시작 체력', unit: 'count', stat: 'bonusMaxHp', steps: armor },
   { id: 'magnet', badge: badges.magnet, name: '클립 자석', effect: '골드 획득', unit: 'percent', stat: 'goldMul', steps: twenty(0.1) },
   { id: 'study', badge: badges.book, name: '접기 교본', effect: '경험치 획득', unit: 'percent', stat: 'xpMul', steps: twenty(0.1) },
