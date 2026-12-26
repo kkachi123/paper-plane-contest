@@ -1,18 +1,17 @@
 # 천하제일 비행기 대회 구조도
 
-v0.18 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.18 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.18에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+주황은 v0.18 수정 1에서 바뀐 클래스입니다. 새로 생긴 클래스는 없습니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 새 스킬 5종 | RicochetSkill, HailSkill, RainCloudSkill, PaperBladeSkill, WaterBalloonSkill | 분류마다 스킬을 5종으로 맞춤. 도탄 말고는 모두 PeriodicSkill을 이어받아 "때가 되면 무엇을 내보낼지"만 적음 |
-| 천하제일 기술 | Ultimate, PaperFleet, Blizzard, GreatSword | 힘이 차면 나가고, 적이 없으면 기다리고, 보스는 한 번에 정해진 몫까지만 깎는 규칙을 Ultimate 한 곳에 둠. 하위 클래스는 벌어지는 일만 정함 |
-| 기술을 데이터로 정함 | SkillGroupConfig, UltimateData, SkillRuleConfig | 분류마다 기술 하나를 가짐. 여는 조건(모든 칸이 Lv 2)은 규칙 데이터에 둠 |
-| 여는 순간을 가림 | SkillInventory, SkillDraft | 가진 스킬을 아는 곳이 열릴 때를 가리고 알리기만 함. 카드, 이름, 외침, 소리는 저마다 그 알림을 들음 |
-| 탄이 할 수 있는 일을 늘림 | Bullet | 튕기기, 모습만 있는 탄, 수명, 맞았을 때 할 일. 구름이나 큰 칼도 탄 하나로 다뤄 새 목록을 만들지 않음 |
+| 일반 몬스터의 체력이 맵 순서를 따름 | EnemySpawner, SpawnConfig, SpawnPhase | 시간을 따르면 빨리 날수록 약한 적만 만남. 지나온 맵의 수를 받아 표에서 배율을 고름 |
+| 7~11번째 보스의 체력 | BossSystem, BossRuleConfig | 순서표를 첫 바퀴 12번까지 적어, 표를 되풀이할 때 7번째가 6번째보다 약해지던 것을 없앰 |
+| 비를 맞은 표시 | RainCloudSkill | 피해를 줄 때마다 튄 자리를 알림. 물방울과 소리는 우박, 물풍선이 쓰던 알림을 그대로 들음 |
+| 바뀐 보스의 기록을 이어받음 | Career | 예전 이름으로 센 횟수를 읽을 때 새 보스에 더함. 저장된 기록은 고치지 않음 |
 
 ## 구조 점검
 
@@ -66,7 +65,7 @@ class EnemySpawner {
   -HasRoom(phase) bool
   -PickSpot(others) float
   +CurrentPhase(elapsed) SpawnPhase
-  +GetDifficulty(elapsed) Difficulty
+  +GetDifficulty(phase) Difficulty
   +SpawnSquad(spots, pattern, speedMul) Enemy[]
   +Interval : float
   +Rush(speedMul)
@@ -298,7 +297,7 @@ SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "Bullet" changed
+cssClass "BossSystem,EnemySpawner" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -925,9 +924,7 @@ class BadgeConfig {
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
 UltimateData --> BadgeConfig : 비행 화면 아이콘
-cssClass "RicochetSkill,HailSkill,RainCloudSkill,PaperBladeSkill,WaterBalloonSkill,Ultimate,PaperFleet,Blizzard,GreatSword,UltimateData" added
-cssClass "SkillInventory,SkillDraft,SkillRuleConfig,SkillGroupConfig" changed
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "RainCloudSkill" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -987,15 +984,15 @@ class SpawnConfig {
   <<ScriptableObject>>
   +opening : EnemyRole[]
   +phases : SpawnPhase[]
-  +lateEverySec : float
-  +lateHpMul : float
+  +hpByMap : float[]
+  +hpBeyond : float
   +maxHolders : int
 }
 class SpawnPhase {
   <<Serializable>>
   +fromSec : float
   +interval : float
-  +hpMul, speedMul : float
+  +speedMul : float
   +weights : RoleWeight[]
   +elites : EliteConfig[]
   +eliteEverySec : float
@@ -1097,7 +1094,8 @@ class BossRuleConfig {
   <<ScriptableObject>>
   +warnSec : float
   +ladder : BossRank[]
-  +hpPerRound : float
+  +repeatEvery : int
+  +hpPerRepeat : float
   +together : BossSpot[]
 }
 class ShotPattern {
@@ -1288,6 +1286,8 @@ Formation --> MovePattern : 떼가 함께 쓰는 이동
 Formation <|-- VeeFormation
 Formation <|-- RowsFormation
 Formation <|-- RingFormation
+cssClass "SpawnConfig,SpawnPhase,BossRuleConfig" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1457,6 +1457,8 @@ EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
+cssClass "Career" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑦ 비행기와 코디
@@ -1644,6 +1646,8 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
+cssClass "Career" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑧ 비행 중 아이템
@@ -1753,6 +1757,8 @@ ShieldEffect ..> Health : 한 번 막기
 FireworkEffect ..> BulletPool : 적 탄 지우기
 TwinsEffect ..> BulletPool : 따라 쏘기
 ClockEffect ..> FoeClock
+cssClass "BossSystem,EnemySpawner" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
