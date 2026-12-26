@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.14 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.14 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.14에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
@@ -13,6 +13,7 @@ v0.14 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그
 | 들이받기 | Rammer | 제트기의 능력과 로켓 돌진이 같은 코드를 씀. 원래 제트기 안에 있던 것을 꺼냄 |
 | 한 번 막기 | Health | 무적 시간과 따로, 다음 피해 한 번만 대신 받는 자리를 둠 |
 | 느린 시계 | FoeClock | 적과 적 탄에만 흐르는 시간. 비행기와 내 탄은 제 속도 |
+| 비행 중에 가진 스킬 보기 | HudView | 결과 화면이 쓰던 스킬 요약을 그대로 읽음 |
 | 돌진 중에 몰려오는 적 | EnemySpawner | 지나친 거리만큼 적을 더 보내 레벨이 뒤처지지 않게 함 |
 
 ## 구조 점검
@@ -185,6 +186,10 @@ class IMovePattern {
 class HudView {
   <<MonoBehaviour>>
 }
+class SkillInventory {
+  <<C# 클래스>>
+  +Summary() SkillSummary[]
+}
 class ResultView {
   <<MonoBehaviour>>
   +Show(result)
@@ -236,6 +241,7 @@ JourneySystem ..> RunEvents : BiomeEntered 발행
 LevelSystem ..> RunEvents : EnemyKilled 구독, LevelUp 발행
 HudView ..> FlightLog
 HudView ..> LevelSystem
+HudView ..> SkillInventory : 가진 스킬
 HudView ..> Health
 class ChargeWarning {
   <<C# 구조체>>
@@ -257,7 +263,7 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "RunEvents,EnemySpawner,Health,CruiseSystem,BossSystem" changed
+cssClass "RunEvents,EnemySpawner,Health,CruiseSystem,BossSystem,HudView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 

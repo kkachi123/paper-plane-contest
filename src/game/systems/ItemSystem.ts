@@ -29,8 +29,8 @@ export class ItemSystem {
     private readonly world: World,
     private readonly rule: ItemRuleDef,
     private readonly effects: ReadonlyMap<ItemDef, IItemEffect>,
-    /** 지나온 맵의 수와, 보스 앞까지 남은 거리(px). 보스가 막아섰으면 0 */
-    private readonly where: { passed(): number; room(): number },
+    /** 지나온 맵의 수와, 보스 앞까지 남은 거리(px). 보스가 막아섰으면 0. 레벨로 빨라진 비행 속도의 배율 */
+    private readonly where: { passed(): number; room(): number; pace(): number },
     private readonly random: () => number = Math.random,
   ) {
     this.wait = rule.first.sec;
@@ -78,7 +78,7 @@ export class ItemSystem {
     if (!f) return;
     const { radius, fall, sway, swaySpeed } = this.rule.balloon;
     f.age += dt;
-    f.y += fall * dt;
+    f.y += fall * this.where.pace() * dt;
     f.x = f.base + Math.sin(f.age * swaySpeed) * sway;
     const p = this.world.player;
     if (circlesOverlap(f.x, f.y, radius, p.x, p.y, p.radius)) {

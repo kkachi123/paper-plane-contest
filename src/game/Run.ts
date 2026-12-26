@@ -82,7 +82,7 @@ export class Run {
     this.abilities = ctx.hangar.abilities(plane).map((def) => ctx.abilities.get(def.kind)(def, reach));
     const itemReach = { ...reach, spawner: this.spawner };
     const effects = new Map(config.items.map((def) => [def, ctx.items.get(def.kind)(def, itemReach)]));
-    this.items = new ItemSystem(events, world, config.itemRule, effects, { passed: () => this.journey.passed, room: () => this.boss.room(this.log.distance) });
+    this.items = new ItemSystem(events, world, config.itemRule, effects, { passed: () => this.journey.passed, room: () => this.boss.room(this.log.distance), pace: () => this.cruise.pace });
     this.fx = new FxSystem(config.fx, ctx.layout().hud.coinTo);
     this.effects = new FxDirector(events, this.fx, config.fx, config.shots, world.player, world.bounds, () => this.cruise.isSurging);
     this.flair = new FlairSystem(events, this.fx, ctx.hangar.flair(plane), world.player, config.fx, config.world.width);

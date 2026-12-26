@@ -29,7 +29,7 @@ export interface ItemRuleDef {
   jitterSec: number;
   /** early 비중을 쓰는 맵 수 */
   earlyMaps: number;
-  /** 풍선: 잡히는 반경, 내려오는 빠르기(px/s), 좌우로 흔들리는 폭과 빠르기, 화면 끝에서 띄우는 거리 */
+  /** 풍선: 잡히는 반경, 내려오는 빠르기(px/s, 비행 속도가 오르면 함께 빨라진다), 좌우로 흔들리는 폭과 빠르기, 화면 끝에서 띄우는 거리 */
   balloon: { radius: number; fall: number; sway: number; swaySpeed: number; edge: number };
 }
 
@@ -38,7 +38,7 @@ export const itemRule: ItemRuleDef = {
   everySec: 20,
   jitterSec: 3,
   earlyMaps: 2,
-  balloon: { radius: 24, fall: 105, sway: 22, swaySpeed: 1.8, edge: 60 },
+  balloon: { radius: 24, fall: 190, sway: 22, swaySpeed: 1.8, edge: 60 },
 };
 
 /** 새 아이템은 항목을 추가하고, 새 동작이 필요할 때만 kind 구현을 하나 등록한다. */

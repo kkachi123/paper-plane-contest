@@ -21,10 +21,15 @@ export class CruiseSystem {
     events.on('planeEvolved', ({ parts }) => (this.parts = parts));
   }
 
+  /** 레벨로 빨라진 배율. 질주와 돌진은 빼고 센다 */
+  get pace(): number {
+    return 1 + this.def.perLevel * (this.level - 1);
+  }
+
   /** 처음 속도에 곱하는 배율 */
   get power(): number {
-    const { perLevel, dash } = this.def;
-    return (1 + perLevel * (this.level - 1)) * Math.max(1 + (dash.boost - 1) * this.dashing, 1 + (this.surgeBoost - 1) * this.surging);
+    const { dash } = this.def;
+    return this.pace * Math.max(1 + (dash.boost - 1) * this.dashing, 1 + (this.surgeBoost - 1) * this.surging);
   }
 
   /** 아이템으로 돌진하는 중인지 */

@@ -3,6 +3,8 @@ import type { TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
+import type { SkillSummary } from '../skills/SkillInventory.js';
+import { badge } from './badge.js';
 import { goldLabel } from './goldLabel.js';
 import { label } from './label.js';
 
@@ -21,9 +23,11 @@ export interface HudState {
   goldPop: number;
   /** 막아선 보스들. 보스전이 아니면 비어 있다 */
   bosses: readonly { name: string; hpRatio: number }[];
+  /** 가진 스킬(얻은 순서) */
+  skills: readonly SkillSummary[];
 }
 
-/** 체력, 날아간 거리와 속도, 레벨과 경험치 막대를 화면 위쪽에 그린다. */
+/** 체력, 날아간 거리와 속도, 레벨과 경험치 막대, 가진 스킬을 화면 위쪽에 그린다. */
 export class Hud {
   constructor(
     private readonly theme: ThemeDef,
@@ -57,6 +61,18 @@ export class Hud {
       this.gauge(r, { ...h.bossBar, y: h.bossBar.y + drop, w: s.bosses.length > 1 ? h.bossRow.w : h.bossBar.w }, b.hpRatio, t.coral);
     });
     goldLabel(r, t, this.layout(), s.gold, h.gold.x, h.gold.y, type.label, 'right', s.goldPop);
+    this.skills(r, s.skills);
+  }
+
+  /** 가진 스킬의 아이콘과 단계. */
+  private skills(r: Renderer, skills: readonly SkillSummary[]): void {
+    const { theme: t, text } = this;
+    const { right, y, size, gap, levelY, levelSize, alpha } = this.layout().hud.skills;
+    r.withAlpha(alpha, () => skills.forEach((s, i) => {
+      const top = y + i * (size + gap);
+      badge(r, t, s.badge, right - size, top, size);
+      label(r, t, `${text.lv}.${s.level}`, right - size / 2, top + levelY, levelSize);
+    }));
   }
 
   private gauge(r: Renderer, bar: Rect, ratio: number, color: string): void {
