@@ -25,16 +25,6 @@ export interface GroupState {
   stage: number;
 }
 
-/** 천하제일 기술에 얼마나 다가갔는지 */
-export interface UltimateProgress {
-  group: GroupDef;
-  /** 정해진 레벨까지 올린 스킬 수와 필요한 수 */
-  ready: number;
-  need: number;
-  /** 앞으로 더 이겨야 하는 보스 수 */
-  bossesLeft: number;
-}
-
 interface Owned {
   def: SkillDef;
   skill: ISkill;
@@ -90,17 +80,6 @@ export class SkillInventory {
     });
   }
 
-  /** 칸이 한 칸 이하로 남고 모두 한 분류일 때만 알려 준다. 이미 얻었거나 섞였으면 null. extra를 주면 그 스킬을 한 단계 올렸을 때를 센다. */
-  toUltimate(extra?: SkillDef): UltimateProgress | null {
-    const levels = new Map([...this.owned.values()].filter((o) => !o.def.slotless).map((o) => [o.def, o.level]));
-    if (extra && !extra.slotless) levels.set(extra, (levels.get(extra) ?? 0) + 1);
-    const { slots, ultimateLevel, ultimateBosses } = this.rule;
-    const kinds = new Set([...levels.keys()].map((d) => d.group));
-    const group = this.builds.find((b) => kinds.has(b.def.id))?.def;
-    if (this.ultimate || !group || kinds.size > 1 || levels.size < slots - 1) return null;
-    return { group, ready: [...levels.values()].filter((l) => l >= ultimateLevel).length, need: slots, bossesLeft: Math.max(0, ultimateBosses - this.bossesBeaten) };
-  }
-
   learn(def: SkillDef): void {
     let mine = this.owned.get(def.id);
     if (!mine) {
@@ -113,13 +92,15 @@ export class SkillInventory {
     this.crown();
   }
 
-  /** 비행 화면과 결과 화면용: 가진 스킬, 그리고 켜진 빌드 스킬과 천하제일 기술. */
+  /** 비행 화면과 결과 화면용: 천하제일 기술, 가진 스킬, 켜진 빌드 스킬. 칸을 쓰지 않는 강화는 맨 아래에 둔다. */
   summary(): SkillSummary[] {
     const top = this.ultimate;
+    const own = [...this.owned.values()].map(({ def, level }) => ({ badge: def.badge, level, build: false, slotless: def.slotless === true }));
     return [
       ...(top ? [{ badge: top.def.ultimate.badge, level: 0, build: true, slotless: true, charge: top.skill.charge ?? 1 }] : []),
-      ...[...this.owned.values()].map(({ def, level }) => ({ badge: def.badge, level, build: false, slotless: def.slotless === true })),
+      ...own.filter((s) => !s.slotless),
       ...this.builds.filter((b) => b.stage > 0).map(({ def, stage }) => ({ badge: def.build.badge, level: stage, build: true, slotless: true })),
+      ...own.filter((s) => s.slotless),
     ];
   }
 
@@ -151,9 +132,11 @@ export class SkillInventory {
 
   /** 다섯 칸이 모두 한 분류이고 정해진 레벨까지 올랐고 보스도 충분히 이겼으면 천하제일 기술을 얻는다. */
   private crown(): void {
-    const to = this.toUltimate();
-    if (!to || to.ready < to.need || to.bossesLeft > 0) return;
-    const { group } = to;
+    const { slots, ultimateLevel, ultimateBosses } = this.rule;
+    const mine = [...this.owned.values()].filter((o) => !o.def.slotless);
+    const group = this.builds.find((b) => b.def.id === mine[0]?.def.group)?.def;
+    if (this.ultimate || !group || this.bossesBeaten < ultimateBosses || mine.length < slots) return;
+    if (mine.some((o) => o.def.group !== group.id || o.level < ultimateLevel)) return;
     this.ultimate = { def: group, skill: this.registry.get(group.ultimate.kind)(group.ultimate, this.ctx) };
     this.ctx.events.emit('ultimateGained', { group });
   }

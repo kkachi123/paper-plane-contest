@@ -133,13 +133,11 @@ export class LevelUpOverlay {
     });
   }
 
-  /** 천하제일 기술이 가까우면 얼마나 왔는지, 빌드 스킬이 오르는 카드가 있으면 무엇이 달라지는지 미리 알린다. 여럿이면 번갈아 보여 준다. */
+  /** 빌드 스킬이 오르는 카드가 있으면 무엇이 달라지는지 미리 알린다. 여럿이면 번갈아 보여 준다. */
   private get preview(): string {
     const { text } = this;
-    const near = this.draft?.toUltimate;
-    const top = near && near.ready < near.need ? [`${text.ultimate} ${near.ready}/${near.need}`] : [];
-    const lines = this.offers.flatMap(({ ultimate, group: g }) => ultimate ? [`${text.ultimate}: ${ultimate}`] : (g && g.raised > 0 ? [`${g.def.build.name} ${g.raised}${text.stage}: ${g.def.build.stages[g.raised - 1]}`] : []));
-    const unique = [...new Set([...top, ...lines])];
+    const lines = this.offers.flatMap(({ group: g }) => g && g.raised > 0 ? [`${g.def.build.name} ${g.raised}${text.stage}: ${g.def.build.stages[g.raised - 1]}`] : []);
+    const unique = [...new Set(lines)];
     return unique[Math.floor(this.clock / this.layout().levelUp.previewSec) % unique.length] ?? '';
   }
 

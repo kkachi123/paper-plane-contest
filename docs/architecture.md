@@ -671,7 +671,7 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 
 ## ④ 스킬
 
-스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다. 분류(SkillGroupConfig)는 같은 분류의 스킬 레벨을 모은 점수로 빌드 스킬을 켜고 키웁니다. 빌드 스킬은 단계마다 켜지는 부분(BuildPart)의 묶음이고, 부분 하나하나가 똑같은 ISkill입니다. 다섯 칸을 한 분류로 채우고 모두 Lv 2까지 올리면 그 분류의 천하제일 기술(Ultimate)이 열립니다.
+스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다. 분류(SkillGroupConfig)는 같은 분류의 스킬 레벨을 모은 점수로 빌드 스킬을 켜고 키웁니다. 빌드 스킬은 단계마다 켜지는 부분(BuildPart)의 묶음이고, 부분 하나하나가 똑같은 ISkill입니다. 다섯 칸을 한 분류로 채우고 모두 Lv 3까지 올린 뒤 보스를 6마리 이기면 그 분류의 천하제일 기술(Ultimate)이 열립니다.
 
 ```mermaid
 classDiagram
@@ -686,14 +686,12 @@ class SkillInventory {
   +LevelOf(id) int
   +CanLearn(config) bool
   +Groups() GroupState[]
-  +ToUltimate(extra) UltimateProgress
   +Learn(config)
 }
 class SkillDraft {
   <<C# 클래스>>
   +RerollsLeft : int
   +Slots : SkillSummary[]
-  +ToUltimate : UltimateProgress
   +Deal() SkillOffer[]
   +Reroll(shown) SkillOffer[]
 }
