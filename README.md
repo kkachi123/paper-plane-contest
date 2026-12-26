@@ -2,9 +2,9 @@
 
 "나는 천하제일로 비행기를 저 멀리 날릴 수 있을까?"
 
-운동장에서 종이비행기를 던져 얼마나 멀리 날아가는지 겨루는 세로 슈팅 게임입니다. 한 손으로 끌어서 피하고, 자동으로 쏘고, 레벨이 오르면 스킬 3개 중 하나를 고릅니다. 맵 끝마다 보스가 길을 막고, 모은 골드로 다음 판을 위한 강화를 삽니다.
+운동장에서 종이비행기를 던져 얼마나 멀리 날아가는지 겨루는 세로 슈팅 게임입니다. 한 손으로 끌어서 피하고, 자동으로 쏘고, 레벨이 오르면 스킬 3개 중 하나를 고릅니다. 스킬 칸은 4개이고, 짝이 맞는 스킬은 하나로 합체합니다. 맵 끝마다 보스가 길을 막고, 모은 골드로 다음 판을 위한 강화를 삽니다.
 
-- 상태: v0.14 수정 2. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
+- 상태: v0.15. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
 - 플레이: https://claude.ai/artifact/Mp3wKnsS3nT9o4WPJqTfir (만든 사람만 열 수 있음)
 - 개발기록: [CHANGELOG.md](CHANGELOG.md)
 - 구조도: [docs/architecture.md](docs/architecture.md) (유니티로 만든다고 가정한 클래스 구조)
@@ -41,6 +41,16 @@ cd dist && python3 -m http.server 8000
 | `src/dev`, `dev` | 개발용 빌드에만 들어가는 수치 조절 판 |
 | `public` | 게임 페이지 |
 | `docs` | 구조도 문서와 페이지 틀 |
-| `scripts` | 빌드 스크립트 |
+| `scripts` | 빌드 스크립트, 빌드할 때마다 모든 스킬·합체·아이템·비행기를 써 보는 콘텐츠 검사 |
 
 새 적, 스킬, 풍경은 `src/config`에 항목을 더하는 방식으로 넣고, 규칙 코드는 그리기 방식을 모르게 나눠 둡니다.
+
+### 새 콘텐츠를 넣는 곳
+
+| 넣을 것 | 데이터 | 처음 보는 동작일 때만 |
+|---|---|---|
+| 스킬 | `config/skills.ts`의 `skills` | `game/skills`에 클래스 하나, `SkillRegistry`에 한 줄 |
+| 합체 | `config/skills.ts`의 `fusions` (재료는 둘 이상) | `game/skills/fusions`에 클래스 하나, `SkillRegistry`에 한 줄 |
+| 아이템 | `config/items.ts` | `game/items/registerItems.ts`에 효과 하나 |
+| 비행기 | `config/closet.ts`, 모습은 `planes.ts`와 `planeTiers.ts` | `game/abilities`에 클래스 하나, `registerAbilities`에 한 줄 |
+| 새 아이콘, 새 탄 모습 | `config/badges.ts`, `config/effects.ts`의 `shots` | `game/view/badgeArts.ts`, `game/stage/figures.ts`에 그림 하나 |

@@ -1,0 +1,96 @@
+// 콘텐츠 검사: 데이터에 적은 스킬, 합체, 아이템, 비행기를 화면 없이 하나씩 써 본다.
+// 이름이 틀렸거나 값이 빠지면 플레이 중이 아니라 빌드할 때 알 수 있다. 새 콘텐츠를 더해도 이 파일은 고치지 않는다.
+import { join } from 'node:path';
+
+/** js 폴더의 게임을 검사한다. extend로 설정을 바꿔 새 콘텐츠를 시험할 수 있다. 문제 목록을 돌려준다. */
+export const check = async (js, extend = () => {}) => {
+  const load = (f) => import(join(js, f));
+  const [{ createConfig }, { closet }, { planes, modelAt }, { badgeArts }, { figures }, { Run }] = await Promise.all(
+    ['config/index.js', 'config/closet.js', 'config/planes.js', 'game/view/badgeArts.js', 'game/stage/figures.js', 'game/Run.js'].map(load));
+  const registry = async (file, type, fill, from = file) => {
+    const made = new (await load(file))[type]();
+    (await load(from))[fill](made);
+    return made;
+  };
+  const [moves, shotPatterns, shotFlights, skills, abilities, items] = await Promise.all([
+    registry('game/movement/MovePatternRegistry.js', 'MovePatternRegistry', 'registerMovePatterns'),
+    registry('game/weapons/ShotPatternRegistry.js', 'ShotPatternRegistry', 'registerShotPatterns'),
+    registry('game/weapons/ShotFlightRegistry.js', 'ShotFlightRegistry', 'registerShotFlights'),
+    registry('game/skills/SkillRegistry.js', 'SkillRegistry', 'registerSkills'),
+    registry('game/abilities/IAbility.js', 'AbilityRegistry', 'registerAbilities', 'game/abilities/registerAbilities.js'),
+    registry('game/items/IItemEffect.js', 'ItemRegistry', 'registerItems', 'game/items/registerItems.js'),
+  ]);
+  const { Hangar } = await load('game/closet/Hangar.js');
+  const config = createConfig();
+  extend(config);
+
+  const problems = [];
+  const test = (name, work) => {
+    try {
+      work();
+    } catch (e) {
+      problems.push(`${name}: ${e.message}`);
+    }
+  };
+  const need = (ok, message) => {
+    if (!ok) throw new Error(message);
+  };
+  const free = closet.filter((c) => c.slot === 'plane');
+  /** 비행기 하나로 한 판을 연다. */
+  const open = (plane = free[0], level = 0) => {
+    const quiet = { play() {}, buzz() {}, prepare() {}, duck() {} };
+    const hangar = new Hangar({ get: (key, none) => (key === 'planeLevels' ? { [plane.id]: level } : none), set() {} }, { gold: 0 }, () => true);
+    const run = new Run({ config, moves, shotPatterns, shotFlights, skills, abilities, items, hangar, closet: { plane }, audio: quiet, haptics: quiet, music: quiet, upgrades: { applyTo() {} }, layout: () => ({ hud: { coinTo: { x: 0, y: 0 } } }) }, 640);
+    run.events.on('projectileHit', ({ projectile: p }) => need(config.shots[p.spec.shape], `탄 '${p.spec.shape}'이 없다`));
+    return run;
+  };
+  const fly = (run, sec) => {
+    for (let t = 0; t < sec * 60; t++) {
+      run.world.player.health.protect(1);
+      run.update(1 / 60, { x: Math.sin(t / 40) * 3, y: 0 });
+      while (run.level.takePending());
+      for (const p of run.world.projectiles) {
+        const shot = config.shots[p.spec.shape];
+        need(shot, `탄 '${p.spec.shape}'이 없다`);
+        need(!shot.figure || figures[shot.figure], `물건 그림 '${shot.figure}'이 없다`);
+        need(Number.isFinite(p.x + p.y + p.damage), `탄 '${p.spec.shape}'의 값이 숫자가 아니다`);
+      }
+    }
+  };
+  const iconOf = (def) => need(badgeArts[def.badge?.art], `아이콘 그림 '${def.badge?.art}'이 없다`);
+
+  const ids = [...config.skills, ...config.fusions].map((s) => s.id);
+  test('스킬 id', () => need(new Set(ids).size === ids.length, '겹치는 id가 있다'));
+  for (const def of [...config.skills, ...config.fusions]) {
+    test(`스킬 '${def.name}'`, () => {
+      iconOf(def);
+      const run = open();
+      const parts = def.from ?? [def.id];
+      for (const id of parts) for (let i = 0; i < Math.min(3, run.skills.find(id).maxLevel); i++) run.skills.learn(run.skills.find(id));
+      if (def.from) {
+        need(run.skills.canFuse(def), '재료를 다 키워도 합체할 수 없다');
+        run.skills.learn(def);
+      }
+      fly(run, 12);
+    });
+  }
+  for (const def of config.items) {
+    test(`아이템 '${def.name}'`, () => {
+      iconOf(def);
+      const run = open();
+      run.items.take(def, run.world.player);
+      fly(run, Math.min(def.sec, 6) + 1);
+    });
+  }
+  for (const plane of free) {
+    plane.steps.forEach((_, level) => test(`비행기 '${plane.name}' ${level}단계`, () => {
+      need(planes.some((p) => p.id === modelAt(plane.model, level)), `모형 '${plane.model}'이 없다`);
+      const run = open(plane, level);
+      fly(run, 12);
+      const { health } = run.world.player;
+      health.update(9);
+      health.takeDamage(health.hp);
+    }));
+  }
+  return problems;
+};

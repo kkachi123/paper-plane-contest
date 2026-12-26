@@ -25,6 +25,9 @@ const BLUE = '#2f6bff';
 const COAL = '#2f3a57';
 const CYAN = '#4fd3ff';
 const ORANGE = '#ff8420';
+const FLAME = '#ff9a3c';
+const AMBER = '#ffcf4a';
+const ROSE = '#e25fb8';
 const TAPE = '#d9c48a';
 const PURPLE = '#7a45dd';
 const LILAC = '#c4a4ff';
@@ -135,6 +138,34 @@ export const planeTiers: Record<string, readonly PlaneTierDef[]> = {
         ...rim([[24, 15.2, 8], [38.6, 24, 21.4], [38.6, 24, 32.4]], [-3, 1.6], 0.6, GOLD),
         ...rim([[0.6, 0.6, -44], [6.6, 5.4, -14]], [-3, 1], 0.6, GOLD),
         { points: [[5.4, 16.6, 3], [16.6, 16.6, 3], [16.6, 16.6, 9], [5.4, 16.6, 9]], color: ORANGE, thick: 0.8 },
+      ],
+    },
+  ],
+  phoenix: [
+    {
+      recolor: { [FLAME]: ROSE },
+      panels: [
+        { points: [[0.6, 0.4, -38], [5.4, 3.9, -22], [1.4, 2.4, -17]], color: ROSE, thick: 2 },
+        { points: [[6, 5.6, -5], [18, 12, -3], [17, 11.6, 3], [5.6, 5.4, 4]], color: AMBER, thick: 1 },
+      ],
+    },
+    {
+      tip: [48, 33, 12],
+      panels: [
+        { points: [[34, 22.6, -5], [51, 36, -4], [48, 34, 4], [33, 22, 3]], color: AMBER, thick: 1.1 },
+        { points: [[31, 21, 7], [46, 31.6, 16], [41, 28.4, 21], [28, 19, 13]], color: ROSE, thick: 1.1 },
+        { points: [[21, 14.6, 17], [33, 22.6, 32], [27, 18.8, 35], [16, 11, 21]], color: AMBER, thick: 1.1 },
+        { points: [[8, 6.4, 22], [21, 13.4, 39], [14, 9.8, 41], [4, 4.6, 26]], color: ROSE, thick: 1 },
+        { points: [[5, 4.4, -21], [17, 11.6, -16], [16, 11.2, -12], [6.4, 5.4, -14]], color: ROSE, thick: 1 },
+      ],
+    },
+    {
+      panels: [
+        ...rim([[0.6, 0.8, -40], [8.4, 6, -15.4], [20, 12.8, -10], [39, 26, -6], [52, 37, -5.4]], [-2.4, 2.6], 0.64, GOLD),
+        { points: [[0.6, 7, -24], [2.8, 7.8, -14], [0.6, 7.6, 0]], color: GOLD, thick: 1 },
+        ...starMark(12, 9.6, -1.5, 5.6, 0.6, GOLD),
+        { points: [[0.6, 4.4, 28], [6, 6.6, 36], [0.6, 4.6, 46]], color: GOLD, thick: 1 },
+        { points: [[15, 10.4, 34], [22, 14, 38], [24, 15, 46], [17, 11.4, 42]], color: GOLD, thick: 1 },
       ],
     },
   ],

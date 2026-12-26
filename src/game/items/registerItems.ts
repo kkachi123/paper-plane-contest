@@ -17,6 +17,15 @@ export const registerItems = (items: ItemRegistry): void => {
         combat.blast(world.enemies, world.player, Infinity, num(d, 'damage') * stats.damageMul);
       },
     }))
+    /** 체력을 채운다. 다치지 않았으면 나오지 않는다 */
+    .register('heal', (d, { world: { player } }) => ({
+      get useful() {
+        return player.hp < player.maxHp;
+      },
+      start() {
+        player.health.heal(num(d, 'hp'), player.maxHp);
+      },
+    }))
     /** 적과 적의 탄만 느리게 흐른다 */
     .register('clock', (d, { world }) => ({
       start() {

@@ -3,7 +3,7 @@ import type { Bounds } from './Entity.js';
 import { Entity } from './Entity.js';
 
 /** 탄의 종류. 명중 효과가 어떤 탄에 반응할지 고를 때 쓴다. */
-export type ProjectileTag = 'bullet' | 'fragment' | 'missile' | 'bomb' | 'enemy';
+export type ProjectileTag = 'bullet' | 'fragment' | 'missile' | 'tool' | 'bomb' | 'enemy';
 
 /** 발사 직전의 탄 정보. 탄 변형(IProjectileModifier)이 이 목록을 바꾼다. */
 export interface ProjectileSpec {
@@ -81,6 +81,11 @@ export class Projectile extends Entity {
     this.hitIds.add(id);
     if (this.pierceLeft > 0) this.pierceLeft--;
     else this.alive = false;
+  }
+
+  /** 이미 맞힌 적도 다시 맞힐 수 있게 한다. */
+  rearm(): void {
+    this.hitIds.clear();
   }
 
   update(dt: number, bounds: Bounds): void {

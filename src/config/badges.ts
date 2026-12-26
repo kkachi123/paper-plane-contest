@@ -4,7 +4,7 @@ export interface BadgeDef {
   color: string;
 }
 
-const colors = { attack: '#ff8a5c', shot: '#ffcf3f', helper: '#9b7cf0', life: '#5cc28d', growth: '#58b7e6', item: '#ffffff' } as const;
+const colors = { attack: '#ff8a5c', shot: '#ffcf3f', helper: '#9b7cf0', life: '#5cc28d', growth: '#58b7e6', fusion: '#3b4a86', item: '#ffffff' } as const;
 
 const badge = (art: string, kind: keyof typeof colors): BadgeDef => ({ art, color: colors[kind] });
 
@@ -16,7 +16,15 @@ export const badges = {
   split: badge('split', 'shot'),
   orbit: badge('orbit', 'helper'),
   missile: badge('missile', 'helper'),
-  repair: badge('repair', 'life'),
+  ice: badge('ice', 'shot'),
+  lightning: badge('lightning', 'helper'),
+  boomerang: badge('boomerang', 'helper'),
+  tornado: badge('tornado', 'helper'),
+  storm: badge('storm', 'fusion'),
+  thunderSpear: badge('thunderSpear', 'fusion'),
+  snowBurst: badge('snowBurst', 'fusion'),
+  squadron: badge('squadron', 'fusion'),
+  typhoon: badge('typhoon', 'fusion'),
   crispPaper: badge('crispPaper', 'attack'),
   rubberBand: badge('rubberBand', 'attack'),
   thickPaper: badge('thickPaper', 'life'),
@@ -27,4 +35,5 @@ export const badges = {
   firework: badge('firework', 'item'),
   twins: badge('twins', 'item'),
   clock: badge('clock', 'item'),
+  bandage: badge('bandage', 'item'),
 } as const;

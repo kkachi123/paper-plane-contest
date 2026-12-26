@@ -51,6 +51,23 @@ const heart = (x: number, y: number, s: number) => (k: G): void => {
 
 const upArrow = (x: number, y: number, s: number): Piece => [closed([x, y - s], [x + s * 0.85, y], [x + s * 0.36, y], [x + s * 0.36, y + s * 0.8], [x - s * 0.36, y + s * 0.8], [x - s * 0.36, y], [x - s * 0.85, y]), RED];
 
+/** 여섯 갈래 눈 결정 */
+const snow = (g: G, x: number, y: number, r: number, color: string): void => {
+  const arms = (k: G): void => {
+    for (let i = 0; i < 6; i++) {
+      const a = (i * TAU) / 6;
+      const to = (len: number, turn: number, from = 0): [number, number] => [x + Math.sin(a) * from + Math.sin(a + turn) * len, y - Math.cos(a) * from - Math.cos(a + turn) * len];
+      shape([x, y], to(r, 0))(k);
+      shape(to(r * 0.34, 0.8, r * 0.52), to(0, 0, r * 0.52), to(r * 0.34, -0.8, r * 0.52))(k);
+    }
+  };
+  stroke(g, NAVY, 0.28, arms);
+  stroke(g, color, 0.12, arms);
+};
+const bolt = (x: number, y: number, s: number): Piece => [closed([x + 0.16 * s, y - 0.72 * s], [x - 0.42 * s, y + 0.1 * s], [x - 0.04 * s, y + 0.1 * s], [x - 0.18 * s, y + 0.72 * s], [x + 0.44 * s, y - 0.16 * s], [x + 0.06 * s, y - 0.16 * s]), GOLD];
+/** 부메랑의 두 날개 */
+const wing = (color: string): Piece => [(k) => (k.moveTo(-0.72, 0.4), k.quadraticCurveTo(-0.44, -0.62, 0, -0.62), k.quadraticCurveTo(0.44, -0.62, 0.72, 0.4), k.quadraticCurveTo(0.62, 0.58, 0.46, 0.42), k.quadraticCurveTo(0.24, -0.16, 0, -0.16), k.quadraticCurveTo(-0.24, -0.16, -0.46, 0.42), k.quadraticCurveTo(-0.62, 0.58, -0.72, 0.4)), color];
+
 export const badgeArts: Record<string, (g: G) => void> = {
   /** 화력 강화: 활활 타는 불꽃 */
   flame: (g) => {
@@ -114,8 +131,47 @@ export const badgeArts: Record<string, (g: G) => void> = {
       poly(g, [[-0.15, -0.24], [0, -0.52], [0.15, -0.24]], RED);
     });
   },
-  /** 수리: 반창고를 붙인 하트 */
-  repair: (g) => {
+  /** 얼음탄: 눈 결정 */
+  ice: (g) => snow(g, 0, 0, 0.62, WHITE),
+  /** 번개 */
+  lightning: (g) => ink(g, bolt(0, 0, 1)),
+  /** 부메랑 */
+  boomerang: (g) => at(g, 0, 0, 0.5, 1, () => ink(g, wing('#ffb45c'))),
+  /** 회오리 */
+  tornado: (g) => {
+    for (const [i, w] of [0.62, 0.5, 0.37, 0.25, 0.14].entries()) ink(g, [(k) => k.ellipse(i % 2 ? 0.08 : -0.06, -0.5 + i * 0.26, w, 0.15, 0, 0, TAU), i % 2 ? '#bff3ea' : WHITE]);
+  },
+  /** 종이 폭풍: 넓게 퍼지는 탄 다섯 */
+  storm: (g) => {
+    for (const a of [-1.15, -0.58, 0.58, 1.15, 0]) bullet(g, Math.sin(a) * 0.62, 0.34 - Math.cos(a) * 0.62, a, 0.72);
+    ink(g, [circle(0, 0.5, 0.15), GOLD]);
+  },
+  /** 번개 창: 번개를 두른 창 */
+  thunderSpear: (g) => {
+    at(g, 0, 0, 0.7, 1, () => ink(g, [box(-0.07, -0.3, 0.14, 1.1), '#c98b4a'], [closed([0, -0.86], [0.24, -0.36], [0, -0.22], [-0.24, -0.36]), PAPER]));
+    at(g, -0.26, -0.24, -0.1, 0.62, () => ink(g, bolt(0, 0, 1)));
+    at(g, 0.4, 0.34, -0.1, 0.5, () => ink(g, bolt(0, 0, 1)));
+  },
+  /** 눈꽃탄: 갈라지는 눈 결정 */
+  snowBurst: (g) => {
+    snow(g, 0, 0, 0.46, '#9fe2ff');
+    for (let i = 0; i < 6; i++) ink(g, [circle(Math.sin((i * TAU) / 6) * 0.68, -Math.cos((i * TAU) / 6) * 0.68, 0.11), WHITE]);
+  },
+  /** 미사일 편대: 줄지어 나는 구슬 */
+  squadron: (g) => {
+    for (const [x, y] of [[-0.42, 0.3], [0.42, 0.3], [0, -0.3]] as const) {
+      stroke(g, '#7fdcff', 0.16, shape([x, y + 0.06], [x, y + 0.42]));
+      ink(g, [circle(x, y, 0.23), '#7fdcff']);
+      disc(g, x - 0.06, y - 0.07, 0.08, WHITE);
+    }
+  },
+  /** 태풍 부메랑: 소용돌이 속의 부메랑 */
+  typhoon: (g) => {
+    stroke(g, '#bff3ea', 0.11, (k) => (k.arc(0, 0, 0.68, 0.2, 2.6), k.moveTo(-0.68, -0.06), k.arc(0, 0, 0.68, Math.PI + 0.1, Math.PI + 2.5)));
+    at(g, 0, 0, 0.5, 0.74, () => ink(g, wing(GOLD)));
+  },
+  /** 반창고를 붙인 하트 */
+  bandage: (g) => {
     ink(g, [heart(0, 0.02, 0.62), RED]);
     at(g, 0.02, 0.02, -0.6, 1, () => {
       ink(g, [box(-0.44, -0.14, 0.88, 0.28, 0.14), '#ffe0b8']);

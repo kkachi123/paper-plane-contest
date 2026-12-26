@@ -63,10 +63,10 @@ export class ResultView {
     const { result: { panel: p, cell, skills: s }, type, centerX } = this.layout();
     const left = centerX - (skills.length * (s.size + s.gap) - s.gap) / 2;
     const top = p.y + p.pad + cell.h;
-    skills.forEach(({ badge: def, level }, i) => {
+    skills.forEach(({ badge: def, level, fused }, i) => {
       const x = left + i * (s.size + s.gap);
-      badge(r, t, def, x, top + s.top, s.size);
-      r.text(`${text.lv}${level}`, x + s.size / 2, top + s.levelY + s.top, { size: type.small, color: t.navy, align: 'center' });
+      badge(r, t, def, x, top + s.top, s.size, fused ? t.gold : t.navy);
+      r.text(fused ? text.fused : `${text.lv}${level}`, x + s.size / 2, top + s.levelY + s.top, { size: type.small, color: t.navy, align: 'center' });
     });
   }
 }

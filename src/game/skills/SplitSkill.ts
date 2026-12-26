@@ -1,5 +1,5 @@
 import type { SkillDef } from '../../config/types.js';
-import { DEG, num, str, type ISkill, type SkillContext } from './ISkill.js';
+import { DEG, fan, num, str, type ISkill, type SkillContext } from './ISkill.js';
 
 /** 기본 탄이 적에게 맞으면 작은 탄 여러 발로 갈라진다(갈라진 탄은 다시 갈라지지 않는다). */
 export class SplitSkill implements ISkill {
@@ -17,10 +17,9 @@ export class SplitSkill implements ISkill {
       if (projectile.spec.tag !== 'bullet') return;
       const d = this.def;
       const count = num(d, 'baseCount') + this.level;
-      const spread = num(d, 'spreadDeg') * DEG;
+      const spread = num(d, 'spreadDeg') * 2 * DEG;
       const speed = num(d, 'speed');
-      for (let i = 0; i < count; i++) {
-        const a = -Math.PI / 2 + (count === 1 ? 0 : (i / (count - 1) - 0.5) * spread * 2);
+      for (const a of fan(count, spread)) {
         this.ctx.world.fire({
           x: enemy.x,
           y: enemy.y,

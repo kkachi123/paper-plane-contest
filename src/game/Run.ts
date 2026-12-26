@@ -12,6 +12,7 @@ import type { GameContext } from './GameContext.js';
 import { PlayerStats } from './PlayerStats.js';
 import type { RunEvents } from './RunEvents.js';
 import { Scenery } from './scenery/Scenery.js';
+import { SkillDraft } from './skills/SkillDraft.js';
 import { SkillInventory } from './skills/SkillInventory.js';
 import { BossSystem } from './systems/BossSystem.js';
 import { CheerSystem } from './systems/CheerSystem.js';
@@ -40,6 +41,7 @@ export class Run {
   readonly level: LevelSystem;
   readonly evolution: EvolutionSystem;
   readonly skills: SkillInventory;
+  readonly draft: SkillDraft;
   readonly cheer: CheerSystem;
   readonly fx: FxSystem;
   readonly boss: BossSystem;
@@ -73,7 +75,8 @@ export class Run {
     this.log = new FlightLog(events, config.world);
     this.level = new LevelSystem(events, config.level, stats);
     this.evolution = new EvolutionSystem(events, config.evolution, stats);
-    this.skills = new SkillInventory(config.skills, ctx.skills, { world, stats, events, combat });
+    this.skills = new SkillInventory(config.skills, config.fusions, config.skillRule, ctx.skills, { world, stats, events, combat });
+    this.draft = new SkillDraft(this.skills, config.skillRule, stats, config.level.offerCount);
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
     this.cruise = new CruiseSystem(events, config.cruise, stats);

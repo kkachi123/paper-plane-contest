@@ -57,7 +57,7 @@ export class PlayScene implements IScene {
     this.pauseWindow = new PauseWindow(ctx, { resume: () => this.resume(), retry: () => this.leave(SceneKeys.play), quit: () => this.leave(SceneKeys.result) });
     this.countdown = new CountdownWindow(ctx, () => ctx.music.duck(false));
     this.hud = new Hud(config.theme, text, layout);
-    this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, () => ctx.cues.play('pick'));
+    this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, () => ctx.cues.play('pick'), () => ctx.cues.play('cards'));
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
     this.toast = new ItemToast(config.theme, layout);
@@ -75,6 +75,8 @@ export class PlayScene implements IScene {
     events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
     events.on('itemTaken', ({ def }) => this.toast.show(def.name));
+    events.on('skillFused', ({ def }) => this.banner.show(text.fusedNow, def.name));
+    events.on('revived', () => this.banner.show('', text.revived));
     events.on('itemAppeared', () => {
       if (this.ctx.tips.take('item')) this.banner.show('', text.tips.item);
     });
@@ -204,13 +206,13 @@ export class PlayScene implements IScene {
   /** 고를 레벨업이 남았으면 카드를 띄운다. 더 배울 스킬이 없으면 그냥 넘긴다. */
   private openLevelUpIfPending(): void {
     while (this.run.level.takePending()) {
-      const offers = this.run.skills.offers(this.ctx.config.level.offerCount);
-      if (offers.length > 0) {
-        const { text, tips } = this.ctx;
-        this.overlay.open(offers, this.run.level.level === 1 ? text.headStart : text.levelUp, tips.take('card') ? text.tips.card : '');
-        this.ctx.cues.play('cards');
-        return;
-      }
+      const { text, tips } = this.ctx;
+      this.overlay.open(this.run.draft, this.run.level.level === 1 ? text.headStart : text.levelUp);
+      if (!this.overlay.isOpen) continue;
+      if (tips.take('card')) this.overlay.hint(text.tips.card);
+      else if (this.overlay.hasFusion && tips.take('fusion')) this.overlay.hint(text.tips.fusion);
+      this.ctx.cues.play('cards');
+      return;
     }
   }
 

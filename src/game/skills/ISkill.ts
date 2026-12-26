@@ -43,3 +43,6 @@ export const str = (def: SkillDef, key: string): string => {
 };
 
 export const DEG = Math.PI / 180;
+
+/** 위쪽을 가운데로 spread(라디안)만큼 고르게 벌린 방향 count개 */
+export const fan = (count: number, spread: number): number[] => Array.from({ length: count }, (_, i) => -Math.PI / 2 + (count === 1 ? 0 : (i / (count - 1) - 0.5) * spread));

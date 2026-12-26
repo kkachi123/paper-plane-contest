@@ -4,10 +4,13 @@ import type { Vec2 } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
 import type { Fx, FxKind } from '../fx/FxSystem.js';
+import { drawOrb } from './figures.js';
 import { drawHostileShot, drawShot } from './ShotView.js';
 import { disc, halo, oval, poly, stamp, starPoints, TAU, type G } from './sprites.js';
 
 const c = look.colors;
+/** 번개가 꺾이는 간격(px)과 꺾이는 폭 */
+const BOLT = { step: 26, swing: 11, width: 4.5 };
 /** 불꽃 줄기는 이 시간 동안 날아간 만큼 길다 */
 const STREAK_SEC = 0.045;
 
@@ -39,6 +42,25 @@ const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => vo
     g.moveTo(x, y);
     g.lineTo(x - f.vx * STREAK_SEC, y - f.vy * STREAK_SEC);
     g.stroke();
+  },
+  /** 꺾이며 뻗는 번개. 남색 테두리, 색, 흰 심을 겹쳐 그린다 */
+  bolt: (g, f, t, x, y) => {
+    const n = Math.max(2, Math.round(f.size / BOLT.step));
+    g.save();
+    g.globalAlpha = Math.min(1, t * 2);
+    g.translate(x, y);
+    g.rotate(f.angle);
+    g.lineCap = g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(0, 0);
+    for (let i = 1; i < n; i++) g.lineTo((i / n) * f.size, Math.sin(i * 2.4 + f.spin * 3) * BOLT.swing * (i % 2 ? 1 : -1));
+    g.lineTo(f.size, 0);
+    for (const [w, color] of [[2.4, look.ink], [1.5, f.color], [0.6, '#ffffff']] as const) {
+      g.lineWidth = BOLT.width * w * (0.5 + 0.5 * t);
+      g.strokeStyle = color;
+      g.stroke();
+    }
+    g.restore();
   },
   spark: (g, f, t, x, y) => {
     g.globalAlpha = Math.min(1, t * 1.6);
@@ -150,10 +172,6 @@ export class EffectView {
   }
 
   orbs(g: G, orbs: readonly Vec2[]): void {
-    for (const o of orbs) {
-      disc(g, o.x, o.y, 9.6, look.ink);
-      disc(g, o.x, o.y, 7.4, c.orb);
-      disc(g, o.x - 1.6, o.y - 1.8, 3.2, c.orbCore);
-    }
+    for (const o of orbs) drawOrb(g, o);
   }
 }

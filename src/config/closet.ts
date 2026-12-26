@@ -61,6 +61,7 @@ const grow = (base: Omit<StepBody, 'gain'>, ...raises: StepBody[]): AbilityStep[
 /** 뒤로 흩날리는 색종이, 나뭇잎, 연기의 색 */
 const PAPERS = ['#ff5d73', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0'];
 const LEAVES = ['#2ccb97', '#8eeccb', '#ffffff'];
+const FEATHERS = ['#ffd23f', '#ff9a3c', '#f07fc4'];
 const SMOKE = ['#ffffff', '#cfd8e3'];
 
 const free: UnlockDef = { kind: 'free' };
@@ -109,6 +110,15 @@ export const closet: readonly ClosetItem[] = [
       { desc: '10초마다 폭발탄, 폭발 피해 2배', gain: '폭발 피해 2배', abilities: [{ kind: 'bomb', params: { damage: 640 } }], flair: { flame: { scale: 1.4 }, embers: 8, dust: { kind: 'puff', colors: SMOKE, perSec: 6, size: 6 } } },
       { desc: '6초마다 폭발탄, 폭발 피해 2배', gain: '6초마다 폭발탄', abilities: [{ kind: 'bomb', params: { interval: 6 } }], flair: { flame: { scale: 1.7 }, embers: 14, dust: { kind: 'puff', colors: SMOKE, perSec: 12, size: 7 } } },
       { desc: '6초마다 폭발탄 2발, 폭발 피해 2배', gain: '폭발탄 2발씩', abilities: [{ kind: 'bomb', params: { count: 2 } }], flair: { glow: '#ffb765', flame: { scale: 2.2, color: '#ff6a1f', core: '#ffe98a' }, embers: 20, dust: { kind: 'puff', colors: [...SMOKE, '#ffb765'], perSec: 20, size: 8.5 } } },
+    ),
+  },
+  {
+    slot: 'plane', id: 'phoenix', name: '불사조', model: 'phoenix', unlock: bosses(80),
+    steps: grow(
+      { desc: '쓰러지면 체력 1로 한 번 부활', abilities: [{ kind: 'revive', params: { hp: 1, safeSec: 2.5, blast: 0, power: 1, powerSec: 0 } }] },
+      { desc: '쓰러지면 체력 2로 한 번 부활', gain: '체력 2로 부활', abilities: [{ kind: 'revive', params: { hp: 2 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#ffb02e' } } },
+      { desc: '체력 2로 부활, 적의 탄을 지우고 큰 피해', gain: '부활할 때 큰 피해', abilities: [{ kind: 'revive', params: { blast: 900 } }], flair: { trail: { width: 2.6, long: 1.8, color: '#f07fc4' }, dust: { kind: 'flare', colors: FEATHERS, perSec: 10, size: 7 } } },
+      { desc: '체력 2로 부활, 큰 피해, 10초 동안 피해 2배', gain: '부활 뒤 피해 2배', abilities: [{ kind: 'revive', params: { power: 2, powerSec: 10 } }], flair: { glow: '#ffc46b', trail: { width: 3.6, long: 2.3, color: '#ffb02e' }, dust: { kind: 'flare', colors: FEATHERS, perSec: 22, size: 9 } } },
     ),
   },
   {

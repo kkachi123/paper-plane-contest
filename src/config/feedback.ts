@@ -11,7 +11,7 @@ export interface FeedbackCue extends Cue {
   slow?: SlowDef;
 }
 
-export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'bombFire' | 'explode' | 'gust' | 'dashWave' | 'evolve' | 'arrive' | 'item' | 'surge' | 'guard' | 'firework';
+export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'bombFire' | 'explode' | 'gust' | 'dashWave' | 'evolve' | 'arrive' | 'item' | 'surge' | 'guard' | 'firework' | 'zap' | 'fuse' | 'revive';
 
 /** 판에서 벌어지는 순간마다 어떤 손맛을 줄지 정한 표. */
 export const feedback: Record<FeedbackMoment, FeedbackCue> = {
@@ -35,6 +35,9 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   surge: { sound: 'surge', buzz: [30, 20, 60] },
   guard: { sound: 'guard', buzz: [40], slow: { sec: 0.1, scale: 0.15 } },
   firework: { sound: 'firework', buzz: [40, 30, 40, 30, 60] },
+  zap: { sound: 'zap' },
+  fuse: { sound: 'evolve', buzz: [40, 30, 80], slow: { sec: 0.35, scale: 0.3 } },
+  revive: { sound: 'revive', buzz: [80, 40, 160], slow: { sec: 0.6, scale: 0.15 } },
 };
 
 export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'deny' | 'wear' | 'bought' | 'fold' | 'press' | 'clang' | 'clank' | 'suspense' | 'enhanceOk' | 'enhanceGrand' | 'enhanceFail' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow';

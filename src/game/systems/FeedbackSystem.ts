@@ -35,6 +35,9 @@ export class FeedbackSystem {
     events.on('surged', () => this.play('surge'));
     events.on('guarded', () => this.play('guard'));
     events.on('fireworked', () => this.play('firework'));
+    events.on('zapped', () => this.play('zap'));
+    events.on('skillFused', () => this.play('fuse'));
+    events.on('revived', () => this.play('revive'));
     events.on('biomeEntered', () => this.play('arrive'));
     events.on('bossWarned', () => this.play('bossWarn'));
   }

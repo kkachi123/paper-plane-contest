@@ -11,6 +11,8 @@ export const look = {
   hitScale: { normal: 1.16, elite: 1.08, boss: 1.03 },
   /** 맞는 순간 하얗게 덮는 진하기. 계속 맞는 큰 적은 옅게 해서 생김새가 보이게 한다 */
   hitFlash: { normal: 1, elite: 0.55, boss: 0.28 },
+  /** 언 적을 덮는 색 */
+  chill: { color: '#8fdcff', alpha: 0.55 },
   /** 스치는 바람 줄기. 세기가 1이면 count만큼 나온다 */
   wind: { count: 18, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
   /** 빛줄기 탄의 생김새(px). 꼬리의 밝은 심은 폭의 비율 */

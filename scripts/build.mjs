@@ -4,6 +4,7 @@
 import { execSync } from 'node:child_process';
 import { copyFileSync, cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { check } from './check.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const dev = process.argv.includes('--dev');
@@ -19,5 +20,10 @@ if (dev) {
   writeFileSync(page, readFileSync(page, 'utf8').replace('js/main.js', 'js/dev/main.js').replace('</head>', '<link rel="stylesheet" href="dev.css">\n</head>'));
 } else {
   rmSync(join(out, 'js/dev'), { recursive: true });
+}
+const problems = await check(join(out, 'js'));
+if (problems.length > 0) {
+  console.error(`콘텐츠 검사에서 걸린 것 ${problems.length}개\n${problems.join('\n')}`);
+  process.exit(1);
 }
 console.log(`built ${out}`);

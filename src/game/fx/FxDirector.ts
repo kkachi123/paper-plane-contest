@@ -48,6 +48,9 @@ export class FxDirector {
     events.on('surged', ({ sec }) => this.surge(sec));
     events.on('guarded', (at) => this.wave({ ...at, reach: def.guard.reach }, def.guard));
     events.on('fireworked', () => this.firework());
+    events.on('zapped', ({ path }) => this.zap(path));
+    events.on('skillFused', () => this.evolve());
+    events.on('revived', (at) => this.rise(at));
     events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
   }
 
@@ -62,6 +65,24 @@ export class FxDirector {
       fx.add({ kind: 'streak', x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: 5, color: i % 2 ? color : def.paper, sec: 0.32 });
     }
     fx.hitScreen('shake', shake);
+  }
+
+  /** 번개: 자리와 자리 사이를 꺾인 줄기로 잇고, 맞은 곳이 번쩍인다. */
+  private zap(path: readonly Vec2[]): void {
+    const { fx, def: { zap: d } } = this;
+    path.slice(1).forEach((to, i) => {
+      const from = path[i];
+      fx.add({ kind: 'bolt', x: from.x, y: from.y, angle: Math.atan2(to.y - from.y, to.x - from.x), size: Math.hypot(to.x - from.x, to.y - from.y), color: d.color, sec: d.sec });
+      fx.add({ kind: 'glow', x: to.x, y: to.y, size: d.glow, color: d.color, sec: d.sec });
+    });
+  }
+
+  /** 불사조가 다시 일어남: 큰 물결과 함께 깃털이 흩날린다. */
+  private rise(at: Vec2): void {
+    const { fx, def: { revive: d } } = this;
+    this.wave({ ...at, reach: d.reach }, d);
+    fx.hitScreen('white', 0.5);
+    for (let i = 0; i < d.feathers; i++) fx.burst(120 + Math.random() * 260, { kind: 'scrap', ...at, size: 8 + Math.random() * 6, color: d.featherColors[i % d.featherColors.length], sec: 0.8 + Math.random() * 0.6 });
   }
 
   /** 추락하는 비행기에서 피어오르는 연기. */

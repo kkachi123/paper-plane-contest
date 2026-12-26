@@ -5,6 +5,7 @@ export const hit: HitDef = {
   enemyFlashSec: 0.08,
   playerBlinkSec: 0.12,
   playerBlinkAlpha: 0.4,
+  bossChill: 0.5,
 };
 
 export const fx: FxDef = {
@@ -27,6 +28,9 @@ export const fx: FxDef = {
   /** 아이템을 잡음: 고리와 별. 방패가 막음: 막이 깨지는 조각 */
   item: { ring: 78, stars: 8, streaks: 14 },
   guard: { rings: 3, streaks: 20, color: '#4fb8e8', shake: 0.8, reach: 110 },
+  /** 불사조가 다시 일어남: 물결과 흩날리는 깃털 */
+  revive: { rings: 5, streaks: 0, color: '#ffb02e', shake: 1.4, reach: 260, feathers: 44, featherColors: ['#ffd23f', '#ff9a3c', '#e25fb8', '#ffffff'] },
+  zap: { width: 5, sec: 0.2, glow: 30, color: '#ffe14d' },
   /** 로켓 돌진 동안 화면을 스치는 줄기: 간격(초), 한 번에 나오는 수, 빠르기(px/s), 길이 */
   surge: { gapSec: 0.04, streaks: 2, speed: 1500, size: 11, sec: 0.5, colors: ['#ffffff', '#ffd98a'] },
   /** 폭죽: 터지는 횟수와 간격, 불꽃 줄기 수, 퍼지는 크기 */
@@ -67,6 +71,12 @@ export const shots: Record<string, ShotDef> = {
   shard: { color: '#ffb300', light: '#fff0b0', size: 0.72, tail: 32 },
   bomb: { color: '#ff7a1a', light: '#ffe9a8', size: 2.5, tail: 96 },
   missile: { color: '#7a4be0', light: '#dccbff', size: 1.15, tail: 64 },
+  iceShot: { color: '#2f9df0', light: '#e3f7ff', size: 1, tail: 66 },
+  flake: { color: '#4fc0f5', light: '#e8faff', size: 1, tail: 0, figure: 'flake', spin: 0.03 },
+  boomerang: { color: '#ff9a2e', light: '#ffe9a8', size: 1, tail: 0, figure: 'boomerang', spin: 0.045 },
+  tornado: { color: '#5fd0c2', light: '#eafffb', size: 1, tail: 0, figure: 'tornado' },
+  orbShot: { color: '#1fa8e8', light: '#e9fbff', size: 1.1, tail: 60, figure: 'orb' },
+  typhoon: { color: '#5b7cf0', light: '#e4eaff', size: 1, tail: 0, figure: 'typhoon', spin: 0.035 },
   // 적의 탄: 머리 그림(art)과 꼬리 심의 색만 다르고, 빨간 테두리와 꼬리는 모두 같다
   bolt: hostile('bolt', '#ffe27a'),
   feather: hostile('feather', '#cfdcff'),

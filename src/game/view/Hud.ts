@@ -70,8 +70,8 @@ export class Hud {
     const { right, y, size, gap, levelY, levelSize, alpha } = this.layout().hud.skills;
     r.withAlpha(alpha, () => skills.forEach((s, i) => {
       const top = y + i * (size + gap);
-      badge(r, t, s.badge, right - size, top, size);
-      label(r, t, `${text.lv}.${s.level}`, right - size / 2, top + levelY, levelSize);
+      badge(r, t, s.badge, right - size, top, size, s.fused ? t.gold : t.navy);
+      label(r, t, s.fused ? text.fused : `${text.lv}.${s.level}`, right - size / 2, top + levelY, levelSize);
     }));
   }
 

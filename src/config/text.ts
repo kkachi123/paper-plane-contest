@@ -4,7 +4,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: testSave.on ? 'v0.14 수정 2 테스트용' : 'v0.14 수정 2',
+  version: testSave.on ? 'v0.15 테스트용' : 'v0.15',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -12,6 +12,7 @@ export const text = {
     card: '마음에 드는 걸 하나 골라요',
     charge: '빨간 길을 피해요!',
     item: '풍선을 잡아 봐요!',
+    fusion: '합체하면 칸이 하나 비어요',
     upgrade: '모은 골드로 더 강해질 수 있어요',
   },
   /** 도중에 꺼진 판에서 번 것을 넣어 준 뒤 */
@@ -36,9 +37,14 @@ export const text = {
   headStart: '하나 골라 출발!',
   decided: '알겠다!',
   newSkill: '새 스킬',
+  reroll: '다시',
+  partner: '짝',
+  fused: '합체',
+  fusedNow: '합체!',
+  revived: '다시 일어났다!',
   arrived: '도착!',
   lap: '지구 한 바퀴!',
-  skillTypes: { stat: '능력치', projectile: '탄 변형', weapon: '추가 무기', survival: '생존' },
+  skillTypes: { stat: '능력치', projectile: '탄 변형', weapon: '추가 무기', fusion: '합체!' },
   upgrade: {
     title: '종이 강화소',
     button: '강화소',

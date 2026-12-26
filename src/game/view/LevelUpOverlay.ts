@@ -1,12 +1,14 @@
 import type { LayoutDef } from '../../config/layout.js';
 import type { TextDef } from '../../config/text.js';
-import type { LevelDef, SkillType, ThemeDef } from '../../config/types.js';
+import type { LevelDef, ThemeDef } from '../../config/types.js';
 import { clamp, pointInRect, type Rect, type Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { poses } from '../character/poses.js';
-import type { SkillOffer } from '../skills/SkillInventory.js';
+import { CanvasButton } from '../../core/ui/CanvasButton.js';
+import type { SkillDraft, SkillOffer } from '../skills/SkillDraft.js';
 import type { Actor } from '../stage/StageFrame.js';
 import { HeadMark } from './HeadMark.js';
+import { SkillCard, type CardShape } from './SkillCard.js';
 import { badge } from './badge.js';
 import { label } from './label.js';
 
@@ -16,12 +18,15 @@ import { label } from './label.js';
  */
 export class LevelUpOverlay {
   private offers: SkillOffer[] = [];
+  private draft: SkillDraft | null = null;
+  private readonly again: CanvasButton;
   private chosen: SkillOffer | null = null;
   private title = '';
   /** 카드 위에 덧붙이는 안내 */
   private tip = '';
   private clock = 0;
   private readonly mark: HeadMark;
+  private readonly card: SkillCard;
 
   constructor(
     private readonly theme: ThemeDef,
@@ -30,24 +35,43 @@ export class LevelUpOverlay {
     private readonly def: LevelDef,
     /** 카드를 누른 순간 */
     private readonly onPick: () => void,
+    /** 카드를 다시 뽑은 순간 */
+    private readonly onReroll: () => void,
   ) {
+    this.again = new CanvasButton(() => layout().levelUp.again, () => `${text.reroll} ${this.draft?.rerollsLeft ?? 0}`, () => layout().secondaryButton);
     this.mark = new HeadMark(theme, layout);
+    this.card = new SkillCard(theme, text, layout);
   }
 
   get isOpen(): boolean {
     return this.offers.length > 0;
   }
 
-  open(offers: SkillOffer[], title = '', tip = ''): void {
-    this.tip = tip;
+  open(draft: SkillDraft, title: string): void {
+    this.draft = draft;
     this.title = title;
-    this.offers = offers;
-    this.chosen = null;
-    this.clock = 0;
+    this.tip = '';
+    this.show(draft.deal());
+  }
+
+  /** 카드 위에 덧붙이는 안내를 바꾼다. */
+  hint(tip: string): void {
+    this.tip = tip;
+  }
+
+  /** 합체 카드가 나와 있는지 */
+  get hasFusion(): boolean {
+    return this.offers.some((o) => o.fusion);
   }
 
   close(): void {
-    this.open([]);
+    this.show([]);
+  }
+
+  private show(offers: SkillOffer[]): void {
+    this.offers = offers;
+    this.chosen = null;
+    this.clock = 0;
   }
 
   /** 고른 카드를 돌려주고 닫는다(알겠다는 표정을 보여 준 뒤). 아직이면 null. */
@@ -60,6 +84,11 @@ export class LevelUpOverlay {
       return done;
     }
     if (!tap || this.clock < this.def.pickDelaySec) return null;
+    if (this.draft?.canReroll(this.offers) && this.again.hit(tap)) {
+      this.show(this.draft.reroll(this.offers));
+      this.onReroll();
+      return null;
+    }
     const i = this.offers.findIndex((_, k) => pointInRect(tap, this.cardRect(k)));
     if (i < 0) return null;
     this.chosen = this.offers[i];
@@ -84,6 +113,8 @@ export class LevelUpOverlay {
     this.mark.render(r, this.actor(), this.clock);
     if (this.chosen) label(r, this.theme, this.text.decided, centerX, L.hintY, type.emphasis);
     else if (this.tip) label(r, this.theme, this.tip, centerX, L.hintY, type.body);
+    this.slots(r);
+    if (!this.chosen && this.draft?.canReroll(this.offers)) this.again.render(r);
     const ready = this.chosen !== null || this.clock >= this.def.pickDelaySec;
     this.offers.forEach((o, i) => {
       const faded = !ready || (this.chosen !== null && this.chosen !== o);
@@ -92,12 +123,12 @@ export class LevelUpOverlay {
       const grow = this.chosen === o ? Math.sin(clamp(this.clock / L.chosen.sec, 0, 1) * Math.PI) * L.chosen.grow : 0;
       const base = this.cardRect(i);
       const at = { x: base.x - grow, y: base.y - grow, w: base.w + grow * 2, h: base.h + grow * 2 };
-      r.withAlpha((faded ? (ready ? 0.25 : 0.6) : 1) * u, () => this.card(r, { ...at, y: at.y + rise * (1 - u) ** 2 }, o));
+      r.withAlpha((faded ? (ready ? 0.25 : 0.6) : 1) * u, () => this.card.render(r, { ...at, y: at.y + rise * (1 - u) ** 2 }, this.shape, o, this.chosen === o));
     });
   }
 
   /** 카드 수에 맞는 카드 모양 */
-  private get shape(): LayoutDef['levelUp']['card'] {
+  private get shape(): CardShape {
     const { card, flatCard, roomy } = this.layout().levelUp;
     return this.offers.length > roomy ? flatCard : card;
   }
@@ -108,29 +139,14 @@ export class LevelUpOverlay {
     return { x: L.cardX, y: L.firstCardY + i * (shape.h + shape.gap), w: L.cardW, h: shape.h };
   }
 
-  private card(r: Renderer, rect: Rect, o: SkillOffer): void {
-    const t = this.theme;
-    const L = this.layout().levelUp;
-    const { type } = this.layout();
-    const C = this.shape;
-    const isNew = o.nextLevel === 1;
-    r.roundRect(rect.x, rect.y, rect.w, rect.h, L.cardRadius, t.white, this.chosen === o ? t.gold : isNew ? t.coral : t.navy, this.chosen === o ? 7 : 4);
-    const edge = rect.x + L.padX;
-    const left = edge + C.badge.size + C.badge.gap;
-    badge(r, t, o.def.badge, edge, rect.y + C.badge.y, C.badge.size);
-    const right = rect.x + rect.w - L.padX;
-    r.text(`${this.typeLabel(o.def.type)}${isNew ? ` · ${this.text.newSkill}` : ''}`, left, rect.y + C.tagY, { size: type.small, color: isNew ? t.coral : t.muted });
-    r.text(o.def.name, left, rect.y + C.nameY, { size: type.score, color: t.navy });
-    r.text(`${this.text.lv} ${o.nextLevel}`, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
-    r.text(o.def.desc, edge, rect.y + C.descY, { size: type.label, color: t.muted, maxWidth: right - edge });
-    // 끝이 없는 스킬은 점으로 셀 수 없어 단계 숫자만 보인다
-    for (let k = 0; Number.isFinite(o.def.maxLevel) && k < o.def.maxLevel; k++) {
-      const x = right - L.dotR - (o.def.maxLevel - 1 - k) * L.dotGap;
-      r.circle(x, rect.y + C.tagY - L.dotR, L.dotR, k < o.nextLevel ? t.gold : t.empty, t.navy, 2);
-    }
-  }
-
-  private typeLabel(type: SkillType): string {
-    return this.text.skillTypes[type];
+  /** 지금 가진 스킬. 빈 칸이 몇 개 남았는지도 보인다. */
+  private slots(r: Renderer): void {
+    const { theme: t } = this;
+    const { x, y, size, gap } = this.layout().levelUp.slots;
+    this.draft?.slots.forEach((s, i) => {
+      const top = y + i * (size + gap);
+      if (s) badge(r, t, s.badge, x, top, size, s.fused ? t.gold : t.navy);
+      else r.withAlpha(0.45, () => r.roundRect(x, top, size, size, size * 0.26, t.navy, t.white, 2));
+    });
   }
 }

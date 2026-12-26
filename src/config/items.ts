@@ -52,4 +52,5 @@ export const items: readonly ItemDef[] = [
   { id: 'firework', kind: 'firework', name: '폭죽 펑!', badge: badges.firework, color: '#ff8fc7', sec: 0, weight: 1, params: { damage: 250 } },
   { id: 'twins', kind: 'twins', name: '분신 비행기!', badge: badges.twins, color: '#9b7cf0', sec: 10, weight: 1, params: { apart: 72, back: 14, damageRatio: 0.6, joinSec: 0.35 } },
   { id: 'clock', kind: 'clock', name: '느린 시계!', badge: badges.clock, color: '#3fcf9f', sec: 5, weight: 1, params: { pace: 0.5 } },
+  { id: 'bandage', kind: 'heal', name: '반창고!', badge: badges.bandage, color: '#ffd23f', sec: 0, weight: 1.6, params: { hp: 1 } },
 ];

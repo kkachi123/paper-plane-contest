@@ -1,27 +1,29 @@
 # 천하제일 비행기 대회 구조도
 
-v0.14 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.15 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.14에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.15에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 비행 중 아이템 5종 | ItemDirector, ItemEffect, ItemConfig | 풍선을 띄우고 잡고 시간을 재는 일과, 잡으면 무슨 일이 생기는지를 나눔. 새 아이템은 데이터 한 줄과 효과 클래스 하나로 끝남 |
-| 돌진 | CruiseSystem | 스킬을 고른 뒤의 질주와 따로 셈. 둘이 겹치면 더 빠른 쪽만 적용 |
-| 들이받기 | Rammer | 제트기의 능력과 로켓 돌진이 같은 코드를 씀. 원래 제트기 안에 있던 것을 꺼냄 |
-| 한 번 막기 | Health | 무적 시간과 따로, 다음 피해 한 번만 대신 받는 자리를 둠 |
-| 느린 시계 | FoeClock | 적과 적 탄에만 흐르는 시간. 비행기와 내 탄은 제 속도 |
-| 비행 중에 가진 스킬 보기 | HudView | 결과 화면이 쓰던 스킬 요약을 그대로 읽음 |
-| 돌진 중에 몰려오는 적 | EnemySpawner | 지나친 거리만큼 적을 더 보내 레벨이 뒤처지지 않게 함 |
+| 스킬 칸과 합체 | SkillInventory, FusionConfig | 합체도 스킬 하나로 다룸. 재료, 이름, 수치는 데이터에 적고 효과만 클래스 하나로 만듦 |
+| 카드 뽑기 | SkillDraft | 무엇을 가졌는지(SkillInventory)와 무엇을 보여 줄지를 나눔. 다시 뽑기와 짝이 더 자주 나오는 규칙은 여기에만 있음 |
+| 일정 시간마다 나가는 스킬 | PeriodicSkill | 미사일, 번개, 부메랑, 회오리와 합체 둘이 같은 시간 재기를 씀 |
+| 맞을 때 터지는 합체 | HitFusion | 탄이 많아도 정해진 간격에 한 번만 터지는 규칙을 한곳에 둠 |
+| 적이 얼기 | Enemy | 느려지는 정도와 더 아픈 정도를 적이 직접 가짐. 얼리는 스킬은 값만 넘김 |
+| 부활 | Health, ReviveAbility | 다시 일어날 기회를 여러 개 쌓을 수 있어, 부활하는 스킬이나 아이템이 생겨도 겹치지 않음 |
+| 반창고 | HealEffect | 아이템이 지금 쓸모 있는지 스스로 알려 줌. 풍선을 띄우는 쪽은 이유를 모름 |
+| 카드 한 장 그리기 | SkillCardView | 고르는 흐름(LevelUpView)과 카드 모습을 나눔 |
 
 ## 구조 점검
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
-| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 아이템, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가 |
+| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 합체, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
+| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 합체, 아이템, 비행기를 하나씩 써 보고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
 | 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
 | 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
@@ -130,6 +132,7 @@ class Health {
   +TakeDamage(amount) bool
   +Heal(amount, max)
   +Guard : Action
+  +AddRescue(rise)
   +Died : event
 }
 class IDamageable {
@@ -160,6 +163,7 @@ class Enemy {
   +HpRatio : float
   +Tempo : float
   +Warning : ChargeWarning
+  +Chill(sec, slow, weak)
   +Init(config, difficulty)
   -OnTriggerEnter2D(other)
 }
@@ -263,7 +267,7 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "RunEvents,EnemySpawner,Health,CruiseSystem,BossSystem,HudView" changed
+cssClass "Health,Enemy,RunEvents" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -613,15 +617,13 @@ class ItemView {
   +ShowRing(item, left)
 }
 ItemView ..> RunEvents : ItemTaken 구독
-cssClass "ItemView" added
-cssClass "FxDirector" changed
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "FxDirector,EnemyView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
 
-스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다.
+스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다. 합체(FusionConfig)는 재료가 적힌 SkillConfig라서, 새 합체도 같은 방법으로 넣습니다.
 
 ```mermaid
 classDiagram
@@ -634,8 +636,29 @@ class LevelUpView {
 class SkillInventory {
   <<MonoBehaviour>>
   +LevelOf(id) int
-  +Offers(count) SkillOffer[]
+  +CanLearn(config) bool
+  +CanFuse(config) bool
   +Learn(config)
+}
+class SkillDraft {
+  <<C# 클래스>>
+  +RerollsLeft : int
+  +Slots : SkillSummary[]
+  +Deal() SkillOffer[]
+  +Reroll(shown) SkillOffer[]
+}
+class SkillRuleConfig {
+  <<ScriptableObject>>
+  +slots, rerolls : int
+  +partnerWeight : float
+}
+class FusionConfig {
+  <<ScriptableObject>>
+  +from : SkillConfig[]
+}
+class SkillCardView {
+  <<MonoBehaviour>>
+  +Show(offer)
 }
 class SkillConfig {
   <<abstract ScriptableObject>>
@@ -688,8 +711,42 @@ class OrbitSkill {
 class HomingSkill {
   <<C# 클래스>>
 }
-class RepairSkill {
+class LightningSkill {
   <<C# 클래스>>
+}
+class IceSkill {
+  <<C# 클래스>>
+}
+class BoomerangSkill {
+  <<C# 클래스>>
+}
+class TornadoSkill {
+  <<C# 클래스>>
+}
+class StormFusion {
+  <<C# 클래스>>
+}
+class ThunderSpearFusion {
+  <<C# 클래스>>
+}
+class SnowBurstFusion {
+  <<C# 클래스>>
+}
+class SquadronFusion {
+  <<C# 클래스>>
+}
+class TyphoonFusion {
+  <<C# 클래스>>
+}
+class PeriodicSkill {
+  <<abstract C# 클래스>>
+  -timer : float
+  #Release()*
+}
+class HitFusion {
+  <<abstract C# 클래스>>
+  -wait : float
+  #Burst(bullet, enemy)*
 }
 class Orb {
   <<MonoBehaviour>>
@@ -703,7 +760,13 @@ class RunEvents {
   <<ScriptableObject>>
 }
 LevelUpView ..> SkillInventory : 고른 카드 전달
+LevelUpView --> SkillDraft : 카드 받기, 다시 뽑기
+LevelUpView *-- SkillCardView
+SkillDraft --> SkillInventory : 무엇을 가졌는지
+SkillDraft --> SkillRuleConfig
 SkillInventory ..> SkillConfig : 카드 후보
+SkillInventory ..> FusionConfig : 합체 후보
+SkillConfig <|-- FusionConfig
 SkillConfig ..> ISkill : 생성
 SkillInventory o-- ISkill
 ISkill ..> SkillContext
@@ -713,14 +776,26 @@ ISkill <|.. MultiShotSkill
 ISkill <|.. PierceSkill
 ISkill <|.. SplitSkill
 ISkill <|.. OrbitSkill
-ISkill <|.. HomingSkill
-ISkill <|.. RepairSkill
+ISkill <|.. PeriodicSkill
+PeriodicSkill <|-- HomingSkill
+PeriodicSkill <|-- LightningSkill
+PeriodicSkill <|-- BoomerangSkill
+PeriodicSkill <|-- TornadoSkill
+PeriodicSkill <|-- SquadronFusion
+PeriodicSkill <|-- TyphoonFusion
+ISkill <|.. IceSkill
+ISkill <|.. StormFusion
+ISkill <|.. HitFusion
+HitFusion <|-- ThunderSpearFusion
+HitFusion <|-- SnowBurstFusion
+IProjectileModifier <|.. IceSkill
+IProjectileModifier <|.. StormFusion
+HitFusion ..> RunEvents : ProjectileHit 구독
 IProjectileModifier <|.. MultiShotSkill
 IProjectileModifier <|.. PierceSkill
 AutoWeapon o-- IProjectileModifier
 AutoWeapon ..> PlayerStats : 배율 읽기
 StatBoostSkill ..> PlayerStats
-RepairSkill ..> PlayerStats
 SplitSkill ..> RunEvents : ProjectileHit 구독
 OrbitSkill ..> Orb : 생성
 HomingSkill ..> HomingMissile : 발사
@@ -730,6 +805,10 @@ class BadgeConfig {
   +color : Color
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
+cssClass "SkillDraft,SkillRuleConfig,FusionConfig,SkillCardView,PeriodicSkill,HitFusion,LightningSkill,IceSkill,BoomerangSkill,TornadoSkill,StormFusion,ThunderSpearFusion,SnowBurstFusion,SquadronFusion,TyphoonFusion" added
+cssClass "SkillInventory,LevelUpView,HomingSkill,SplitSkill" changed
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -1335,6 +1414,10 @@ class HeadStartAbility {
 class RamAbility {
   +interval, damage : float
 }
+class ReviveAbility {
+  <<C# 클래스>>
+  -Rise() int
+}
 class BombAbility {
   +interval, damage, blast : float
   +count : int
@@ -1390,21 +1473,21 @@ PlaneAbility <|-- StatsAbility : 글라이더, 천하제일
 PlaneAbility <|-- HeadStartAbility : 그냥 종이비행기
 PlaneAbility <|-- RamAbility : 제트
 PlaneAbility <|-- BombAbility : 로켓
+PlaneAbility <|-- ReviveAbility : 불사조
 StatsAbility ..> PlayerStats
 HeadStartAbility ..> LevelSystem
 RamAbility ..> CruiseSystem
 RamAbility ..> CombatService
 BombAbility ..> CombatService
+ReviveAbility ..> CombatService
 class Rammer {
   <<C# 클래스>>
   +Start()
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
-cssClass "Rammer" added
-cssClass "RamAbility" changed
+cssClass "ReviveAbility" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑧ 비행 중 아이템
@@ -1446,6 +1529,7 @@ class ItemBalloon {
 class ItemEffect {
   <<abstract C# 클래스>>
   +Spent : bool
+  +Useful : bool
   +Start()*
   +Tick(dt)
   +End()
@@ -1464,6 +1548,9 @@ class TwinsEffect {
   +Wingmen : Vector2[]
 }
 class ClockEffect {
+  <<C# 클래스>>
+}
+class HealEffect {
   <<C# 클래스>>
 }
 class Rammer {
@@ -1501,6 +1588,8 @@ ItemEffect <|-- ShieldEffect
 ItemEffect <|-- FireworkEffect
 ItemEffect <|-- TwinsEffect
 ItemEffect <|-- ClockEffect
+ItemEffect <|-- HealEffect
+HealEffect ..> Health : 체력 채우기
 BoostEffect *-- Rammer
 BoostEffect ..> CruiseSystem : 돌진
 BoostEffect ..> EnemySpawner : 적을 몰아 보냄
@@ -1508,8 +1597,10 @@ ShieldEffect ..> Health : 한 번 막기
 FireworkEffect ..> BulletPool : 적 탄 지우기
 TwinsEffect ..> BulletPool : 따라 쏘기
 ClockEffect ..> FoeClock
-cssClass "ItemDirector,ItemRuleConfig,ItemConfig,ItemBalloon,ItemEffect,BoostEffect,ShieldEffect,FireworkEffect,TwinsEffect,ClockEffect,Rammer,FoeClock" added
+cssClass "HealEffect" added
+cssClass "ItemEffect,Health" changed
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -1586,5 +1677,10 @@ classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 | Enemy, Projectile, Weapon | Enemy, Bullet, AutoWeapon | 구조도 ① |
 | SpawnSystem, LevelSystem, FlightLog | EnemySpawner, LevelSystem, FlightLog | 구조도 ① |
 | EvolutionSystem, JourneySystem | 같은 이름 | 구조도 ① |
-| SkillInventory, PlayerStats, 스킬 7종 | 같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀) | 구조도 ④ |
+| SkillInventory, SkillDraft, PlayerStats, skills/*, skills/fusions/* | 같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀) | 구조도 ④ |
+| LevelUpOverlay, SkillCard | LevelUpView와 카드 프리팹의 SkillCardView | 구조도 ④ |
+| config/skills의 fusions, skillRule | FusionConfig, SkillRuleConfig | 구조도 ④ |
+| skills/targeting, rearmEvery | Physics2D.OverlapCircle, 닿아 있는 동안의 OnTriggerStay2D | 생략 |
+| figures | 부메랑, 회오리, 눈꽃 같은 탄 프리팹 | 생략 |
+| scripts/check | EditMode 테스트 | 생략 |
 | IMovePattern, StraightDown, ZigZag, Bounce, Chase, Plunge, Hop, Hold, HoldCharge | MovePattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |

@@ -2,6 +2,7 @@ import { look } from '../../config/look.js';
 import type { ShotDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { Projectile } from '../entities/Projectile.js';
+import { drawFigure } from './figures.js';
 import { shotArts } from './shotArts.js';
 import { fading, halo, inked, oval, poly, sprite, stamp, trace, type G, type Sprite } from './sprites.js';
 
@@ -43,7 +44,11 @@ const hostileHead = (art: string, color: string, r: number): Sprite =>
 
 /** 빛줄기 탄 하나. 곧게 나는 탄은 그려 둔 꼬리를 늘여 쓰고, 휘는 탄만 지나온 길을 따라 새로 그린다. */
 export const drawShot = (g: G, p: Projectile, def: ShotDef): void => {
-  if (p.trail.length > 0) ribbon(g, p, def);
+  if (p.trail.length > 0 && def.tail > 0) ribbon(g, p, def);
+  if (def.figure) {
+    drawFigure(g, p, def, def.figure);
+    return;
+  }
   g.save();
   g.translate(p.x, p.y);
   g.rotate(Math.atan2(p.vy, p.vx) + Math.PI / 2);

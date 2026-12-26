@@ -307,7 +307,7 @@ export interface LevelDef {
   decidedSec: number;
 }
 
-export type SkillType = 'stat' | 'projectile' | 'weapon' | 'survival';
+export type SkillType = 'stat' | 'projectile' | 'weapon' | 'fusion';
 
 /** 스킬 데이터. kind는 SkillRegistry에 등록된 구현 id. */
 export interface SkillDef {
@@ -320,7 +320,20 @@ export interface SkillDef {
   desc: string;
   /** 끝이 없으면 Infinity */
   maxLevel: number;
+  /** 칸을 쓰지 않는다 */
+  slotless?: boolean;
   params: Record<string, number | string>;
+}
+
+/** 여러 스킬을 합친 스킬. from은 재료 스킬의 id(둘 이상). */
+export interface FusionDef extends SkillDef {
+  from: readonly string[];
+}
+
+export interface SkillRuleDef {
+  slots: number;
+  rerolls: number;
+  partnerWeight: number;
 }
 
 /** 화면을 읽기 쉽게 맞추는 값. */
@@ -340,6 +353,8 @@ export interface ShotDef {
   size: number;
   /** 꼬리 길이(px) */
   tail: number;
+  /** 빛줄기 대신 그리는 물건(stage/figures). 내 탄에만 있다 */
+  figure?: string;
   /** 머리 그림(stage/shotArts). 적의 탄에만 있다 */
   art?: string;
   /** 1px 날아가는 동안 도는 각도. 0이면 나는 쪽을 향한다 */
@@ -362,6 +377,8 @@ export interface HitDef {
   playerBlinkSec: number;
   /** 깜빡일 때의 진하기(0~1). 위치를 놓치지 않게 완전히 사라지지는 않는다 */
   playerBlinkAlpha: number;
+  /** 보스가 얼었을 때 느려지는 정도의 비율 */
+  bossChill: number;
 }
 
 /** 처치·명중 효과의 양. */
@@ -393,6 +410,9 @@ export interface FxDef {
   dashWave: WaveDef;
   item: { ring: number; stars: number; streaks: number };
   guard: WaveDef & { reach: number };
+  revive: WaveDef & { reach: number; feathers: number; featherColors: readonly string[] };
+  /** 번개 줄기의 굵기, 남는 시간, 맞은 자리의 번짐 */
+  zap: { width: number; sec: number; glow: number; color: string };
   surge: { gapSec: number; streaks: number; speed: number; size: number; sec: number; colors: readonly string[] };
   firework: { pops: number; gapSec: number; streaks: number; reach: number; white: number; shake: number; colors: readonly string[] };
   /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
@@ -461,6 +481,8 @@ export interface GameConfig {
   enhanceRule: EnhanceRule;
   gold: GoldDef;
   skills: SkillDef[];
+  fusions: FusionDef[];
+  skillRule: SkillRuleDef;
   shots: Record<string, ShotDef>;
   hit: HitDef;
   fx: FxDef;

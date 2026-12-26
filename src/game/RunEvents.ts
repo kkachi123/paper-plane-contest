@@ -1,6 +1,7 @@
 import type { Vec2 } from '../core/math.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { ItemDef } from '../config/items.js';
+import type { FusionDef } from '../config/types.js';
 import type { Projectile, ProjectileSpec } from './entities/Projectile.js';
 
 /** 한 판 동안 시스템끼리 주고받는 이벤트. 소리와 연출도 여기에 귀를 기울인다. */
@@ -33,6 +34,12 @@ export interface RunEvents {
   itemTaken: { def: ItemDef; x: number; y: number };
   /** 아이템으로 돌진을 시작함 */
   surged: { sec: number };
+  /** 번개가 이 자리들을 차례로 이음 */
+  zapped: { path: readonly Vec2[] };
+  /** 스킬들이 합쳐짐 */
+  skillFused: { def: FusionDef };
+  /** 쓰러졌다가 다시 일어남 */
+  revived: { x: number; y: number };
   /** 방패가 공격을 대신 막음 */
   guarded: { x: number; y: number };
   /** 폭죽이 화면을 휩쓺 */

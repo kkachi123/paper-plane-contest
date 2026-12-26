@@ -18,6 +18,8 @@ export interface IItemEffect {
   end?(): void;
   /** 시간이 남았어도 다 썼으면 true */
   readonly spent?: boolean;
+  /** 지금은 쓸모가 없으면 false. 그동안은 나오지 않는다 */
+  readonly useful?: boolean;
   /** 옆에서 같이 나는 비행기들의 자리 */
   readonly wingmen?: readonly Vec2[];
 }

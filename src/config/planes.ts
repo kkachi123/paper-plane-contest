@@ -26,6 +26,8 @@ const TAPE = '#d9c48a';
 const GOLD = '#ffcb3d';
 const GOLD_LIGHT = '#ffe89a';
 const GOLD_DARK = '#d9962a';
+const FLAME = '#ff9a3c';
+const AMBER = '#ffcf4a';
 
 const jetPanels: PanelDef[] = [
   { points: [[0.6, 0, -42], [4, 3.6, 20], [0.6, -10, 20]], color: BODY, thick: 1 },
@@ -82,6 +84,22 @@ const basePlanes: PlaneDef[] = [
       ...tube(11, 11, 24, 27, 4.6, 5.6, METAL),
       { points: [[5.4, 16.3, -4], [16.6, 16.3, -4], [16.6, 16.3, 1], [5.4, 16.3, 1]], color: TAPE, thick: 0.8 },
       { points: [[5.4, 16.3, 11], [16.6, 16.3, 11], [16.6, 16.3, 16], [5.4, 16.3, 16]], color: TAPE, thick: 0.8 },
+    ],
+  },
+  {
+    // 깃털처럼 갈라진 날개와 세 갈래 꼬리
+    id: 'phoenix',
+    tip: [35, 25, 24],
+    mounts: { wing: [30, 20, 12], tail: [0, 3, 30], rocket: [17, 14, 10], crown: [0, 3, -20] },
+    panels: [
+      { points: [[0.6, 0, -38], [3.6, 3.2, 18], [0.6, -11, 18]], color: BODY, thick: 1 },
+      { points: [[0.6, 0, -38], [8, 5.4, -14], [22, 13.6, -8], [24, 15, 6], [3.6, 3.2, 18]], color: WHITE, thick: 1.4 },
+      { points: [[0.8, 1.8, -36], [7, 6.2, -13], [15, 10.6, -8], [3.4, 5.4, 6]], color: FOLD, thick: 2 },
+      { points: [[20, 12.6, -9], [39, 26, -4], [35, 23.4, 4], [22, 14, 0]], color: FLAME, thick: 1.1 },
+      { points: [[20, 12.8, -2], [37, 25, 9], [32, 21.6, 15], [18, 11.8, 6]], color: AMBER, thick: 1.1 },
+      { points: [[15, 10, 3], [28, 19, 19], [22, 15, 23], [9, 6.8, 11]], color: FLAME, thick: 1.1 },
+      { points: [[2, 3, 14], [14, 9.4, 30], [8, 6.4, 32], [0.6, 3, 22]], color: AMBER, thick: 1 },
+      { points: [[0.6, 3.6, 14], [4, 4.8, 27], [0.6, 4, 36]], color: FLAME, thick: 1 },
     ],
   },
   {

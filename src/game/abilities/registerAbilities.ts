@@ -3,6 +3,7 @@ import { BombAbility } from './BombAbility.js';
 import { DashWaveAbility } from './DashWaveAbility.js';
 import { num, type AbilityRegistry } from './IAbility.js';
 import { RamAbility } from './RamAbility.js';
+import { ReviveAbility } from './ReviveAbility.js';
 
 /** 비행기 능력의 동작(kind) 등록. 새 능력은 여기 한 줄 추가하고, 매 프레임 일해야 할 때만 클래스를 만든다. */
 export const registerAbilities = (abilities: AbilityRegistry): void => {
@@ -35,5 +36,6 @@ export const registerAbilities = (abilities: AbilityRegistry): void => {
     })
     .register('dashWave', (d, c) => new DashWaveAbility(d, c))
     .register('ram', (d, c) => new RamAbility(d, c))
+    .register('revive', (d, c) => new ReviveAbility(d, c))
     .register('bomb', (d, c) => new BombAbility(d, c));
 };

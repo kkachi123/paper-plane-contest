@@ -128,10 +128,17 @@ export const createLayout = (h: number) => {
       cardRadius: 18,
       padX: 18,
       /** 아이콘은 이름 줄 왼쪽에 놓고, 종류와 이름은 그만큼 오른쪽으로 민다 */
-      card: { h: 104, gap: 12, badge: { y: 13, size: 50, gap: 12 }, tagY: 26, nameY: 56, descY: 87 },
+      card: { h: 104, gap: 12, badge: { y: 13, size: 50, gap: 12 }, tagY: 26, nameY: 56, descY: 87, fusedY: 52 },
       /** 카드가 roomy장보다 많으면 납작한 카드로 바꾼다 */
       roomy: 3,
-      flatCard: { h: 79 + spare * 0.07, gap: 8, badge: { y: 10, size: 41, gap: 11 }, tagY: 20, nameY: 45, descY: 69 },
+      flatCard: { h: 79 + spare * 0.07, gap: 8, badge: { y: 10, size: 41, gap: 11 }, tagY: 20, nameY: 45, descY: 69, fusedY: 43 },
+      /** 카드 오른쪽 아래의 짝 아이콘. w는 설명 글자가 비워 두는 폭, dim은 아직 없는 짝의 선명함 */
+      pair: { size: 23, gap: 5, w: 52, dim: 0.42, labelSize: 14 },
+      /** 합체 카드: 바탕색과 합쳐질 두 아이콘 */
+      fusion: { fill: '#fff2c2', size: 34, gap: 18 },
+      /** 가진 스킬 칸: 주인공 왼쪽에 세로로 */
+      slots: { x: 24, y: 76 + spare * 0.24, size: 32, gap: 7 },
+      again: rect(252, 86 + spare * 0.24, 84, 38),
       dotR: 4.5,
       dotGap: 14,
       /** 카드가 아래에서 차례로 올라온다 */

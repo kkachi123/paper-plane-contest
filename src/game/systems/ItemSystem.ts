@@ -87,7 +87,8 @@ export class ItemSystem {
     } else if (f.y > this.world.bounds.height + radius * 3) this.floating = null;
   }
 
-  private take(def: ItemDef, { x, y }: Vec2): void {
+  /** 잡은 아이템의 효과를 시작한다. */
+  take(def: ItemDef, { x, y }: Vec2): void {
     this.events.emit('itemTaken', { def, x, y });
     // 이미 이어지는 효과를 다시 잡으면 처음부터 다시 센다
     if (this.running.has(def)) this.stop(def);
@@ -110,7 +111,7 @@ export class ItemSystem {
   /** wanted가 지금 쓸모 있으면 그것을, 아니면 비중대로 하나를 고른다. 방금 나온 것은 잇달아 나오지 않는다. */
   private pick(wanted: string | null): ItemDef | null {
     const room = this.where.room();
-    const usable = [...this.effects.keys()].filter((d) => (d.room ?? 0) <= room);
+    const usable = [...this.effects].filter(([d, e]) => (d.room ?? 0) <= room && e.useful !== false).map(([d]) => d);
     const named = usable.find((d) => d.id === wanted);
     if (named) return named;
     const early = this.where.passed() < this.rule.earlyMaps;
