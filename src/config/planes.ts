@@ -90,6 +90,7 @@ const basePlanes: PlaneDef[] = [
     // 깃털처럼 갈라진 날개와 세 갈래 꼬리
     id: 'phoenix',
     tip: [35, 25, 24],
+    nozzles: [[3, 2, 30]],
     mounts: { wing: [30, 20, 12], tail: [0, 3, 30], rocket: [17, 14, 10], crown: [0, 3, -20] },
     panels: [
       { points: [[0.6, 0, -38], [3.6, 3.2, 18], [0.6, -11, 18]], color: BODY, thick: 1 },

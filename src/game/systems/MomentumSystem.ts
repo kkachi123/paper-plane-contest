@@ -52,7 +52,7 @@ export class MomentumSystem implements PaceSource {
     const reached = stages.filter((s) => this.value >= s.at).length;
     if (reached <= this.stage) return;
     this.stage = reached;
-    this.events.emit('momentumRaised', { stage: reached, top: reached === stages.length });
+    this.events.emit('momentumRaised', { stage: reached, top: reached === stages.length, color: stages[reached - 1].color });
   }
 
   private lose(): void {
