@@ -1,3 +1,4 @@
+import { crowd as crowdCfg } from '../../config/crowd.js';
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Vec2 } from '../../core/math.js';
@@ -7,6 +8,7 @@ import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { Crowd } from '../crowd/Crowd.js';
 import { Reactions } from '../crowd/Reactions.js';
 import type { GameContext } from '../GameContext.js';
+import type { RunEarnings } from '../records/RunSettlement.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
 import { gearIcon } from '../view/icons.js';
@@ -24,11 +26,14 @@ export class TitleScene implements IScene {
   private readonly reactions = new Reactions();
   private readonly bubble: SpeechBubble;
   private time = 0;
+  /** 게임을 켰을 때 주인공이 전하는 말. 화면을 떠나면 사라진다 */
+  private news = '';
 
-  /** bossOrder: "내 기록"에 보여 줄 보스 목록(나오는 순서) */
+  /** bossOrder: "내 기록"에 보여 줄 보스 목록(나오는 순서). recovered: 도중에 꺼진 지난 판에서 넣어 준 것 */
   constructor(
     private readonly ctx: GameContext,
     bossOrder: readonly string[],
+    recovered: RunEarnings | null,
   ) {
     const { layout, text, scenes, windows } = ctx;
     const settings = new SettingsWindow(ctx);
@@ -41,6 +46,7 @@ export class TitleScene implements IScene {
       .add(new CanvasButton(() => layout().title.settings, { icon: gearIcon }, layout().secondaryButton), 'open', () => windows.open(settings));
     this.bubble = new SpeechBubble(ctx.config.theme, layout);
     this.crowd = new Crowd(ctx.config.intro, () => ctx.closet.plane.model);
+    if (recovered && recovered.gold > 0) this.news = text.recovered.replace('{n}', recovered.gold.toLocaleString('ko-KR'));
   }
 
   enter(): void {
@@ -50,6 +56,7 @@ export class TitleScene implements IScene {
   }
 
   exit(): void {
+    this.news = '';
     this.reactions.clear();
   }
 
@@ -82,7 +89,9 @@ export class TitleScene implements IScene {
     label(r, t, text.titleBottom, cx, L.bottomY, type.title);
     text.question.forEach((line, i) => label(r, t, line, cx, L.questionY + i * L.questionGap, type.body));
     this.buttons.render(r);
-    for (const s of this.crowd.speech(L.hero, L.crowd, this.reactions)) this.bubble.above(r, s.line, s.x, s.y);
+    const speech = this.crowd.speech(L.hero, L.crowd, this.reactions);
+    if (this.news && speech.length === 0) this.bubble.above(r, this.news, L.hero.x, L.hero.y - L.hero.size * crowdCfg.speechUp);
+    for (const s of speech) this.bubble.above(r, s.line, s.x, s.y);
     const best = this.ctx.best.value;
     if (best > 0) label(r, t, `${text.best} ${best.toLocaleString('ko-KR')}${text.meter}`, cx, L.bestY, type.label);
   }

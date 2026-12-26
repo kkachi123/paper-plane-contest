@@ -1,6 +1,7 @@
 import { crowd } from '../../config/crowd.js';
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
+import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
@@ -28,6 +29,8 @@ export class ResultScene implements IScene {
   private readonly resultView: ResultView;
   private result!: SettledRun;
   private time = 0;
+  /** 강화소를 처음 알려 주는 중 */
+  private showsUpgrade = false;
   private fx!: FxSystem;
 
   constructor(private readonly ctx: GameContext) {
@@ -36,7 +39,7 @@ export class ResultScene implements IScene {
     this.bubble = new SpeechBubble(ctx.config.theme, layout);
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().result.retry, text.retry, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play))
-      .add(new CanvasButton(() => layout().result.upgrade, () => (upgrades.anyAffordable ? text.upgrade.buttonReady : text.upgrade.button), () => (upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
+      .add(new CanvasButton(() => this.upgradeSpot(), () => (upgrades.anyAffordable ? text.upgrade.buttonReady : text.upgrade.button), () => (upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
       .add(new CanvasButton(() => layout().result.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
   }
 
@@ -45,6 +48,7 @@ export class ResultScene implements IScene {
     this.ctx.music.play(null);
     this.ctx.cues.play(this.result.isNewBest ? 'record' : 'finish');
     this.time = 0;
+    this.showsUpgrade = this.result.gold > 0 && this.ctx.tips.take('upgrade');
     const { config, layout } = this.ctx;
     this.fx = new FxSystem(config.fx, layout().hud.coinTo);
     if (this.result.isNewBest) confetti(this.fx, config.fx, config.world.width);
@@ -67,13 +71,19 @@ export class ResultScene implements IScene {
     if (Math.abs(tap.x - hero.x) < hero.size * crowd.touchX && tap.y < hero.y && tap.y > hero.y - hero.size * crowd.touchUp) this.ctx.cues.play(this.reactions.poke(HERO, 'winner').cue);
   }
 
+  /** 강화소 버튼의 자리. 처음 알려 줄 때는 통통 튄다. */
+  private upgradeSpot(): Rect {
+    const { upgrade, hop } = this.ctx.layout().result;
+    return this.showsUpgrade ? { ...upgrade, y: upgrade.y - Math.abs(Math.sin(this.time * hop.speed)) * hop.px } : upgrade;
+  }
+
   render(r: Renderer): void {
     const { result: L } = this.ctx.layout();
     const res = this.result;
     this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, swarm: res.isNewBest ? 1 : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
     this.resultView.render(r, res);
     this.buttons.render(r);
-    const said = this.reactions.of(HERO);
-    if (said) this.bubble.above(r, said.line, L.hero.x, L.hero.y - L.hero.size * L.speechUp);
+    const line = this.reactions.of(HERO)?.line || (this.showsUpgrade && this.time > L.tip.from && this.time < L.tip.to ? this.ctx.text.tips.upgrade : '');
+    if (line) this.bubble.above(r, line, L.hero.x, L.hero.y - L.hero.size * L.speechUp);
   }
 }

@@ -15,9 +15,11 @@ import type { AbilityRegistry } from './abilities/IAbility.js';
 import type { Closet } from './closet/Closet.js';
 import type { UpgradeService } from './economy/UpgradeService.js';
 import type { Wallet } from './economy/Wallet.js';
+import type { TipBook } from './guide/TipBook.js';
 import type { MovePatternRegistry } from './movement/MovePatternRegistry.js';
 import type { BestRecord } from './records/BestRecord.js';
 import type { Career } from './records/Career.js';
+import type { RunCheckpoint } from './records/RunCheckpoint.js';
 import type { RunSettlement } from './records/RunSettlement.js';
 import type { ShotPatternRegistry } from './weapons/ShotPatternRegistry.js';
 import type { SkillRegistry } from './skills/SkillRegistry.js';
@@ -47,6 +49,10 @@ export interface GameContext {
   career: Career;
   /** 끝난 판의 골드와 기록을 남긴다 */
   settlement: RunSettlement;
+  /** 끝나지 않은 판을 적어 둔다 */
+  checkpoint: RunCheckpoint;
+  /** 처음 한 번만 나오는 안내 */
+  tips: TipBook;
   scenes: SceneManager;
   config: GameConfig;
   text: TextDef;

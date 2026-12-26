@@ -58,6 +58,10 @@ export const createLayout = (h: number) => {
       retry: rect(70, h - 138 - spare * 0.08, 220, 60),
       upgrade: rect(54, h - 62 - spare * 0.05, 122, 42),
       toTitle: rect(184, h - 62 - spare * 0.05, 122, 42),
+      /** 처음 안내할 때 강화소 버튼이 통통 튀는 높이(px)와 빠르기 */
+      hop: { px: 7, speed: 5 },
+      /** 말풍선이 기록 글자 자리를 쓰므로, 기록을 먼저 보여 주고 이 시간(초) 동안만 말한다 */
+      tip: { from: 2, to: 6.5 },
     },
     upgrade: {
       titleY: 46 + spare * 0.12,

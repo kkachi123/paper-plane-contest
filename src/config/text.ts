@@ -3,9 +3,17 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.10',
+  version: 'v0.10 수정 1',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
+  /** 처음 한 번만 나오는 안내 */
+  tips: {
+    card: '마음에 드는 걸 하나 골라요',
+    charge: '빨간 길에서 비켜요!',
+    upgrade: '모은 골드로 더 강해질 수 있어요',
+  },
+  /** 도중에 꺼진 판에서 번 것을 넣어 준 뒤 */
+  recovered: '지난번에 번 {n}골드, 챙겨 뒀어!',
   start: '던지기',
   records: '내 기록',
   best: '최고 기록',
@@ -88,3 +96,4 @@ export const text = {
 } as const;
 
 export type TextDef = typeof text;
+export type TipId = keyof TextDef['tips'];

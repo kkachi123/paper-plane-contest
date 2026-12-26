@@ -1,17 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.10 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.10 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.10에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.10 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 바퀴별 난이도 | LapRules, LapRuleConfig | 몇 바퀴째에 무엇이 더해지는지를 표 하나로 모음. 등장과 보스는 표를 읽기만 하므로 바퀴를 늘려도 코드가 그대로 |
-| 보스 여럿 | BossSystem, HudView | 막아선 보스를 목록으로 다루고, 모두 쓰러뜨려야 길이 열림 |
-| 보스의 새 공격 | ShotPattern과 하위 6종, EnemyConfig | 탄이 나오는 자리와 빠르기까지 정할 수 있게 넓힘. 새 모양은 클래스 하나만 추가 |
-| 속도와 화력의 끝 없애기 | CruiseConfig, SkillConfig | 상한 값을 데이터에서 뺌 |
+| 도중에 꺼진 판 | RunCheckpoint, RunSettlement | 번 것을 적어 두고 다음에 켤 때 넣어 줌. 정상 종료와 같은 정산을 거치므로 규칙이 한 벌 |
+| 저장 사본 | PlayerPrefsStore | 원본이 깨지면 사본으로 되살림. 저장소 안의 일이라 쓰는 쪽은 그대로 |
+| 처음 한 번만 나오는 안내 | TipBook | 봤는지만 기억하고, 언제 보여 줄지는 각 화면이 정함 |
 
 ## 구조 점검
 
@@ -235,10 +234,6 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "LapRules" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "BossSystem,EnemySpawner,HudView,CruiseSystem" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -951,10 +946,6 @@ class CruiseConfig {
 }
 BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
-cssClass "LapRuleConfig,LapDef,LateBossPatterns" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "ShotPattern,EnemyConfig,BossRuleConfig,CruiseConfig,SkillConfig" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -980,6 +971,18 @@ class GoldSystem {
 class RunSettlement {
   <<C# 클래스>>
   +Settle(result) SettledRun
+  +Recover() RunEarnings
+}
+class RunCheckpoint {
+  <<C# 클래스>>
+  +Save(earnings)
+  +Saved : RunEarnings
+  +Clear()
+}
+class TipBook {
+  <<C# 클래스>>
+  +IsNew(tip) bool
+  +Take(tip) bool
 }
 class Wallet {
   <<C# 클래스>>
@@ -1068,6 +1071,7 @@ class ISaveStore {
 }
 class PlayerPrefsStore {
   <<C# 클래스>>
+  -Copy(key)
 }
 RunController --> GoldSystem
 RunController --> RunSettlement : 추락하거나 그만둘 때
@@ -1076,6 +1080,12 @@ RunController ..> UpgradeService : 시작할 때 능력치 적용
 RunSettlement --> Wallet
 RunSettlement --> BestRecord
 RunSettlement --> Career
+RunSettlement --> RunCheckpoint : 정산하면 지움
+RunController --> RunCheckpoint : 보스 처치, 앱을 나갈 때
+RunCheckpoint --> ISaveStore
+RunController --> TipBook : 첫 카드, 첫 돌진 예고
+ResultView --> TipBook : 첫 추락
+TipBook --> ISaveStore
 GoldSystem ..> RunEvents : EnemyKilled 구독, GoldGained 발행
 GoldSystem ..> PlayerStats : 골드 배율
 UpgradeView --> UpgradeService
@@ -1105,6 +1115,10 @@ EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
+cssClass "RunCheckpoint,TipBook" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "RunSettlement,PlayerPrefsStore,RunController,ResultView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑦ 비행기와 코디
@@ -1238,7 +1252,7 @@ BombAbility ..> CombatService
 | TitleScene, SceneManager | TitleView, SceneManagement | 구조도 ② |
 | CuePlayer, FeedbackSystem, SynthAudio, BrowserHaptics | CuePlayer, FeedbackPlayer와 AudioSource, 모바일 진동 플러그인, Time.timeScale | 구조도 ②, ③ |
 | GoldSystem, Wallet, UpgradeService, UpgradeScene | GoldSystem, Wallet, UpgradeService, UpgradeView | 구조도 ⑥ |
-| RunSettlement, BestRecord, Career | 같은 이름 | 구조도 ⑥ |
+| RunSettlement, RunCheckpoint, BestRecord, Career, TipBook | 같은 이름 | 구조도 ⑥ |
 | Renderer, CanvasButton, ButtonGroup, icons, label, layout | uGUI, TextMeshPro, Button, RectTransform 앵커 | 생략 |
 | importPlayLog | 생략(웹 v0.4까지의 기록을 옮기는 코드) | 생략 |
 | dev 폴더(수치 조절 판) | 플레이 중 인스펙터 수정 | 생략 |

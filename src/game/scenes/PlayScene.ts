@@ -42,6 +42,9 @@ export class PlayScene implements IScene {
   private threw = false;
   /** 던지기를 시작한 때 */
   private startedAt = 0;
+  /** 이번 판을 정산했는지. 정산한 뒤에는 더 적어 두지 않는다 */
+  private settled = false;
+  private saveDue = false;
 
   constructor(private readonly ctx: GameContext) {
     const { config, layout, text } = ctx;
@@ -64,6 +67,9 @@ export class PlayScene implements IScene {
     events.on('shotFired', () => this.motion.kick());
     events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
+    // 다른 시스템이 골드까지 센 뒤에 적으려고 프레임 끝으로 미룬다
+    events.on('bossDefeated', () => (this.saveDue = true));
+    this.settled = this.saveDue = false;
     this.guide.start();
     this.threw = false;
     this.overlay.close();
@@ -102,14 +108,30 @@ export class PlayScene implements IScene {
       const moved = this.run.update(dt, drag);
       this.motion.lean(moved, dt);
       this.guide.moved(moved);
+      this.warnFirstCharge();
+      if (this.saveDue) this.keepSafe();
       if (this.run.isOver) this.go('crash');
       else this.openLevelUpIfPending();
     } else this.updateCrash(dt);
   }
 
-  /** 다른 앱으로 가면 하던 판을 멈춰 둔다. 카드를 고르는 중이면 이미 멈춰 있다. */
+  /** 다른 앱으로 가면 번 것을 적어 두고 하던 판을 멈춘다. 카드를 고르는 중이면 이미 멈춰 있다. */
   onHide(): void {
+    this.keepSafe();
+    if (this.settled) return;
     if (this.phase !== 'crash' && !this.overlay.isOpen && !this.ctx.windows.has(this.pauseWindow)) this.pause();
+  }
+
+  /** 도중에 꺼져도 잃지 않게 지금까지 번 것을 적어 둔다. */
+  private keepSafe(): void {
+    this.saveDue = false;
+    if (!this.settled) this.ctx.checkpoint.save(this.result());
+  }
+
+  /** 난생처음 돌진 예고를 만나면 무엇을 해야 하는지 알려 준다. */
+  private warnFirstCharge(): void {
+    const { tips, text } = this.ctx;
+    if (tips.isNew('charge') && this.run.world.enemies.some((e) => e.warning) && tips.take('charge')) this.banner.show('', text.tips.charge);
   }
 
   private pause(): void {
@@ -130,6 +152,7 @@ export class PlayScene implements IScene {
     const { windows, music, scenes, settlement } = this.ctx;
     windows.clear();
     music.duck(false);
+    this.settled = true;
     scenes.change(to, settlement.settle(this.result()));
   }
 
@@ -170,7 +193,8 @@ export class PlayScene implements IScene {
     while (this.run.level.takePending()) {
       const offers = this.run.skills.offers(this.ctx.config.level.offerCount);
       if (offers.length > 0) {
-        this.overlay.open(offers, this.run.level.level === 1 ? this.ctx.text.headStart : this.ctx.text.levelUp);
+        const { text, tips } = this.ctx;
+        this.overlay.open(offers, this.run.level.level === 1 ? text.headStart : text.levelUp, tips.take('card') ? text.tips.card : '');
         this.ctx.cues.play('cards');
         return;
       }

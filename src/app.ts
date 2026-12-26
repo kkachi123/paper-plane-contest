@@ -29,10 +29,12 @@ import { Closet } from './game/closet/Closet.js';
 import { UpgradeService } from './game/economy/UpgradeService.js';
 import { Wallet } from './game/economy/Wallet.js';
 import type { GameContext } from './game/GameContext.js';
+import { TipBook } from './game/guide/TipBook.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
 import { BestRecord } from './game/records/BestRecord.js';
 import { Career } from './game/records/Career.js';
 import { importPlayLog } from './game/records/importPlayLog.js';
+import { RunCheckpoint } from './game/records/RunCheckpoint.js';
 import { RunSettlement } from './game/records/RunSettlement.js';
 import { ClosetScene } from './game/scenes/ClosetScene.js';
 import { PlayScene } from './game/scenes/PlayScene.js';
@@ -81,6 +83,9 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const lapMeters = (scenery.biomeLength * biomes.length) / config.world.pxPerMeter;
   const progress = { bosses: () => career.bossKills, laps: () => Math.floor(best.value / lapMeters), meters: () => best.value };
   const closet = new Closet(closetItems, heroOutfit, progress, storage, wallet);
+  const checkpoint = new RunCheckpoint(storage);
+  const settlement = new RunSettlement(best, career, wallet, closet, checkpoint);
+  const recovered = settlement.recover();
   closet.collect();
 
   const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
@@ -129,7 +134,9 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     abilities,
     best,
     career,
-    settlement: new RunSettlement(best, career, wallet, closet),
+    settlement,
+    checkpoint,
+    tips: new TipBook(storage),
     scenes,
     config,
     text,
@@ -139,7 +146,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     shotPatterns,
   };
 
-  scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx));
+  scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, recovered)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx));
   scenes.change(SceneKeys.title);
   tools?.attach(host, game);
   game.start();

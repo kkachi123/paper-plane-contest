@@ -18,6 +18,8 @@ export class LevelUpOverlay {
   private offers: SkillOffer[] = [];
   private chosen: SkillOffer | null = null;
   private title = '';
+  /** 카드 위에 덧붙이는 안내 */
+  private tip = '';
   private clock = 0;
   private readonly mark: HeadMark;
 
@@ -36,7 +38,8 @@ export class LevelUpOverlay {
     return this.offers.length > 0;
   }
 
-  open(offers: SkillOffer[], title = ''): void {
+  open(offers: SkillOffer[], title = '', tip = ''): void {
+    this.tip = tip;
     this.title = title;
     this.offers = offers;
     this.chosen = null;
@@ -80,6 +83,7 @@ export class LevelUpOverlay {
     if (!this.chosen) label(r, this.theme, this.title, centerX, L.titleY, type.heading, { color: this.theme.gold });
     this.mark.render(r, this.actor(), this.clock);
     if (this.chosen) label(r, this.theme, this.text.decided, centerX, L.hintY, type.emphasis);
+    else if (this.tip) label(r, this.theme, this.tip, centerX, L.hintY, type.body);
     const ready = this.chosen !== null || this.clock >= this.def.pickDelaySec;
     this.offers.forEach((o, i) => {
       const faded = !ready || (this.chosen !== null && this.chosen !== o);
