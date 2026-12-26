@@ -4,7 +4,7 @@
 
 운동장에서 종이비행기를 던져 얼마나 멀리 날아가는지 겨루는 세로 슈팅 게임입니다. 한 손으로 끌어서 피하고, 자동으로 쏘고, 레벨이 오르면 스킬 3개 중 하나를 고릅니다. 스킬 칸은 4개이고, 짝이 맞는 스킬은 하나로 합체합니다. 맵 끝마다 보스가 길을 막고, 모은 골드로 다음 판을 위한 강화를 삽니다.
 
-- 상태: v0.15 수정 1. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
+- 상태: v0.16. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
 - 플레이: https://claude.ai/artifact/Mp3wKnsS3nT9o4WPJqTfir (만든 사람만 열 수 있음)
 - 개발기록: [CHANGELOG.md](CHANGELOG.md)
 - 구조도: [docs/architecture.md](docs/architecture.md) (유니티로 만든다고 가정한 클래스 구조)
@@ -51,6 +51,7 @@ cd dist && python3 -m http.server 8000
 |---|---|---|
 | 스킬 | `config/skills.ts`의 `skills` | `game/skills`에 클래스 하나, `SkillRegistry`에 한 줄 |
 | 합체 | `config/skills.ts`의 `fusions` (재료는 둘 이상) | `game/skills/fusions`에 클래스 하나, `SkillRegistry`에 한 줄 |
+| 적 떼의 모양 | `config/squads.ts`의 `shapes` | `game/squads/formations.ts`에 배치 함수 하나 |
 | 아이템 | `config/items.ts` | `game/items/registerItems.ts`에 효과 하나 |
 | 비행기 | `config/closet.ts`, 모습은 `planes.ts`와 `planeTiers.ts` | `game/abilities`에 클래스 하나, `registerAbilities`에 한 줄 |
 | 새 아이콘, 새 탄 모습 | `config/badges.ts`, `config/effects.ts`의 `shots` | `game/view/badgeArts.ts`, `game/stage/figures`에 그림 하나와 `figures.ts`에 한 줄 |

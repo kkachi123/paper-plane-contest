@@ -47,6 +47,8 @@ export class PlayScene implements IScene {
   /** 이번 판을 정산했는지. 정산한 뒤에는 더 적어 두지 않는다 */
   private settled = false;
   private saveDue = false;
+  /** 떼를 모두 잡았다고 마지막으로 칭찬한 때 */
+  private praisedAt = -Infinity;
   private readonly toast: ItemToast;
   /** 이번 판 비행기의 겉모습 */
   private flair: FlairDef = {};
@@ -75,7 +77,11 @@ export class PlayScene implements IScene {
     events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
     events.on('itemTaken', ({ def }) => this.toast.show(def.name));
-    events.on('squadSwept', () => this.toast.show(text.swept));
+    events.on('squadSwept', () => {
+      if (this.time - this.praisedAt < config.squads.praiseEverySec) return;
+      this.praisedAt = this.time;
+      this.toast.show(text.swept);
+    });
     events.on('momentumFilled', () => this.toast.show(text.fullMomentum));
     events.on('skillFused', ({ def }) => this.banner.show(text.fusedNow, def.name));
     events.on('revived', () => this.banner.show('', text.revived));

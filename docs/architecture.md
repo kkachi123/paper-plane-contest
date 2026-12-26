@@ -1,19 +1,19 @@
 # 천하제일 비행기 대회 구조도
 
-v0.15 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.16 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.15 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.16에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 내 스킬과 적을 그림으로 구분 | BulletView, ShotFigure | 적은 짙은 테두리, 내 스킬은 테두리 없이 비치는 빛. 스킬마다 그림을 하나씩 두어 새 스킬도 같은 규칙으로 더함 |
-| 멀어질수록 옅어지는 탄 | MineLookConfig, ShotConfig | 옅어지는 거리와 정도를 한곳에 두고, 줄지어 나가는 탄만 켬 |
-| 적 아래에 그리는 효과 | FxPlayer | 넓게 번지는 빛은 적 아래, 튀는 불꽃은 적 위. 효과가 어느 쪽인지는 효과 값에 적음 |
-| 명중 효과 개수 묶기 | FxDirector | 많이 맞는 보스일수록 효과에 묻혀 안 보이던 문제를 막음 |
-| 언 적의 진하기 | EnemyView | 오래 얼어 있는 큰 적은 옅게 덮어 생김새가 보이게 함 |
-| 합체하면 탄 모습이 바뀜 | HitFusion, ReshapeModifier | 모습만 바꾸는 탄 변형을 따로 두어 번개 창과 눈꽃탄이 함께 씀 |
+| 빨리 쓸어버릴수록 차오르는 기세 | MomentumSystem, MomentumConfig | 처치와 피격 이벤트만 듣고 기세를 셈. 전투 코드는 기세를 모름 |
+| 속도를 끌어올리는 요소를 하나씩 보탬 | IPaceSource, CruiseSystem | 새 요소가 생겨도 CruiseSystem을 고치지 않고 Add로 더함. 겹치면 가장 센 것만 따름 |
+| 떼로 나오는 적 | SquadSystem, SquadConfig, Formation | 빨라져서 만나지 못한 만큼의 적을 모아 떼로 냄. 새 모양은 Formation 에셋 하나로 늘림 |
+| 적을 세우는 일은 한곳에서 | EnemySpawner | 어떤 적이 얼마나 센지는 EnemySpawner가 정하고, 떼는 자리와 이동만 넘김 |
+| 앞선 적을 따라가는 뱀 모양 이동 | WindingPattern | 높이로 굽은 길을 정해 줄지어 나오면 저절로 뱀처럼 움직임 |
+| 기세 막대 | HudView | 속도 글자 아래에서 기세를 보여 줌 |
 
 ## 구조 점검
 
@@ -68,6 +68,8 @@ class EnemySpawner {
   -PickSpot(others) float
   +CurrentPhase(elapsed) SpawnPhase
   +GetDifficulty(elapsed) Difficulty
+  +SpawnSquad(spots, pattern, speedMul) Enemy[]
+  +Interval : float
   +Rush(speedMul)
 }
 class FlightLog {
@@ -261,10 +263,37 @@ class CruiseSystem {
   +Dash()
   +Surge(sec, boost)
   +Settle()
+  +Add(source)
 }
+class IPaceSource {
+  <<interface>>
+  +Boost : float
+  +Wind : float
+}
+class MomentumSystem {
+  <<MonoBehaviour>>
+  +Value : float
+  -Gain(amount)
+}
+class SquadSystem {
+  <<MonoBehaviour>>
+  -owed : float
+  +Send(count, speedMul, formation)
+  -OnEnemyKilled(enemy)
+}
+CruiseSystem o-- IPaceSource
+IPaceSource <|.. MomentumSystem
+MomentumSystem ..> RunEvents : EnemyKilled, PlayerHit 구독
+SquadSystem ..> MomentumSystem : 빨라진 만큼 적을 모음
+SquadSystem --> EnemySpawner : 떼 세우기
+SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
+cssClass "IPaceSource,MomentumSystem,SquadSystem" added
+cssClass "CruiseSystem,EnemySpawner,HudView" changed
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -627,10 +656,6 @@ class ItemView {
   +ShowRing(item, left)
 }
 ItemView ..> RunEvents : ItemTaken 구독
-cssClass "ShotFigure,MineLookConfig" added
-cssClass "BulletView,ShotConfig,FxDirector,FxPlayer,EnemyView" changed
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -823,10 +848,6 @@ class BadgeConfig {
   +color : Color
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
-cssClass "ReshapeModifier" added
-cssClass "HitFusion" changed
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -921,6 +942,12 @@ class ZigZagPattern {
   +amplitude : float
   +frequency : float
 }
+class WindingPattern {
+  <<ScriptableObject>>
+  +sway : float
+  +wave : float
+}
+MovePattern <|-- WindingPattern
 class HoldPattern {
   <<ScriptableObject>>
   +stopY : float
@@ -1148,6 +1175,30 @@ class CruiseConfig {
 }
 BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
+class MomentumConfig {
+  <<ScriptableObject>>
+  +boost, swiftSec : float
+  +gainKill, gainSquad, gainBoss : float
+  +hitLoss, fade : float
+}
+class SquadConfig {
+  <<ScriptableObject>>
+  +sizeMin, sizeMax : int
+  +speedMin, speedMax : float
+  +maxAlive : int
+}
+class Formation {
+  <<abstract ScriptableObject>>
+  +weight : float
+  +Spots(count)* Vector2[]
+}
+SquadConfig o-- Formation
+Formation --> MovePattern : 떼가 함께 쓰는 이동
+Formation <|-- VeeFormation
+Formation <|-- RowsFormation
+Formation <|-- RingFormation
+cssClass "MomentumConfig,SquadConfig,Formation,VeeFormation,RowsFormation,RingFormation,WindingPattern" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1687,6 +1738,8 @@ ClockEffect ..> FoeClock
 | config/*.ts | ScriptableObject 에셋 | 구조도 ⑤ |
 | Player | PlayerController, PlayerMover, Health, AutoWeapon | 구조도 ① |
 | Enemy, Projectile, Weapon | Enemy, Bullet, AutoWeapon | 구조도 ① |
+| MomentumSystem, config/momentum, PaceSource | MomentumSystem, MomentumConfig, IPaceSource | 구조도 ①, ⑤ |
+| SquadSystem, config/squads, squads/formations | SquadSystem, SquadConfig, Formation과 하위 클래스 | 구조도 ①, ⑤ |
 | SpawnSystem, LevelSystem, FlightLog | EnemySpawner, LevelSystem, FlightLog | 구조도 ① |
 | EvolutionSystem, JourneySystem | 같은 이름 | 구조도 ① |
 | SkillInventory, SkillDraft, PlayerStats, skills/*, skills/fusions/* | 같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀) | 구조도 ④ |
@@ -1698,4 +1751,4 @@ ClockEffect ..> FoeClock
 | 효과의 under | 효과 프리팹의 Sorting Layer | FxPlayer (구조도 ③) |
 | skills/reshape | ReshapeModifier | 구조도 ④ |
 | scripts/check | EditMode 테스트 | 생략 |
-| IMovePattern, StraightDown, ZigZag, Bounce, Chase, Plunge, Hop, Hold, HoldCharge | MovePattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |
+| IMovePattern, StraightDown, ZigZag, Winding, Bounce, Chase, Plunge, Hop, Hold, HoldCharge | MovePattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |
