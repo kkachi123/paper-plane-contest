@@ -1,7 +1,7 @@
+import type { GroupDef } from '../config/groups.js';
 import type { Vec2 } from '../core/math.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { ItemDef } from '../config/items.js';
-import type { FusionDef } from '../config/types.js';
 import type { Projectile, ProjectileSpec } from './entities/Projectile.js';
 
 /** 한 판 동안 시스템끼리 주고받는 이벤트. 소리와 연출도 여기에 귀를 기울인다. */
@@ -44,8 +44,8 @@ export interface RunEvents {
   zapped: { path: readonly Vec2[] };
   /** 눈꽃이 터진 자리 */
   frosted: Vec2;
-  /** 스킬들이 합쳐짐 */
-  skillFused: { def: FusionDef };
+  /** 분류 점수가 차서 빌드 스킬이 켜지거나 한 단계 오름 */
+  buildRaised: { group: GroupDef; stage: number };
   /** 쓰러졌다가 다시 일어남 */
   revived: { x: number; y: number };
   /** 방패가 공격을 대신 막음 */

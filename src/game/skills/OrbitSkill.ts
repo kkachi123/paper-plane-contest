@@ -1,5 +1,5 @@
 import { circlesOverlap } from '../../core/math.js';
-import type { SkillDef } from '../../config/types.js';
+import type { BehaviorDef } from '../../config/types.js';
 import { num, type ISkill, type SkillContext } from './ISkill.js';
 
 /** 기체 주위를 도는 구체. 닿은 적에게 일정 간격으로 피해를 준다. */
@@ -11,7 +11,7 @@ export class OrbitSkill implements ISkill {
   private readonly nextHit = new Map<number, number>();
 
   constructor(
-    readonly def: SkillDef,
+    readonly def: BehaviorDef,
     private readonly ctx: SkillContext,
   ) {}
 

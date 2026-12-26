@@ -4,7 +4,7 @@ import { PeriodicSkill } from '../PeriodicSkill.js';
 import { rearmEvery } from '../rearmEvery.js';
 
 /** 태풍 부메랑: 비행기를 중심으로 크게 돌며 닿는 적을 계속 때린다. */
-export class TyphoonFusion extends PeriodicSkill {
+export class Typhoon extends PeriodicSkill {
   protected release(): void {
     const { def: d, ctx: { world } } = this;
     for (const start of [0, Math.PI]) {

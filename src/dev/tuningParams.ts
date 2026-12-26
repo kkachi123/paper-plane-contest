@@ -34,7 +34,7 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
     { id: 'weapon.fireRate', group: '공격', label: '초당 발사 수', min: 1, max: 20, step: 0.5, target: W, key: 'fireRate' },
     { id: 'weapon.damage', group: '공격', label: '탄 피해', min: 1, max: 50, step: 1, target: W, key: 'damage' },
     { id: 'level.firstXp', group: '성장', label: '레벨 2까지 경험치', min: 1, max: 30, step: 1, target: L, key: 'firstXp' },
-    { id: 'level.growth', group: '성장', label: '레벨마다 필요 경험치 증가(배)', min: 1, max: 2, step: 0.05, target: L, key: 'growth' },
+    { id: 'level.stepXp', group: '성장', label: '레벨마다 더 필요한 경험치', min: 0, max: 20, step: 1, target: L, key: 'stepXp' },
     { id: 'evolution.everyLevels', group: '성장', label: '부품이 붙는 간격(레벨)', min: 1, max: 10, step: 1, target: V, key: 'everyLevels' },
     { id: 'evolution.damagePerPart', group: '성장', label: '부품마다 탄 피해 증가(배)', min: 0, max: 0.5, step: 0.05, target: V, key: 'damagePerPart' },
     { id: 'gold.scale', group: '성장', label: '골드 획득 배율', min: 0.2, max: 5, step: 0.1, target: gold, key: 'scale' },

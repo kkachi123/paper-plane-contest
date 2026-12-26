@@ -1,5 +1,6 @@
 import type { BadgeDef } from '../../config/badges.js';
-import type { FusionDef, SkillDef, SkillRuleDef } from '../../config/types.js';
+import type { GroupDef } from '../../config/groups.js';
+import type { SkillDef, SkillRuleDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { ISkill, SkillContext } from './ISkill.js';
 import type { SkillRegistry } from './SkillRegistry.js';
@@ -7,33 +8,41 @@ import type { SkillRegistry } from './SkillRegistry.js';
 export interface SkillSummary {
   badge: BadgeDef;
   level: number;
-  /** 합체한 스킬인지 */
-  fused: boolean;
+  /** 빌드 스킬인지 */
+  build: boolean;
   /** 칸을 쓰지 않는지 */
   slotless: boolean;
 }
 
-interface Owned {
-  skill: ISkill;
-  level: number;
-  /** 합체에 들어가 더는 따로 세지 않는다. 효과는 그대로 이어진다 */
-  merged: boolean;
+/** 분류 하나가 지금 얼마나 모였는지 */
+export interface GroupState {
+  def: GroupDef;
+  /** 이 분류의 스킬 레벨을 모두 더한 값 */
+  points: number;
+  /** 빌드 스킬의 단계. 0이면 아직 없다 */
+  stage: number;
 }
 
-/** 한 판 동안 가진 스킬과 단계, 칸, 합체. 어떤 카드를 보여 줄지는 SkillDraft가 정한다. */
+interface Owned {
+  def: SkillDef;
+  skill: ISkill;
+  level: number;
+}
+
+/** 한 판 동안 가진 스킬과 단계, 칸, 분류 점수, 빌드 스킬. 어떤 카드를 보여 줄지는 SkillDraft가 정한다. */
 export class SkillInventory {
   private readonly owned = new Map<string, Owned>();
-  /** 스킬 id → 짝을 이루는 합체들 */
-  private readonly recipes = new Map<string, FusionDef[]>();
+  /** 분류마다 지금 단계와, 켜진 빌드 스킬의 부분들 */
+  private readonly builds: { def: GroupDef; stage: number; parts: Map<string, ISkill> }[];
 
   constructor(
     readonly defs: readonly SkillDef[],
-    readonly fusions: readonly FusionDef[],
+    groups: readonly GroupDef[],
     private readonly rule: SkillRuleDef,
     private readonly registry: SkillRegistry,
     private readonly ctx: SkillContext,
   ) {
-    for (const f of fusions) for (const id of f.from) this.recipes.set(id, [...(this.recipes.get(id) ?? []), f]);
+    this.builds = groups.map((def) => ({ def, stage: 0, parts: new Map() }));
   }
 
   levelOf(id: string): number {
@@ -43,23 +52,8 @@ export class SkillInventory {
   /** 지금 배우거나 한 단계 올릴 수 있는지. 칸이 찼으면 가진 것만 올릴 수 있다. */
   canLearn(def: SkillDef): boolean {
     const mine = this.owned.get(def.id);
-    if (mine) return !mine.merged && mine.level < def.maxLevel;
+    if (mine) return mine.level < def.maxLevel;
     return def.slotless === true || this.used < this.rule.slots;
-  }
-
-  /** 재료를 모두 가졌고 하나라도 최대 단계인지. */
-  canFuse({ id, from }: FusionDef): boolean {
-    if (this.owned.has(id)) return false;
-    const parents = from.map((p) => this.owned.get(p));
-    return parents.every((p) => p && !p.merged) && parents.some((p) => p && p.level >= p.skill.def.maxLevel);
-  }
-
-  /** 이 스킬과 합체할 수 있는 짝들과, 지금 가지고 있는지. */
-  partnersOf(id: string): { def: SkillDef; mine: boolean }[] {
-    return (this.recipes.get(id) ?? []).flatMap((f) => f.from.filter((p) => p !== id)).map((p) => {
-      const o = this.owned.get(p);
-      return { def: this.find(p), mine: o !== undefined && !o.merged };
-    });
   }
 
   find(id: string): SkillDef {
@@ -68,51 +62,73 @@ export class SkillInventory {
     return def;
   }
 
-  learn(def: SkillDef): void {
-    this.raise(def);
-    const fusion = this.fusions.find((f) => f.id === def.id);
-    if (!fusion) return;
-    for (const id of fusion.from) {
-      const parent = this.find(id);
-      while (this.levelOf(id) < parent.maxLevel) this.raise(parent);
-      const o = this.owned.get(id);
-      if (o) o.merged = true;
-    }
-    this.ctx.events.emit('skillFused', { def: fusion });
+  /** 분류마다 모은 점수. extra를 주면 그 스킬을 한 단계 올렸을 때를 센다. */
+  groups(extra?: SkillDef): GroupState[] {
+    return this.builds.map(({ def }) => {
+      let points = extra?.group === def.id ? 1 : 0;
+      for (const o of this.owned.values()) if (o.def.group === def.id) points += o.level;
+      return { def, points, stage: Math.min(def.build.stages.length, Math.floor(points / this.rule.stagePoints)) };
+    });
   }
 
-  /** 비행 화면과 결과 화면용: 칸에 보이는 스킬의 아이콘과 단계. */
+  learn(def: SkillDef): void {
+    let mine = this.owned.get(def.id);
+    if (!mine) {
+      mine = { def, skill: this.registry.get(def.kind)(def, this.ctx), level: 0 };
+      this.owned.set(def.id, mine);
+    }
+    mine.level = Math.min(def.maxLevel, mine.level + 1);
+    mine.skill.onLevel(mine.level);
+    this.grow();
+  }
+
+  /** 비행 화면과 결과 화면용: 가진 스킬, 그리고 켜진 빌드 스킬. */
   summary(): SkillSummary[] {
-    return [...this.owned.values()].filter((e) => !e.merged).map(({ skill, level }) => ({ badge: skill.def.badge, level, fused: skill.def.type === 'fusion', slotless: skill.def.slotless === true }));
+    return [
+      ...[...this.owned.values()].map(({ def, level }) => ({ badge: def.badge, level, build: false, slotless: def.slotless === true })),
+      ...this.builds.filter((b) => b.stage > 0).map(({ def, stage }) => ({ badge: def.build.badge, level: stage, build: true, slotless: true })),
+    ];
   }
 
   update(dt: number): void {
-    for (const e of this.owned.values()) e.skill.update?.(dt);
+    for (const skill of this.active()) skill.update?.(dt);
   }
 
   /** 기체 곁을 도는 구체들의 위치. */
   orbs(): Vec2[] {
-    return [...this.owned.values()].flatMap((e) => e.skill.orbs?.() ?? []);
+    return [...this.active()].flatMap((skill) => skill.orbs?.() ?? []);
   }
 
   dispose(): void {
-    for (const e of this.owned.values()) e.skill.dispose?.();
+    for (const skill of this.active()) skill.dispose?.();
     this.owned.clear();
   }
 
   private get used(): number {
     let n = 0;
-    for (const { merged, skill } of this.owned.values()) if (!merged && !skill.def.slotless) n++;
+    for (const { def } of this.owned.values()) if (!def.slotless) n++;
     return n;
   }
 
-  private raise(def: SkillDef): void {
-    let entry = this.owned.get(def.id);
-    if (!entry) {
-      entry = { skill: this.registry.get(def.kind)(def, this.ctx), level: 0, merged: false };
-      this.owned.set(def.id, entry);
-    }
-    entry.level = Math.min(def.maxLevel, entry.level + 1);
-    entry.skill.onLevel(entry.level);
+  private *active(): Iterable<ISkill> {
+    for (const o of this.owned.values()) yield o.skill;
+    for (const b of this.builds) yield* b.parts.values();
+  }
+
+  /** 점수가 찬 분류의 빌드 스킬을 올린다. */
+  private grow(): void {
+    this.groups().forEach(({ stage }, i) => {
+      const build = this.builds[i];
+      while (build.stage < stage) {
+        build.stage++;
+        for (const part of build.def.build.parts) {
+          if (part.from > build.stage) continue;
+          let skill = build.parts.get(part.id);
+          if (!skill) build.parts.set(part.id, (skill = this.registry.get(part.kind)(part, this.ctx)));
+          skill.onLevel(build.stage - part.from + 1);
+        }
+        this.ctx.events.emit('buildRaised', { group: build.def, stage: build.stage });
+      }
+    });
   }
 }

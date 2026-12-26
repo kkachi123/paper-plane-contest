@@ -1,4 +1,4 @@
-import type { SkillDef } from '../../config/types.js';
+import type { BehaviorDef } from '../../config/types.js';
 import { isStatKey, type StatKey } from '../PlayerStats.js';
 import { num, str, type ISkill, type SkillContext } from './ISkill.js';
 
@@ -8,7 +8,7 @@ export class StatBoostSkill implements ISkill {
   private readonly perLevel: number;
 
   constructor(
-    readonly def: SkillDef,
+    readonly def: BehaviorDef,
     private readonly ctx: SkillContext,
   ) {
     const stat = str(def, 'stat');

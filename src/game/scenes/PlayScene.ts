@@ -14,6 +14,7 @@ import { calmScreen, type Actor, type PlaneLook } from '../stage/StageFrame.js';
 import { ItemToast } from '../view/ItemToast.js';
 import { Banner } from '../view/Banner.js';
 import { CheerView } from '../view/CheerView.js';
+import { GroupBars } from '../view/GroupBars.js';
 import { GuideView } from '../view/GuideView.js';
 import { Hud } from '../view/Hud.js';
 import { MomentumGauge } from '../view/MomentumGauge.js';
@@ -63,7 +64,7 @@ export class PlayScene implements IScene {
     this.pauseWindow = new PauseWindow(ctx, { resume: () => this.resume(), retry: () => this.leave(SceneKeys.play), quit: () => this.leave(SceneKeys.result) });
     this.countdown = new CountdownWindow(ctx, () => ctx.music.duck(false));
     this.hud = new Hud(config.theme, text, layout);
-    this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, () => ctx.cues.play('pick'), () => ctx.cues.play('cards'));
+    this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, new GroupBars(config.theme, layout, config.skillRule.stagePoints), () => ctx.cues.play('pick'), () => ctx.cues.play('cards'));
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
     this.toast = new ItemToast(config.theme, layout);
@@ -93,7 +94,7 @@ export class PlayScene implements IScene {
       this.gauge.broken(from, to);
       this.toast.show(text.momentumBroken);
     });
-    events.on('skillFused', ({ def }) => this.banner.show(text.fusedNow, def.name));
+    events.on('buildRaised', ({ group, stage }) => this.banner.show(stage === 1 ? text.buildOn : text.buildUp, `${group.build.name} ${stage}${text.stage}`));
     events.on('revived', () => this.banner.show('', text.revived));
     events.on('itemAppeared', () => {
       if (this.ctx.tips.take('item')) this.banner.show('', text.tips.item);
@@ -124,7 +125,7 @@ export class PlayScene implements IScene {
     if (this.overlay.isOpen) {
       const chosen = this.overlay.update(dt, tap);
       if (chosen) {
-        this.run.skills.learn(chosen.def);
+        if (chosen !== 'skip') this.run.skills.learn(chosen.def);
         this.openLevelUpIfPending();
         if (!this.overlay.isOpen) this.run.cruise.dash();
       }
@@ -240,7 +241,7 @@ export class PlayScene implements IScene {
       this.overlay.open(this.run.draft, this.run.level.level === 1 ? text.headStart : text.levelUp);
       if (!this.overlay.isOpen) continue;
       if (tips.take('card')) this.overlay.hint(text.tips.card);
-      else if (this.overlay.hasFusion && tips.take('fusion')) this.overlay.hint(text.tips.fusion);
+      else if (tips.take('group')) this.overlay.hint(text.tips.group);
       this.ctx.cues.play('cards');
       return;
     }

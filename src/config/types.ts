@@ -1,3 +1,4 @@
+import type { GroupDef } from './groups.js';
 import type { MomentumDef } from './momentum.js';
 import type { SquadRuleDef } from './squads.js';
 import type { ItemDef, ItemRuleDef } from './items.js';
@@ -299,8 +300,8 @@ export interface SpawnDef {
 export interface LevelDef {
   /** 레벨 2까지 필요한 경험치 */
   firstXp: number;
-  /** 다음 레벨마다 필요 경험치에 곱하는 값 */
-  growth: number;
+  /** 레벨마다 필요 경험치에 더하는 값. 일정하게 늘어서 카드가 앞에 몰리지 않는다 */
+  stepXp: number;
   /** 레벨업 때 제시하는 스킬 수 */
   offerCount: number;
   /** 카드가 뜬 뒤 탭을 받기 시작할 때까지(초). 드래그 중 실수로 고르는 것을 막는다 */
@@ -309,14 +310,18 @@ export interface LevelDef {
   decidedSec: number;
 }
 
-export type SkillType = 'stat' | 'projectile' | 'weapon' | 'fusion';
-
-/** 스킬 데이터. kind는 SkillRegistry에 등록된 구현 id. */
-export interface SkillDef {
+/** 스킬이 어떻게 움직이는지. kind는 SkillRegistry에 등록된 구현 id. */
+export interface BehaviorDef {
   id: string;
-  badge: BadgeDef;
   kind: string;
-  type: SkillType;
+  params: Record<string, number | string>;
+}
+
+/** 카드로 고르는 스킬. */
+export interface SkillDef extends BehaviorDef {
+  badge: BadgeDef;
+  /** 분류의 id(config/groups.ts). 없으면 어느 분류에도 들지 않는다 */
+  group?: string;
   name: string;
   /** 단계당 효과 설명 */
   desc: string;
@@ -324,18 +329,13 @@ export interface SkillDef {
   maxLevel: number;
   /** 칸을 쓰지 않는다 */
   slotless?: boolean;
-  params: Record<string, number | string>;
-}
-
-/** 여러 스킬을 합친 스킬. from은 재료 스킬의 id(둘 이상). */
-export interface FusionDef extends SkillDef {
-  from: readonly string[];
 }
 
 export interface SkillRuleDef {
   slots: number;
   rerolls: number;
-  partnerWeight: number;
+  /** 빌드 스킬이 한 단계 오르는 데 드는 분류 점수. 스킬 레벨 하나가 1점이다 */
+  stagePoints: number;
 }
 
 /** 화면을 읽기 쉽게 맞추는 값. */
@@ -489,7 +489,7 @@ export interface GameConfig {
   enhanceRule: EnhanceRule;
   gold: GoldDef;
   skills: SkillDef[];
-  fusions: FusionDef[];
+  groups: readonly GroupDef[];
   skillRule: SkillRuleDef;
   shots: Record<string, ShotDef>;
   hit: HitDef;

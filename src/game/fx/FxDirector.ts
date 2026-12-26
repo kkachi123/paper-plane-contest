@@ -52,7 +52,7 @@ export class FxDirector {
     events.on('fireworked', () => this.firework());
     events.on('zapped', ({ path }) => this.zap(path));
     events.on('frosted', (at) => this.frost(at));
-    events.on('skillFused', () => this.evolve());
+    events.on('buildRaised', () => this.evolve());
     events.on('revived', (at) => this.rise(at));
     events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
   }

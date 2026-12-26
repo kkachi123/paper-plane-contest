@@ -20,7 +20,7 @@ export class LevelSystem {
 
   /** 다음 레벨까지 필요한 경험치. */
   get need(): number {
-    return Math.max(1, Math.round(this.def.firstXp * this.def.growth ** (this.level - 1)));
+    return this.def.firstXp + this.def.stepXp * (this.level - 1);
   }
 
   /** 0~1 진행도(HUD 막대). */

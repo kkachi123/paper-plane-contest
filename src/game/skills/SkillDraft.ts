@@ -1,19 +1,18 @@
-import type { BadgeDef } from '../../config/badges.js';
+import type { GroupDef } from '../../config/groups.js';
 import type { SkillDef, SkillRuleDef } from '../../config/types.js';
 import type { PlayerStats } from '../PlayerStats.js';
-import type { SkillInventory, SkillSummary } from './SkillInventory.js';
+import type { GroupState, SkillInventory, SkillSummary } from './SkillInventory.js';
 
 /** 레벨업 카드 한 장. */
 export interface SkillOffer {
   def: SkillDef;
   /** 고르면 될 단계 */
   nextLevel: number;
-  /** 카드에 함께 보이는 짝. 합체 카드에는 합쳐질 재료가 들어간다. mine은 가지고 있는지 */
-  pair: readonly { badge: BadgeDef; mine: boolean }[];
-  fusion: boolean;
+  /** 고르면 분류 점수가 어떻게 바뀌는지. 분류가 없는 스킬이면 null */
+  group: { def: GroupDef; from: number; to: number; /** 이 카드로 오르는 빌드 스킬의 단계. 오르지 않으면 0 */ raised: number } | null;
 }
 
-/** 레벨업 때 어떤 카드를 보여 줄지 정한다. 합체할 수 있으면 합체 카드가 반드시 맨 앞에 나온다. */
+/** 레벨업 때 어떤 카드를 보여 줄지 정한다. 어느 분류든 고르게 나온다. */
 export class SkillDraft {
   private left: number;
 
@@ -38,19 +37,19 @@ export class SkillDraft {
     return Array.from({ length: this.rule.slots }, (_, i) => filled[i] ?? null);
   }
 
+  /** 분류마다 모은 점수 */
+  get groups(): GroupState[] {
+    return this.inventory.groups();
+  }
+
   /** 카드를 뽑는다(능력치로 늘어난 만큼 더). avoid의 카드는 다른 것이 모자랄 때만 나온다. */
   deal(avoid: readonly SkillOffer[] = []): SkillOffer[] {
-    const { inventory } = this;
     const total = this.count + this.stats.bonusCards;
-    const fused = inventory.fusions.filter((f) => inventory.canFuse(f)).slice(0, total);
-    const open = inventory.defs.filter((d) => inventory.canLearn(d));
+    const open = this.inventory.defs.filter((d) => this.inventory.canLearn(d));
     const seen = new Set(avoid.map((o) => o.def));
-    const picks = this.draw(open.filter((d) => !seen.has(d)), total - fused.length);
-    picks.push(...this.draw(open.filter((d) => seen.has(d)), total - fused.length - picks.length));
-    return [
-      ...fused.map((def) => ({ def, nextLevel: 1, pair: def.from.map((id) => ({ badge: inventory.find(id).badge, mine: true })), fusion: true })),
-      ...picks.map((def) => ({ def, nextLevel: inventory.levelOf(def.id) + 1, pair: inventory.partnersOf(def.id).map((p) => ({ badge: p.def.badge, mine: p.mine })), fusion: false })),
-    ];
+    const picks = this.draw(open.filter((d) => !seen.has(d)), total);
+    picks.push(...this.draw(open.filter((d) => seen.has(d)), total - picks.length));
+    return picks.map((def) => this.offer(def));
   }
 
   /** 다시 뽑아도 바뀔 카드가 있는지. */
@@ -63,15 +62,22 @@ export class SkillDraft {
     return this.deal(shown);
   }
 
-  /** 비중대로 겹치지 않게 뽑는다. 가진 스킬의 짝은 더 자주 나온다. */
+  private offer(def: SkillDef): SkillOffer {
+    const { inventory } = this;
+    const i = this.groups.findIndex((g) => g.def.id === def.group);
+    const [now, then] = [this.groups[i], inventory.groups(def)[i]];
+    return {
+      def,
+      nextLevel: inventory.levelOf(def.id) + 1,
+      group: now ? { def: now.def, from: now.points, to: then.points, raised: then.stage > now.stage ? then.stage : 0 } : null,
+    };
+  }
+
+  /** 겹치지 않게 고르게 뽑는다. */
   private draw(from: readonly SkillDef[], count: number): SkillDef[] {
-    const pool = from.map((def) => ({ def, weight: this.inventory.partnersOf(def.id).some((p) => p.mine) ? this.rule.partnerWeight : 1 }));
+    const pool = [...from];
     const picks: SkillDef[] = [];
-    while (picks.length < count && pool.length > 0) {
-      let roll = this.random() * pool.reduce((s, p) => s + p.weight, 0);
-      const i = Math.max(0, pool.findIndex((p) => (roll -= p.weight) <= 0));
-      picks.push(...pool.splice(i, 1).map((p) => p.def));
-    }
+    while (picks.length < count && pool.length > 0) picks.push(...pool.splice(Math.floor(this.random() * pool.length), 1));
     return picks;
   }
 }

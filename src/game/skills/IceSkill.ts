@@ -1,4 +1,4 @@
-import type { SkillDef } from '../../config/types.js';
+import type { BehaviorDef } from '../../config/types.js';
 import type { ProjectileSpec } from '../entities/Projectile.js';
 import type { IProjectileModifier } from '../weapons/IProjectileModifier.js';
 import { num, str, type ISkill, type SkillContext } from './ISkill.js';
@@ -8,7 +8,7 @@ export class IceSkill implements ISkill, IProjectileModifier {
   private level = 0;
 
   constructor(
-    readonly def: SkillDef,
+    readonly def: BehaviorDef,
     private readonly ctx: SkillContext,
   ) {}
 

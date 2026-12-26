@@ -1,12 +1,12 @@
 import type { Enemy } from '../../entities/Enemy.js';
 import type { Projectile } from '../../entities/Projectile.js';
 import { num, str } from '../ISkill.js';
-import { HitFusion } from './HitFusion.js';
+import { HitBurst } from './HitBurst.js';
 
 /** 눈꽃탄: 맞은 자리에서 눈꽃이 사방으로 터지고, 눈꽃에 맞은 적은 꽁꽁 언다. */
-export class SnowBurstFusion extends HitFusion {
-  override onLevel(): void {
-    super.onLevel();
+export class SnowBurst extends HitBurst {
+  protected override start(): void {
+    super.start();
     const { def: d } = this;
     this.ctx.events.on('projectileHit', ({ projectile, enemy }) => {
       if (projectile.spec.tag === 'fragment') enemy.chill(num(d, 'sec'), num(d, 'slow'), num(d, 'weak'));

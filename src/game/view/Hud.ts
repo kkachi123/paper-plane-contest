@@ -67,12 +67,13 @@ export class Hud {
   /** 가진 스킬의 아이콘과 단계. */
   private skills(r: Renderer, skills: readonly SkillSummary[]): void {
     const { theme: t, text } = this;
-    const { right, y, size, gap, levelY, levelSize, alpha } = this.layout().hud.skills;
-    r.withAlpha(alpha, () => skills.forEach((s, i) => {
+    const { right, y, size, gap, levelY, levelSize, alpha, column } = this.layout().hud.skills;
+    r.withAlpha(alpha, () => [false, true].forEach((build) => skills.filter((s) => s.build === build).forEach((s, i) => {
       const top = y + i * (size + gap);
-      badge(r, t, s.badge, right - size, top, size, s.fused ? t.gold : t.navy);
-      label(r, t, s.fused ? text.fused : `${text.lv}.${s.level}`, right - size / 2, top + levelY, levelSize);
-    }));
+      const x = right - size - (build ? column : 0);
+      badge(r, t, s.badge, x, top, size, build ? t.gold : t.navy);
+      label(r, t, build ? `${s.level}${text.stage}` : `${text.lv}.${s.level}`, x + size / 2, top + levelY, levelSize);
+    })));
   }
 
   private gauge(r: Renderer, bar: Rect, ratio: number, color: string): void {

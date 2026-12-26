@@ -8,7 +8,7 @@ import { badge } from './badge.js';
 
 export type CardShape = LayoutDef['levelUp']['card'];
 
-/** 레벨업 카드 한 장의 모습. 합체 카드는 금색이고 합쳐질 재료가 함께 보인다. */
+/** 레벨업 카드 한 장의 모습. 왼쪽 띠의 색이 분류이고, 빌드 스킬이 오르는 카드는 금색이다. */
 export class SkillCard {
   constructor(
     private readonly theme: ThemeDef,
@@ -17,21 +17,21 @@ export class SkillCard {
   ) {}
 
   render(r: Renderer, rect: Rect, C: CardShape, o: SkillOffer, picked: boolean, time: number): void {
-    const t = this.theme;
+    const { theme: t, text } = this;
     const L = this.layout().levelUp;
     const { type } = this.layout();
-    const isNew = o.nextLevel === 1 && !o.fusion;
-    r.roundRect(rect.x, rect.y, rect.w, rect.h, L.cardRadius, o.fusion ? L.fusion.fill : t.white, picked || o.fusion ? t.gold : isNew ? t.coral : t.navy, picked || o.fusion ? 7 : 4);
+    const isNew = o.nextLevel === 1;
+    const gold = picked || (o.group !== null && o.group.raised > 0);
+    r.roundRect(rect.x, rect.y, rect.w, rect.h, L.cardRadius, gold && !picked ? L.raisedFill : t.white, gold ? t.gold : isNew ? t.coral : t.navy, gold ? 7 : 4);
     const edge = rect.x + L.padX;
     const left = edge + C.badge.size + C.badge.gap;
-    badge(r, t, o.def.badge, edge, rect.y + C.badge.y, C.badge.size, o.fusion ? t.gold : t.navy);
     const right = rect.x + rect.w - L.padX;
-    r.text(`${this.text.skillTypes[o.def.type]}${isNew ? ` · ${this.text.newSkill}` : ''}`, left, rect.y + C.tagY, { size: type.small, color: isNew || o.fusion ? t.coral : t.muted });
+    badge(r, t, o.def.badge, edge, rect.y + C.badge.y, C.badge.size);
+    r.text(`${o.group?.def.name ?? text.noGroup}${isNew ? ` · ${text.newSkill}` : ''}`, left, rect.y + C.tagY, { size: type.small, color: isNew ? t.coral : t.muted });
     r.text(o.def.name, left, rect.y + C.nameY, { size: type.score, color: t.navy });
-    if (!o.fusion) r.text(`${this.text.lv} ${isNew ? o.nextLevel : `${o.nextLevel - 1} → ${o.nextLevel}`}`, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
-    r.text(o.def.desc, edge, rect.y + C.descY, { size: type.label, color: t.muted, maxWidth: right - edge - (o.fusion ? 0 : L.pair.w) });
-    this.pair(r, o, right, rect.y + (o.fusion ? C.fusedY : C.descY));
-    if (o.fusion) return;
+    r.text(`${text.lv} ${isNew ? o.nextLevel : `${o.nextLevel - 1} → ${o.nextLevel}`}`, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
+    r.text(o.def.desc, edge, rect.y + C.descY, { size: type.label, color: t.muted, maxWidth: right - edge - (o.group ? L.gainW : 0) });
+    if (o.group) this.gain(r, o.group, right, rect.y + C.descY);
     // 끝이 없는 스킬은 점으로 셀 수 없어 단계 숫자만 보인다
     for (let k = 0; Number.isFinite(o.def.maxLevel) && k < o.def.maxLevel; k++) {
       const x = right - L.dotR - (o.def.maxLevel - 1 - k) * L.dotGap;
@@ -42,17 +42,10 @@ export class SkillCard {
     }
   }
 
-  /** 짝이 되는 스킬. 가진 짝은 또렷하게, 아직 없는 짝은 흐리게 보인다. 합체 카드에는 합쳐질 둘이 크게 나온다. */
-  private pair(r: Renderer, o: SkillOffer, right: number, y: number): void {
+  /** 고르면 분류 점수가 얼마가 되는지. 빌드 스킬이 오르면 몇 단계가 되는지 알린다. */
+  private gain(r: Renderer, { def, from, to, raised }: NonNullable<SkillOffer['group']>, right: number, y: number): void {
     const { theme: t, text } = this;
-    const { pair: P, fusion } = this.layout().levelUp;
-    const size = o.fusion ? fusion.size : P.size;
-    const step = size + (o.fusion ? fusion.gap : P.gap);
-    o.pair.forEach(({ badge: def, mine }, i) => {
-      const x = right - size - (o.pair.length - 1 - i) * step;
-      r.withAlpha(mine ? 1 : P.dim, () => badge(r, t, def, x, y - size * 0.72, size));
-      if (i > 0 && o.fusion) r.text('+', x - fusion.gap / 2, y, { size: fusion.gap, color: t.navy, align: 'center' });
-    });
-    if (!o.fusion && o.pair.length > 0) r.text(text.partner, right - o.pair.length * step - 2, y, { size: P.labelSize, color: o.pair.some((p) => p.mine) ? t.coral : t.muted, align: 'right' });
+    const { gainSize: size } = this.layout().levelUp;
+    r.text(raised > 0 ? `${def.name} ${raised}${text.stage}!` : `${def.name} ${from} → ${to}`, right, y, { size, color: raised > 0 ? t.coral : t.muted, align: 'right' });
   }
 }

@@ -54,7 +54,7 @@ export const createLayout = (h: number) => {
       /** 골드, 처치, 보스 칸 */
       cell: { h: 58, gap: 7, radius: 12, valueY: 29, labelY: 48 },
       /** 배운 스킬: 아이콘과 그 아래 단계 */
-      skills: { size: 29, gap: 7, top: 9, levelY: 44, h: 50 },
+      skills: { size: 28, gap: 6, top: 9, levelY: 44, h: 50 },
       retry: rect(70, h - 138 - spare * 0.08, 220, 60),
       upgrade: rect(54, h - 62 - spare * 0.05, 122, 42),
       toTitle: rect(184, h - 62 - spare * 0.05, 122, 42),
@@ -120,25 +120,31 @@ export const createLayout = (h: number) => {
     },
     levelUp: {
       titleY: 46 + spare * 0.14,
-      hero: { x: cx, y: 196 + spare * 0.4, size: 32 + spare * 0.07 },
-      hintY: 222 + spare * 0.42,
+      hero: { x: cx, y: 198 + spare * 0.4, size: 28.5 + spare * 0.06 },
+      hintY: 230 + spare * 0.42,
+      /** 빌드 스킬이 오르는 카드가 여럿이면 이 시간(초)마다 안내를 바꾼다 */
+      previewSec: 1.8,
       cardX: 24,
       cardW: 312,
-      firstCardY: 238 + spare * 0.44,
+      firstCardY: 244 + spare * 0.43,
       cardRadius: 18,
       padX: 18,
       /** 아이콘은 이름 줄 왼쪽에 놓고, 종류와 이름은 그만큼 오른쪽으로 민다 */
-      card: { h: 104, gap: 12, badge: { y: 13, size: 50, gap: 12 }, tagY: 26, nameY: 56, descY: 87, fusedY: 52 },
+      card: { h: 104, gap: 12, badge: { y: 13, size: 50, gap: 12 }, tagY: 26, nameY: 56, descY: 87 },
       /** 카드가 roomy장보다 많으면 납작한 카드로 바꾼다 */
       roomy: 3,
-      flatCard: { h: 79 + spare * 0.07, gap: 8, badge: { y: 10, size: 41, gap: 11 }, tagY: 20, nameY: 45, descY: 69, fusedY: 43 },
-      /** 카드 오른쪽 아래의 짝 아이콘. w는 설명 글자가 비워 두는 폭, dim은 아직 없는 짝의 선명함 */
-      pair: { size: 23, gap: 5, w: 52, dim: 0.42, labelSize: 14 },
-      /** 합체 카드: 바탕색과 합쳐질 두 아이콘 */
-      fusion: { fill: '#fff2c2', size: 34, gap: 18 },
+      flatCard: { h: 79 + spare * 0.07, gap: 8, badge: { y: 10, size: 41, gap: 11 }, tagY: 20, nameY: 45, descY: 69 },
+      /** 카드 오른쪽 아래의 분류 점수: 글자 크기와, 설명 글자가 비워 두는 폭 */
+      gainSize: 14,
+      gainW: 84,
+      /** 빌드 스킬이 오르는 카드의 바탕색 */
+      raisedFill: '#fff2c2',
+      /** 분류마다 모은 점수: 제목 아래에 가로로 */
+      groups: { x: 24, y: 62 + spare * 0.16, w: 312, h: 13, gap: 12, nameW: 31, cellGap: 3, size: 15, baseline: 12 },
       /** 가진 스킬 칸: 주인공 왼쪽에 세로로 */
-      slots: { x: 24, y: 76 + spare * 0.24, size: 32, gap: 7 },
-      again: rect(252, 86 + spare * 0.24, 84, 38),
+      slots: { x: 24, y: 86 + spare * 0.2, size: 22 + spare * 0.03, gap: 3 },
+      again: rect(252, 92 + spare * 0.22, 84, 36),
+      skip: rect(252, 137 + spare * 0.26, 84, 36),
       dotR: 4.5,
       dotGap: 14,
       /** 카드가 아래에서 차례로 올라온다 */
@@ -172,8 +178,8 @@ export const createLayout = (h: number) => {
       levelY: 66,
       xpBar: rect(56, 56, 290, 9),
       gold: { x: 346, y: 84 },
-      /** 가진 스킬: 골드 아래 오른쪽 끝에 세로로 놓는다. levelY는 아이콘 위 끝에서 잰 단계 글자의 자리 */
-      skills: { right: 346, y: 94, size: 26, gap: 10, levelY: 29, levelSize: 12, alpha: 0.92 },
+      /** 가진 스킬: 골드 아래 오른쪽 끝에 세로로 놓는다. levelY는 아이콘 위 끝에서 잰 단계 글자의 자리. 빌드 스킬은 column만큼 왼쪽 줄에 놓는다 */
+      skills: { right: 346, y: 94, size: 26, gap: 10, levelY: 29, levelSize: 12, alpha: 0.92, column: 36 },
       /** 튀어나온 동전이 빨려 드는 자리 */
       coinTo: { x: 322, y: 79 },
       /** 보스전에는 레벨 줄 자리에 보스 이름과 체력 막대가 들어간다 */
