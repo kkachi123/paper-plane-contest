@@ -2,7 +2,7 @@
 
 버전마다 해 보고 느낀 점과 그에 따라 고친 내용을 적습니다. 버전 옆 링크를 누르면 그때의 소스를 볼 수 있습니다.
 
-## v0.19 수정 1 ([`85a973f`](https://github.com/kkachi123/paper-plane-contest/tree/85a973fe95ca76c531b3d17fee5b156b71c652d3))
+## v0.19 수정 1 ([`d84f129`](https://github.com/kkachi123/paper-plane-contest/tree/d84f1297e7f998afb9c2fde530307fd8a0910070))
 
 **느낀 점**: 연사 강화는 같은 골드로 탄 피해의 4분의 1도 효과가 없고, 사격 빌드는 초반에 계속 뒤처진다. 천하제일 비행기와 최고 등급 코디는 너무 쉽게 열린다.
 
