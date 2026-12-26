@@ -117,6 +117,11 @@ export const poly = (g: G, pts: readonly (readonly number[])[], fill: string | C
 
 export const trace = (g: G, pts: readonly (readonly number[])[]): void => {
   g.beginPath();
+  addLoop(g, pts);
+};
+
+/** 지금 그리던 길에 닫힌 도형을 하나 더한다. */
+export const addLoop = (g: G, pts: readonly (readonly number[])[]): void => {
   pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
   g.closePath();
 };

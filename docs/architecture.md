@@ -1,17 +1,17 @@
 # 천하제일 비행기 대회 구조도
 
-v0.13 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.13 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.13에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.13 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 탄이 나는 법 세 가지 추가 | BounceFlight, StopGoFlight, ChaseFlight | ShotFlight를 상속한 클래스만 더함. 쏘는 모양, 보스, 판 진행 코드는 그대로 |
-| 탄이 비행기의 지금 자리를 알 수 있음 | ShotFlight, EnemyGun | 따라오는 탄에 필요한 정보만 계약에 추가. 다른 나는 법은 쓰지 않으면 됨 |
-| 맵 12곳 완성 | BiomeConfig, EncounterConfig, LandmarkConfig | 호주, 뉴욕, 서울은 데이터와 그림만 추가. 규칙 코드는 바꾸지 않음 |
-| 곡을 두 번 보관하지 않음 | MusicPlayer | 틀 준비가 끝나면 만들 때 쓴 원본을 버림. 유니티에서는 AudioClip 하나만 두면 됨 |
+| 단계마다 비행기 모습이 달라짐 | PlaneTierConfig, Hangar | 앞 단계에 덧붙일 색과 부품만 데이터로 적음. 단계마다 모형 id가 따로 있어서 손, 꾸미기, 강화소, 비행 화면의 그리는 코드는 그대로 |
+| 강화한 순간의 연출 | RaiseShow, ClosetView | 시간과 세기만 계산하는 클래스로 분리. 값을 내고 단계를 올리는 규칙은 Hangar에 그대로 |
+| 꾸미기 화면에서도 불꽃과 비행운이 나옴 | FlairPlayer, PlaneView | 비행 중에 쓰는 것을 그대로 다시 씀. 두 곳의 모습이 어긋나지 않음 |
+| 완성형의 은은한 빛 | FlairConfig | 겉모습 값에 항목 하나만 추가 |
 
 ## 구조 점검
 
@@ -248,8 +248,6 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "ShotFlight,EnemyGun" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -352,8 +350,6 @@ RunController --> SceneLoader : 결과, 다시 던지기
 TitleView --> SceneLoader
 SceneLoader --> ICurtain : 덮은 뒤에 바꿈
 ICurtain <|.. PaperCurtain
-cssClass "MusicPlayer" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ③ 캐릭터와 연출
@@ -573,6 +569,8 @@ class FlairPlayer {
 }
 FlairPlayer --> FxPlayer : 흩날리는 조각
 PlaneView ..> FlairPlayer : 같은 겉모습 값
+cssClass "FlairPlayer,PlaneView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 class BulletView {
   <<MonoBehaviour>>
   -trail : TrailRenderer
@@ -1028,10 +1026,6 @@ class CruiseConfig {
 }
 BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
-cssClass "BounceFlight,StopGoFlight,ChaseFlight" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "ShotFlight,BiomeConfig,EncounterConfig,LandmarkConfig" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -1227,6 +1221,18 @@ class Hangar {
   +Raise(plane) bool
   +Abilities(plane) AbilityConfig[]
   +Flair(plane) FlairConfig
+  +Model(plane) Mesh
+}
+class PlaneTierConfig {
+  <<Serializable>>
+  +recolor : Material[]
+  +parts : GameObject[]
+  +tip : Transform
+}
+class RaiseShow {
+  <<MonoBehaviour>>
+  -sequence : PlayableDirector
+  +Play(before, after, grand)
 }
 class AbilityStep {
   <<Serializable>>
@@ -1236,7 +1242,7 @@ class AbilityStep {
 }
 class FlairConfig {
   <<Serializable>>
-  +flame, trail, dust
+  +flame, trail, dust, glow
 }
 class Closet {
   <<C# 클래스>>
@@ -1331,6 +1337,13 @@ class CombatService {
 ClosetView --> Closet
 ClosetView --> ScrollSnap : 옆으로 넘기기
 ClosetView --> Hangar : 능력 강화
+ClosetView --> RaiseShow : 강화한 순간
+RaiseShow ..> FlairPlayer : 불꽃과 비행운
+Hangar --> PlaneTierConfig : 단계마다의 모습
+cssClass "PlaneTierConfig,RaiseShow" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "Hangar,FlairConfig,ClosetView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 Hangar --> Wallet : 단계 값
 Hangar --> ISaveStore
 Hangar --> PlaneItemConfig
@@ -1400,6 +1413,9 @@ BombAbility ..> CombatService
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
 | Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |
 | Hangar | 같은 이름의 C# 클래스 | 구조도 ⑦ |
+| config/planeTiers | 단계마다의 비행기 프리팹 변형 | PlaneTierConfig (구조도 ⑦) |
+| RaiseShow | 강화 순간의 Timeline과 파티클 | 구조도 ⑦ |
+| FlairDust | 비행기 프리팹의 파티클 (비행 중과 꾸미기 화면이 함께 씀) | FlairPlayer (구조도 ③) |
 | Pager | ScrollRect와 쪽 맞춤 컴포넌트 | ScrollSnap (구조도 ⑦) |
 | FlairSystem, config/flairs | 비행기 프리팹의 파티클과 TrailRenderer 설정 | FlairPlayer (구조도 ③), FlairConfig (구조도 ⑦) |
 | wearArts | 코디마다의 스프라이트를 캐릭터 뼈대 자리에 붙임 | CharacterActor (구조도 ③) |

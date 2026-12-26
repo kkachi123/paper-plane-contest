@@ -1,19 +1,28 @@
 import type { ClosetItem, PlaneItem, WearSlot } from '../../config/closet.js';
 import type { Outfit } from '../../config/crowd.js';
-import type { Rect } from '../../core/math.js';
+import { look } from '../../config/look.js';
+import type { Rect, Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { poses } from '../character/poses.js';
 import type { GameContext } from '../GameContext.js';
+import type { Fx } from '../fx/FxSystem.js';
+import type { Dress, RaiseShow } from './RaiseShow.js';
 import { coinWidth, priceTag } from './goldLabel.js';
 import { drawCharacter } from '../stage/CharacterView.js';
-import { planeSprite } from '../stage/PlaneView.js';
-import { poly, stamp, starPoints } from '../stage/sprites.js';
+import { planeSprite, PlaneView } from '../stage/PlaneView.js';
+import { drawBursts } from '../stage/EffectView.js';
+import { poly, silhouette, stamp, starPoints } from '../stage/sprites.js';
 
 const SEPARATOR = ' · ';
 
 /** 꾸미기 화면의 칸, 설명, 비행기 미리보기를 그린다. */
 export class ClosetView {
-  constructor(private readonly ctx: GameContext) {}
+  private readonly flying = new PlaneView();
+
+  constructor(
+    private readonly ctx: GameContext,
+    private readonly show: RaiseShow,
+  ) {}
 
   /** 버튼 글자: 가진 것이면 던지기, 아니면 해금. 값이나 조건은 버튼이 아니라 칸과 설명에 적는다. */
   actionText(item: ClosetItem): string {
@@ -21,14 +30,34 @@ export class ClosetView {
     return closet.owns(item) ? text.start : text.closet.unlock;
   }
 
-  /** 무대 오른쪽에 떠 있는 비행기. */
-  plane(r: Renderer, item: PlaneItem, time: number): void {
+  /** 무대 오른쪽에 떠 있는 비행기의 자리. */
+  planeAt(time: number): Vec2 {
     const { plane: P } = this.ctx.layout().closet;
-    stamp(r.ctx, planeSprite(item.model), P.x, P.y + Math.sin(time * P.bobSpeed) * P.bob, P.scale);
+    return { x: P.x, y: P.y + Math.sin(time * P.bobSpeed) * P.bob };
+  }
+
+  /** 날고 있는 모습 그대로 크게 보여 준다. 불꽃과 비행운은 아래 버튼 줄 앞에서 자른다. */
+  plane(r: Renderer, now: Dress, time: number, fx: readonly Fx[]): void {
+    const { closet: { plane: P, tab } } = this.ctx.layout();
+    const { model, flair } = this.show.old ?? now;
+    const { x, y } = this.planeAt(time);
+    const g = r.ctx;
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, this.ctx.config.world.width, tab.y);
+    g.clip();
+    g.save();
+    g.translate(x, y);
+    g.scale(P.zoom * this.show.scale, P.zoom * this.show.scale);
+    this.flying.main(g, { model, flair, x: 0, y: 0, bank: 0, climb: 0, roll: 0, lift: 0, scale: 1, visible: true }, time);
+    if (this.show.white > 0) stamp(g, silhouette(`plane:${model}`, planeSprite(model), this.ctx.config.theme.white), 0, 0, look.plane.scale, this.show.white);
+    g.restore();
+    g.restore();
+    drawBursts(g, fx);
   }
 
   tile(r: Renderer, c: Rect, item: ClosetItem, picked: boolean): void {
-    const { closet, config: { theme: t } } = this.ctx;
+    const { closet, hangar, config: { theme: t } } = this.ctx;
     const all = this.ctx.layout();
     const { closet: { tile: L }, type } = all;
     const owned = closet.owns(item);
@@ -36,7 +65,7 @@ export class ClosetView {
     r.roundRect(c.x, c.y, c.w, c.h, L.radius, owned ? t.white : t.empty, picked ? t.coral : t.navy, picked ? 5 : 3);
     const x = c.x + c.w / 2;
     r.withAlpha(owned ? 1 : L.lockedAlpha, () => {
-      if (item.slot === 'plane') stamp(r.ctx, planeSprite(item.model), x, c.y + L.planeY, L.planeScale);
+      if (item.slot === 'plane') stamp(r.ctx, planeSprite(hangar.model(item)), x, c.y + L.planeY, L.planeScale);
       // 머리 모양은 모자나 두건에 가려지지 않게 벗겨서 보여 준다
       else this.fitting(r, c, item.slot, item.slot === 'hair' ? { ...closet.outfit(item), hat: undefined, cut: undefined } : closet.outfit(item));
     });
@@ -90,8 +119,11 @@ export class ClosetView {
       g.save();
       g.translate(left + r.measure(item.name, type.body) + A.starGap * i, L.y + A.nameY + lower / 2 - type.body * 0.34);
       g.rotate(-Math.PI / 2);
+      const level = hangar.level(item);
+      const fresh = i === level && this.show.star !== 1;
+      if (fresh) g.scale(Math.max(1, this.show.star), Math.max(1, this.show.star));
       poly(g, starPoints(5, A.starR + 2, A.starR / 2 + 2), t.navy);
-      poly(g, starPoints(5, A.starR, A.starR / 2), i <= hangar.level(item) ? t.gold : t.empty);
+      poly(g, starPoints(5, A.starR, A.starR / 2), i <= level && !(fresh && this.show.star === 0) ? t.gold : t.empty);
       g.restore();
     }
     r.text(hangar.now(item).desc, left, L.y + A.descY + lower, { size: next ? type.small : type.label, color: t.coral, maxWidth: wide });

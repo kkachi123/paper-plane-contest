@@ -1,4 +1,5 @@
 import type { MountId } from './planeParts.js';
+import { planeTiers, type PlaneTierDef } from './planeTiers.js';
 import { starMark, tube, type P3, type PanelDef } from './planeShapes.js';
 
 export interface PlaneDef {
@@ -34,7 +35,7 @@ const jetPanels: PanelDef[] = [
   { points: [[21, 13.6, 5.6], [27, 17, 12], [27, 17, 18], [21, 13.6, 16.4]], color: RED, thick: 0.6 },
 ];
 
-export const planes: PlaneDef[] = [
+const basePlanes: PlaneDef[] = [
   {
     id: 'dart',
     tip: [23, 17.6, 21],
@@ -100,3 +101,22 @@ export const planes: PlaneDef[] = [
     ],
   },
 ];
+
+/** 앞 단계의 비행기에 다음 단계의 모습을 덧입힌다. */
+const dress = (p: PlaneDef, id: string, { recolor = {}, panels, tip = p.tip, flames = [] }: PlaneTierDef): PlaneDef => ({
+  ...p, id, tip,
+  flames: [...(p.flames ?? []), ...flames],
+  panels: [...p.panels.map((q) => ({ ...q, color: recolor[q.color] ?? q.color })), ...panels],
+});
+
+const tierId = (id: string, tier: number): string => (tier === 0 ? id : `${id}:${tier}`);
+
+/** 모든 비행기와, 능력을 키운 단계마다의 모습. */
+export const planes: readonly PlaneDef[] = basePlanes.flatMap((base) => {
+  const all = [base];
+  planeTiers[base.id]?.forEach((tier, i) => all.push(dress(all[i], tierId(base.id, i + 1), tier)));
+  return all;
+});
+
+/** 능력이 tier단계인 비행기의 모형 id. 단계마다의 모습이 없는 비행기는 처음 모습 그대로다. */
+export const modelAt = (id: string, tier: number): string => tierId(id, Math.min(tier, planeTiers[id]?.length ?? 0));

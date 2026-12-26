@@ -37,7 +37,7 @@ interface ItemBase {
 
 export interface PlaneItem extends ItemBase {
   slot: 'plane';
-  /** 비행기 모형 id(config/planes.ts) */
+  /** 비행기 모형 id(config/planes.ts). 단계마다의 모습은 config/planeTiers.ts */
   model: string;
   /** 첫 칸은 처음부터 가진 능력. 다음 칸부터 골드로 올린다 */
   steps: AbilityStep[];
@@ -58,6 +58,11 @@ type StepBody = Omit<AbilityStep, 'cost'>;
 /** 처음 능력과 세 단계를 값과 함께 묶는다. */
 const grow = (base: Omit<StepBody, 'gain'>, ...raises: StepBody[]): AbilityStep[] => [{ cost: 0, gain: '', ...base }, ...raises.map((r, i) => ({ cost: RAISE[i], ...r }))];
 
+/** 뒤로 흩날리는 색종이, 나뭇잎, 연기의 색 */
+const PAPERS = ['#ff5d73', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0'];
+const LEAVES = ['#2ccb97', '#8eeccb', '#ffffff'];
+const SMOKE = ['#ffffff', '#cfd8e3'];
+
 const free: UnlockDef = { kind: 'free' };
 const gold = (amount: number): UnlockDef => ({ kind: 'gold', amount });
 const bosses = (amount: number): UnlockDef => ({ kind: 'bosses', amount });
@@ -74,45 +79,45 @@ export const closet: readonly ClosetItem[] = [
     slot: 'plane', id: 'dart', name: '그냥 종이비행기', model: 'dart', unlock: free,
     steps: grow(
       { desc: '스킬 1개를 고르고 출발', abilities: [{ kind: 'headStart', params: { picks: 1 } }] },
-      { desc: '스킬 2개를 고르고 출발', gain: '스킬 2개', abilities: [{ kind: 'headStart', params: { picks: 2 } }], flair: { trail: { width: 1.5, color: '#ffffff' } } },
-      { desc: '스킬 2개, 경험치 +40%', gain: '경험치 +40%', abilities: [{ kind: 'stats', params: { xpMul: 0.4 } }], flair: { trail: { width: 2, color: '#c9ecff' } } },
-      { desc: '스킬 4개, 경험치 +40%, 카드 4장 중 고르기', gain: '스킬 4개, 카드 4장', abilities: [{ kind: 'headStart', params: { picks: 4 } }, { kind: 'stats', params: { bonusCards: 1 } }], flair: { party: true, trail: { width: 2.4, color: '#c9ecff' }, dust: { kind: 'scrap', colors: ['#ff5d73', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0'], perSec: 9, size: 5 } } },
+      { desc: '스킬 2개를 고르고 출발', gain: '스킬 2개', abilities: [{ kind: 'headStart', params: { picks: 2 } }], flair: { trail: { width: 1.7, long: 1.2, color: '#58bdff' } } },
+      { desc: '스킬 2개, 경험치 +40%', gain: '경험치 +40%', abilities: [{ kind: 'stats', params: { xpMul: 0.4 } }], flair: { trail: { width: 2.3, long: 1.5, color: '#38a5f5' }, dust: { kind: 'scrap', colors: PAPERS, perSec: 6, size: 5 } } },
+      { desc: '스킬 4개, 경험치 +40%, 카드 4장 중 고르기', gain: '스킬 4개, 카드 4장', abilities: [{ kind: 'headStart', params: { picks: 4 } }, { kind: 'stats', params: { bonusCards: 1 } }], flair: { party: true, glow: '#8fd3ff', trail: { width: 3, long: 1.8, color: '#38a5f5' }, dust: { kind: 'scrap', colors: PAPERS, perSec: 14, size: 6.5 } } },
     ),
   },
   {
     slot: 'plane', id: 'glider', name: '글라이더', model: 'glider', unlock: gold(2000),
     steps: grow(
       { desc: '체력 +1, 맞은 뒤 무적 2초', abilities: [{ kind: 'stats', params: { bonusMaxHp: 1, bonusInvincibleSec: 1 } }] },
-      { desc: '체력 +1, 무적 2.5초', gain: '무적 2.5초', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 1.5 } }], flair: { trail: { width: 1.6, color: '#d6fff0' } } },
-      { desc: '체력 +2, 무적 2.5초', gain: '체력 +2', abilities: [{ kind: 'stats', params: { bonusMaxHp: 2 } }], flair: { trail: { width: 2.3, color: '#bdf7e2' } } },
-      { desc: '체력 +3, 무적 3초, 맞으면 주변 탄 제거', gain: '체력 +3, 주변 탄 제거', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 2, bonusMaxHp: 3 } }, { kind: 'gust', params: { reach: 170 } }], flair: { trail: { width: 3, color: '#a5f3d6' } } },
+      { desc: '체력 +1, 무적 2.5초', gain: '무적 2.5초', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 1.5 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#3fd6a0' } } },
+      { desc: '체력 +2, 무적 2.5초', gain: '체력 +2', abilities: [{ kind: 'stats', params: { bonusMaxHp: 2 } }], flair: { trail: { width: 2.7, long: 1.8, color: '#2ccb97' }, dust: { kind: 'scrap', colors: LEAVES, perSec: 6, size: 5 } } },
+      { desc: '체력 +3, 무적 3초, 맞으면 주변 탄 제거', gain: '체력 +3, 주변 탄 제거', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 2, bonusMaxHp: 3 } }, { kind: 'gust', params: { reach: 170 } }], flair: { glow: '#8ef0cb', trail: { width: 3.6, long: 2.2, color: '#22c08c' }, dust: { kind: 'scrap', colors: LEAVES, perSec: 13, size: 6.5 } } },
     ),
   },
   {
     slot: 'plane', id: 'jet', name: '제트', model: 'jet', unlock: gold(3000),
     steps: grow(
       { desc: '7초마다 질주, 무적으로 들이받기', abilities: [{ kind: 'ram', params: { interval: 7, extraSec: 1, damage: 250, reach: 46 } }] },
-      { desc: '7초마다 질주, 들이받기 피해 2배', gain: '들이받기 피해 2배', abilities: [{ kind: 'ram', params: { damage: 500 } }], flair: { flame: { scale: 1.3 } } },
-      { desc: '6초마다 질주, 들이받기 피해 2배', gain: '6초마다 질주', abilities: [{ kind: 'ram', params: { interval: 6 } }], flair: { flame: { scale: 1.6 } } },
-      { desc: '6초마다 질주, 피해 2배, 끝에 충격파', gain: '질주 끝에 충격파', abilities: [{ kind: 'dashWave', params: { damage: 500, reach: 240 } }], flair: { flame: { scale: 2.1, color: '#2f8bff', core: '#d8f3ff' }, trail: { width: 1.8, color: '#9fd4ff' } } },
+      { desc: '7초마다 질주, 들이받기 피해 2배', gain: '들이받기 피해 2배', abilities: [{ kind: 'ram', params: { damage: 500 } }], flair: { flame: { scale: 1.4 }, trail: { width: 1.3, long: 1.2, color: '#7db4ff' } } },
+      { desc: '6초마다 질주, 들이받기 피해 2배', gain: '6초마다 질주', abilities: [{ kind: 'ram', params: { interval: 6 } }], flair: { flame: { scale: 1.8 }, trail: { width: 1.8, long: 1.5, color: '#5a9bff' } } },
+      { desc: '6초마다 질주, 피해 2배, 끝에 충격파', gain: '질주 끝에 충격파', abilities: [{ kind: 'dashWave', params: { damage: 500, reach: 240 } }], flair: { glow: '#8fbcff', flame: { scale: 2.3, color: '#2f8bff', core: '#d8f3ff' }, trail: { width: 2.6, long: 1.8, color: '#3f8bff' }, dust: { kind: 'flare', colors: ['#bfe6ff', '#5fc4ff'], perSec: 12, size: 6 } } },
     ),
   },
   {
     slot: 'plane', id: 'rocket', name: '로켓', model: 'rocket', unlock: bosses(40),
     steps: grow(
       { desc: '10초마다 큰 폭발탄 1발', abilities: [{ kind: 'bomb', params: { interval: 10, first: 4, count: 1, gap: 30, speed: 360, damage: 320, radius: 13, blast: 95, shape: 'bomb' } }] },
-      { desc: '10초마다 폭발탄, 폭발 피해 2배', gain: '폭발 피해 2배', abilities: [{ kind: 'bomb', params: { damage: 640 } }], flair: { flame: { scale: 1.3 }, embers: 8 } },
-      { desc: '6초마다 폭발탄, 폭발 피해 2배', gain: '6초마다 폭발탄', abilities: [{ kind: 'bomb', params: { interval: 6 } }], flair: { flame: { scale: 1.6 }, embers: 14 } },
-      { desc: '6초마다 폭발탄 2발, 폭발 피해 2배', gain: '폭발탄 2발씩', abilities: [{ kind: 'bomb', params: { count: 2 } }], flair: { flame: { scale: 2.1 }, embers: 20, dust: { kind: 'puff', colors: ['#ffffff', '#cfd8e3'], perSec: 12, size: 7 } } },
+      { desc: '10초마다 폭발탄, 폭발 피해 2배', gain: '폭발 피해 2배', abilities: [{ kind: 'bomb', params: { damage: 640 } }], flair: { flame: { scale: 1.4 }, embers: 8, dust: { kind: 'puff', colors: SMOKE, perSec: 6, size: 6 } } },
+      { desc: '6초마다 폭발탄, 폭발 피해 2배', gain: '6초마다 폭발탄', abilities: [{ kind: 'bomb', params: { interval: 6 } }], flair: { flame: { scale: 1.7 }, embers: 14, dust: { kind: 'puff', colors: SMOKE, perSec: 12, size: 7 } } },
+      { desc: '6초마다 폭발탄 2발, 폭발 피해 2배', gain: '폭발탄 2발씩', abilities: [{ kind: 'bomb', params: { count: 2 } }], flair: { glow: '#ffb765', flame: { scale: 2.2, color: '#ff6a1f', core: '#ffe98a' }, embers: 20, dust: { kind: 'puff', colors: [...SMOKE, '#ffb765'], perSec: 20, size: 8.5 } } },
     ),
   },
   {
     slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: meters(6000),
     steps: grow(
       { desc: '피해 +20%, 체력 +1, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } }] },
-      { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe89a', '#ffcb3d'], perSec: 7, size: 6 } } },
-      { desc: '피해 +50%, 체력 +1, 골드 +100%', gain: '골드 +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe89a', '#ffcb3d'], perSec: 14, size: 7 }, trail: { width: 1.6, color: '#fff1b8' } } },
-      { desc: '피해 +100%, 연사 +50%, 체력 +2, 골드 +100%', gain: '피해 +100%, 연사 +50%, 체력 +2', abilities: [{ kind: 'stats', params: { damageMul: 1, fireRateMul: 0.5, bonusMaxHp: 2 } }], flair: { dust: { kind: 'flare', colors: ['#fff6cf', '#ffe07a', '#ffcb3d'], perSec: 26, size: 9 }, trail: { width: 2.6, color: '#ffe07a' } } },
+      { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
+      { desc: '피해 +50%, 체력 +1, 골드 +100%', gain: '골드 +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#c4a4ff'], perSec: 17, size: 8 }, trail: { width: 2.3, long: 1.6, color: '#b48cff' } } },
+      { desc: '피해 +100%, 연사 +50%, 체력 +2, 골드 +100%', gain: '피해 +100%, 연사 +50%, 체력 +2', abilities: [{ kind: 'stats', params: { damageMul: 1, fireRateMul: 0.5, bonusMaxHp: 2 } }], flair: { glow: '#ffe07a', dust: { kind: 'flare', colors: ['#fff6cf', '#ffd23f', '#c4a4ff'], perSec: 28, size: 10 }, trail: { width: 3.2, long: 2, color: '#ffc933' } } },
     ),
   },
 

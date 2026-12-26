@@ -26,7 +26,7 @@ export class UpgradeScene implements IScene {
 
   constructor(private readonly ctx: GameContext) {
     const { layout, text, upgrades, scenes } = ctx;
-    this.show = new EnhanceShow(ctx, () => ctx.closet.plane.model, (def) => upgrades.attempt(def));
+    this.show = new EnhanceShow(ctx, () => ctx.hangar.model(ctx.closet.plane), (def) => upgrades.attempt(def));
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().upgrade.start, text.upgrade.start, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play))
       .add(new CanvasButton(() => layout().upgrade.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));

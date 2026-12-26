@@ -10,6 +10,9 @@ import { poses, type PoseId } from '../character/poses.js';
 import type { GameContext } from '../GameContext.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame, type Actor } from '../stage/StageFrame.js';
+import { FlairDust } from '../fx/FlairDust.js';
+import { FxSystem } from '../fx/FxSystem.js';
+import { RaiseShow, type Dress } from '../view/RaiseShow.js';
 import { ClosetView } from '../view/ClosetView.js';
 import { goldLabel } from '../view/goldLabel.js';
 import { label } from '../view/label.js';
@@ -22,6 +25,9 @@ export class ClosetScene implements IScene {
   private readonly raiseButton: ButtonGroup<UiMoment>;
   private readonly view: ClosetView;
   private readonly pager: Pager;
+  private readonly fx: FxSystem;
+  private readonly dust: FlairDust;
+  private readonly show: RaiseShow;
   private slot: SlotId = 'plane';
   private picked: ClosetItem;
   private time = 0;
@@ -31,7 +37,10 @@ export class ClosetScene implements IScene {
   constructor(private readonly ctx: GameContext) {
     const { layout, text, scenes, closet } = ctx;
     this.picked = closet.worn(this.slot);
-    this.view = new ClosetView(ctx);
+    this.fx = new FxSystem(ctx.config.fx, layout().closet.gold);
+    this.dust = new FlairDust(this.fx);
+    this.show = new RaiseShow(this.fx, ctx.config.fx, ctx.config.world.width);
+    this.view = new ClosetView(ctx, this.show);
     this.pager = new Pager(layout().closet.pager);
     this.raiseButton = new ButtonGroup(ctx.cues).add(new CanvasButton(() => this.view.raiseRect(), text.closet.raise, () => (ctx.hangar.canRaise(this.plane) ? layout().goldButton : layout().mutedButton)), 'bought', () => this.raise());
     this.buttons = new ButtonGroup(ctx.cues)
@@ -50,12 +59,17 @@ export class ClosetScene implements IScene {
   }
 
   exit(): void {
+    this.show.stop();
+    this.fx.list.length = 0;
     this.leaveSlot();
   }
 
   update(dt: number): void {
     this.time += dt;
     if (this.mood && this.time - this.mood.since > this.ctx.layout().closet.moodSec) this.mood = null;
+    this.show.update(dt);
+    this.dust.update(dt, this.view.planeAt(this.time), (this.show.old ?? this.dress).flair, this.ctx.layout().closet.plane.zoom);
+    this.fx.update(dt);
     const { input } = this.ctx;
     if (this.pager.update(dt, input.consumeDragDelta().x, input.touching)) this.ctx.cues.play('step');
     const tap = input.consumeTap();
@@ -83,7 +97,9 @@ export class ClosetScene implements IScene {
 
   private raise(): UiMoment {
     const { hangar } = this.ctx;
+    const before = this.dress;
     if (!hangar.raise(this.plane)) return 'deny';
+    this.show.start(before, { at: () => this.view.planeAt(this.time), grand: !hangar.next(this.plane) });
     this.dressed('hype');
     return hangar.next(this.plane) ? 'bought' : 'enhanceGrand';
   }
@@ -100,6 +116,7 @@ export class ClosetScene implements IScene {
       return at !== null && pointInRect(tap, at);
     });
     if (!item) return;
+    if (item !== this.picked) this.show.stop();
     this.picked = item;
     if (closet.worn(this.slot) === item) cues.play('tap');
     else if (closet.wear(item)) this.dressed('gotIt', 'wear');
@@ -146,12 +163,18 @@ export class ClosetScene implements IScene {
   private actor(): Actor {
     const { closet, layout } = this.ctx;
     const pose = this.mood ? poses[this.mood.pose](this.time - this.mood.since) : poses.ready(this.time);
-    return { ...layout().closet.hero, pose, podium: true, outfit: closet.outfit(this.picked), holding: this.mood ? undefined : this.plane.model };
+    return { ...layout().closet.hero, pose, podium: true, outfit: closet.outfit(this.picked), holding: this.mood ? undefined : (this.show.old ?? this.dress).model };
   }
 
   /** 보여 줄 비행기: 고르는 중이면 그것, 아니면 지금 타는 것. */
   private get plane(): PlaneItem {
     return this.picked.slot === 'plane' ? this.picked : this.ctx.closet.plane;
+  }
+
+  /** 보여 줄 비행기의 지금 단계 모습. */
+  private get dress(): Dress {
+    const { hangar } = this.ctx;
+    return { model: hangar.model(this.plane), flair: hangar.flair(this.plane) };
   }
 
   render(r: Renderer): void {
@@ -161,7 +184,7 @@ export class ClosetScene implements IScene {
     stage.render({ ...emptyFrame(this.scenery), time: this.time, dim: t.resultDim, actor: this.actor() });
     label(r, t, text.closet.title, centerX, L.titleY, type.distance, { color: t.gold });
     goldLabel(r, t, all, wallet.gold, L.gold.x, L.gold.y, type.body, 'right');
-    this.view.plane(r, this.plane, this.time);
+    this.view.plane(r, this.dress, this.time, this.fx.list);
     closet.list(this.slot).forEach((item, i) => {
       const at = this.tileRect(i);
       if (at) this.view.tile(r, at, item, item === this.picked);

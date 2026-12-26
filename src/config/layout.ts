@@ -85,7 +85,7 @@ export const createLayout = (h: number) => {
       titleY: 38 + spare * 0.08,
       gold: { x: 346, y: 36 + spare * 0.08 },
       hero: { x: 112, y: 188 + spare * 0.36, size: 29 + spare * 0.08 },
-      plane: { x: 252, y: 134 + spare * 0.26, scale: 1.45 + spare * 0.003, bob: 5, bobSpeed: 2.2 },
+      plane: { x: 252, y: 134 + spare * 0.26, zoom: 1.3 + spare * 0.0027, bob: 5, bobSpeed: 2.2 },
       /** 갈아입고 좋아하는 시간 */
       moodSec: 1.1,
       tab: { x: 14, y: 219 + spare * 0.5, w: 51, h: 33, gap: 5.2 },

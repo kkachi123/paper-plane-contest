@@ -1,17 +1,20 @@
-import type { FlairDef } from '../../config/flairs.js';
+import { glow, type FlairDef } from '../../config/flairs.js';
 import { look } from '../../config/look.js';
 import { planeParts } from '../../config/planeParts.js';
 import { planes, type PlaneDef } from '../../config/planes.js';
 import type { P3, PanelDef } from '../../config/planeShapes.js';
+import type { Vec2 } from '../../core/math.js';
 import { css, parse, type RGB } from '../scenery/Scenery.js';
 import { faceNormal, planeFaces, unit } from './planeFaces.js';
-import { silhouette, sprite, SpriteRing, stamp, trace, type G, type Sprite } from './sprites.js';
+import { addLoop, fading, halo, poly, silhouette, sprite, SpriteRing, stamp, trace, type G, type Sprite } from './sprites.js';
 import type { PlaneLook } from './StageFrame.js';
 
 const SUN = unit([-0.62, 0.78, 0.1]);
 /** 미리 그려 두는 그림의 크기(논리 px) */
 const SPRITE = 120;
 const P = look.plane;
+const WHITE = '#ffffff';
+const TRAIL = P.trailLook;
 
 interface Panel {
   points: P3[];
@@ -67,10 +70,10 @@ const drawPlane = (g: G, id: string, scale: number, roll: number, pitch: number,
   g.lineJoin = 'round';
   g.strokeStyle = look.ink;
   g.lineWidth = look.outline * 2;
-  for (const f of faces) {
-    trace(g, f.flat);
-    g.stroke();
-  }
+  // 테두리는 한 색이라 모든 면을 한 번에 긋는다
+  g.beginPath();
+  for (const f of faces) addLoop(g, f.flat);
+  g.stroke();
   g.lineWidth = 0.4;
   for (const f of faces) {
     const lit = 0.76 + 0.3 * Math.max(0, f.n[0] * SUN[0] + f.n[1] * SUN[1] + f.n[2] * SUN[2]);
@@ -125,6 +128,7 @@ export class PlaneView {
     g.rotate(p.bank * P.bankTurn);
     const scale = P.scale * p.scale;
     const parts = p.parts ?? 0;
+    if (p.flair?.glow) stamp(g, halo(p.flair.glow, glow.r), 0, 0, p.scale * (1 + Math.sin(time * glow.speed) * glow.breath), glow.alpha);
     this.ribbons(g, def, parts, scale, time, p.bank);
     this.flames(g, def, parts, scale, time, p.flair?.flame);
     const roll = Math.sin(time * 1.7) * 0.07 + p.bank * P.bankRoll + p.roll;
@@ -185,25 +189,39 @@ export class PlaneView {
     }
   }
 
+  /** 날개 끝 비행운. 능력을 키우면 길고 굵어지고, 색 띠 가운데에 흰 줄이 들어간다. */
   private drawTrail(g: G, p: PlaneLook, def: PlaneDef, show: boolean): void {
     const t = this.trail;
+    const { width, long, color } = p.flair?.trail ?? { width: 1, long: 1, color: WHITE };
     t.unshift({ x: p.x, y: p.y });
-    t.length = Math.min(t.length, P.trail);
-    if (!show) return;
-    const tipX = def.tip[0] * P.scale;
-    const tipY = def.tip[2] * P.scale;
-    const { width, color } = p.flair?.trail ?? { width: 1, color: '#ffffff' };
-    g.strokeStyle = color;
-    for (let i = 1; i < t.length; i++) {
-      const left = 1 - i / P.trail;
-      g.globalAlpha = 0.6 * left;
-      g.lineWidth = 2.6 * width * left;
-      g.beginPath();
-      for (const side of [-1, 1]) {
-        g.moveTo(t[i - 1].x + side * tipX, t[i - 1].y + tipY + (i - 1) * P.trailGap);
-        g.lineTo(t[i].x + side * tipX, t[i].y + tipY + i * P.trailGap);
-      }
-      g.stroke();
+    t.length = Math.min(t.length, Math.round(P.trail * long));
+    if (!show || t.length < 3) return;
+    // 아래로 빠르게 움직여도 비행운이 앞으로 뻗지 않게, 늘 앞 점보다 뒤에 둔다
+    let y = -Infinity;
+    const line = t.map((q, i) => ({ x: q.x, y: (y = Math.max(y + 1, q.y + def.tip[2] * P.scale + i * P.trailGap)) }));
+    this.streak(g, line, def.tip[0] * P.scale, color, TRAIL.wide * width, p.flair?.trail ? TRAIL.strong : TRAIL.plain);
+    if (p.flair?.trail) this.streak(g, line, def.tip[0] * P.scale, WHITE, TRAIL.core * width, TRAIL.strong);
+  }
+
+  /** 뒤로 갈수록 가늘어지고 사라지는 띠를 양쪽 날개 끝에 하나씩 그린다. */
+  private streak(g: G, line: readonly Vec2[], tipX: number, color: string, wide: number, alpha: number): void {
+    const last = line.length - 1;
+    const fade = g.createLinearGradient(line[0].x, line[0].y, line[last].x, line[last].y);
+    fade.addColorStop(0, color);
+    fade.addColorStop(1, fading(color));
+    const edge = (side: number): number[][] =>
+      line.map((q, i) => {
+        const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(last, i + 1)]];
+        const k = ((side * wide) / 2) * (1 - i / last) / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
+        return [q.x - (b.y - a.y) * k, q.y + (b.x - a.x) * k];
+      });
+    const shape = [...edge(1), ...edge(-1).reverse()];
+    g.globalAlpha = alpha;
+    for (const side of [-1, 1]) {
+      g.save();
+      g.translate(side * tipX, 0);
+      poly(g, shape, fade);
+      g.restore();
     }
     g.globalAlpha = 1;
   }

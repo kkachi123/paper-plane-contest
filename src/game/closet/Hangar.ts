@@ -1,5 +1,6 @@
 import type { AbilityDef, AbilityStep, PlaneItem } from '../../config/closet.js';
 import type { FlairDef } from '../../config/flairs.js';
+import { modelAt } from '../../config/planes.js';
 import type { IStorage } from '../../core/storage/IStorage.js';
 import type { Wallet } from '../economy/Wallet.js';
 
@@ -45,6 +46,11 @@ export class Hangar {
     const all = new Map<string, AbilityDef>();
     for (const { kind, params } of this.reached(plane).flatMap((s) => s.abilities)) all.set(kind, { kind, params: { ...all.get(kind)?.params, ...params } });
     return [...all.values()];
+  }
+
+  /** 지금 단계의 비행기 모형. */
+  model(plane: PlaneItem): string {
+    return modelAt(plane.model, this.level(plane));
   }
 
   flair(plane: PlaneItem): FlairDef {

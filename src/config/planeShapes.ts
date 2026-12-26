@@ -37,3 +37,12 @@ export const tube = (x: number, y: number, z0: number, z1: number, r0: number, r
     };
     return { points: [at(i, r0, z0), at(i + 1, r0, z0), at(i + 1, r1, z1), at(i, r1, z1)], color, thick: 0.5 };
   });
+
+/** 날개 가장자리를 따라 두른 띠. inward는 안쪽으로 띠가 넓어지는 방향(x, z), slope는 x가 1 늘 때 면이 높아지는 정도. */
+export const rim = (line: readonly P3[], [dx, dz]: readonly [number, number], slope: number, color: string): PanelDef[] => {
+  const inner = ([x, y, z]: P3): P3 => {
+    const nx = Math.max(0, x + dx);
+    return [nx, y + (nx - x) * slope, z + dz];
+  };
+  return line.slice(1).map((b, i) => ({ points: [line[i], b, inner(b), inner(line[i])], color, thick: 1 }));
+};

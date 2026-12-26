@@ -59,7 +59,7 @@ export class PlayScene implements IScene {
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
     this.guide = new GuideView(config.theme, text, layout);
-    this.crowd = new Crowd(config.intro, () => ctx.closet.plane.model);
+    this.crowd = new Crowd(config.intro, () => ctx.hangar.model(ctx.closet.plane));
   }
 
   enter(): void {
@@ -207,7 +207,7 @@ export class PlayScene implements IScene {
   }
 
   private planeLook(): PlaneLook | null {
-    const look = this.posedPlane(this.ctx.closet.plane.model);
+    const look = this.posedPlane(this.ctx.hangar.model(this.ctx.closet.plane));
     return look && { ...look, parts: this.run.evolution.parts, flair: this.flair };
   }
 
