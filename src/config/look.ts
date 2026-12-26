@@ -39,6 +39,8 @@ export const look = {
   shadow: { x: 20, y: 34, scale: 0.8, alpha: 0.2, color: '#0d2a33' },
   /** 위에서 비스듬히 본 각도(pitch)와 크기 */
   plane: { scale: 1.1, pitch: 0.36, bankTurn: 0.28, bankRoll: 0.8, climbPitch: 0.3, poses: { rollStep: 0.02, pitchStep: 0.04, keep: 28 }, trail: 16, trailGap: 3.6, trailLook: { wide: 3, core: 1, plain: 0.6, strong: 0.95 }, ribbon: { length: 44, width: 4.2, gap: 5, spread: 12, wave: 6, waves: 7, speed: 9, drift: 16, points: 10 } },
+  /** 아이템 풍선의 반지름과 번짐, 남은 시간 고리의 반지름·간격·굵기, 감싸는 막의 반지름, 깜빡이기 시작하는 남은 비율 */
+  item: { r: 21, halo: 42, ring: 50, ringGap: 8, ringWidth: 3.6, bubble: 45, warn: 0.2 },
   /** 다른 아이들이 던진 비행기 */
   flock: { scale: 0.62, alpha: 0.92 },
   colors: {

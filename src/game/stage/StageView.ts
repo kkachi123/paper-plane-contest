@@ -4,6 +4,7 @@ import type { GameConfig } from '../../config/types.js';
 import { drawCharacter } from './CharacterView.js';
 import { drawBursts, EffectView } from './EffectView.js';
 import { EnemyView } from './EnemyView.js';
+import { drawAura, drawBalloon } from './ItemView.js';
 import { LandView } from './LandView.js';
 import { PlaneView } from './PlaneView.js';
 import { drawScreenFx } from './ScreenFxView.js';
@@ -12,7 +13,7 @@ import { enterMap, tidySprites, type G } from './sprites.js';
 import { drawSwarm } from './SwarmView.js';
 import { drawWind } from './wind.js';
 
-/** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 돌진 예고 → 내 탄 → 적 → 비행기 → 적의 탄 → 화면 전체 효과. */
+/** 위에서 내려다본 2D 무대. 부품들을 정해진 순서로 겹쳐 그린다: 땅 → 사람 → 돌진 예고 → 내 탄 → 적 → 아이템 풍선 → 비행기 → 적의 탄 → 화면 전체 효과. */
 export class StageView implements IStageView {
   private readonly g: G;
   private readonly land: LandView;
@@ -75,7 +76,11 @@ export class StageView implements IStageView {
     for (const p of f.flock) plane.small(g, p);
     effects.mine(g, f.projectiles);
     enemies.render(g, f.enemies, f.time);
-    if (f.plane) plane.main(g, f.plane, f.time);
+    if (f.balloon) drawBalloon(g, f.balloon, f.time);
+    if (f.plane) {
+      drawAura(g, f.plane, f.boons, f.time);
+      plane.main(g, f.plane, f.time);
+    }
     else plane.hide();
     effects.orbs(g, f.orbs);
     drawBursts(g, f.fx);

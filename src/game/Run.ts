@@ -23,6 +23,7 @@ import { EvolutionSystem } from './systems/EvolutionSystem.js';
 import { FeedbackSystem } from './systems/FeedbackSystem.js';
 import { FlightLog } from './systems/FlightLog.js';
 import { GoldSystem } from './systems/GoldSystem.js';
+import { ItemSystem } from './systems/ItemSystem.js';
 import { JourneySystem } from './systems/JourneySystem.js';
 import { HeatRules } from './systems/HeatRules.js';
 import { LevelSystem } from './systems/LevelSystem.js';
@@ -45,6 +46,7 @@ export class Run {
   readonly gold: GoldSystem;
   readonly cruise: CruiseSystem;
   readonly feedback: FeedbackSystem;
+  readonly items: ItemSystem;
   private readonly abilities: IAbility[];
   private readonly flair: FlairSystem;
   private readonly effects: FxDirector;
@@ -78,8 +80,11 @@ export class Run {
     const { plane } = ctx.closet;
     const reach = { world, stats, events, combat, level: this.level, cruise: this.cruise };
     this.abilities = ctx.hangar.abilities(plane).map((def) => ctx.abilities.get(def.kind)(def, reach));
+    const itemReach = { ...reach, spawner: this.spawner };
+    const effects = new Map(config.items.map((def) => [def, ctx.items.get(def.kind)(def, itemReach)]));
+    this.items = new ItemSystem(events, world, config.itemRule, effects, { passed: () => this.journey.passed, room: () => this.boss.room(this.log.distance) });
     this.fx = new FxSystem(config.fx, ctx.layout().hud.coinTo);
-    this.effects = new FxDirector(events, this.fx, config.fx, config.shots, world.player, config.world.width);
+    this.effects = new FxDirector(events, this.fx, config.fx, config.shots, world.player, world.bounds, () => this.cruise.isSurging);
     this.flair = new FlairSystem(events, this.fx, ctx.hangar.flair(plane), world.player, config.fx, config.world.width);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
     new MusicSystem(events, this.journey, ctx.music, config.music);
@@ -116,10 +121,11 @@ export class Run {
     const moved = { x: p.x - before.x, y: p.y - before.y };
     p.weapon.update(dt, p, (volley) => {
       for (const spec of volley) world.fire(spec);
-      this.events.emit('shotFired', { from: p, shape: volley[0].shape });
+      this.events.emit('shotFired', { from: p, shape: volley[0].shape, volley });
     });
     this.skills.update(dt);
     for (const a of this.abilities) a.update?.(dt);
+    this.items.update(dt);
     this.boss.update(dt, this.log.distance);
     if (!this.boss.active) this.spawner.update(dt, this.log.time);
     this.guns.update(dt);

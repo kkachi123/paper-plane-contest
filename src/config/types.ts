@@ -1,3 +1,4 @@
+import type { ItemDef, ItemRuleDef } from './items.js';
 import type { PlanePartDef } from './planeParts.js';
 /** 설정 데이터의 형태. 수치와 콘텐츠 목록은 모두 이 타입을 따르는 config 파일에만 둔다. */
 import type { SoundConfig } from '../core/audio/IAudio.js';
@@ -27,6 +28,8 @@ export interface CruiseDef {
   perLevel: number;
   /** 스킬을 고른 직후의 질주: 시간(초)과 시작할 때의 배율 */
   dash: { sec: number; boost: number };
+  /** 돌진이 끝날 때 제 속도로 돌아오는 시간(초) */
+  settleSec: number;
   /** 바람 줄기의 세기(0~1): 부품마다, 질주할 때 */
   wind: { perPart: number; dash: number };
 }
@@ -388,6 +391,10 @@ export interface FxDef {
   /** 탄을 날려 보내는 바람과 질주 끝의 충격파: 고리 수, 사방으로 뻗는 줄기 수, 색, 흔들림 */
   gust: WaveDef;
   dashWave: WaveDef;
+  item: { ring: number; stars: number; streaks: number };
+  guard: WaveDef & { reach: number };
+  surge: { gapSec: number; streaks: number; speed: number; size: number; sec: number; colors: readonly string[] };
+  firework: { pops: number; gapSec: number; streaks: number; reach: number; white: number; shake: number; colors: readonly string[] };
   /** 동전이 흩어져 있는 시간과, 그 뒤 골드 표시로 빨려 드는 세기 */
   coinFly: { scatterSec: number; pull: number; reach: number };
   /** 가장자리 붉은빛, 하얀 번쩍임, 골드 숫자가 튀는 것이 잦아드는 속도 */
@@ -458,6 +465,8 @@ export interface GameConfig {
   hit: HitDef;
   fx: FxDef;
   cruise: CruiseDef;
+  items: readonly ItemDef[];
+  itemRule: ItemRuleDef;
   stage: StageDef;
   intro: IntroDef;
   sound: SoundConfig;

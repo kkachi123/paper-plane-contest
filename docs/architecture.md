@@ -1,24 +1,26 @@
 # 천하제일 비행기 대회 구조도
 
-v0.13 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.14 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.13 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.14에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
-|---|---|---|
-| 단계마다 비행기 모습이 달라짐 | PlaneTierConfig, Hangar | 앞 단계에 덧붙일 색과 부품만 데이터로 적음. 단계마다 모형 id가 따로 있어서 손, 꾸미기, 강화소, 비행 화면의 그리는 코드는 그대로 |
-| 강화한 순간의 연출 | RaiseShow, ClosetView | 시간과 세기만 계산하는 클래스로 분리. 값을 내고 단계를 올리는 규칙은 Hangar에 그대로 |
-| 꾸미기 화면에서도 불꽃과 비행운이 나옴 | FlairPlayer, PlaneView | 비행 중에 쓰는 것을 그대로 다시 씀. 두 곳의 모습이 어긋나지 않음 |
-| 완성형의 은은한 빛 | FlairConfig | 겉모습 값에 항목 하나만 추가 |
+| --- | --- | --- |
+| 비행 중 아이템 5종 | ItemDirector, ItemEffect, ItemConfig | 풍선을 띄우고 잡고 시간을 재는 일과, 잡으면 무슨 일이 생기는지를 나눔. 새 아이템은 데이터 한 줄과 효과 클래스 하나로 끝남 |
+| 돌진 | CruiseSystem | 스킬을 고른 뒤의 질주와 따로 셈. 둘이 겹치면 더 빠른 쪽만 적용 |
+| 들이받기 | Rammer | 제트기의 능력과 로켓 돌진이 같은 코드를 씀. 원래 제트기 안에 있던 것을 꺼냄 |
+| 한 번 막기 | Health | 무적 시간과 따로, 다음 피해 한 번만 대신 받는 자리를 둠 |
+| 느린 시계 | FoeClock | 적과 적 탄에만 흐르는 시간. 비행기와 내 탄은 제 속도 |
+| 돌진 중에 몰려오는 적 | EnemySpawner | 지나친 거리만큼 적을 더 보내 레벨이 뒤처지지 않게 함 |
 
 ## 구조 점검
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
-| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가 |
+| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 아이템, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
 | 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
 | 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
@@ -51,6 +53,8 @@ class RunEvents {
   +BossArrived : event
   +BossDefeated : event
   +ShotFired : event
+  +ItemTaken : event
+  +Guarded : event
   +GoldGained : event
 }
 class EnemySpawner {
@@ -63,6 +67,7 @@ class EnemySpawner {
   -PickSpot(others) float
   +CurrentPhase(elapsed) SpawnPhase
   +GetDifficulty(elapsed) Difficulty
+  +Rush(speedMul)
 }
 class FlightLog {
   <<MonoBehaviour>>
@@ -83,6 +88,7 @@ class JourneySystem {
 class BossSystem {
   <<MonoBehaviour>>
   +Pace : float
+  +Room(distance) float
   +Active : bool
   +Current : List~Enemy~
   +Defeated : EnemyConfig[]
@@ -122,6 +128,7 @@ class Health {
   +Hp : int
   +TakeDamage(amount) bool
   +Heal(amount, max)
+  +Guard : Action
   +Died : event
 }
 class IDamageable {
@@ -244,10 +251,14 @@ class CruiseSystem {
   +Power : float
   +Wind : float
   +Dash()
+  +Surge(sec, boost)
+  +Settle()
 }
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
+cssClass "RunEvents,EnemySpawner,Health,CruiseSystem,BossSystem" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -569,8 +580,6 @@ class FlairPlayer {
 }
 FlairPlayer --> FxPlayer : 흩날리는 조각
 PlaneView ..> FlairPlayer : 같은 겉모습 값
-cssClass "FlairPlayer,PlaneView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 class BulletView {
   <<MonoBehaviour>>
   -trail : TrailRenderer
@@ -592,6 +601,16 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
+class ItemView {
+  <<MonoBehaviour>>
+  +ShowBalloon(item)
+  +ShowRing(item, left)
+}
+ItemView ..> RunEvents : ItemTaken 구독
+cssClass "ItemView" added
+cssClass "FxDirector" changed
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -1340,10 +1359,6 @@ ClosetView --> Hangar : 능력 강화
 ClosetView --> RaiseShow : 강화한 순간
 RaiseShow ..> FlairPlayer : 불꽃과 비행운
 Hangar --> PlaneTierConfig : 단계마다의 모습
-cssClass "PlaneTierConfig,RaiseShow" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Hangar,FlairConfig,ClosetView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 Hangar --> Wallet : 단계 값
 Hangar --> ISaveStore
 Hangar --> PlaneItemConfig
@@ -1374,6 +1389,121 @@ HeadStartAbility ..> LevelSystem
 RamAbility ..> CruiseSystem
 RamAbility ..> CombatService
 BombAbility ..> CombatService
+class Rammer {
+  <<C# 클래스>>
+  +Start()
+  +Strike(at, reach, damage)
+}
+RamAbility *-- Rammer
+cssClass "Rammer" added
+cssClass "RamAbility" changed
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
+## ⑧ 비행 중 아이템
+
+풍선을 띄우고 시간을 재는 ItemDirector는 아이템이 무엇을 하는지 모릅니다. 효과는 ItemEffect를 상속한 클래스가 하나씩 맡습니다.
+
+```mermaid
+classDiagram
+direction TB
+class ItemDirector {
+  <<MonoBehaviour>>
+  -wait : float
+  -running : Dictionary
+  +Balloon : ItemBalloon
+  +Active : ActiveItem[]
+  -Launch()
+  -Take(item)
+  -MeetBoss()
+}
+class ItemRuleConfig {
+  <<ScriptableObject>>
+  +first : ItemConfig
+  +firstSec, everySec : float
+  +earlyMaps : int
+}
+class ItemConfig {
+  <<ScriptableObject>>
+  +displayName : string
+  +icon : Sprite
+  +color : Color
+  +sec : float
+  +weight, earlyWeight : float
+  +room : float
+}
+class ItemBalloon {
+  <<MonoBehaviour>>
+  -OnTriggerEnter2D(other)
+}
+class ItemEffect {
+  <<abstract C# 클래스>>
+  +Spent : bool
+  +Start()*
+  +Tick(dt)
+  +End()
+}
+class BoostEffect {
+  <<C# 클래스>>
+}
+class ShieldEffect {
+  <<C# 클래스>>
+}
+class FireworkEffect {
+  <<C# 클래스>>
+}
+class TwinsEffect {
+  <<C# 클래스>>
+  +Wingmen : Vector2[]
+}
+class ClockEffect {
+  <<C# 클래스>>
+}
+class Rammer {
+  <<C# 클래스>>
+  +Start()
+  +Strike(at, reach, damage)
+}
+class FoeClock {
+  <<C# 클래스>>
+  +Pace : float
+}
+class CruiseSystem {
+  <<MonoBehaviour>>
+}
+class EnemySpawner {
+  <<MonoBehaviour>>
+}
+class Health {
+  <<MonoBehaviour>>
+}
+class BulletPool {
+  <<MonoBehaviour>>
+}
+class BossSystem {
+  <<MonoBehaviour>>
+}
+ItemDirector --> ItemRuleConfig
+ItemRuleConfig --> ItemConfig
+ItemDirector --> ItemBalloon : 한 번에 하나
+ItemDirector *-- ItemEffect : 아이템마다 하나
+ItemDirector ..> BossSystem : 보스까지 남은 거리
+ItemEffect --> ItemConfig
+ItemEffect <|-- BoostEffect
+ItemEffect <|-- ShieldEffect
+ItemEffect <|-- FireworkEffect
+ItemEffect <|-- TwinsEffect
+ItemEffect <|-- ClockEffect
+BoostEffect *-- Rammer
+BoostEffect ..> CruiseSystem : 돌진
+BoostEffect ..> EnemySpawner : 적을 몰아 보냄
+ShieldEffect ..> Health : 한 번 막기
+FireworkEffect ..> BulletPool : 적 탄 지우기
+TwinsEffect ..> BulletPool : 따라 쏘기
+ClockEffect ..> FoeClock
+cssClass "ItemDirector,ItemRuleConfig,ItemConfig,ItemBalloon,ItemEffect,BoostEffect,ShieldEffect,FireworkEffect,TwinsEffect,ClockEffect,Rammer,FoeClock" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -1414,6 +1544,11 @@ BombAbility ..> CombatService
 | Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |
 | Hangar | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | config/planeTiers | 단계마다의 비행기 프리팹 변형 | PlaneTierConfig (구조도 ⑦) |
+| ItemSystem, config/items | ItemDirector와 풍선 프리팹, ItemConfig, ItemRuleConfig | 구조도 ⑧ |
+| items/* | ItemEffect를 상속한 클래스. 등록 대신 ItemConfig에서 참조 연결 | 구조도 ⑧ |
+| World.foePace | FoeClock. 적과 적 탄이 deltaTime에 곱해서 씀 | 구조도 ⑧ |
+| ItemView, ItemToast | 풍선 프리팹, 원형으로 줄어드는 Image, 떠오르는 TextMeshPro | ItemView (구조도 ③) |
+| components/Rammer | 같은 이름 | 구조도 ⑦, ⑧ |
 | RaiseShow | 강화 순간의 Timeline과 파티클 | 구조도 ⑦ |
 | FlairDust | 비행기 프리팹의 파티클 (비행 중과 꾸미기 화면이 함께 씀) | FlairPlayer (구조도 ③) |
 | Pager | ScrollRect와 쪽 맞춤 컴포넌트 | ScrollSnap (구조도 ⑦) |

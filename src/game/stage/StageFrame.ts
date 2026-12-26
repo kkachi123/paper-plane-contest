@@ -5,6 +5,7 @@ import type { Pose } from '../character/poses.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { Projectile } from '../entities/Projectile.js';
 import type { Fx, ScreenFx } from '../fx/FxSystem.js';
+import type { ActiveItem, Balloon } from '../systems/ItemSystem.js';
 import type { Scenery } from '../scenery/Scenery.js';
 
 /** 비행기 하나의 지금 모습. */
@@ -51,12 +52,16 @@ export interface StageFrame {
   scenery: Scenery;
   /** 땅에 서 있는 사람들(먼 사람부터) */
   crowd: readonly Actor[];
-  /** 다른 아이들의 비행기 */
+  /** 다른 아이들의 비행기와 분신 */
   flock: readonly PlaneLook[];
   plane: PlaneLook | null;
   enemies: readonly Enemy[];
   projectiles: readonly Projectile[];
   orbs: readonly Vec2[];
+  /** 내려오는 아이템 풍선 */
+  balloon: Balloon | null;
+  /** 비행기에 이어지고 있는 아이템 효과 */
+  boons: readonly ActiveItem[];
   fx: readonly Fx[];
   /** 화면 흔들림, 붉은 가장자리, 하얀 번쩍임 */
   screen: ScreenFx;
@@ -80,5 +85,5 @@ export const calmScreen: ScreenFx = { shake: 0, edge: 0, white: 0, goldPop: 0 };
 
 /** 아무도 없는 무대. 씬은 필요한 칸만 덮어쓴다. */
 export const emptyFrame = (scenery: Scenery): StageFrame => ({
-  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], fx: [], screen: calmScreen, wind: 0, dim: 0, swarm: 0, actor: null,
+  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], balloon: null, boons: [], fx: [], screen: calmScreen, wind: 0, dim: 0, swarm: 0, actor: null,
 });

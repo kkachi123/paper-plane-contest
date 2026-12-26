@@ -24,6 +24,13 @@ export const fx: FxDef = {
   blast: { puffs: 12, stars: 8, shake: 1.5, white: 0.25 },
   gust: { rings: 4, streaks: 18, color: '#a5f3d6', shake: 0.4 },
   dashWave: { rings: 3, streaks: 22, color: '#8cc8ff', shake: 1.1 },
+  /** 아이템을 잡음: 고리와 별. 방패가 막음: 막이 깨지는 조각 */
+  item: { ring: 78, stars: 8, streaks: 14 },
+  guard: { rings: 3, streaks: 20, color: '#4fb8e8', shake: 0.8, reach: 110 },
+  /** 로켓 돌진 동안 화면을 스치는 줄기: 간격(초), 한 번에 나오는 수, 빠르기(px/s), 길이 */
+  surge: { gapSec: 0.04, streaks: 2, speed: 1500, size: 11, sec: 0.5, colors: ['#ffffff', '#ffd98a'] },
+  /** 폭죽: 터지는 횟수와 간격, 불꽃 줄기 수, 퍼지는 크기 */
+  firework: { pops: 7, gapSec: 0.07, streaks: 18, reach: 120, white: 0.35, shake: 1.2, colors: ['#ff8fc7', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0'] },
   coinFly: { scatterSec: 0.3, pull: 26, reach: 16 },
   edgeFade: 1.7,
   whiteFade: 2.4,

@@ -1,10 +1,10 @@
-/** 스킬과 강화의 아이콘: 그림(game/view/badgeArts.ts)의 이름과 바탕색. 바탕색은 종류를 나타낸다. */
+/** 스킬과 강화의 아이콘: 그림(game/view/badgeArts.ts)의 이름과 바탕색. 바탕색은 종류를 나타낸다. 아이템(item)은 풍선 안에 그림만 쓴다. */
 export interface BadgeDef {
   art: string;
   color: string;
 }
 
-const colors = { attack: '#ff8a5c', shot: '#ffcf3f', helper: '#9b7cf0', life: '#5cc28d', growth: '#58b7e6' } as const;
+const colors = { attack: '#ff8a5c', shot: '#ffcf3f', helper: '#9b7cf0', life: '#5cc28d', growth: '#58b7e6', item: '#ffffff' } as const;
 
 const badge = (art: string, kind: keyof typeof colors): BadgeDef => ({ art, color: colors[kind] });
 
@@ -22,4 +22,9 @@ export const badges = {
   thickPaper: badge('thickPaper', 'life'),
   magnet: badge('magnet', 'shot'),
   book: badge('book', 'growth'),
+  boost: badge('boost', 'item'),
+  shield: badge('shield', 'item'),
+  firework: badge('firework', 'item'),
+  twins: badge('twins', 'item'),
+  clock: badge('clock', 'item'),
 } as const;

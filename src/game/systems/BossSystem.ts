@@ -46,11 +46,16 @@ export class BossSystem {
     return this.bosses;
   }
 
+  /** 보스가 나올 자리까지 남은 거리(px). 이미 막아섰으면 0 */
+  room(distance: number): number {
+    return this.active ? 0 : Math.max(0, this.journey.gate(this.cleared) - this.world.bounds.height - distance);
+  }
+
   update(dt: number, distance: number): void {
     const goal = this.active ? 0 : 1;
     this.pace += clamp(goal - this.pace, -this.def.brake * dt, this.def.brake * dt);
     if (this.phase === 'cruise') {
-      if (distance + this.world.bounds.height < this.journey.gate(this.cleared)) return;
+      if (this.room(distance) > 0) return;
       this.phase = 'warn';
       this.timer = 0;
       this.events.emit('bossWarned', {});

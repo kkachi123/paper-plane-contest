@@ -8,7 +8,7 @@ export class EnemyGunSystem {
     const target = this.world.player;
     for (const e of this.world.enemies) {
       if (!e.arsenal || !e.alive || e.y < 0) continue;
-      e.arsenal.update(dt * e.tempo, e, target, (spec) => this.world.fire({ ...spec, owner: e.def.name }));
+      e.arsenal.update(dt * e.tempo * this.world.foePace, e, target, (spec) => this.world.fire({ ...spec, owner: e.def.name }));
     }
   }
 }

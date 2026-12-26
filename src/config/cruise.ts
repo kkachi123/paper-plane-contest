@@ -4,5 +4,6 @@ import type { CruiseDef } from './types.js';
 export const cruise: CruiseDef = {
   perLevel: 0.03,
   dash: { sec: 1, boost: 2.6 },
+  settleSec: 0.35,
   wind: { perPart: 0.11, dash: 1 },
 };

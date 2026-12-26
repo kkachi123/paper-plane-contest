@@ -194,6 +194,8 @@ export const createLayout = (h: number) => {
     /** 던질 때마다 나오는 조작 안내. 손가락이 좌우로 reach만큼 오간다 */
     guide: { x: cx, y: h - 78, handY: h - 50, reach: 58, size: 32 },
     /** 새 풍경을 알리는 큰 글자 */
+    /** 아이템 이름: 비행기 위로 띄우는 높이와 떠오르는 거리, 화면 끝 여백 */
+    itemToast: { sec: 1.1, up: 58, rise: 16, edge: 12 },
     banner: { y: h * 0.33, subGap: 32, showSec: 1.7 },
     coin: { gap: 5, ratio: 0.42, pop: 0.7 },
     mark: { dotR: 0.13, dotGap: 0.42, above: 3.75, bangAbove: 4.2, bangSize: 1.7 },

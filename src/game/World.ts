@@ -9,6 +9,8 @@ import { Projectile, type ProjectileSpec } from './entities/Projectile.js';
 export class World {
   readonly enemies: Enemy[] = [];
   readonly projectiles: Projectile[] = [];
+  /** 적과 적의 탄에게 흐르는 시간의 빠르기. 1이 제 속도 */
+  foePace = 1;
   private readonly shots = new Pool(() => new Projectile());
 
   constructor(
@@ -32,8 +34,8 @@ export class World {
 
   update(dt: number): void {
     this.player.update(dt);
-    for (const e of this.enemies) e.update(dt, this.bounds);
-    for (const p of this.projectiles) p.update(dt, this.bounds);
+    for (const e of this.enemies) e.update(dt * this.foePace, this.bounds);
+    for (const p of this.projectiles) p.update(p.hostile ? dt * this.foePace : dt, this.bounds);
   }
 
   /** 죽은 엔티티를 제거한다. 충돌 처리 뒤에 호출한다. */

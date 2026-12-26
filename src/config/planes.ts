@@ -39,6 +39,7 @@ const basePlanes: PlaneDef[] = [
   {
     id: 'dart',
     tip: [23, 17.6, 21],
+    nozzles: [[3, 2, 20]],
     mounts: { wing: [21, 14.6, 16], tail: [0, 2, 20], rocket: [13, 13, 13], crown: [0, 3, -15] },
     panels: [
       { points: [[0.6, 0, -38], [3.4, 3, 21], [0.6, -14, 21]], color: BODY, thick: 1 },
@@ -51,6 +52,7 @@ const basePlanes: PlaneDef[] = [
   {
     id: 'glider',
     tip: [33, 22, 15],
+    nozzles: [[3, 2, 17]],
     mounts: { wing: [30, 19.6, 6], tail: [0, 2, 17], rocket: [16, 15, 4], crown: [0, 6, -18] },
     panels: [
       { points: [[0.6, 0, -25], [3, 3, 18], [0.6, -11, 18], [0.6, -8, -20]], color: BODY, thick: 1 },

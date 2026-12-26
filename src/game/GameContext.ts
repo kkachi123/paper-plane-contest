@@ -17,6 +17,7 @@ import type { Hangar } from './closet/Hangar.js';
 import type { UpgradeService } from './economy/UpgradeService.js';
 import type { Wallet } from './economy/Wallet.js';
 import type { TipBook } from './guide/TipBook.js';
+import type { ItemRegistry } from './items/IItemEffect.js';
 import type { MovePatternRegistry } from './movement/MovePatternRegistry.js';
 import type { BestRecord } from './records/BestRecord.js';
 import type { Career } from './records/Career.js';
@@ -49,6 +50,8 @@ export interface GameContext {
   /** 비행기 능력의 단계 */
   hangar: Hangar;
   abilities: AbilityRegistry;
+  /** 비행 중에 내려오는 아이템의 동작 */
+  items: ItemRegistry;
   best: BestRecord;
   career: Career;
   /** 끝난 판의 골드와 기록을 남긴다 */

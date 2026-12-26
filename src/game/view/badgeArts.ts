@@ -156,6 +156,51 @@ export const badgeArts: Record<string, (g: G) => void> = {
     ink(g, [circle(0, 0.46, 0.22), GOLD]);
     stroke(g, '#e0a100', 0.06, shape([0, 0.38], [0, 0.54]));
   },
+  /** 로켓 돌진: 불을 뿜으며 솟는 로켓 */
+  boost: (g) => {
+    at(g, 0, 0, 0.5, 1, () => {
+      ink(g, [closed([-0.22, 0.4], [0, 0.96], [0.22, 0.4]), '#ff9a2e']);
+      poly(g, [[-0.1, 0.42], [0, 0.74], [0.1, 0.42]], GOLD);
+      ink(g, [closed([-0.24, 0.02], [-0.54, 0.46], [0.54, 0.46], [0.24, 0.02]), '#3d8bff'], [(k) => (k.moveTo(-0.28, 0.44), k.lineTo(-0.28, -0.26), k.quadraticCurveTo(-0.2, -0.66, 0, -0.84), k.quadraticCurveTo(0.2, -0.66, 0.28, -0.26), k.lineTo(0.28, 0.44), k.closePath()), WHITE]);
+      ink(g, [circle(0, -0.18, 0.13), '#7fdcff']);
+    });
+  },
+  /** 종이 방패 */
+  shield: (g) => {
+    const crest = (s: number) => (k: G): void => (k.moveTo(0, -0.74 * s), k.quadraticCurveTo(0.34 * s, -0.52 * s, 0.62 * s, -0.52 * s), k.quadraticCurveTo(0.66 * s, 0.34 * s, 0, 0.78 * s), k.quadraticCurveTo(-0.66 * s, 0.34 * s, -0.62 * s, -0.52 * s), k.quadraticCurveTo(-0.34 * s, -0.52 * s, 0, -0.74 * s));
+    ink(g, [crest(1), '#4fb8e8']);
+    g.fillStyle = PAPER;
+    g.beginPath();
+    crest(0.7)(g);
+    g.fill();
+    plane(g, 0, -0.02, 0.72);
+  },
+  /** 폭죽: 사방으로 터지는 불꽃 */
+  firework: (g) => {
+    const tints = ['#ff8fc7', GOLD, '#4fb8e8', '#7ed08a'];
+    for (let i = 0; i < 8; i++) {
+      const [c, s] = [Math.cos((i * TAU) / 8), Math.sin((i * TAU) / 8)];
+      const path = shape([c * 0.26, s * 0.26], [c * 0.72, s * 0.72]);
+      stroke(g, NAVY, 0.3, path);
+    }
+    for (let i = 0; i < 8; i++) {
+      const [c, s] = [Math.cos((i * TAU) / 8), Math.sin((i * TAU) / 8)];
+      stroke(g, tints[i % 4], 0.15, shape([c * 0.26, s * 0.26], [c * 0.72, s * 0.72]));
+    }
+    ink(g, [circle(0, 0, 0.18), WHITE]);
+  },
+  /** 분신 비행기: 양옆에 붙은 작은 비행기 둘 */
+  twins: (g) => {
+    plane(g, -0.5, 0.3, 0.66);
+    plane(g, 0.5, 0.3, 0.66);
+    plane(g, 0, -0.14, 1.1);
+  },
+  /** 느린 시계 */
+  clock: (g) => {
+    ink(g, [box(-0.13, -0.86, 0.26, 0.24), '#3fcf9f'], [circle(0, 0.06, 0.66), '#3fcf9f']);
+    disc(g, 0, 0.06, 0.48, WHITE);
+    stroke(g, NAVY, 0.12, shape([0, -0.26], [0, 0.08], [0.24, 0.22]));
+  },
   /** 접기 교본: 종이비행기가 그려진 책 */
   book: (g) => {
     ink(g, [box(-0.56, -0.62, 1.12, 1.24, 0.1), '#2f6fd0']);

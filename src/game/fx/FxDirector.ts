@@ -1,6 +1,7 @@
 import type { FxDef, ShotDef, WaveDef } from '../../config/types.js';
 import type { EventBus } from '../../core/EventBus.js';
 import type { Vec2 } from '../../core/math.js';
+import type { Bounds } from '../entities/Entity.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { RunEvents } from '../RunEvents.js';
 import { confetti } from './confetti.js';
@@ -15,7 +16,8 @@ export class FxDirector {
     shots: Record<string, ShotDef>,
     /** 비행기의 위치(살아 있는 참조) */
     private readonly plane: Vec2,
-    width: number,
+    private readonly area: Bounds,
+    private readonly surging: () => boolean,
   ) {
     events.on('enemyKilled', ({ enemy }) => this.kill(enemy));
     events.on('projectileHit', ({ projectile: p }) => this.hit(p.x, p.y, Math.atan2(-p.vy, -p.vx), shots[p.spec.shape]));
@@ -36,12 +38,16 @@ export class FxDirector {
       for (let i = 0; i < def.bossWarn.times; i++) fx.later(i * def.bossWarn.gapSec, () => fx.hitScreen('edge', def.bossWarn.edge));
     });
     events.on('bossArrived', () => fx.hitScreen('shake', def.bossArriveShake));
-    events.on('bossDefeated', () => confetti(fx, def, width));
+    events.on('bossDefeated', () => confetti(fx, def, area.width));
     events.on('dashed', () => this.dash());
     events.on('planeEvolved', () => this.evolve());
     events.on('shielded', ({ sec }) => fx.add({ kind: 'bubble', x: 0, y: 0, size: def.shield, color: shots.bomb.light, sec, anchor: plane }));
     events.on('gusted', (at) => this.wave(at, def.gust));
     events.on('dashWaved', (at) => this.wave(at, def.dashWave));
+    events.on('itemTaken', ({ def: d, x, y }) => this.take(x, y, d.color));
+    events.on('surged', ({ sec }) => this.surge(sec));
+    events.on('guarded', (at) => this.wave({ ...at, reach: def.guard.reach }, def.guard));
+    events.on('fireworked', () => this.firework());
     events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
   }
 
@@ -121,6 +127,48 @@ export class FxDirector {
     fx.add({ kind: 'ring', x: plane.x, y: plane.y, size: def.dash.ring, color: def.paper, sec: 0.45 });
     for (let i = 0; i < def.dash.streaks; i++) {
       fx.add({ kind: 'streak', x: plane.x + (Math.random() - 0.5) * 70, y: plane.y + Math.random() * 20, vy: 420 + Math.random() * 380, size: 3.5, color: def.paper, sec: 0.35 + Math.random() * 0.3 });
+    }
+  }
+
+  /** 풍선이 터지며 아이템 색 고리와 별이 튄다. */
+  private take(x: number, y: number, color: string): void {
+    const { fx, def: { item: d, paper } } = this;
+    for (let i = 0; i < 2; i++) fx.add({ kind: 'ring', x, y, size: d.ring * (1 - i * 0.3), color: i ? paper : color, sec: 0.35 + i * 0.1 });
+    for (let i = 0; i < d.streaks; i++) fx.burst(260 + Math.random() * 160, { kind: 'streak', x, y, size: 4.5, color: i % 2 ? color : paper, sec: 0.3 });
+    this.stars({ x, y }, d.stars, 1);
+  }
+
+  /** 돌진하는 내내 굵은 바람 줄기가 위에서 아래로 쏟아진다. 보스가 막아서면 그때 그친다. */
+  private surge(sec: number): void {
+    this.dash();
+    const { fx, area, def: { surge: d } } = this;
+    for (let t = 0; t < sec; t += d.gapSec) {
+      fx.later(t, () => {
+        if (!this.surging()) return;
+        for (let i = 0; i < d.streaks; i++) fx.add({ kind: 'streak', x: Math.random() * area.width, y: -20, vx: 0, vy: d.speed, size: d.size, color: d.colors[i % d.colors.length], sec: d.sec });
+      });
+    }
+  }
+
+  /** 화면 곳곳에서 불꽃이 잇달아 터진다. */
+  private firework(): void {
+    const { fx, area, def: { firework: d, paper } } = this;
+    fx.hitScreen('white', d.white);
+    fx.hitScreen('shake', d.shake);
+    for (let i = 0; i < d.pops; i++) {
+      const color = d.colors[i % d.colors.length];
+      // 화면을 좌우로 번갈아 가며 위쪽에 고르게 터뜨린다
+      const x = area.width * (0.15 + 0.7 * ((i * 0.38) % 1));
+      const y = area.height * (0.12 + 0.5 * ((i * 0.62) % 1));
+      fx.later(i * d.gapSec, () => {
+        fx.add({ kind: 'glow', x, y, size: d.reach, color, sec: 0.4 });
+        fx.add({ kind: 'ring', x, y, size: d.reach, color: paper, sec: 0.4 });
+        for (let k = 0; k < d.streaks; k++) {
+          const a = (k / d.streaks) * Math.PI * 2;
+          const v = d.reach * (k % 2 ? 5 : 3.4);
+          fx.add({ kind: 'streak', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: 5.5, color: k % 3 ? color : paper, sec: 0.5 });
+        }
+      });
     }
   }
 

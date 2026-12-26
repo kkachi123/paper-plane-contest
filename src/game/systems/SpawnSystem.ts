@@ -10,6 +10,7 @@ export class SpawnSystem {
   private eliteTimer = 0;
   /** 시작 목록(opening)에서 지금까지 내보낸 수 */
   private opened = 0;
+  private elapsed = 0;
 
   constructor(
     private readonly def: SpawnDef,
@@ -24,6 +25,7 @@ export class SpawnSystem {
   ) {}
 
   update(dt: number, elapsed: number): void {
+    this.elapsed = elapsed;
     const phase = this.phase(elapsed);
     const diff = this.difficulty(elapsed, phase);
     this.timer -= dt;
@@ -41,6 +43,15 @@ export class SpawnSystem {
         this.spawn(role, diff, this.elites[role]);
       }
     }
+  }
+
+  /** 머물지 않는 적 하나를 speedMul배 빠르게 더 보낸다. 빠르게 지나가느라 못 만난 적을 채우는 데 쓴다. */
+  rush(speedMul: number): void {
+    const cast = this.cast();
+    const phase = this.phase(this.elapsed);
+    const role = this.pickWeighted((Object.entries(phase.weights) as [EnemyRole, number][]).filter(([r]) => !this.factory.resolveEnemy(cast[r]).holds));
+    const diff = this.difficulty(this.elapsed, phase);
+    if (role) this.spawn(role, { ...diff, speedMul: diff.speedMul * speedMul });
   }
 
   phase(elapsed: number): SpawnPhase {

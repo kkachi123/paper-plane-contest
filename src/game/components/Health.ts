@@ -5,6 +5,8 @@
 export class Health {
   private cooldown = 0;
   private shield = 0;
+  /** 있으면 다음 피해를 대신 막고 한 번만 불린다 */
+  guard: (() => void) | null = null;
 
   /** invincibleSec은 함수로 받아 조절 패널의 변경이 바로 반영되게 한다. */
   constructor(
@@ -24,8 +26,14 @@ export class Health {
   /** 피해를 받았으면 true(죽었거나 무적이면 false). */
   takeDamage(amount: number): boolean {
     if (this.isDead || this.cooldown > 0 || this.shield > 0) return false;
-    this.hp -= amount;
     this.cooldown = this.invincibleSec();
+    if (this.guard) {
+      const block = this.guard;
+      this.guard = null;
+      block();
+      return false;
+    }
+    this.hp -= amount;
     return true;
   }
 

@@ -1,13 +1,14 @@
 import type { Vec2 } from '../core/math.js';
 import type { Enemy } from './entities/Enemy.js';
-import type { Projectile } from './entities/Projectile.js';
+import type { ItemDef } from '../config/items.js';
+import type { Projectile, ProjectileSpec } from './entities/Projectile.js';
 
 /** 한 판 동안 시스템끼리 주고받는 이벤트. 소리와 연출도 여기에 귀를 기울인다. */
 export interface RunEvents {
   enemyKilled: { enemy: Enemy };
   enemyEscaped: { enemy: Enemy };
-  /** 기체가 쏨. from은 기체의 위치(살아 있는 참조) */
-  shotFired: { from: Vec2; shape: string };
+  /** 기체가 쏨. from은 기체의 위치(살아 있는 참조), volley는 이번에 쏜 탄들 */
+  shotFired: { from: Vec2; shape: string; volley: readonly ProjectileSpec[] };
   /** 기체 탄이 적에게 맞음(분열탄 같은 명중 효과가 구독) */
   projectileHit: { projectile: Projectile; enemy: Enemy };
   playerHit: { hp: number; cause: string };
@@ -27,6 +28,15 @@ export interface RunEvents {
   gusted: { x: number; y: number; reach: number };
   /** 질주 끝에 충격파가 퍼짐 */
   dashWaved: { x: number; y: number; reach: number };
+  /** 아이템 풍선이 내려오기 시작함 */
+  itemAppeared: object;
+  itemTaken: { def: ItemDef; x: number; y: number };
+  /** 아이템으로 돌진을 시작함 */
+  surged: { sec: number };
+  /** 방패가 공격을 대신 막음 */
+  guarded: { x: number; y: number };
+  /** 폭죽이 화면을 휩쓺 */
+  fireworked: object;
   /** 던져진 비행기의 조작을 넘겨받음 */
   departed: object;
   /** 보스가 곧 나타남. 거리 진행이 멈춘다 */

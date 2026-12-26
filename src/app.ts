@@ -32,6 +32,8 @@ import { UpgradeService } from './game/economy/UpgradeService.js';
 import { Wallet } from './game/economy/Wallet.js';
 import type { GameContext } from './game/GameContext.js';
 import { TipBook } from './game/guide/TipBook.js';
+import { ItemRegistry } from './game/items/IItemEffect.js';
+import { registerItems } from './game/items/registerItems.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
 import { BestRecord } from './game/records/BestRecord.js';
 import { Career } from './game/records/Career.js';
@@ -126,6 +128,8 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
 
   const abilities = new AbilityRegistry();
   registerAbilities(abilities);
+  const items = new ItemRegistry();
+  registerItems(items);
 
   const ctx: GameContext = {
     renderer,
@@ -142,6 +146,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     closet,
     hangar,
     abilities,
+    items,
     best,
     career,
     settlement,

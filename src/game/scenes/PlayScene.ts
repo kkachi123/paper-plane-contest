@@ -1,4 +1,4 @@
-import type { FlairDef } from '../../config/flairs.js';
+import { boostFlair, type FlairDef } from '../../config/flairs.js';
 import { flight } from '../../config/flight.js';
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
@@ -11,6 +11,7 @@ import type { GameContext } from '../GameContext.js';
 import type { RunResult } from '../records/RunSettlement.js';
 import { Run } from '../Run.js';
 import { calmScreen, type Actor, type PlaneLook } from '../stage/StageFrame.js';
+import { ItemToast } from '../view/ItemToast.js';
 import { Banner } from '../view/Banner.js';
 import { CheerView } from '../view/CheerView.js';
 import { GuideView } from '../view/GuideView.js';
@@ -46,6 +47,7 @@ export class PlayScene implements IScene {
   /** 이번 판을 정산했는지. 정산한 뒤에는 더 적어 두지 않는다 */
   private settled = false;
   private saveDue = false;
+  private readonly toast: ItemToast;
   /** 이번 판 비행기의 겉모습 */
   private flair: FlairDef = {};
 
@@ -58,6 +60,7 @@ export class PlayScene implements IScene {
     this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, () => ctx.cues.play('pick'));
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
+    this.toast = new ItemToast(config.theme, layout);
     this.guide = new GuideView(config.theme, text, layout);
     this.crowd = new Crowd(config.intro, () => ctx.hangar.model(ctx.closet.plane));
   }
@@ -71,6 +74,10 @@ export class PlayScene implements IScene {
     events.on('shotFired', () => this.motion.kick());
     events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
+    events.on('itemTaken', ({ def }) => this.toast.show(def.name));
+    events.on('itemAppeared', () => {
+      if (this.ctx.tips.take('item')) this.banner.show('', text.tips.item);
+    });
     // 다른 시스템이 골드까지 센 뒤에 적으려고 프레임 끝으로 미룬다
     events.on('bossDefeated', () => (this.saveDue = true));
     this.settled = this.saveDue = false;
@@ -106,6 +113,7 @@ export class PlayScene implements IScene {
     if (this.phase === 'fly' && this.buttons.update(tap, input.pressing)) return;
     this.phaseTime += dt;
     this.banner.update(dt);
+    this.toast.update(dt);
     this.guide.update(dt);
     if (this.phase === 'launch') this.updateLaunch(dt);
     else if (this.phase === 'fly') {
@@ -208,7 +216,15 @@ export class PlayScene implements IScene {
 
   private planeLook(): PlaneLook | null {
     const look = this.posedPlane(this.ctx.hangar.model(this.ctx.closet.plane));
-    return look && { ...look, parts: this.run.evolution.parts, flair: this.flair };
+    return look && { ...look, parts: this.run.evolution.parts, flair: this.run.cruise.isSurging ? { ...this.flair, ...boostFlair } : this.flair };
+  }
+
+  /** 옆에서 같이 나는 분신들. 고른 비행기와 같은 모양이다. */
+  private wingmen(): PlaneLook[] {
+    const { run } = this;
+    if (this.phase !== 'fly') return [];
+    const model = this.ctx.hangar.model(this.ctx.closet.plane);
+    return run.items.wingmen.map(({ x, y }) => ({ model, x, y, bank: 0, climb: 0, roll: 0, lift: 0, scale: 1, visible: true }));
   }
 
   private posedPlane(model: string): PlaneLook | null {
@@ -247,11 +263,13 @@ export class PlayScene implements IScene {
       distance: run.log.distance,
       scenery: run.scenery,
       crowd: this.bystanders(),
-      flock: this.crowd.flock(this.time - this.startedAt, hero, crowd),
+      flock: [...this.crowd.flock(this.time - this.startedAt, hero, crowd), ...this.wingmen()],
       plane: this.planeLook(),
       enemies: run.world.enemies,
       projectiles: run.world.projectiles,
       orbs: this.phase === 'fly' ? run.skills.orbs() : [],
+      balloon: this.phase === 'fly' ? run.items.balloon : null,
+      boons: this.phase === 'fly' ? run.items.active : [],
       fx: run.fx.list,
       screen: this.overlay.isOpen ? calmScreen : run.fx.screen,
       wind: run.wind,
@@ -267,6 +285,7 @@ export class PlayScene implements IScene {
     if (this.phase === 'launch') return;
     this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), speed: this.phase === 'fly' ? run.speed : null, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop });
     if (this.phase === 'fly') this.buttons.render(r);
+    if (this.phase === 'fly') this.toast.render(r, p);
     this.banner.render(r);
     this.cheerView.render(r, run.cheer.state);
   }

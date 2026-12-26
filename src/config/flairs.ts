@@ -21,6 +21,9 @@ export interface FlairDef {
   party?: boolean;
 }
 
+/** 로켓 돌진을 하는 동안 고른 비행기의 겉모습 위에 덮는 것 */
+export const boostFlair: FlairDef = { flame: { scale: 4.2, color: '#ff8a1f', core: '#fff2b0' }, trail: { width: 5, long: 3, color: '#ffb13d' }, glow: '#ffb13d' };
+
 /** 조각이 흩날리는 범위와 빠르기(px, px/s) */
 export const dust = { behind: 16, spreadX: 34, driftX: 50, speed: 150, sec: 0.75 } as const;
 
