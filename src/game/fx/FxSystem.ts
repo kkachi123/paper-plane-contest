@@ -3,7 +3,7 @@ import { Pool } from '../../core/Pool.js';
 import type { Vec2 } from '../../core/math.js';
 import type { FxDef } from '../../config/types.js';
 
-export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak' | 'puff' | 'star' | 'swirl' | 'bubble' | 'bolt' | 'frost';
+export type FxKind = 'scrap' | 'spark' | 'ring' | 'flash' | 'coin' | 'glow' | 'flare' | 'streak' | 'puff' | 'star' | 'swirl' | 'bubble' | 'bolt' | 'frost' | 'aim';
 
 export interface Fx {
   kind: FxKind;
@@ -16,7 +16,7 @@ export interface Fx {
   life: number;
   max: number;
   spin: number;
-  /** 감고 도는 별(swirl)이 출발하는 각도. 번개(bolt)는 뻗는 방향이고 size가 길이다 */
+  /** 감고 도는 별(swirl)이 출발하는 각도. 번개(bolt)는 뻗는 방향이고 size가 길이다. 조준(aim)은 채워진 만큼의 각도다 */
   angle: number;
   /** 번개 줄기의 굵기와 감싸는 빛의 색 */
   width: number;
@@ -41,7 +41,7 @@ export interface ScreenFx {
 }
 
 /** 종류마다 아래로 끌리는 세기(px/s²) */
-const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0, puff: -26, star: 60, swirl: 0, bubble: 0, bolt: 0, frost: 0 };
+const gravity: Record<FxKind, number> = { scrap: 90, coin: 620, spark: 0, ring: 0, flash: 0, glow: 0, flare: 0, streak: 0, puff: -26, star: 60, swirl: 0, bubble: 0, bolt: 0, frost: 0, aim: 0 };
 
 /** 효과 조각의 위치와 수명만 계산한다. 언제 무엇을 터뜨릴지는 FxDirector가, 그리기는 각 화면이 맡는다. */
 export class FxSystem {

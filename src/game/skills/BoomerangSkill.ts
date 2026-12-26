@@ -1,4 +1,5 @@
 import type { Projectile } from '../entities/Projectile.js';
+import { closeHit } from './closeHit.js';
 import { DEG, fan, num, str } from './ISkill.js';
 import { PeriodicSkill } from './PeriodicSkill.js';
 
@@ -16,7 +17,7 @@ export class BoomerangSkill extends PeriodicSkill {
       let back = false;
       world.fire({
         x: world.player.x, y: world.player.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
-        damage: this.damage, radius: num(d, 'radius'), pierce: Infinity, shape: str(d, 'shape'), tag: 'tool',
+        damage: this.damage, strike: closeHit(d, this.ctx), radius: num(d, 'radius'), pierce: Infinity, shape: str(d, 'shape'), tag: 'tool',
         steer: (m, dt) => {
           if (!back && (m.travelled > num(d, 'range') || m.y < m.radius)) {
             back = true;

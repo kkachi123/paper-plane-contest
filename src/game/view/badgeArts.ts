@@ -94,12 +94,12 @@ export const badgeArts: Record<string, (g: G) => void> = {
     bullet(g, 0, 0.02, 0, 0.72);
     bullet(g, 0, -0.48, 0, 0.72);
   },
-  /** 멀티샷: 부채꼴로 퍼지는 탄 셋 */
-  fan: (g) => {
-    bullet(g, -0.44, 0.02, -0.5, 0.9);
-    bullet(g, 0.44, 0.02, 0.5, 0.9);
-    bullet(g, 0, -0.16, 0, 0.9);
-    ink(g, [circle(0, 0.56, 0.13), RED]);
+  /** 뭉치탄: 꼭꼭 뭉친 종이 */
+  heavy: (g) => {
+    for (const x of [-0.34, 0, 0.34]) stroke(g, WHITE, 0.1, shape([x, 0.5], [x, 0.74]));
+    ink(g, [closed([-0.12, -0.62], [0.34, -0.56], [0.6, -0.2], [0.52, 0.2], [0.18, 0.44], [-0.3, 0.4], [-0.58, 0.08], [-0.5, -0.36]), WHITE]);
+    poly(g, [[0.6, -0.2], [0.52, 0.2], [0.18, 0.44], [0.12, 0.02]], '#c9d6ea');
+    stroke(g, NAVY, 0.06, (k) => (shape([-0.5, -0.36], [-0.12, -0.2], [0.12, 0.02], [-0.3, 0.4])(k), shape([-0.12, -0.2], [0.34, -0.56])(k), shape([0.12, 0.02], [0.6, -0.2])(k)));
   },
   /** 관통탄: 과녁을 뚫고 지나가는 화살 */
   pierce: (g) => {
@@ -141,10 +141,14 @@ export const badgeArts: Record<string, (g: G) => void> = {
   tornado: (g) => {
     for (const [i, w] of [0.62, 0.5, 0.37, 0.25, 0.14].entries()) ink(g, [(k) => k.ellipse(i % 2 ? 0.08 : -0.06, -0.5 + i * 0.26, w, 0.15, 0, 0, TAU), i % 2 ? '#bff3ea' : WHITE]);
   },
-  /** 종이 폭풍: 넓게 퍼지는 탄 다섯 */
-  storm: (g) => {
-    for (const a of [-1.15, -0.58, 0.58, 1.15, 0]) bullet(g, Math.sin(a) * 0.62, 0.34 - Math.cos(a) * 0.62, a, 0.72);
-    ink(g, [circle(0, 0.5, 0.15), GOLD]);
+  /** 집중 사격: 과녁 한가운데로 줄지어 꽂히는 탄 */
+  focus: (g) => {
+    stroke(g, NAVY, 0.2, circle(0, -0.2, 0.44));
+    stroke(g, GOLD, 0.11, circle(0, -0.2, 0.44));
+    for (const a of [0, 1, 2, 3]) stroke(g, WHITE, 0.09, shape([Math.cos((a * TAU) / 4) * 0.36, -0.2 + Math.sin((a * TAU) / 4) * 0.36], [Math.cos((a * TAU) / 4) * 0.62, -0.2 + Math.sin((a * TAU) / 4) * 0.62]));
+    bullet(g, 0, 0.58, 0, 0.66);
+    bullet(g, 0, 0.18, 0, 0.66);
+    disc(g, 0, -0.2, 0.13, RED);
   },
   /** 번개 창: 번개를 두른 창 */
   thunderSpear: (g) => {

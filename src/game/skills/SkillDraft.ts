@@ -78,7 +78,7 @@ export class SkillDraft {
       def,
       nextLevel: inventory.levelOf(def.id) + 1,
       group: now ? { def: now.def, from: now.points, to: then.points, raised: then.stage > now.stage ? then.stage : 0 } : null,
-      ultimate: top && top.ready === top.need ? top.group.ultimate.name : null,
+      ultimate: top && top.ready === top.need && top.bossesLeft === 0 ? top.group.ultimate.name : null,
     };
   }
 

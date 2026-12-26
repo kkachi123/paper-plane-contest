@@ -1,16 +1,16 @@
 import { Registry } from '../../core/Registry.js';
 import { BoomerangSkill } from './BoomerangSkill.js';
+import { Focus } from './builds/Focus.js';
 import { SnowBurst } from './builds/SnowBurst.js';
 import { Squadron } from './builds/Squadron.js';
-import { Storm } from './builds/Storm.js';
 import { ThunderSpear } from './builds/ThunderSpear.js';
 import { Typhoon } from './builds/Typhoon.js';
 import { HailSkill } from './HailSkill.js';
+import { HeavyShotSkill } from './HeavyShotSkill.js';
 import { HomingSkill } from './HomingSkill.js';
 import { IceSkill } from './IceSkill.js';
 import type { SkillFactory } from './ISkill.js';
 import { LightningSkill } from './LightningSkill.js';
-import { MultiShotSkill } from './MultiShotSkill.js';
 import { OrbitSkill } from './OrbitSkill.js';
 import { PaperBladeSkill } from './PaperBladeSkill.js';
 import { PierceSkill } from './PierceSkill.js';
@@ -34,7 +34,7 @@ export class SkillRegistry extends Registry<SkillFactory> {
 export const registerSkills = (skills: SkillRegistry): void => {
   skills
     .register('statBoost', (d, c) => new StatBoostSkill(d, c))
-    .register('multiShot', (d, c) => new MultiShotSkill(d, c))
+    .register('heavyShot', (d, c) => new HeavyShotSkill(d, c))
     .register('pierce', (d, c) => new PierceSkill(d, c))
     .register('split', (d, c) => new SplitSkill(d, c))
     .register('ice', (d, c) => new IceSkill(d, c))
@@ -48,7 +48,7 @@ export const registerSkills = (skills: SkillRegistry): void => {
     .register('rainCloud', (d, c) => new RainCloudSkill(d, c))
     .register('paperBlade', (d, c) => new PaperBladeSkill(d, c))
     .register('waterBalloon', (d, c) => new WaterBalloonSkill(d, c))
-    .register('storm', (d, c) => new Storm(d, c))
+    .register('focus', (d, c) => new Focus(d, c))
     .register('thunderSpear', (d, c) => new ThunderSpear(d, c))
     .register('snowBurst', (d, c) => new SnowBurst(d, c))
     .register('squadron', (d, c) => new Squadron(d, c))

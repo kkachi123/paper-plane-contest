@@ -128,6 +128,28 @@ const kinds: Record<FxKind, (g: G, f: Fx, t: number, x: number, y: number) => vo
     g.arc(x, y, r, 0, TAU);
     g.stroke();
   },
+  /** 집중 사격의 조준 고리. 맞힐수록 한 바퀴를 채우고, 다 차면 네 귀에 눈금이 선다 */
+  aim: (g, f, _t, x, y) => {
+    const full = f.angle >= TAU;
+    const path = (): void => {
+      g.beginPath();
+      g.arc(x, y, f.size, -Math.PI / 2, -Math.PI / 2 + f.angle);
+      for (let i = 0; full && i < 4; i++) {
+        const [c, s] = [Math.cos((i * TAU) / 4), Math.sin((i * TAU) / 4)];
+        g.moveTo(x + c * (f.size - 5), y + s * (f.size - 5));
+        g.lineTo(x + c * (f.size + 7), y + s * (f.size + 7));
+      }
+      g.stroke();
+    };
+    g.globalAlpha = 1;
+    g.lineCap = 'round';
+    g.strokeStyle = look.ink;
+    g.lineWidth = f.width + 3;
+    path();
+    g.strokeStyle = f.color;
+    g.lineWidth = f.width;
+    path();
+  },
   coin: (g, f, _t, x, y) => {
     g.globalAlpha = 1;
     const w = f.size * Math.abs(Math.cos(f.life * f.spin));

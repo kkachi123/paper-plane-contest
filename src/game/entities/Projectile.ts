@@ -30,7 +30,9 @@ export interface ProjectileSpec {
   /** 스스로 부딪히지 않는다. 구름이나 큰 칼처럼 모습만 날아가고 피해는 스킬이 직접 준다 */
   hollow?: boolean;
   /** 맞은 적에게 피해를 주는 방법을 스킬이 정한다. 없으면 damage만큼 깎는다 */
-  strike?: (enemy: Enemy) => void;
+  strike?: (enemy: Enemy, p: Projectile) => void;
+  /** 적을 하나 뚫을 때마다 피해에 곱하는 값. 없으면 약해지지 않는다 */
+  fade?: number;
   /** 이만큼(초) 지나면 사라진다 */
   lastSec?: number;
   /** 그림이 미치는 길이(px): 비가 닿는 곳, 칼의 길이 */
@@ -56,6 +58,8 @@ export class Projectile extends Entity {
   vy = 0;
   spec!: ProjectileSpec;
   private pierceLeft = 0;
+  /** 맞힌 횟수 */
+  private hits = 0;
   private readonly hitIds = new Set<number>();
 
   constructor() {
@@ -76,6 +80,7 @@ export class Projectile extends Entity {
     this.vx = spec.vx;
     this.vy = spec.vy;
     this.pierceLeft = spec.pierce;
+    this.hits = 0;
     if (spec.ignoreId !== undefined) this.hitIds.add(spec.ignoreId);
     return this;
   }
@@ -100,6 +105,7 @@ export class Projectile extends Entity {
   /** 맞았을 때 호출. 관통 횟수가 남지 않았으면 사라진다. */
   onHit(id: number): void {
     this.hitIds.add(id);
+    if (this.hits++ > 0) this.power *= this.spec.fade ?? 1;
     if (this.pierceLeft > 0) this.pierceLeft--;
     else this.alive = false;
   }

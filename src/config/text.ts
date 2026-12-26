@@ -3,7 +3,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.18',
+  version: 'v0.19',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -46,6 +46,7 @@ export const text = {
   buildOn: '빌드 완성!',
   buildUp: '빌드 강화!',
   ultimate: '천하제일 기술',
+  ultimateAfter: '천하제일 기술까지 보스 {n}마리 더',
   revived: '다시 일어났다!',
   arrived: '도착!',
   /** 떼를 모두 잡았을 때, 가장 빨라졌거나 맞아서 느려졌을 때 비행기 위에 뜨는 말 */

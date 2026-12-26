@@ -90,8 +90,13 @@ export class Enemy extends Entity implements IDamageable, Movable {
     return this.def.tier ?? 'normal';
   }
 
+  /** 보스가 막 들어서 자리를 잡는 중인지. 이동안은 다치지 않는다 */
+  get entering(): boolean {
+    return this.tier === 'boss' && this.shownFor < this.hitDef.bossEntrySec;
+  }
+
   takeDamage(amount: number): boolean {
-    if (!this.alive || !this.health.takeDamage(this.isChilled ? amount * (1 + this.ice.weak) : amount)) return false;
+    if (!this.alive || this.entering || !this.health.takeDamage(this.isChilled ? amount * (1 + this.ice.weak) : amount)) return false;
     this.flash = this.hitDef.enemyFlashSec;
     if (this.health.isDead) this.alive = false;
     return true;

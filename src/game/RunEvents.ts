@@ -49,6 +49,8 @@ export interface RunEvents {
   frosted: Vec2;
   /** 우박이나 물풍선이 터지거나 비가 적에게 튐. style은 config/effects.ts의 splashes에 적은 모습 */
   splashed: { x: number; y: number; reach: number; style: SplashStyle };
+  /** 집중 사격으로 같은 적을 이어서 맞힘. ratio는 다 쌓인 정도(0~1) */
+  focused: { enemy: Enemy; ratio: number };
   /** 칼을 휘두름 */
   swung: object;
   /** 눈보라가 sec초 동안 화면을 덮음 */
