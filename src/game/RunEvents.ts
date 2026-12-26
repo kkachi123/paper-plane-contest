@@ -47,7 +47,7 @@ export interface RunEvents {
   zapped: { path: readonly Vec2[] };
   /** 눈꽃이 터진 자리 */
   frosted: Vec2;
-  /** 우박이나 물풍선이 터짐. style은 config/effects.ts의 splashes에 적은 모습 */
+  /** 우박이나 물풍선이 터지거나 비가 적에게 튐. style은 config/effects.ts의 splashes에 적은 모습 */
   splashed: { x: number; y: number; reach: number; style: SplashStyle };
   /** 칼을 휘두름 */
   swung: object;

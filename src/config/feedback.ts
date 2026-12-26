@@ -11,7 +11,7 @@ export interface FeedbackCue extends Cue {
   slow?: SlowDef;
 }
 
-export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'bombFire' | 'explode' | 'gust' | 'dashWave' | 'evolve' | 'arrive' | 'item' | 'surge' | 'guard' | 'firework' | 'zap' | 'ice' | 'water' | 'swing' | 'ultimate' | 'build' | 'revive' | 'sweep' | 'momentumUp' | 'momentum' | 'momentumLost';
+export type FeedbackMoment = 'launch' | 'hit' | 'kill' | 'eliteKill' | 'bossKill' | 'bossWarn' | 'hurt' | 'crash' | 'levelUp' | 'dash' | 'bombFire' | 'explode' | 'gust' | 'dashWave' | 'evolve' | 'arrive' | 'item' | 'surge' | 'guard' | 'firework' | 'zap' | 'ice' | 'water' | 'rain' | 'swing' | 'ultimate' | 'build' | 'revive' | 'sweep' | 'momentumUp' | 'momentum' | 'momentumLost';
 
 /** 판에서 벌어지는 순간마다 어떤 손맛을 줄지 정한 표. */
 export const feedback: Record<FeedbackMoment, FeedbackCue> = {
@@ -38,6 +38,7 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   zap: { sound: 'zap' },
   ice: { sound: 'shatter' },
   water: { sound: 'splash' },
+  rain: { sound: 'drip' },
   swing: { sound: 'swing' },
   ultimate: { sound: 'ultimate', buzz: [30, 30, 90], slow: { sec: 0.25, scale: 0.25 } },
   sweep: { sound: 'sweep', buzz: [18] },

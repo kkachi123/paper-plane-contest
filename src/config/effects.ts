@@ -33,6 +33,7 @@ export const fx: FxDef = {
   splashes: {
     ice: { color: '#3a9bee', light: '#d6f1ff', drops: 7, dropSize: 6, dropKind: 'scrap', sec: 0.34 },
     water: { color: '#27b3e6', light: '#c9f4ff', drops: 12, dropSize: 4, dropKind: 'spark', sec: 0.4 },
+    rain: { color: '#1f9fe0', light: '#ffffff', drops: 6, dropSize: 5, dropKind: 'spark', sec: 0.32, over: true },
   },
   ultimate: { white: 0.45, shake: 1.2, ring: 170, color: '#ffd23f' },
   /** 눈보라: 비스듬히 몰아치는 눈 줄기와 군데군데 피는 눈꽃 */
@@ -96,8 +97,7 @@ export const shots: Record<string, ShotDef> = {
   fleetPlane: { color: '#ff8a00', light: '#ffffff', size: 1, tail: 70, figure: 'fleet' },
   greatSword: { color: '#7a4be0', light: '#ffffff', size: 1, tail: 0, figure: 'sword' },
   // 적의 탄: 머리 그림(art)과 꼬리 심의 색만 다르고, 빨간 테두리와 꼬리는 모두 같다
-  bolt: hostile('bolt', '#ffe27a'),
-  feather: hostile('feather', '#cfdcff'),
+  beanbag: hostile('beanbag', '#ffd1d8', SPIN),
   seed: hostile('seed', '#ffffff'),
   sting: hostile('sting', '#ffd766'),
   acorn: hostile('acorn', '#f2c48a', SPIN),

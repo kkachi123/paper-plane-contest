@@ -97,10 +97,11 @@ export class FxDirector {
   /** 우박이나 물풍선이 깨짐: 넓게 번지고 조각이 둘레로 튄다. */
   private splash({ x, y, reach }: Vec2 & { reach: number }, d: SplashDef): void {
     const { fx, def: { busy } } = this;
-    fx.add({ kind: 'glow', x, y, size: reach, color: d.color, sec: d.sec, under: true });
-    fx.add({ kind: 'ring', x, y, size: reach, color: d.light, sec: d.sec, under: true });
+    const under = !d.over;
+    fx.add({ kind: 'glow', x, y, size: reach, color: d.color, sec: d.sec, under });
+    fx.add({ kind: 'ring', x, y, size: reach, color: d.light, sec: d.sec, under });
     if (fx.list.length > busy) return;
-    for (let i = 0; i < d.drops; i++) fx.burst(reach * (1.6 + Math.random() * 2.6), { kind: d.dropKind, x, y, size: d.dropSize * (0.6 + Math.random() * 0.8), color: i % 2 ? d.color : d.light, sec: d.sec * (0.8 + Math.random() * 0.5), under: true });
+    for (let i = 0; i < d.drops; i++) fx.burst(reach * (1.6 + Math.random() * 2.6), { kind: d.dropKind, x, y, size: d.dropSize * (0.6 + Math.random() * 0.8), color: i % 2 ? d.color : d.light, sec: d.sec * (0.8 + Math.random() * 0.5), under });
   }
 
   /** 천하제일 기술이 나가는 순간: 금빛 고리와 함께 화면이 번쩍인다. */

@@ -189,8 +189,8 @@ export interface BossRuleDef {
   hpScale: number;
   /** 몇 번째로 만나는지에 따른 체력과 보상. 어느 보스든 같은 거리에서는 똑같이 세다 */
   ladder: BossRank[];
-  /** 순서표를 한 번 다 쓸 때마다 체력에 곱하는 값 */
-  hpPerRound: number;
+  /** 순서표가 끝나면 앞의 every줄을 되풀이하며, every번 만날 때마다 체력에 hpMul을 누적해서 곱한다 */
+  beyond: { every: number; hpMul: number };
   /** 여럿이 함께 나올 때 자리. 이 맵의 보스부터 차례로 선다 */
   together: BossSpot[];
 }
@@ -265,7 +265,6 @@ export interface SpawnPhase {
   fromSec: number;
   /** 생성 간격(초) */
   interval: number;
-  hpMul: number;
   speedMul: number;
   /** 역할마다 뽑힐 비중 */
   weights: Record<EnemyRole, number>;
@@ -281,8 +280,8 @@ export interface SpawnDef {
   /** 시작하자마자 차례로 나오는 역할. 다 나오면 구간 표를 따른다 */
   opening: EnemyRole[];
   phases: SpawnPhase[];
-  /** 마지막 구간에서 everySec마다 적 체력에 hpMul을 누적해서 곱한다 */
-  late: { everySec: number; hpMul: number };
+  /** 적 체력의 배율. 표의 n번째가 n번째 맵이고, 표가 끝나면 맵마다 beyond를 누적해서 곱한다 */
+  hpByMap: { table: readonly number[]; beyond: number };
   /** 조절용 전체 배율: 생성 간격 */
   intervalScale: number;
   /** 조절용 전체 배율: 적 체력 */
@@ -396,7 +395,7 @@ export interface WaveDef {
 }
 
 /** 덩어리가 깨지며 둘레로 튀는 모습의 종류 */
-export type SplashStyle = 'ice' | 'water';
+export type SplashStyle = 'ice' | 'water' | 'rain';
 
 /** 번짐과 고리, 튀는 조각. 크기는 터진 넓이의 배수다 */
 export interface SplashDef {
@@ -406,6 +405,8 @@ export interface SplashDef {
   dropSize: number;
   dropKind: 'scrap' | 'spark';
   sec: number;
+  /** 적 위에 그린다. 적보다 작게 튀는 것은 아래에 깔면 보이지 않는다 */
+  over?: boolean;
 }
 
 export interface FxDef {

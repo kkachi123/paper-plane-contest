@@ -26,7 +26,12 @@ export class RainCloudSkill extends PeriodicSkill {
   }
 
   private pour(m: Projectile, rain: number): void {
-    const { world, combat } = this.ctx;
-    for (const e of world.enemies) if (e.alive && e.inPlay && Math.abs(e.x - m.x) < m.radius + e.radius * 0.5 && e.y > m.y && e.y < m.y + rain) combat.damageEnemy(e, m.damage);
+    const { def, ctx: { world, combat, events } } = this;
+    const splash = num(def, 'splash');
+    for (const e of world.enemies) {
+      if (!e.alive || !e.inPlay || Math.abs(e.x - m.x) >= m.radius + e.radius * 0.5 || e.y <= m.y || e.y >= m.y + rain) continue;
+      events.emit('splashed', { x: e.x, y: e.y - e.radius * 0.5, reach: e.radius * splash, style: 'rain' });
+      combat.damageEnemy(e, m.damage);
+    }
   }
 }

@@ -4,7 +4,7 @@ import type { Difficulty, EnemyExtra, EntityFactory } from '../entities/EntityFa
 import type { Enemy } from '../entities/Enemy.js';
 import type { World } from '../World.js';
 
-/** 시간 구간(SpawnPhase) 표로 역할을 고르고, 지금 풍경의 출연표에서 그 역할의 적을 세운다. */
+/** 시간 구간(SpawnPhase) 표로 역할을 고르고, 지금 풍경의 출연표에서 그 역할의 적을 세운다. 체력은 지나온 맵의 수가 정한다. */
 export class SpawnSystem {
   private timer = 0;
   private eliteTimer = 0;
@@ -21,13 +21,15 @@ export class SpawnSystem {
     private readonly cast: () => Record<EnemyRole, string>,
     /** 지금 바퀴의 거센 정도 */
     private readonly heat: () => HeatStepDef,
+    /** 지금까지 지나온 맵의 수 */
+    private readonly passed: () => number,
     private readonly random: () => number = Math.random,
   ) {}
 
   update(dt: number, elapsed: number): void {
     this.elapsed = elapsed;
     const phase = this.phase(elapsed);
-    const diff = this.difficulty(elapsed, phase);
+    const diff = this.difficulty(phase);
     this.timer -= dt;
     if (this.timer <= 0) {
       this.timer += phase.interval * this.def.intervalScale;
@@ -76,10 +78,11 @@ export class SpawnSystem {
     return current;
   }
 
-  difficulty(elapsed: number, phase: SpawnPhase): Difficulty {
-    const last = this.def.phases[this.def.phases.length - 1];
-    const lateSteps = phase === last ? Math.floor((elapsed - last.fromSec) / this.def.late.everySec) : 0;
-    const hpMul = phase.hpMul * this.def.late.hpMul ** lateSteps * this.def.hpScale;
+  difficulty(phase: SpawnPhase): Difficulty {
+    const { table, beyond } = this.def.hpByMap;
+    const last = table.length - 1;
+    const map = this.passed();
+    const hpMul = table[Math.min(map, last)] * beyond ** Math.max(0, map - last) * this.def.hpScale;
     return { hpMul, speedMul: phase.speedMul * this.def.speedScale, heat: this.heat() };
   }
 
@@ -91,7 +94,7 @@ export class SpawnSystem {
   }
 
   private hurried(speedMul: number): Difficulty {
-    const diff = this.difficulty(this.elapsed, this.phase(this.elapsed));
+    const diff = this.difficulty(this.phase(this.elapsed));
     return { ...diff, speedMul: diff.speedMul * speedMul };
   }
 
