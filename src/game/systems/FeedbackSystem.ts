@@ -38,7 +38,8 @@ export class FeedbackSystem {
     events.on('zapped', () => this.play('zap'));
     events.on('skillFused', () => this.play('fuse'));
     events.on('squadSwept', () => this.play('sweep'));
-    events.on('momentumFilled', () => this.play('momentum'));
+    events.on('momentumRaised', ({ top }) => this.play(top ? 'momentum' : 'momentumUp'));
+    events.on('momentumBroken', () => this.play('momentumLost'));
     events.on('revived', () => this.play('revive'));
     events.on('biomeEntered', () => this.play('arrive'));
     events.on('bossWarned', () => this.play('bossWarn'));

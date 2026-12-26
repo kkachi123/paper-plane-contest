@@ -123,7 +123,7 @@ export class LevelUpOverlay {
       const grow = this.chosen === o ? Math.sin(clamp(this.clock / L.chosen.sec, 0, 1) * Math.PI) * L.chosen.grow : 0;
       const base = this.cardRect(i);
       const at = { x: base.x - grow, y: base.y - grow, w: base.w + grow * 2, h: base.h + grow * 2 };
-      r.withAlpha((faded ? (ready ? 0.25 : 0.6) : 1) * u, () => this.card.render(r, { ...at, y: at.y + rise * (1 - u) ** 2 }, this.shape, o, this.chosen === o));
+      r.withAlpha((faded ? (ready ? 0.25 : 0.6) : 1) * u, () => this.card.render(r, { ...at, y: at.y + rise * (1 - u) ** 2 }, this.shape, o, this.chosen === o, this.clock));
     });
   }
 

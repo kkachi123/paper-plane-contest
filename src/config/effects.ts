@@ -33,6 +33,8 @@ export const fx: FxDef = {
   zap: { width: 4.2, sec: 0.34, glow: 15, color: '#ffe14d', edge: '#6a4df0', sparks: 6, sparkSpeed: 190, sparkSec: 0.32 },
   frost: { size: 46, sec: 0.55, color: '#3a9bee', mist: 5 },
   /** 로켓 돌진 동안 화면을 스치는 줄기: 간격(초), 한 번에 나오는 수, 빠르기(px/s), 길이 */
+  /** 기세가 오르면 단계 색 고리와 바람, 꺾이면 꺼진 불꽃에서 나는 연기 */
+  momentum: { ring: 58, ringPerStage: 18, streaks: 8, streaksPerStage: 5, smoke: 9, smokeSize: 9, smokeColor: '#8894a6', smokeSec: 0.6 },
   surge: { gapSec: 0.04, streaks: 2, speed: 1500, size: 11, sec: 0.5, colors: ['#ffffff', '#ffd98a'] },
   /** 폭죽: 터지는 횟수와 간격, 불꽃 줄기 수, 퍼지는 크기 */
   firework: { pops: 7, gapSec: 0.07, streaks: 18, reach: 120, white: 0.35, shake: 1.2, colors: ['#ff8fc7', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0'] },

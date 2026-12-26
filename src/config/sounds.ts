@@ -25,6 +25,8 @@ export const sound: SoundConfig = {
     arrive: { layers: tune('sine', 0.28, 0.12, 0.3, [659, 988]) },
     item: { layers: [{ wave: 'noise', from: 3600, to: 1400, sec: 0.06, gain: 0.5 }, ...tune('triangle', 0.3, 0.06, 0.16, [784, 1047, 1568])] },
     sweep: { minGapSec: 0.4, layers: [{ wave: 'noise', from: 1800, to: 4600, sec: 0.12, gain: 0.3 }, ...tune('triangle', 0.24, 0.05, 0.14, [659, 880, 1319])] },
+    momentumUp: { layers: [{ wave: 'noise', from: 400, to: 3000, sec: 0.4, gain: 0.4 }, ...tune('triangle', 0.24, 0.06, 0.16, [523, 784])] },
+    momentumLost: { layers: [{ wave: 'triangle', from: 620, to: 130, sec: 0.45, gain: 0.26 }, { wave: 'noise', from: 2200, to: 200, sec: 0.4, gain: 0.3 }] },
     surge: { layers: [{ wave: 'noise', from: 300, to: 3400, sec: 0.9, gain: 0.6 }, { wave: 'sawtooth', from: 110, to: 330, sec: 0.8, gain: 0.14 }, { wave: 'sine', from: 150, to: 50, sec: 0.35, gain: 0.8 }] },
     guard: { layers: [{ wave: 'triangle', from: 1400, to: 700, sec: 0.2, gain: 0.32 }, { wave: 'noise', from: 4200, to: 1600, sec: 0.18, gain: 0.5 }, { wave: 'sine', from: 260, to: 120, sec: 0.2, gain: 0.5 }] },
     firework: { layers: [0, 0.09, 0.2, 0.3, 0.42].flatMap((at, i): SoundLayer[] => [{ wave: 'noise', from: 2400 - i * 200, to: 400, sec: 0.26, gain: 0.5, at }, { wave: 'sine', from: 190 - i * 12, to: 60, sec: 0.2, gain: 0.55, at }]) },
