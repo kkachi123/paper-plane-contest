@@ -4,6 +4,8 @@ export const look = {
   /** 적, 비행기, 캐릭터를 두르는 테두리 */
   ink: '#1d3557',
   outline: 2.6,
+  /** 최근 maps곳 안에서 쓰지 않은 그림을 지운다. 한꺼번에 지우면 끊길 수 있어 한 프레임에 perFrame장씩 지운다 */
+  spriteKeep: { maps: 2, perFrame: 4 },
   shakePx: 6,
   /** 맞는 순간 커지는 비율 */
   hitScale: { normal: 1.16, elite: 1.08, boss: 1.03 },

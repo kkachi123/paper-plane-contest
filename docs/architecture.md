@@ -1367,6 +1367,7 @@ BombAbility ..> CombatService
 | dev 폴더(수치 조절 판) | 플레이 중 인스펙터 수정 | 생략 |
 | Game (루프) | MonoBehaviour의 Update | 생략 |
 | StageView, sprites | URP 2D 렌더러, SpriteRenderer와 Sorting Layer | 생략 |
+| sprites의 지나간 맵 그림 지우기 | 맵별 스프라이트 아틀라스를 Addressables로 불러오고 해제 | 생략 |
 | Pool | `UnityEngine.Pool.ObjectPool` | BulletPool (구조도 ①), FxPlayer |
 | enemySprites, enemyArts, propSprites, planes, faces | 스프라이트 이미지와 프리팹 | 생략 |
 | ShotView, shotArts, config/effects의 shots | 탄 프리팹의 SpriteRenderer와 TrailRenderer, ShotConfig | BulletView, ShotConfig (구조도 ③) |

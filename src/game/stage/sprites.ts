@@ -12,7 +12,34 @@ export interface Sprite {
   size: number;
 }
 
-const cache = new Map<string, Sprite>();
+/** 저장한 그림과, 마지막으로 쓴 때가 몇 번째 맵이었는지 */
+interface Kept {
+  sprite: Sprite;
+  used: number;
+}
+
+const cache = new Map<string, Kept>();
+let map = 0;
+let stale: string[] = [];
+
+const isStale = (k: Kept): boolean => k.used < map - look.spriteKeep.maps;
+
+/** 새 맵에 들어섰다. 한동안 쓰지 않은 그림을 지울 목록에 올린다. */
+export const enterMap = (): void => {
+  map++;
+  stale = [...cache].filter(([, k]) => isStale(k)).map(([key]) => key);
+};
+
+/** 지울 그림을 한 프레임에 조금씩 지운다. 지운 그림은 다시 쓸 때 새로 그려진다. */
+export const tidySprites = (): void => {
+  for (const key of stale.splice(0, look.spriteKeep.perFrame)) {
+    const kept = cache.get(key);
+    if (!kept || !isStale(kept)) continue;
+    // 아이폰은 크기를 0으로 줄여야 그림판의 메모리를 바로 돌려준다
+    kept.sprite.img.width = kept.sprite.img.height = 0;
+    cache.delete(key);
+  }
+};
 
 /** 따로 둔 그림판에 그린다. 원점은 그림 한가운데. */
 const paint = (img: HTMLCanvasElement, size: number, draw: (g: G) => void): Sprite => {
@@ -27,14 +54,15 @@ const paint = (img: HTMLCanvasElement, size: number, draw: (g: G) => void): Spri
   return { img, size };
 };
 
-/** 한 번 그린 그림을 저장해 두고 다시 쓴다. */
+/** 한 번 그린 그림을 저장해 두고 다시 쓴다. 지워질 수 있으니 받은 그림을 들고 있지 말고 그릴 때마다 부른다. */
 export const sprite = (key: string, size: number, draw: (g: G) => void): Sprite => {
-  let s = cache.get(key);
-  if (!s) {
-    s = paint(document.createElement('canvas'), size, draw);
-    cache.set(key, s);
+  let kept = cache.get(key);
+  if (!kept) {
+    kept = { sprite: paint(document.createElement('canvas'), size, draw), used: map };
+    cache.set(key, kept);
   }
-  return s;
+  kept.used = map;
+  return kept.sprite;
 };
 
 /** 조금씩 달라지는 그림을 정해진 장수까지만 저장한다. 넘치면 가장 오래 쓰지 않은 그림판을 비우고 다시 쓴다. */

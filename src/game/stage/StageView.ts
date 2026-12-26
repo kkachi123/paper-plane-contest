@@ -8,7 +8,7 @@ import { LandView } from './LandView.js';
 import { PlaneView } from './PlaneView.js';
 import { drawScreenFx } from './ScreenFxView.js';
 import type { IStageView, StageFrame } from './StageFrame.js';
-import type { G } from './sprites.js';
+import { enterMap, tidySprites, type G } from './sprites.js';
 import { drawSwarm } from './SwarmView.js';
 import { drawWind } from './wind.js';
 
@@ -22,6 +22,8 @@ export class StageView implements IStageView {
   private readonly w: number;
   private h: number;
   private scale = 1;
+  /** 지금 그리는 곳이 몇 번째 맵인지 */
+  private section = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -38,6 +40,14 @@ export class StageView implements IStageView {
     this.effects = new EffectView(config.shots, config.stage);
   }
 
+  /** 지나간 맵의 그림을 지운다 */
+  private tidy(f: StageFrame): void {
+    const section = f.scenery.section(f.distance);
+    if (section !== this.section) enterMap();
+    this.section = section;
+    tidySprites();
+  }
+
   resize(cssW: number, cssH: number, logicalH: number): void {
     const dpr = Math.min(window.devicePixelRatio || 1, look.maxDpr);
     this.canvas.width = Math.floor(cssW * dpr);
@@ -47,6 +57,7 @@ export class StageView implements IStageView {
   }
 
   render(f: StageFrame): void {
+    this.tidy(f);
     const { g, plane, enemies, effects } = this;
     const hero = this.heroOutfit();
     const k = f.screen.shake * look.shakePx;
