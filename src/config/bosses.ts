@@ -5,7 +5,7 @@ import { world } from './world.js';
 export const boss: BossRuleDef = {
   warnSec: 1.6,
   brake: 1.4,
-  hpScale: 1.3,
+  hpScale: 1,
   ladder: [
     { hp: 1100, xp: 20, gold: 25 },
     { hp: 1700, xp: 32, gold: 40 },

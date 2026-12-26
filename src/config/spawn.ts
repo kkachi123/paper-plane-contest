@@ -13,7 +13,7 @@ export const spawn: SpawnDef = {
   ],
   late: { everySec: 30, hpMul: 1.3 },
   intervalScale: 1,
-  hpScale: 1.1,
+  hpScale: 1,
   speedScale: 1,
   spreadTries: 6,
   edgePadding: 24,
