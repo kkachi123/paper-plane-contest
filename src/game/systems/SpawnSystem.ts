@@ -1,5 +1,5 @@
 import { lerp } from '../../core/math.js';
-import type { EliteDef, EnemyRole, SpawnDef, SpawnPhase } from '../../config/types.js';
+import type { EliteDef, EnemyRole, LapDef, SpawnDef, SpawnPhase } from '../../config/types.js';
 import type { Difficulty, EntityFactory } from '../entities/EntityFactory.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { World } from '../World.js';
@@ -18,6 +18,8 @@ export class SpawnSystem {
     private readonly elites: Record<EnemyRole, EliteDef>,
     /** 지금 풍경에서 역할을 맡은 적 id */
     private readonly cast: () => Record<EnemyRole, string>,
+    /** 지금 바퀴의 거센 정도 */
+    private readonly heat: () => LapDef,
     private readonly random: () => number = Math.random,
   ) {}
 
@@ -51,7 +53,7 @@ export class SpawnSystem {
     const last = this.def.phases[this.def.phases.length - 1];
     const lateSteps = phase === last ? Math.floor((elapsed - last.fromSec) / this.def.late.everySec) : 0;
     const hpMul = phase.hpMul * this.def.late.hpMul ** lateSteps * this.def.hpScale;
-    return { hpMul, speedMul: phase.speedMul * this.def.speedScale };
+    return { hpMul, speedMul: phase.speedMul * this.def.speedScale, heat: this.heat() };
   }
 
   /** 위쪽에 머무는 적(쏘는 적, 엘리트). */
@@ -77,7 +79,7 @@ export class SpawnSystem {
     const pad = this.def.edgePadding + def.radius + (def.moveParams.amplitude ?? 0) + (def.moveParams.sway ?? 0);
     const roll = (): number => lerp(pad, this.world.bounds.width - pad, this.random());
     const x = def.holds ? this.apart(roll) : roll();
-    this.world.addEnemy(this.factory.createEnemy(id, x, diff, this.world.player, elite));
+    this.world.addEnemy(this.factory.createEnemy(id, x, diff, this.world.player, { elite }));
   }
 
   /** 이미 머무는 적들과 가장 멀리 떨어진 자리를 고른다. */

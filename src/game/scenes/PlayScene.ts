@@ -236,8 +236,7 @@ export class PlayScene implements IScene {
     }
     this.guide.render(r);
     if (this.phase === 'launch') return;
-    const boss = run.boss.current;
-    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, boss: boss && { name: boss.def.name, hpRatio: boss.hpRatio }, speed: this.phase === 'fly' ? run.speed : null, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop });
+    this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, level: run.level.level, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), speed: this.phase === 'fly' ? run.speed : null, hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop });
     if (this.phase === 'fly') this.buttons.render(r);
     this.banner.render(r);
     this.cheerView.render(r, run.cheer.state);

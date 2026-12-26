@@ -24,10 +24,10 @@ export interface RunEvents {
   /** 폭발탄이 터짐 */
   exploded: { x: number; y: number; radius: number };
   /** 보스가 곧 나타남. 거리 진행이 멈춘다 */
-  bossWarned: { name: string };
+  bossWarned: object;
   /** 예고가 끝나고 보스가 날아 들어옴 */
-  bossArrived: { name: string };
-  bossDefeated: { name: string };
+  bossArrived: object;
+  bossDefeated: object;
   /** 새 풍경에 들어섬. home이면 지구를 한 바퀴 돌아 출발 풍경으로 온 것 */
   biomeEntered: { name: string; home: boolean };
 }

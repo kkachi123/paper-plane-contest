@@ -25,17 +25,16 @@ export class Enemy extends Entity implements IDamageable, Movable {
     readonly def: EnemyDef,
     private readonly move: IMovePattern,
     private readonly hitDef: HitDef,
-    hpMul: number,
-    speedMul: number,
+    private readonly mul: { hpMul: number; speedMul: number; fireRateMul: number },
     /** 쏘는 적만 가진다 */
     readonly arsenal: EnemyArsenal | null,
     /** 기체(이동 패턴이 쫓을 대상) */
     private readonly target: Vec2,
   ) {
     super(x, y, def.radius);
-    this.maxHp = def.hp * hpMul;
+    this.maxHp = def.hp * mul.hpMul;
     this.health = new Health(this.maxHp);
-    this.speed = def.speed * speedMul;
+    this.speed = def.speed * mul.speedMul;
   }
 
   get hp(): number {
@@ -47,10 +46,10 @@ export class Enemy extends Entity implements IDamageable, Movable {
     return Math.max(0, this.health.hp / this.maxHp);
   }
 
-  /** 발사 빠르기. 체력이 얼마 남지 않은 보스는 빨라진다 */
+  /** 발사 빠르기. 바퀴가 쌓일수록, 체력이 얼마 남지 않은 보스일수록 빨라진다 */
   get tempo(): number {
     const { rage } = this.def;
-    return rage && this.hpRatio < rage.below ? rage.rate : 1;
+    return this.mul.fireRateMul * (rage && this.hpRatio < rage.below ? rage.rate : 1);
   }
 
   /** 방금 맞아서 번쩍이는 중인지 */

@@ -25,8 +25,6 @@ export interface WorldDef {
 export interface CruiseDef {
   /** 레벨마다 더해지는 비율 */
   perLevel: number;
-  /** 레벨로 오를 수 있는 가장 큰 배율 */
-  maxMul: number;
   /** 스킬을 고른 직후의 질주: 시간(초)과 시작할 때의 배율 */
   dash: { sec: number; boost: number };
   /** 바람 줄기의 세기(0~1): 부품마다, 질주할 때 */
@@ -145,6 +143,8 @@ export interface EnemyDef {
   scrapColor: string;
   /** 쏘는 적만 가진다. 여러 개면 switchSec마다 다음 공격으로 바꾼다 */
   guns?: EnemyGunDef[];
+  /** 두 바퀴째부터 더해져 가장 먼저 쓰는 공격(LapDef.lateGuns) */
+  lateGuns?: EnemyGunDef[];
   switchSec?: number;
   /** 위쪽에 머물며 아래로 지나가지 않는 적(쓰러뜨려야 사라짐). 동시에 머무는 수에 상한이 걸린다 */
   holds?: boolean;
@@ -170,6 +170,41 @@ export interface BossRuleDef {
   hpScale: number;
   /** 지구를 한 바퀴 돌 때마다 체력에 곱하는 값 */
   hpPerLap: number;
+  /** 여럿이 함께 나올 때 자리. 이 맵의 보스부터 차례로 선다 */
+  together: BossSpot[];
+}
+
+/** 함께 나온 보스 하나의 자리. 서로 겹치지 않게 덜 흔들리고 높이를 달리한다. */
+export interface BossSpot {
+  /** 화면 너비에 대한 비율 */
+  x: number;
+  /** 버티는 높이에 더하는 값(px) */
+  lift: number;
+  swayMul: number;
+  fireRateMul: number;
+}
+
+/** 바퀴가 쌓이며 적이 거세지는 정도(배). */
+export interface HeatDef {
+  bulletSpeedMul: number;
+  fireRateMul: number;
+  /** 돌진이 잦아지는 정도 */
+  chargeRateMul: number;
+}
+
+/** 한 바퀴의 규칙. */
+export interface LapDef extends HeatDef {
+  /** 맵 끝에서 함께 나오는 보스 수 */
+  bosses: number;
+  /** 보스가 lateGuns를 쓰는지 */
+  lateGuns: boolean;
+}
+
+export interface LapRuleDef {
+  table: LapDef[];
+  /** 표가 끝난 뒤 한 바퀴마다 더하는 값과 넘지 않는 값 */
+  beyond: HeatDef;
+  cap: HeatDef;
 }
 
 /** 모든 적의 사격에 곱하는 조절용 배율. */
@@ -254,6 +289,7 @@ export interface SkillDef {
   name: string;
   /** 단계당 효과 설명 */
   desc: string;
+  /** 끝이 없으면 Infinity */
   maxLevel: number;
   params: Record<string, number | string>;
 }
@@ -373,6 +409,7 @@ export interface GameConfig {
   elites: Record<EnemyRole, EliteDef>;
   encounters: Record<string, EncounterDef>;
   boss: BossRuleDef;
+  laps: LapRuleDef;
   enemyFire: EnemyFireDef;
   spawn: SpawnDef;
   level: LevelDef;

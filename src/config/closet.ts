@@ -50,7 +50,7 @@ const meters = (amount: number): UnlockDef => ({ kind: 'meters', amount });
 export const closet: readonly ClosetItem[] = [
   { slot: 'plane', id: 'dart', name: '그냥 종이비행기', model: 'dart', unlock: free, ability: { kind: 'headStart', desc: '스킬 1개를 고르고 출발', params: { picks: 1 } } },
   { slot: 'plane', id: 'glider', name: '글라이더', model: 'glider', unlock: gold(2000), ability: { kind: 'stats', desc: '체력 +1, 맞은 뒤 무적 1초 → 2초', params: { bonusMaxHp: 1, bonusInvincibleSec: 1 } } },
-  { slot: 'plane', id: 'jet', name: '제트', model: 'jet', unlock: gold(3000), ability: { kind: 'ram', desc: '10초마다 질주, 무적으로 들이받기', params: { interval: 10, extraSec: 1, damage: 150, reach: 46 } } },
+  { slot: 'plane', id: 'jet', name: '제트', model: 'jet', unlock: gold(3000), ability: { kind: 'ram', desc: '7초마다 질주, 무적으로 들이받기', params: { interval: 7, extraSec: 1, damage: 250, reach: 46 } } },
   { slot: 'plane', id: 'rocket', name: '로켓', model: 'rocket', unlock: bosses(40), ability: { kind: 'bomb', desc: '10초마다 큰 폭발탄 1발', params: { interval: 10, first: 4, speed: 360, damage: 320, radius: 13, blast: 95, shape: 'bomb' } } },
   { slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: laps(2), ability: { kind: 'stats', desc: '피해 +20%, 체력 +1, 골드 +50%', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } } },
 

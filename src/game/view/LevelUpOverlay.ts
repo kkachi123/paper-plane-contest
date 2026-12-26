@@ -111,7 +111,8 @@ export class LevelUpOverlay {
     r.text(o.def.name, left, rect.y + L.nameY, { size: type.score, color: t.navy });
     r.text(`${this.text.lv} ${o.nextLevel}`, right, rect.y + L.nameY, { size: type.label, color: t.muted, align: 'right' });
     r.text(o.def.desc, edge, rect.y + L.descY, { size: type.label, color: t.muted, maxWidth: right - edge });
-    for (let k = 0; k < o.def.maxLevel; k++) {
+    // 끝이 없는 스킬은 점으로 셀 수 없어 단계 숫자만 보인다
+    for (let k = 0; Number.isFinite(o.def.maxLevel) && k < o.def.maxLevel; k++) {
       const x = right - L.dotR - (o.def.maxLevel - 1 - k) * L.dotGap;
       r.circle(x, rect.y + L.tagY - L.dotR, L.dotR, k < o.nextLevel ? t.gold : t.empty, t.navy, 2);
     }

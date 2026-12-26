@@ -19,8 +19,8 @@ export interface HudState {
   /** 방금 맞은 정도, 골드가 들어온 정도(0~1) */
   hurt: number;
   goldPop: number;
-  /** 보스전일 때만 */
-  boss: { name: string; hpRatio: number } | null;
+  /** 막아선 보스들. 보스전이 아니면 비어 있다 */
+  bosses: readonly { name: string; hpRatio: number }[];
 }
 
 /** 체력, 날아간 거리와 속도, 레벨과 경험치 막대를 화면 위쪽에 그린다. */
@@ -47,10 +47,15 @@ export class Hud {
       const x = h.distanceX + r.measure(distance, type.distance) / 2 + h.speed.gap;
       label(r, t, `${this.text.perSecond} ${s.speed.toFixed(1)}${this.text.meter}`, x, h.distanceY, type.small, { align: 'left', maxWidth: h.speed.right - x });
     }
-    const { boss } = s;
-    label(r, t, boss ? boss.name : `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });
-    if (boss) this.gauge(r, h.bossBar, boss.hpRatio, t.coral);
-    else this.gauge(r, h.xpBar, s.xpProgress, t.gold);
+    if (s.bosses.length === 0) {
+      label(r, t, `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });
+      this.gauge(r, h.xpBar, s.xpProgress, t.gold);
+    }
+    s.bosses.forEach((b, i) => {
+      const drop = i * h.bossRow.gap;
+      label(r, t, b.name, h.levelX, h.levelY + drop, type.label, { align: 'left', maxWidth: h.bossBar.x - h.levelX - 6 });
+      this.gauge(r, { ...h.bossBar, y: h.bossBar.y + drop, w: s.bosses.length > 1 ? h.bossRow.w : h.bossBar.w }, b.hpRatio, t.coral);
+    });
     goldLabel(r, t, this.layout(), s.gold, h.gold.x, h.gold.y, type.label, 'right', s.goldPop);
   }
 

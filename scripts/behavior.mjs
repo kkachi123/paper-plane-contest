@@ -7,7 +7,7 @@ const root = new URL('..', import.meta.url).pathname;
 const load = (f) => import(join(root, 'dist/js/config', f));
 const { createConfig } = await load('index.js');
 const { biomes } = await load('scenery.js');
-const { enemies, elites, encounters, boss: rule, enemyFire } = createConfig();
+const { enemies, elites, encounters, boss: rule, enemyFire, laps } = createConfig();
 
 const chart = (...lines) => ['```mermaid', 'stateDiagram-v2', 'direction TB', ...lines, '```'].join('\n');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`).join('\n');
@@ -37,6 +37,12 @@ const move = (id) => moves[id] ?? fail(`이동 방식 '${id}'`);
 const volley = {
   fan: (p) => (p.count === 1 ? '비행기를 향해 1발' : `부채꼴 ${p.count}발(${p.spreadDeg}°)`),
   ring: (p) => `사방 ${p.count}발, 매번 ${Math.abs(p.turnDeg)}° ${p.turnDeg < 0 ? '거꾸로 ' : ''}돌림`,
+  curtain: (p) => `가로로 늘어선 막 ${p.count}칸 중 ${p.gap}칸이 빔, 빈 곳이 옮겨 감`,
+  bloom: (p) => `느린 탄과 빠른 탄이 번갈아 사방 ${p.count}발`,
+  pincer: (p) => `화면 양쪽 끝에서 ${p.count}발씩 비행기를 향해`,
+  twin: (p) => `서로 반대로 도는 소용돌이, ${p.count * 2}갈래`,
+  lance: (p) => `창처럼 이어진 ${p.length}발이 ${p.lines}갈래`,
+  sweep: (p) => `${p.count}발씩 아래쪽을 좌우로 쓸기`,
 };
 const bullets = { bolt: '번개', feather: '깃털', seed: '홀씨', sting: '벌침', acorn: '도토리', moon: '초승달', spike: '가시', inkDrop: '먹물', snowball: '눈뭉치', icicle: '고드름', nut: '나사', plasma: '플라스마' };
 const bullet = (e) => (e.guns ? [...new Set(e.guns.map((g) => bullets[g.shape] ?? fail(`탄 '${g.shape}'`)))].join(', ') : '없음');
@@ -54,13 +60,18 @@ const normals = spots.flatMap((b) => Object.keys(roles).map((role) => ({ biome: 
 
 /** 이동, 공격, 분노가 서로 기다리지 않고 함께 도는 보스 한 마리. */
 const bossChart = (e) => {
-  const guns = e.guns.map((g, i) => state(`gun${i}`, `공격 ${i + 1}`, ...attack(g)));
-  const next = e.guns.map((_, i) => `gun${i} --> gun${(i + 1) % e.guns.length} : ${e.switchSec}초`);
+  const late = e.lateGuns.map((g, i) => state(`late${i}`, '새 공격(2바퀴째부터)', ...attack(g)));
+  const guns = [...e.guns.map((g, i) => state(`gun${i}`, `공격 ${i + 1}`, ...attack(g))), ...late];
+  const last = e.guns.length - 1;
+  const next = [
+    ...e.guns.slice(1).map((_, i) => `gun${i} --> gun${i + 1} : ${e.switchSec}초`),
+    `gun${last} --> gun0 : 1바퀴째`, `gun${last} --> late0 : 2바퀴째부터`, `late0 --> gun0 : ${e.switchSec}초`,
+  ];
   return chart(
     `state "${e.name}" as boss {`,
     'state "이동" as moving {', ...move(e.move).chart(e.moveParams), '}',
     '--',
-    'state "공격" as attacking {', ...guns, '[*] --> gun0', ...next, '}',
+    'state "공격" as attacking {', ...guns, '[*] --> gun0 : 1바퀴째', '[*] --> late0 : 2바퀴째부터', ...next, '}',
     '--',
     'state "기분" as mood {', state('calm', '보통'), state('rage', '분노', `공격과 전환이 ${e.rage.rate}배 빠름`), '[*] --> calm', `calm --> rage : 체력 ${e.rage.below * 100}% 아래`, '}',
     '}',
@@ -107,6 +118,12 @@ const doc = [
     state('cruise', '비행', '거리가 늘어남'), state('warn', '등장 예고', '거리 멈춤, 새 적 없음'), state('fight', '보스전'),
     '[*] --> cruise', 'cruise --> warn : 맵 끝에 닿음', `warn --> fight : ${rule.warnSec}초 지남`, 'fight --> cruise : 보스 처치, 다음 맵으로',
   ),
+  '### 바퀴마다 더해지는 것',
+  table(['바퀴', '적의 탄 빠르기', '발사 빈도', '돌진 빈도', '맵 끝의 보스', '보스의 새 공격'], [
+    ...laps.table.map((l, i) => [`${i + 1}바퀴`, `${l.bulletSpeedMul}배`, `${l.fireRateMul}배`, `${l.chargeRateMul}배`, `${l.bosses}마리`, l.lateGuns ? '씀' : '안 씀']),
+    [`${laps.table.length + 1}바퀴부터`, ...['bulletSpeedMul', 'fireRateMul', 'chargeRateMul'].map((k) => `바퀴마다 +${laps.beyond[k]}배, 최대 ${laps.cap[k]}배`), `${laps.table.at(-1).bosses}마리`, '씀'],
+  ]),
+  `보스가 둘이면 그 맵의 보스와 앞 맵의 보스가 함께 나오고, 겹치지 않게 덜 흔들리며 발사 빈도는 ${rule.together[0].fireRateMul}배로 줄어듭니다. 맞았을 때의 피해는 언제나 1입니다.`,
   ...spots.flatMap((b) => {
     const e = enemies[b.boss];
     return [`### ${b.name}: ${e.name}`, `탄: ${bullet(e)}`, bossChart(e)];

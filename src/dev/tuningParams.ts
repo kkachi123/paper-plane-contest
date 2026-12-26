@@ -38,7 +38,6 @@ export const createTuningParams = (c: GameConfig): TuningParam[] => {
     { id: 'gold.scale', group: '성장', label: '골드 획득 배율', min: 0.2, max: 5, step: 0.1, target: gold, key: 'scale' },
     { id: 'world.flySpeed', group: '난이도', label: '나는 속도(거리가 쌓이는 빠르기)', min: 60, max: 250, step: 10, target: F, key: 'flySpeed' },
     { id: 'cruise.perLevel', group: '난이도', label: '레벨마다 빨라지는 정도(배)', min: 0, max: 0.1, step: 0.01, target: cruise, key: 'perLevel' },
-    { id: 'cruise.maxMul', group: '난이도', label: '가장 빠를 때(배)', min: 1, max: 3, step: 0.1, target: cruise, key: 'maxMul' },
     { id: 'world.biomeLength', group: '난이도', label: '맵 하나의 길이(10 = 1m)', min: 1500, max: 12000, step: 500, target: land, key: 'biomeLength' },
     { id: 'boss.hpScale', group: '난이도', label: '보스 체력 배율', min: 0.2, max: 4, step: 0.1, target: boss, key: 'hpScale' },
     { id: 'spawn.intervalScale', group: '난이도', label: '생성 간격 배율(작을수록 많이)', min: 0.3, max: 2, step: 0.05, target: S, key: 'intervalScale' },

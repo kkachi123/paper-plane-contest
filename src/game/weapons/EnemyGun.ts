@@ -16,6 +16,7 @@ export class EnemyGun {
     private readonly def: EnemyGunDef,
     private readonly pattern: ShotPattern,
     private readonly fireDef: EnemyFireDef,
+    private readonly speedMul: number,
   ) {
     this.cooldown = def.warmupSec;
   }
@@ -39,10 +40,10 @@ export class EnemyGun {
 
   private shoot(from: Vec2, target: Vec2, fire: Fire): void {
     const { def } = this;
-    const speed = def.bulletSpeed * this.fireDef.bulletSpeedScale;
+    const speed = def.bulletSpeed * this.fireDef.bulletSpeedScale * this.speedMul;
     const aim = Math.atan2(target.y - from.y, target.x - from.x);
-    for (const a of this.pattern(aim, this.volley, def.params)) {
-      fire({ x: from.x, y: from.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, damage: def.damage, radius: def.radius, pierce: 0, shape: def.shape, tag: 'enemy', hostile: true });
+    for (const { angle, x = from.x, pace = 1 } of this.pattern({ aim, volley: this.volley, from, target }, def.params)) {
+      fire({ x, y: from.y, vx: Math.cos(angle) * speed * pace, vy: Math.sin(angle) * speed * pace, damage: def.damage, radius: def.radius, pierce: 0, shape: def.shape, tag: 'enemy', hostile: true });
     }
     this.volley++;
   }

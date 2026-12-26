@@ -1,4 +1,4 @@
-import type { EliteDef, EnemyDef, GameConfig } from '../../config/types.js';
+import type { BossSpot, EliteDef, EnemyDef, GameConfig, LapDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { MovePatternRegistry } from '../movement/MovePatternRegistry.js';
 import type { PlayerStats } from '../PlayerStats.js';
@@ -13,6 +13,15 @@ import { Projectile, type ProjectileSpec } from './Projectile.js';
 export interface Difficulty {
   hpMul: number;
   speedMul: number;
+  /** 지금 바퀴의 거센 정도 */
+  heat: LapDef;
+}
+
+/** 적 하나에만 덧씌우는 것 */
+export interface EnemyExtra {
+  elite?: EliteDef;
+  /** 여럿이 함께 나온 보스의 자리 */
+  spot?: BossSpot | null;
 }
 
 /** config 데이터로 엔티티를 만든다. 생성 규칙이 한곳에 모인다. */
@@ -47,16 +56,30 @@ export class EntityFactory {
     };
   }
 
-  createEnemy(enemyId: string, x: number, difficulty: Difficulty, target: Vec2, elite?: EliteDef): Enemy {
+  createEnemy(enemyId: string, x: number, difficulty: Difficulty, target: Vec2, { elite, spot }: EnemyExtra = {}): Enemy {
     const def = this.resolveEnemy(enemyId, elite);
-    const move = this.moves.get(def.move)(def.moveParams);
-    return new Enemy(x, -def.radius * 1.4, def, move, this.config.hit, difficulty.hpMul, difficulty.speedMul, this.arm(def), target);
+    const { hpMul, speedMul, heat } = difficulty;
+    const move = this.moves.get(def.move)(this.moveParams(def, heat, spot));
+    const fireRateMul = heat.fireRateMul * (spot?.fireRateMul ?? 1);
+    return new Enemy(x, -def.radius * 1.4, def, move, this.config.hit, { hpMul, speedMul, fireRateMul }, this.arm(def, heat), target);
   }
 
   /** 쏘는 적의 공격 묶음. 쏘지 않는 적이면 null. */
-  private arm({ guns, switchSec }: EnemyDef): EnemyArsenal | null {
-    if (!guns?.length) return null;
-    return new EnemyArsenal(guns.map((g) => new EnemyGun(g, this.shotPatterns.get(g.pattern), this.config.enemyFire)), switchSec ?? Infinity);
+  private arm({ guns = [], lateGuns = [], switchSec }: EnemyDef, heat: LapDef): EnemyArsenal | null {
+    const all = heat.lateGuns ? [...lateGuns, ...guns] : guns;
+    if (all.length === 0) return null;
+    return new EnemyArsenal(all.map((g) => new EnemyGun(g, this.shotPatterns.get(g.pattern), this.config.enemyFire, heat.bulletSpeedMul)), switchSec ?? Infinity);
+  }
+
+  /** 바퀴와 자리에 맞춘 이동 값. 바뀔 것이 없으면 원본을 그대로 넘긴다(조절 패널의 값이 바로 먹는다). */
+  private moveParams({ moveParams: p }: EnemyDef, heat: LapDef, spot?: BossSpot | null): Record<string, number> {
+    const out = { ...p };
+    if (p.chargeEverySec !== undefined) out.chargeEverySec = p.chargeEverySec / heat.chargeRateMul;
+    if (spot) {
+      out.stopY = p.stopY + spot.lift;
+      out.sway = p.sway * spot.swayMul;
+    }
+    return heat.chargeRateMul !== 1 || spot ? out : p;
   }
 
   createProjectile(spec: ProjectileSpec): Projectile {

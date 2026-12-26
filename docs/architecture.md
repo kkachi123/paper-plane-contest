@@ -1,16 +1,17 @@
 # 천하제일 비행기 대회 구조도
 
-v0.9 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.10 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.9에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.10에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 |---|---|---|
-| 비행기와 코디 | Closet, ClosetView, ClosetItemConfig | 얻는 법, 산 것, 입은 것을 한곳에서 맡음. 새 비행기와 옷은 데이터만 추가 |
-| 비행기 특수 능력 | PlaneAbility와 네 능력 | 스킬처럼 종류별 부품으로 나눔. 판은 어떤 능력인지 모르고 실행만 함 |
-| 레벨 부품 | EvolutionSystem, PlanePartConfig, PlaneView | 비행기를 통째로 바꾸지 않고 정해진 자리(Mount)에 부품을 붙임. 고른 비행기가 끝까지 유지됨 |
+| 바퀴별 난이도 | LapRules, LapRuleConfig | 몇 바퀴째에 무엇이 더해지는지를 표 하나로 모음. 등장과 보스는 표를 읽기만 하므로 바퀴를 늘려도 코드가 그대로 |
+| 보스 여럿 | BossSystem, HudView | 막아선 보스를 목록으로 다루고, 모두 쓰러뜨려야 길이 열림 |
+| 보스의 새 공격 | ShotPattern과 하위 6종, EnemyConfig | 탄이 나오는 자리와 빠르기까지 정할 수 있게 넓힘. 새 모양은 클래스 하나만 추가 |
+| 속도와 화력의 끝 없애기 | CruiseConfig, SkillConfig | 상한 값을 데이터에서 뺌 |
 
 ## 구조 점검
 
@@ -83,9 +84,13 @@ class BossSystem {
   <<MonoBehaviour>>
   +Pace : float
   +Active : bool
-  +Current : Enemy
+  +Current : List~Enemy~
   +Defeated : EnemyConfig[]
   -phase : Cruise, Warn, Fight
+}
+class LapRules {
+  <<C# 클래스>>
+  +At(lap) LapDef
 }
 class PlayerStats {
   <<C# 클래스>>
@@ -186,7 +191,9 @@ Enemy o-- EnemyArsenal : 쏘는 적만
 EnemyArsenal o-- EnemyGun : 번갈아 사용
 RunController --> BossSystem
 BossSystem ..> JourneySystem : 맵 끝 거리, 보스 읽기
-BossSystem ..> Enemy : 보스 등장
+BossSystem ..> Enemy : 보스 등장(3바퀴째부터 둘)
+BossSystem --> LapRules : 보스 수, 새 공격
+EnemySpawner --> LapRules : 탄 빠르기, 발사와 돌진 빈도
 BossSystem ..> RunEvents : BossWarned, BossDefeated 발행
 BossSystem ..> FlightLog : 나아가는 속도 비율
 EnemySpawner ..> BossSystem : 보스전이면 쉼
@@ -228,7 +235,9 @@ class CruiseSystem {
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "EvolutionSystem,CruiseSystem" changed
+cssClass "LapRules" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "BossSystem,EnemySpawner,HudView,CruiseSystem" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -563,8 +572,6 @@ class HeroSwarmView {
 }
 LevelUpView --> HeroSwarmView
 ResultView --> HeroSwarmView : 최고 기록일 때
-cssClass "PlaneView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -828,10 +835,11 @@ class BossRuleConfig {
   <<ScriptableObject>>
   +warnSec : float
   +hpPerLap : float
+  +together : BossSpot[]
 }
 class ShotPattern {
   <<abstract ScriptableObject>>
-  +Angles(aim, volley)* float[]
+  +Lines(moment)* ShotLine[]
 }
 class FanPattern {
   <<ScriptableObject>>
@@ -842,6 +850,28 @@ class RingPattern {
   <<ScriptableObject>>
   +count : int
   +turnDeg : float
+}
+class LateBossPatterns {
+  <<ScriptableObject 6종>>
+  Curtain : 빈 곳이 옮겨 가는 막
+  Bloom : 느리고 빠른 꽃
+  Pincer : 양쪽 끝에서 협공
+  Twin : 맞물린 소용돌이
+  Lance : 길게 이어진 창
+  Sweep : 좌우로 쓸기
+}
+class LapRuleConfig {
+  <<ScriptableObject>>
+  +table : LapDef[]
+  +beyond, cap : HeatDef
+}
+class LapDef {
+  <<Serializable>>
+  +bulletSpeedMul : float
+  +fireRateMul : float
+  +chargeRateMul : float
+  +bosses : int
+  +lateGuns : bool
 }
 class BouncePattern {
   <<ScriptableObject>>
@@ -897,6 +927,8 @@ EncounterConfig --> EnemyConfig : 역할별 적, 보스
 EnemyGunData --> ShotPattern
 ShotPattern <|-- FanPattern
 ShotPattern <|-- RingPattern
+ShotPattern <|-- LateBossPatterns
+LapRuleConfig *-- LapDef
 MovePattern <|-- BouncePattern
 MovePattern <|-- ChasePattern
 MovePattern <|-- PlungePattern
@@ -913,15 +945,15 @@ class WeatherConfig {
 }
 class CruiseConfig {
   <<ScriptableObject>>
-  +perLevel, maxMul : float
+  +perLevel : float
   +dashSec, dashBoost : float
   +windPerPart : float
 }
 BiomeConfig *-- BiomeWeather
 BiomeWeather --> WeatherConfig
-cssClass "PlanePartConfig" added
+cssClass "LapRuleConfig,LapDef,LateBossPatterns" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "EvolutionConfig" changed
+cssClass "ShotPattern,EnemyConfig,BossRuleConfig,CruiseConfig,SkillConfig" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1193,10 +1225,6 @@ HeadStartAbility ..> LevelSystem
 RamAbility ..> CruiseSystem
 RamAbility ..> CombatService
 BombAbility ..> CombatService
-cssClass "ClosetView,Closet,ClosetItemConfig,PlaneItemConfig,WearItemConfig,UnlockRule,PlaneAbility,StatsAbility,HeadStartAbility,RamAbility,BombAbility" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Career,LevelSystem,CruiseSystem" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -1242,7 +1270,8 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | Registry, MovePatternRegistry, SkillRegistry | 인스펙터에서 에셋 참조 연결, SkillConfig 하위 클래스 | 생략 |
 | EntityFactory (엘리트 배율, 공격 묶음 조립) | 프리팹과 오브젝트 풀, EliteConfig.Resolve | EnemySpawner, EliteConfig |
 | EnemyGunSystem, EnemyArsenal, EnemyGun | 쏘는 적 프리팹에 붙은 EnemyArsenal 컴포넌트 | 구조도 ① |
-| ShotPatternRegistry (fan, ring) | ShotPattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |
+| LapRules, config/laps | LapRules, LapRuleConfig | 구조도 ①, ⑤ |
+| ShotPatternRegistry (fan, ring, 보스의 새 공격 6종) | ShotPattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |
 | BossSystem | 같은 이름 | 구조도 ① |
 | MusicSystem, LoopMusic, AudioDevice | MusicPlayer와 반복 재생 AudioSource, AudioMixer | MusicPlayer (구조도 ③) |
 | score, TrackRenderer (악보를 파형으로) | 작곡해 넣은 음원 파일(AudioClip) | 생략 |

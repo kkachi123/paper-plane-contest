@@ -153,6 +153,8 @@ export const createLayout = (h: number) => {
       coinTo: { x: 322, y: 79 },
       /** 보스전에는 레벨 줄 자리에 보스 이름과 체력 막대가 들어간다 */
       bossBar: rect(116, 53, 230, 15),
+      /** 보스가 둘이면 줄을 하나 더 쓰고, 아랫줄이 골드와 겹치지 않게 막대를 줄인다 */
+      bossRow: { gap: 23, w: 150 },
     },
     /** 씬 위에 뜨는 창의 공통 모양 */
     window: { dim: 0.6, radius: 22, titleY: 40, popSec: 0.16, popFrom: 0.9 },

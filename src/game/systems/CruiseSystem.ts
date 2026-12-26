@@ -20,8 +20,8 @@ export class CruiseSystem {
 
   /** 처음 속도에 곱하는 배율 */
   get power(): number {
-    const { perLevel, maxMul, dash } = this.def;
-    return Math.min(maxMul, 1 + perLevel * (this.level - 1)) * (1 + (dash.boost - 1) * this.dashing);
+    const { perLevel, dash } = this.def;
+    return (1 + perLevel * (this.level - 1)) * (1 + (dash.boost - 1) * this.dashing);
   }
 
   /** 스치는 바람의 세기(0~1). 부품이 붙을수록 많아지고 질주할 때 가장 세다 */

@@ -5,6 +5,7 @@ import { elites } from './elites.js';
 import { encounters } from './encounters.js';
 import { enemies, enemyFire } from './enemies.js';
 import { evolution } from './evolution.js';
+import { laps } from './laps.js';
 import { level } from './level.js';
 import { music } from './music.js';
 import { player } from './player.js';
@@ -18,4 +19,4 @@ import { weapon } from './weapon.js';
 import { intro, world } from './world.js';
 
 /** 게임 전체 설정을 하나로 모은다. */
-export const createConfig = (): GameConfig => ({ world, intro, player, weapon, enemies: { ...enemies, ...bosses }, elites, encounters, boss, enemyFire, spawn, level, evolution, upgrades, enhanceRule, gold, skills, shots, hit, fx, cruise, stage, sound, music, haptics, theme });
+export const createConfig = (): GameConfig => ({ world, intro, player, weapon, enemies: { ...enemies, ...bosses }, elites, encounters, boss, laps, enemyFire, spawn, level, evolution, upgrades, enhanceRule, gold, skills, shots, hit, fx, cruise, stage, sound, music, haptics, theme });
