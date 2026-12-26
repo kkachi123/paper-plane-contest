@@ -7,6 +7,7 @@ import { look } from './config/look.js';
 import { transition } from './config/transition.js';
 import { biomes } from './config/scenery.js';
 import { createSettings } from './config/settings.js';
+import { saveReset } from './config/saveReset.js';
 import { testSave } from './config/testSave.js';
 import { text } from './config/text.js';
 import type { GameConfig } from './config/types.js';
@@ -37,7 +38,7 @@ import { registerItems } from './game/items/registerItems.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
 import { BestRecord } from './game/records/BestRecord.js';
 import { Career } from './game/records/Career.js';
-import { bringSave, fillSave } from './game/records/openSave.js';
+import { bringSave, fillSave, resetSaves } from './game/records/openSave.js';
 import { importPlayLog } from './game/records/importPlayLog.js';
 import { RunCheckpoint } from './game/records/RunCheckpoint.js';
 import { RunSettlement } from './game/records/RunSettlement.js';
@@ -70,7 +71,9 @@ const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
 const boot = async (createTools?: (config: GameConfig, storage: IStorage) => DevTools): Promise<void> => {
   const config = createConfig();
   const mainSave = new BrowserStorage('note-pilot:');
-  const storage = testSave.on ? new BrowserStorage(testSave.prefix) : mainSave;
+  const trialSave = new BrowserStorage(testSave.prefix);
+  resetSaves(mainSave, [trialSave], saveReset);
+  const storage = testSave.on ? trialSave : mainSave;
   if (testSave.on) bringSave(mainSave, storage, testSave);
   const tools = createTools?.(config, storage);
   const host = element('stage', HTMLElement);

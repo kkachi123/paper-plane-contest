@@ -3,7 +3,7 @@
  * 진짜 저장은 읽기만 하므로, 끄면 원래 데이터로 그대로 돌아간다. 출시 전에는 on을 false로 바꾼다.
  */
 export const testSave = {
-  on: true,
+  on: false,
   prefix: 'note-pilot-test:',
   /** 게임을 켤 때마다 이만큼까지 채운다 */
   gold: 9_999_999,

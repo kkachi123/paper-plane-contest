@@ -1,9 +1,19 @@
+import type { saveReset } from '../../config/saveReset.js';
 import type { testSave } from '../../config/testSave.js';
+import type { BrowserStorage } from '../../core/storage/BrowserStorage.js';
 import type { IStorage } from '../../core/storage/IStorage.js';
 import type { Closet } from '../closet/Closet.js';
 import type { Wallet } from '../economy/Wallet.js';
 
 const OPENED = 'testOpened';
+const RESET = 'resetMark';
+
+/** 처음 보는 표시면 저장을 모두 지우고 표시를 남긴다. 같은 표시로는 한 번만 지운다. */
+export const resetSaves = (main: BrowserStorage, others: readonly BrowserStorage[], { mark }: typeof saveReset): void => {
+  if (main.get<string>(RESET, '') === mark) return;
+  for (const save of [main, ...others]) save.clear();
+  main.set(RESET, mark);
+};
 
 /** 테스트용 저장을 처음 열 때, 진짜 저장에서 정해진 것만 베껴 온다. 진짜 저장에는 쓰지 않는다. */
 export const bringSave = (from: IStorage, to: IStorage, { bring }: typeof testSave): void => {

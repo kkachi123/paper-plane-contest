@@ -42,6 +42,16 @@ export class BrowserStorage implements IStorage {
     }
   }
 
+  /** 이 접두사로 저장한 것을 사본까지 모두 지운다. */
+  clear(): void {
+    this.memory.clear();
+    try {
+      for (const k of Object.keys(localStorage)) if (k.startsWith(this.prefix)) localStorage.removeItem(k);
+    } catch {
+      /* 저장소를 쓸 수 없는 환경: 지울 것도 없다 */
+    }
+  }
+
   /** 사본 없이 저장된 예전 값에 사본을 만들어 준다. */
   private backUp(): void {
     try {

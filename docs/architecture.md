@@ -1790,7 +1790,7 @@ ClockEffect ..> FoeClock
 | dev 폴더(수치 조절 판) | 플레이 중 인스펙터 수정 | 생략 |
 | Game (루프) | MonoBehaviour의 Update | 생략 |
 | StageView, sprites | URP 2D 렌더러, SpriteRenderer와 Sorting Layer | 생략 |
-| openSave, config/testSave | 개발용 빌드에서만 켜는 테스트 저장 슬롯 | 생략 |
+| openSave, config/testSave, config/saveReset | 개발용 테스트 저장 슬롯, 저장 한 번 초기화 | PlayerPrefs.DeleteAll |
 | sprites의 지나간 맵 그림 지우기 | 맵별 스프라이트 아틀라스를 Addressables로 불러오고 해제 | 생략 |
 | Pool | `UnityEngine.Pool.ObjectPool` | BulletPool (구조도 ①), FxPlayer |
 | enemySprites, enemyArts, propSprites, planes, faces | 스프라이트 이미지와 프리팹 | 생략 |
