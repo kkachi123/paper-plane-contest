@@ -4,12 +4,12 @@ import { clamp } from '../../core/math.js';
 import type { RunEvents } from '../RunEvents.js';
 import type { PaceSource } from './CruiseSystem.js';
 
-/** 기세(0~1)와 단계. 나온 적을 빨리 쓸어버리면 차오르고, 맞거나 머뭇거리면 줄어든다. 단계마다 비행 속도에 배율을 보탠다. */
+/** 기세(0~1). 나온 적을 빨리 쓸어버리면 차오르고, 맞거나 머뭇거리면 줄어든다. 기세만큼 비행 속도가 매끄럽게 빨라지고, 단계마다 색과 불꽃이 달라진다. */
 export class MomentumSystem implements PaceSource {
   value = 0;
   /** 지금 단계. 0이면 아직 오르지 않았다 */
   stage = 0;
-  /** 속도에 드러난 배율. 단계의 배율을 부드럽게 따라간다 */
+  /** 속도에 드러난 배율 */
   private felt = 1;
 
   constructor(
@@ -27,8 +27,8 @@ export class MomentumSystem implements PaceSource {
   }
 
   get wind(): number {
-    const { stages, wind } = this.def;
-    return (wind * (this.felt - 1)) / (stages[stages.length - 1].boost - 1);
+    const { maxBoost, wind } = this.def;
+    return (wind * (this.felt - 1)) / (maxBoost - 1);
   }
 
   /** 지금 단계의 정의. 아직 오르지 않았으면 undefined */
@@ -41,8 +41,7 @@ export class MomentumSystem implements PaceSource {
     const { fade, easeSec } = this.def;
     if (!calm) this.value = Math.max(0, this.value - fade * dt);
     this.settle();
-    const goal = this.current?.boost ?? 1;
-    this.felt += (goal - this.felt) * Math.min(1, dt / (goal > this.felt ? easeSec.up : easeSec.down));
+    this.felt += (this.goal - this.felt) * Math.min(1, dt / easeSec);
   }
 
   private gain(amount: number): void {
@@ -56,11 +55,17 @@ export class MomentumSystem implements PaceSource {
   }
 
   private lose(): void {
-    const from = this.value;
-    const { stage } = this;
+    const from = this.felt;
     this.value *= 1 - this.def.hitLoss;
     this.settle();
-    if (this.stage < stage) this.events.emit('momentumBroken', { from, to: this.value });
+    // 숫자가 뚝 떨어지게 바로 맞춘다
+    this.felt = Math.min(from, this.goal);
+    if (from - this.felt > this.def.noticeLoss) this.events.emit('momentumBroken', {});
+  }
+
+  /** 기세만큼의 속도 배율 */
+  private get goal(): number {
+    return 1 + (this.def.maxBoost - 1) * this.value;
   }
 
   /** 기준보다 hold만큼 더 떨어진 단계를 내린다. */

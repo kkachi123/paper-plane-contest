@@ -1,4 +1,4 @@
-import type { SkillDef } from '../../config/types.js';
+import type { BehaviorDef } from '../../config/types.js';
 import type { ProjectileSpec } from '../entities/Projectile.js';
 import type { IProjectileModifier } from '../weapons/IProjectileModifier.js';
 import { num, str, type ISkill, type SkillContext } from './ISkill.js';
@@ -10,7 +10,7 @@ export class PierceSkill implements ISkill, IProjectileModifier {
   private readonly shape: string;
 
   constructor(
-    readonly def: SkillDef,
+    readonly def: BehaviorDef,
     private readonly ctx: SkillContext,
   ) {
     this.perLevel = num(def, 'perLevel');

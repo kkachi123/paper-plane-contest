@@ -10,6 +10,7 @@ export class PlaneMotion {
   private pop = 0;
   private recoil = 0;
   private push = 0;
+  private stalled = 0;
 
   constructor(private readonly intro: IntroDef) {}
 
@@ -40,6 +41,7 @@ export class PlaneMotion {
     this.climb += (by(-moved.y) - this.climb) * ease;
     this.pop = Math.max(0, this.pop - dt);
     this.push = Math.max(0, this.push - dt / cfg.thrust.sec);
+    this.stalled = Math.max(0, this.stalled - dt / cfg.stall.sec);
     this.recoil = Math.max(0, this.recoil - dt * cfg.recoil.back);
   }
 
@@ -53,6 +55,12 @@ export class PlaneMotion {
     this.push = 1;
   }
 
+  /** 덜컥하며 뒤로 밀렸다가 돌아온다. */
+  stall(): void {
+    this.push = 0;
+    this.stalled = 1;
+  }
+
   evolve(): void {
     this.pop = cfg.evolvePopSec;
   }
@@ -61,7 +69,9 @@ export class PlaneMotion {
     const k = this.pop / cfg.evolvePopSec;
     // 빨리 나갔다가 천천히 돌아온다
     const ahead = Math.sin(Math.sqrt(1 - this.push) * Math.PI);
-    return { model, x: at.x, y: at.y + this.recoil - ahead * cfg.thrust.px, bank: this.bank, climb: this.climb, roll: k * k * Math.PI * 2, lift: 0, scale: 1 + Math.sin(k * Math.PI) * cfg.evolvePopScale + ahead * cfg.thrust.grow, visible: true, alpha };
+    const behind = Math.sin(this.stalled ** 2 * Math.PI) * cfg.stall.px;
+    const jolt = Math.sin(this.stalled * cfg.stall.shakeSpeed) * cfg.stall.shake * this.stalled;
+    return { model, x: at.x + jolt, y: at.y + this.recoil + behind - ahead * cfg.thrust.px, bank: this.bank, climb: this.climb, roll: k * k * Math.PI * 2, lift: 0, scale: 1 + Math.sin(k * Math.PI) * cfg.evolvePopScale + ahead * cfg.thrust.grow, visible: true, alpha };
   }
 
   /** 추락: 빙글빙글 돌며 땅으로 떨어진다. */

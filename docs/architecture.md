@@ -1,25 +1,26 @@
 # 천하제일 비행기 대회 구조도
 
-v0.16 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.17 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.16 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.17에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 기세를 단계로 나눔 | MomentumStage, MomentumConfig | 단계마다 기준, 속도, 색, 불꽃을 한 줄에 적음. 줄 하나를 더하면 막대의 칸과 단계가 함께 늘어남 |
-| 오르고 꺾이는 순간을 알림 | MomentumSystem | 단계가 바뀔 때만 이벤트를 냄. 소리, 효과, 막대, 문구는 각자 듣고 움직임 |
-| 기세 막대를 따로 둠 | MomentumGauge, HudView | 번쩍임과 떨어지는 조각을 스스로 관리해 HudView가 커지지 않음 |
-| 카드에 지금 레벨과 고른 뒤의 레벨 | SkillCardView | 고르면 될 레벨만 적혀 이미 다 키운 스킬처럼 보이던 문제를 고침 |
+| 스킬을 분류로 묶음 | SkillGroupConfig, SkillInventory | 분류마다 이름, 색, 빌드 스킬을 한 에셋에 적음. 분류나 스킬을 더해도 점수를 세는 코드는 그대로 |
+| 짝 합체 대신 빌드 스킬 | BuildPart | 빌드 스킬은 단계마다 켜지는 부분(ISkill)의 묶음. 합체 5종의 동작을 부분으로 다시 써서 새 클래스가 거의 없음 |
+| 카드가 분류 점수를 보여 줌 | GroupBarsView, SkillCardView, LevelUpView, SkillDraft | 고르면 몇 점이 되는지는 SkillDraft가 계산하고, 화면은 받은 값만 그림. 카드를 받지 않는 넘기기도 더함 |
+| 카드가 고르게 나옴 | LevelConfig | 필요한 경험치가 곱으로 늘지 않고 일정하게 늘어남 |
+| 기세 막대를 없애고 초속으로 통일 | MomentumSystem, MomentumConfig, HudView | 같은 내용을 두 번 보여 주던 막대를 없앰. 속도는 기세에 비례해 이어지고, 색과 불꽃만 구간으로 나뉨 |
 
 ## 구조 점검
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
-| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 합체, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
-| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 합체, 아이템, 비행기를 하나씩 써 보고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
+| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 분류, 빌드 스킬, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
+| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 아이템, 비행기를 하나씩 써 보고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
 | 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
 | 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
@@ -285,24 +286,16 @@ CruiseSystem o-- IPaceSource
 IPaceSource <|.. MomentumSystem
 MomentumSystem ..> RunEvents : EnemyKilled, PlayerHit 구독
 MomentumSystem ..> RunEvents : MomentumRaised, MomentumBroken 발행
-class MomentumGauge {
-  <<MonoBehaviour>>
-  -shards : Shard[]
-  +Raised()
-  +Broken(from, to)
-}
-MomentumGauge ..> RunEvents : 단계가 바뀐 때 구독
-MomentumGauge --> MomentumSystem : 기세 읽기
+HudView ..> CruiseSystem : 초속
+HudView ..> MomentumSystem : 초속의 색
+cssClass "MomentumSystem,HudView,SkillInventory" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 SquadSystem ..> MomentumSystem : 빨라진 만큼 적을 모음
 SquadSystem --> EnemySpawner : 떼 세우기
 SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "MomentumGauge" added
-cssClass "MomentumSystem,HudView" changed
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -669,7 +662,7 @@ ItemView ..> RunEvents : ItemTaken 구독
 
 ## ④ 스킬
 
-스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다. 합체(FusionConfig)는 재료가 적힌 SkillConfig라서, 새 합체도 같은 방법으로 넣습니다.
+스킬 종류마다 SkillConfig 에셋이 실제 동작(ISkill)을 만듭니다. 에셋을 목록에 넣으면 카드에 나옵니다. 분류(SkillGroupConfig)는 같은 분류의 스킬 레벨을 모은 점수로 빌드 스킬을 켜고 키웁니다. 빌드 스킬은 단계마다 켜지는 부분(BuildPart)의 묶음이고, 부분 하나하나가 똑같은 ISkill입니다.
 
 ```mermaid
 classDiagram
@@ -677,13 +670,13 @@ direction TB
 class LevelUpView {
   <<MonoBehaviour>>
   +Show(offers)
-  +Picked : event
+  +Picked, Skipped : event
 }
 class SkillInventory {
   <<MonoBehaviour>>
   +LevelOf(id) int
   +CanLearn(config) bool
-  +CanFuse(config) bool
+  +Groups() GroupState[]
   +Learn(config)
 }
 class SkillDraft {
@@ -696,11 +689,23 @@ class SkillDraft {
 class SkillRuleConfig {
   <<ScriptableObject>>
   +slots, rerolls : int
-  +partnerWeight : float
+  +stagePoints : int
 }
-class FusionConfig {
+class SkillGroupConfig {
   <<ScriptableObject>>
-  +from : SkillConfig[]
+  +displayName : string
+  +color : Color
+  +buildName : string
+  +stages : string[]
+}
+class BuildPart {
+  <<Serializable>>
+  +fromStage : int
+  +CreateRuntime(ctx) ISkill
+}
+class GroupBarsView {
+  <<MonoBehaviour>>
+  +Show(groups)
 }
 class SkillCardView {
   <<MonoBehaviour>>
@@ -769,19 +774,19 @@ class BoomerangSkill {
 class TornadoSkill {
   <<C# 클래스>>
 }
-class StormFusion {
+class Storm {
   <<C# 클래스>>
 }
-class ThunderSpearFusion {
+class ThunderSpear {
   <<C# 클래스>>
 }
-class SnowBurstFusion {
+class SnowBurst {
   <<C# 클래스>>
 }
-class SquadronFusion {
+class Squadron {
   <<C# 클래스>>
 }
-class TyphoonFusion {
+class Typhoon {
   <<C# 클래스>>
 }
 class PeriodicSkill {
@@ -789,7 +794,7 @@ class PeriodicSkill {
   -timer : float
   #Release()*
 }
-class HitFusion {
+class HitBurst {
   <<abstract C# 클래스>>
   -wait : float
   #Burst(bullet, enemy)*
@@ -798,7 +803,7 @@ class ReshapeModifier {
   <<C# 클래스>>
   +shape : ShotConfig
 }
-HitFusion --> ReshapeModifier : 탄 모습 바꾸기
+HitBurst --> ReshapeModifier : 탄 모습 바꾸기
 class Orb {
   <<MonoBehaviour>>
   -OnTriggerStay2D(other)
@@ -813,13 +818,15 @@ class RunEvents {
 LevelUpView ..> SkillInventory : 고른 카드 전달
 LevelUpView --> SkillDraft : 카드 받기, 다시 뽑기
 LevelUpView *-- SkillCardView
-cssClass "SkillCardView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 SkillDraft --> SkillInventory : 무엇을 가졌는지
 SkillDraft --> SkillRuleConfig
 SkillInventory ..> SkillConfig : 카드 후보
-SkillInventory ..> FusionConfig : 합체 후보
-SkillConfig <|-- FusionConfig
+SkillInventory --> SkillGroupConfig : 점수를 세고 단계 올리기
+SkillConfig --> SkillGroupConfig : 분류
+SkillGroupConfig *-- BuildPart
+BuildPart ..> ISkill : 생성
+SkillInventory ..> RunEvents : BuildRaised 발행
+LevelUpView *-- GroupBarsView
 SkillConfig ..> ISkill : 생성
 SkillInventory o-- ISkill
 ISkill ..> SkillContext
@@ -834,17 +841,17 @@ PeriodicSkill <|-- HomingSkill
 PeriodicSkill <|-- LightningSkill
 PeriodicSkill <|-- BoomerangSkill
 PeriodicSkill <|-- TornadoSkill
-PeriodicSkill <|-- SquadronFusion
-PeriodicSkill <|-- TyphoonFusion
+PeriodicSkill <|-- Squadron
+PeriodicSkill <|-- Typhoon
 ISkill <|.. IceSkill
-ISkill <|.. StormFusion
-ISkill <|.. HitFusion
-HitFusion <|-- ThunderSpearFusion
-HitFusion <|-- SnowBurstFusion
+ISkill <|.. Storm
+ISkill <|.. HitBurst
+HitBurst <|-- ThunderSpear
+HitBurst <|-- SnowBurst
 IProjectileModifier <|.. IceSkill
-IProjectileModifier <|.. StormFusion
+IProjectileModifier <|.. Storm
 IProjectileModifier <|.. ReshapeModifier
-HitFusion ..> RunEvents : ProjectileHit 구독
+HitBurst ..> RunEvents : ProjectileHit 구독
 IProjectileModifier <|.. MultiShotSkill
 IProjectileModifier <|.. PierceSkill
 AutoWeapon o-- IProjectileModifier
@@ -859,6 +866,10 @@ class BadgeConfig {
   +color : Color
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
+cssClass "SkillGroupConfig,BuildPart,GroupBarsView" added
+cssClass "SkillInventory,SkillDraft,SkillRuleConfig,SkillCardView,LevelUpView,LightningSkill,PeriodicSkill,Storm,Squadron,HitBurst" changed
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -933,8 +944,7 @@ class SpawnPhase {
 }
 class LevelConfig {
   <<ScriptableObject>>
-  +firstXp : int
-  +growth : float
+  +firstXp, stepXp : int
   +offerCount : int
   +decidedSec : float
 }
@@ -1192,10 +1202,11 @@ class MomentumConfig {
   +hold, swiftSec : float
   +gainKill, gainSquad, gainBoss : float
   +hitLoss, fade : float
+  +maxBoost : float
 }
 class MomentumStage {
   <<Serializable>>
-  +at, boost : float
+  +at : float
   +color : Color
   +flair : PlaneFlair
 }
@@ -1216,9 +1227,9 @@ Formation --> MovePattern : 떼가 함께 쓰는 이동
 Formation <|-- VeeFormation
 Formation <|-- RowsFormation
 Formation <|-- RingFormation
-cssClass "MomentumStage" added
-cssClass "MomentumConfig" changed
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "MomentumStage,MomentumConfig" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+cssClass "LevelConfig" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1759,13 +1770,13 @@ ClockEffect ..> FoeClock
 | config/*.ts | ScriptableObject 에셋 | 구조도 ⑤ |
 | Player | PlayerController, PlayerMover, Health, AutoWeapon | 구조도 ① |
 | Enemy, Projectile, Weapon | Enemy, Bullet, AutoWeapon | 구조도 ① |
-| MomentumSystem, view/MomentumGauge, config/momentum, PaceSource | MomentumSystem, MomentumGauge, MomentumConfig, IPaceSource | 구조도 ①, ⑤ |
+| MomentumSystem, config/momentum, PaceSource | MomentumSystem, MomentumConfig, IPaceSource | 구조도 ①, ⑤ |
 | SquadSystem, config/squads, squads/formations | SquadSystem, SquadConfig, Formation과 하위 클래스 | 구조도 ①, ⑤ |
 | SpawnSystem, LevelSystem, FlightLog | EnemySpawner, LevelSystem, FlightLog | 구조도 ① |
 | EvolutionSystem, JourneySystem | 같은 이름 | 구조도 ① |
-| SkillInventory, SkillDraft, PlayerStats, skills/*, skills/fusions/* | 같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀) | 구조도 ④ |
-| LevelUpOverlay, SkillCard | LevelUpView와 카드 프리팹의 SkillCardView | 구조도 ④ |
-| config/skills의 fusions, skillRule | FusionConfig, SkillRuleConfig | 구조도 ④ |
+| SkillInventory, SkillDraft, PlayerStats, skills/*, skills/builds/* | 같은 이름(OrbitSkill은 Orb 프리팹을 만들어 씀) | 구조도 ④ |
+| LevelUpOverlay, SkillCard, GroupBars | LevelUpView와 카드 프리팹의 SkillCardView, GroupBarsView | 구조도 ④ |
+| config/groups, config/skills의 skillRule | SkillGroupConfig와 BuildPart, SkillRuleConfig | 구조도 ④ |
 | skills/targeting, rearmEvery | Physics2D.OverlapCircle, 닿아 있는 동안의 OnTriggerStay2D | 생략 |
 | figures, figures/* | 회오리, 부메랑, 눈꽃 같은 탄 프리팹의 ShotFigure | 구조도 ③ |
 | config/look의 mine | MineLookConfig | 구조도 ③ |

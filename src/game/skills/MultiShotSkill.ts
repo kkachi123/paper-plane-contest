@@ -1,4 +1,4 @@
-import type { SkillDef } from '../../config/types.js';
+import type { BehaviorDef } from '../../config/types.js';
 import type { ProjectileSpec } from '../entities/Projectile.js';
 import type { IProjectileModifier } from '../weapons/IProjectileModifier.js';
 import { DEG, num, type ISkill, type SkillContext } from './ISkill.js';
@@ -9,7 +9,7 @@ export class MultiShotSkill implements ISkill, IProjectileModifier {
   private readonly spread: number;
 
   constructor(
-    readonly def: SkillDef,
+    readonly def: BehaviorDef,
     private readonly ctx: SkillContext,
   ) {
     this.spread = num(def, 'spreadDeg') * DEG;

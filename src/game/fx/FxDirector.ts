@@ -52,7 +52,7 @@ export class FxDirector {
     events.on('fireworked', () => this.firework());
     events.on('zapped', ({ path }) => this.zap(path));
     events.on('frosted', (at) => this.frost(at));
-    events.on('skillFused', () => this.evolve());
+    events.on('buildRaised', () => this.evolve());
     events.on('revived', (at) => this.rise(at));
     events.on('exploded', (at) => this.explode(at, at.radius, shots.bomb));
   }
@@ -175,7 +175,7 @@ export class FxDirector {
     }
   }
 
-  /** 기세가 꺾임: 꼬리 불꽃이 꺼지며 연기가 뒤로 흩어진다. */
+  /** 맞아서 주춤함: 꼬리 불꽃이 꺼지며 연기가 뒤로 흩어진다. */
   private sputter(): void {
     const { fx, def: { momentum: d }, plane } = this;
     for (let i = 0; i < d.smoke; i++) {

@@ -1,5 +1,5 @@
 import type { EventBus } from '../../core/EventBus.js';
-import type { SkillDef } from '../../config/types.js';
+import type { BehaviorDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { PlayerStats } from '../PlayerStats.js';
 import type { RunEvents } from '../RunEvents.js';
@@ -19,7 +19,7 @@ export interface SkillContext {
  * 매 프레임 일하는 스킬(추가 무기)만 update를 구현하고, 기체 곁에 보여 줄 것이 있으면 orbs로 위치만 알려 준다.
  */
 export interface ISkill {
-  readonly def: SkillDef;
+  readonly def: BehaviorDef;
   onLevel(level: number): void;
   update?(dt: number): void;
   orbs?(): Vec2[];
@@ -27,16 +27,16 @@ export interface ISkill {
 }
 
 /** kind 이름으로 등록하는 스킬 생성 함수. */
-export type SkillFactory = (def: SkillDef, ctx: SkillContext) => ISkill;
+export type SkillFactory = (def: BehaviorDef, ctx: SkillContext) => ISkill;
 
 /** params에서 숫자를 꺼낸다. 빠졌거나 숫자가 아니면 바로 알린다. */
-export const num = (def: SkillDef, key: string): number => {
+export const num = (def: BehaviorDef, key: string): number => {
   const v = def.params[key];
   if (typeof v !== 'number') throw new Error(`Skill '${def.id}': param '${key}' must be a number`);
   return v;
 };
 
-export const str = (def: SkillDef, key: string): string => {
+export const str = (def: BehaviorDef, key: string): string => {
   const v = def.params[key];
   if (typeof v !== 'string') throw new Error(`Skill '${def.id}': param '${key}' must be a string`);
   return v;

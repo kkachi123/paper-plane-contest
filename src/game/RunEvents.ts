@@ -1,7 +1,7 @@
+import type { GroupDef } from '../config/groups.js';
 import type { Vec2 } from '../core/math.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { ItemDef } from '../config/items.js';
-import type { FusionDef } from '../config/types.js';
 import type { Projectile, ProjectileSpec } from './entities/Projectile.js';
 
 /** 한 판 동안 시스템끼리 주고받는 이벤트. 소리와 연출도 여기에 귀를 기울인다. */
@@ -36,16 +36,16 @@ export interface RunEvents {
   surged: { sec: number };
   /** 기세가 한 단계 오름. top이면 가장 높은 단계, color는 그 단계의 색 */
   momentumRaised: { stage: number; top: boolean; color: string };
-  /** 맞아서 기세의 단계가 내려감. 잃기 전과 뒤의 기세(0~1) */
-  momentumBroken: { from: number; to: number };
+  /** 맞아서 눈에 띄게 느려짐 */
+  momentumBroken: object;
   /** 떼 하나를 모두 잡음. 자리는 마지막 적이 있던 곳 */
   squadSwept: { x: number; y: number; size: number };
   /** 번개가 이 자리들을 차례로 이음 */
   zapped: { path: readonly Vec2[] };
   /** 눈꽃이 터진 자리 */
   frosted: Vec2;
-  /** 스킬들이 합쳐짐 */
-  skillFused: { def: FusionDef };
+  /** 분류 점수가 차서 빌드 스킬이 켜지거나 한 단계 오름 */
+  buildRaised: { group: GroupDef; stage: number };
   /** 쓰러졌다가 다시 일어남 */
   revived: { x: number; y: number };
   /** 방패가 공격을 대신 막음 */

@@ -2,10 +2,10 @@ import type { Enemy } from '../../entities/Enemy.js';
 import type { Projectile } from '../../entities/Projectile.js';
 import { num } from '../ISkill.js';
 import { nearby } from '../targeting.js';
-import { HitFusion } from './HitFusion.js';
+import { HitBurst } from './HitBurst.js';
 
 /** 번개 창: 맞은 적에서 가까운 적들로 번개가 옮겨 간다. */
-export class ThunderSpearFusion extends HitFusion {
+export class ThunderSpear extends HitBurst {
   protected burst(projectile: Projectile, enemy: Enemy): void {
     const { def: d, ctx: { world, events, combat } } = this;
     const struck = nearby(world, enemy, num(d, 'jumps'), num(d, 'reach'), enemy);

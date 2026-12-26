@@ -36,7 +36,7 @@ export class FeedbackSystem {
     events.on('guarded', () => this.play('guard'));
     events.on('fireworked', () => this.play('firework'));
     events.on('zapped', () => this.play('zap'));
-    events.on('skillFused', () => this.play('fuse'));
+    events.on('buildRaised', () => this.play('build'));
     events.on('squadSwept', () => this.play('sweep'));
     events.on('momentumRaised', ({ top }) => this.play(top ? 'momentum' : 'momentumUp'));
     events.on('momentumBroken', () => this.play('momentumLost'));

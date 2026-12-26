@@ -9,6 +9,8 @@ export const flight = {
   recoil: { px: 3, back: 30 },
   /** 기세가 오른 순간 앞으로 치고 나갔다 돌아오는 폭(px), 시간, 길어지는 정도 */
   thrust: { px: 16, sec: 0.5, grow: 0.16 },
+  /** 맞아서 주춤할 때 뒤로 밀렸다 돌아오는 폭(px), 시간, 좌우로 덜컥이는 폭과 빠르기 */
+  stall: { px: 20, sec: 0.55, shake: 5, shakeSpeed: 34 },
   evolvePopSec: 0.8,
   evolvePopScale: 0.55,
   crash: { roll: 11, scale: 0.55, smokeEverySec: 0.05, driftX: 26 },

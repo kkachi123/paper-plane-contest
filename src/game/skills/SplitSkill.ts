@@ -1,4 +1,4 @@
-import type { SkillDef } from '../../config/types.js';
+import type { BehaviorDef } from '../../config/types.js';
 import { DEG, fan, num, str, type ISkill, type SkillContext } from './ISkill.js';
 
 /** 기본 탄이 적에게 맞으면 작은 탄 여러 발로 갈라진다(갈라진 탄은 다시 갈라지지 않는다). */
@@ -7,7 +7,7 @@ export class SplitSkill implements ISkill {
   private off: (() => void) | null = null;
 
   constructor(
-    readonly def: SkillDef,
+    readonly def: BehaviorDef,
     private readonly ctx: SkillContext,
   ) {}
 

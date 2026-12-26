@@ -13,11 +13,11 @@ export interface HudState {
   maxHp: number;
   meters: number;
   level: number;
+  /** 초속(m)과, 얼마나 빨라졌는지를 나타내는 색(제 속도면 없음). 거리가 멈춘 보스전에는 null */
+  speed: { value: number; color?: string } | null;
   /** 다음 레벨까지 진행도 0~1 */
   xpProgress: number;
   gold: number;
-  /** 초속(m). 거리가 멈춘 보스전에는 null */
-  speed: number | null;
   /** 방금 맞은 정도, 골드가 들어온 정도(0~1) */
   hurt: number;
   goldPop: number;
@@ -27,7 +27,7 @@ export interface HudState {
   skills: readonly SkillSummary[];
 }
 
-/** 체력, 날아간 거리와 속도, 레벨과 경험치 막대, 가진 스킬을 화면 위쪽에 그린다. */
+/** 체력, 날아간 거리와 초속, 레벨과 경험치 막대, 가진 스킬을 화면 위쪽에 그린다. */
 export class Hud {
   constructor(
     private readonly theme: ThemeDef,
@@ -45,12 +45,8 @@ export class Hud {
       this.heart(r, h.heartX, h.heartY, s.hp > 0);
       label(r, t, `${s.hp}/${s.maxHp}`, h.heartX + h.heartGap * 0.75, h.heartY + 1, type.body, { align: 'left', baseline: 'middle' });
     }
-    const distance = `${s.meters.toLocaleString('ko-KR')}${this.text.meter}`;
-    label(r, t, distance, h.distanceX, h.distanceY, type.distance);
-    if (s.speed !== null) {
-      const x = h.distanceX + r.measure(distance, type.distance) / 2 + h.speed.gap;
-      label(r, t, `${this.text.perSecond} ${s.speed.toFixed(1)}${this.text.meter}`, x, h.distanceY, type.small, { align: 'left', maxWidth: h.speed.right - x });
-    }
+    label(r, t, `${s.meters.toLocaleString('ko-KR')}${this.text.meter}`, h.distanceX, h.distanceY, type.distance);
+    if (s.speed) this.speed(r, s.speed.value, s.speed.color);
     if (s.bosses.length === 0) {
       label(r, t, `${this.text.lv} ${s.level}`, h.levelX, h.levelY, type.label, { align: 'left' });
       this.gauge(r, h.xpBar, s.xpProgress, t.gold);
@@ -64,15 +60,26 @@ export class Hud {
     this.skills(r, s.skills);
   }
 
+  private speed(r: Renderer, value: number, color = this.theme.white): void {
+    const { theme: t, text } = this;
+    const { x, y, size, nameSize, gap } = this.layout().hud.speed;
+    const number = `${Math.round(value)}${text.meter}`;
+    const nameW = r.measure(text.perSecond, nameSize) + gap;
+    const left = x - (nameW + r.measure(number, size)) / 2;
+    label(r, t, text.perSecond, left, y, nameSize, { align: 'left', color });
+    label(r, t, number, left + nameW, y, size, { align: 'left', color });
+  }
+
   /** 가진 스킬의 아이콘과 단계. */
   private skills(r: Renderer, skills: readonly SkillSummary[]): void {
     const { theme: t, text } = this;
-    const { right, y, size, gap, levelY, levelSize, alpha } = this.layout().hud.skills;
-    r.withAlpha(alpha, () => skills.forEach((s, i) => {
+    const { right, y, size, gap, levelY, levelSize, alpha, column } = this.layout().hud.skills;
+    r.withAlpha(alpha, () => [false, true].forEach((build) => skills.filter((s) => s.build === build).forEach((s, i) => {
       const top = y + i * (size + gap);
-      badge(r, t, s.badge, right - size, top, size, s.fused ? t.gold : t.navy);
-      label(r, t, s.fused ? text.fused : `${text.lv}.${s.level}`, right - size / 2, top + levelY, levelSize);
-    }));
+      const x = right - size - (build ? column : 0);
+      badge(r, t, s.badge, x, top, size, build ? t.gold : t.navy);
+      label(r, t, build ? `${s.level}${text.stage}` : `${text.lv}.${s.level}`, x + size / 2, top + levelY, levelSize);
+    })));
   }
 
   private gauge(r: Renderer, bar: Rect, ratio: number, color: string): void {

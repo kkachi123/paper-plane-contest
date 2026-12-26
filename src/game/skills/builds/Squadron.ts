@@ -3,12 +3,16 @@ import { PeriodicSkill } from '../PeriodicSkill.js';
 import { seek } from '../targeting.js';
 
 /** 미사일 편대: 비행기 둘레를 돌던 구체가 튀어 나가 적을 쫓는다. */
-export class SquadronFusion extends PeriodicSkill {
+export class Squadron extends PeriodicSkill {
   private turn = 0;
+
+  protected override get interval(): number {
+    return super.interval + num(this.def, 'intervalPerLevel') * (this.level - 1);
+  }
 
   protected release(): void {
     const { def: d, ctx: { world } } = this;
-    const count = num(d, 'count');
+    const count = num(d, 'count') + num(d, 'countPerLevel') * (this.level - 1);
     const speed = num(d, 'speed');
     this.turn += 0.7;
     for (let i = 0; i < count; i++) {

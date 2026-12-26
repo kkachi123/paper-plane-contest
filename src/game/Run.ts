@@ -79,7 +79,7 @@ export class Run {
     this.log = new FlightLog(events, config.world);
     this.level = new LevelSystem(events, config.level, stats);
     this.evolution = new EvolutionSystem(events, config.evolution, stats);
-    this.skills = new SkillInventory(config.skills, config.fusions, config.skillRule, ctx.skills, { world, stats, events, combat });
+    this.skills = new SkillInventory(config.skills, config.groups, config.skillRule, ctx.skills, { world, stats, events, combat });
     this.draft = new SkillDraft(this.skills, config.skillRule, stats, config.level.offerCount);
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);

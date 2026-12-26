@@ -1,10 +1,10 @@
 import { Registry } from '../../core/Registry.js';
 import { BoomerangSkill } from './BoomerangSkill.js';
-import { SnowBurstFusion } from './fusions/SnowBurstFusion.js';
-import { SquadronFusion } from './fusions/SquadronFusion.js';
-import { StormFusion } from './fusions/StormFusion.js';
-import { ThunderSpearFusion } from './fusions/ThunderSpearFusion.js';
-import { TyphoonFusion } from './fusions/TyphoonFusion.js';
+import { SnowBurst } from './builds/SnowBurst.js';
+import { Squadron } from './builds/Squadron.js';
+import { Storm } from './builds/Storm.js';
+import { ThunderSpear } from './builds/ThunderSpear.js';
+import { Typhoon } from './builds/Typhoon.js';
 import { HomingSkill } from './HomingSkill.js';
 import { IceSkill } from './IceSkill.js';
 import type { SkillFactory } from './ISkill.js';
@@ -22,7 +22,7 @@ export class SkillRegistry extends Registry<SkillFactory> {
   }
 }
 
-/** 스킬 동작(kind) 등록. 새 동작은 ISkill 구현을 만들고 여기 한 줄 추가. 합체도 똑같은 스킬이다. */
+/** 스킬 동작(kind) 등록. 새 동작은 ISkill 구현을 만들고 여기 한 줄 추가. 빌드 스킬의 부분도 똑같은 스킬이다. */
 export const registerSkills = (skills: SkillRegistry): void => {
   skills
     .register('statBoost', (d, c) => new StatBoostSkill(d, c))
@@ -35,9 +35,9 @@ export const registerSkills = (skills: SkillRegistry): void => {
     .register('lightning', (d, c) => new LightningSkill(d, c))
     .register('boomerang', (d, c) => new BoomerangSkill(d, c))
     .register('tornado', (d, c) => new TornadoSkill(d, c))
-    .register('storm', (d, c) => new StormFusion(d, c))
-    .register('thunderSpear', (d, c) => new ThunderSpearFusion(d, c))
-    .register('snowBurst', (d, c) => new SnowBurstFusion(d, c))
-    .register('squadron', (d, c) => new SquadronFusion(d, c))
-    .register('typhoon', (d, c) => new TyphoonFusion(d, c));
+    .register('storm', (d, c) => new Storm(d, c))
+    .register('thunderSpear', (d, c) => new ThunderSpear(d, c))
+    .register('snowBurst', (d, c) => new SnowBurst(d, c))
+    .register('squadron', (d, c) => new Squadron(d, c))
+    .register('typhoon', (d, c) => new Typhoon(d, c));
 };

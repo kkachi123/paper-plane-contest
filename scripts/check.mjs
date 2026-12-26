@@ -1,4 +1,4 @@
-// 콘텐츠 검사: 데이터에 적은 스킬, 합체, 아이템, 비행기를 화면 없이 하나씩 써 본다.
+// 콘텐츠 검사: 데이터에 적은 스킬, 분류, 아이템, 비행기를 화면 없이 하나씩 써 본다.
 // 이름이 틀렸거나 값이 빠지면 플레이 중이 아니라 빌드할 때 알 수 있다. 새 콘텐츠를 더해도 이 파일은 고치지 않는다.
 import { join } from 'node:path';
 
@@ -59,19 +59,30 @@ export const check = async (js, extend = () => {}) => {
   };
   const iconOf = (def) => need(badgeArts[def.badge?.art], `아이콘 그림 '${def.badge?.art}'이 없다`);
 
-  const ids = [...config.skills, ...config.fusions].map((s) => s.id);
+  const ids = config.skills.map((s) => s.id);
   test('스킬 id', () => need(new Set(ids).size === ids.length, '겹치는 id가 있다'));
-  for (const def of [...config.skills, ...config.fusions]) {
+  for (const def of config.skills) {
     test(`스킬 '${def.name}'`, () => {
       iconOf(def);
+      need(!def.group || config.groups.some((g) => g.id === def.group), `분류 '${def.group}'이 없다`);
       const run = open();
-      const parts = def.from ?? [def.id];
-      for (const id of parts) for (let i = 0; i < Math.min(3, run.skills.find(id).maxLevel); i++) run.skills.learn(run.skills.find(id));
-      if (def.from) {
-        need(run.skills.canFuse(def), '재료를 다 키워도 합체할 수 없다');
-        run.skills.learn(def);
-      }
+      for (let i = 0; i < Math.min(3, def.maxLevel); i++) run.skills.learn(def);
       fly(run, 12);
+    });
+  }
+  for (const { id, name, build } of config.groups) {
+    test(`분류 '${name}'의 빌드 스킬 '${build.name}'`, () => {
+      iconOf(build);
+      need(build.parts.every((p) => p.from <= build.stages.length), '켜지지 않는 부분이 있다');
+      const run = open();
+      const stage = () => run.skills.groups().find((g) => g.def.id === id).stage;
+      let before = 0;
+      for (const def of config.skills.filter((s) => s.group === id)) {
+        for (let i = 0; i < def.maxLevel && run.skills.canLearn(def); i++) run.skills.learn(def);
+        if (stage() > before) fly(run, 6);
+        before = stage();
+      }
+      need(before === build.stages.length, '스킬을 모두 모아도 끝 단계에 닿지 않는다');
     });
   }
   for (const def of config.items) {
@@ -83,9 +94,10 @@ export const check = async (js, extend = () => {}) => {
     });
   }
   test('기세 단계', () => {
-    const { stages, hold } = config.momentum;
+    const { stages, hold, maxBoost } = config.momentum;
+    need(maxBoost > 1, '기세가 차도 빨라지지 않는다');
     need(stages.length > 0 && stages[stages.length - 1].at < 1, '가장 높은 단계에 닿을 수 없다');
-    need(stages.every((s, i) => s.at - (stages[i - 1]?.at ?? 0) > hold && s.boost > (stages[i - 1]?.boost ?? 1)), '낮은 단계부터 적지 않았거나 단계 사이가 너무 좁다');
+    need(stages.every((s, i) => s.at - (stages[i - 1]?.at ?? 0) > hold), '낮은 단계부터 적지 않았거나 단계 사이가 너무 좁다');
   });
   for (const shape of config.squads.shapes) {
     test(`적 떼 '${shape.id}'`, () => {

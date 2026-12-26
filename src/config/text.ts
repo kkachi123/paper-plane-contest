@@ -4,7 +4,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: testSave.on ? 'v0.16 수정 1 테스트용' : 'v0.16 수정 1',
+  version: testSave.on ? 'v0.17 테스트용' : 'v0.17',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -13,7 +13,7 @@ export const text = {
     charge: '빨간 길을 피해요!',
     item: '풍선을 잡아 봐요!',
     momentum: '적을 빨리 잡을수록 빨라져요!',
-    fusion: '합체하면 칸이 하나 비어요',
+    group: '같은 분류를 모으면 빌드 스킬이 켜져요',
     upgrade: '모은 골드로 더 강해질 수 있어요',
   },
   /** 도중에 꺼진 판에서 번 것을 넣어 준 뒤 */
@@ -39,21 +39,20 @@ export const text = {
   decided: '알겠다!',
   newSkill: '새 스킬',
   reroll: '다시',
-  partner: '짝',
-  fused: '합체',
-  fusedNow: '합체!',
+  skip: '넘기기',
+  /** 분류가 없는 스킬의 카드에 적는 말 */
+  noGroup: '능력치',
+  /** 빌드 스킬의 단계: 2단계 */
+  stage: '단계',
+  buildOn: '빌드 완성!',
+  buildUp: '빌드 강화!',
   revived: '다시 일어났다!',
   arrived: '도착!',
-  /** 떼를 모두 잡았을 때, 기세가 오르거나 꺾였을 때 비행기 위에 뜨는 말 */
+  /** 떼를 모두 잡았을 때, 가장 빨라졌거나 맞아서 느려졌을 때 비행기 위에 뜨는 말 */
   swept: '싹쓸이!',
-  momentum: '기세',
-  momentumStage: '기세 {n}단계!',
-  momentumBroken: '기세가 꺾였다!',
-  /** 속도 배율: 2배 */
-  times: '배',
-  fullMomentum: '기세 최고!',
+  slowed: '주춤!',
+  topSpeed: '최고 속도!',
   lap: '지구 한 바퀴!',
-  skillTypes: { stat: '능력치', projectile: '탄 변형', weapon: '추가 무기', fusion: '합체!' },
   upgrade: {
     title: '종이 강화소',
     button: '강화소',
