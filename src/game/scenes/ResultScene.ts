@@ -71,6 +71,14 @@ export class ResultScene implements IScene {
     if (Math.abs(tap.x - hero.x) < hero.size * crowd.touchX && tap.y < hero.y && tap.y > hero.y - hero.size * crowd.touchUp) this.ctx.cues.play(this.reactions.poke(HERO, 'winner').cue);
   }
 
+  /** 주인공이 할 말: 새로 얻은 코디가 먼저, 없으면 강화소 안내 */
+  private get news(): string {
+    const { text } = this.ctx;
+    const [first, ...rest] = this.result.earned;
+    if (!first) return this.showsUpgrade ? text.tips.upgrade : '';
+    return text.closet.earned.replace('{name}', first.name) + (rest.length > 0 ? text.closet.more.replace('{n}', String(rest.length)) : '');
+  }
+
   /** 강화소 버튼의 자리. 처음 알려 줄 때는 통통 튄다. */
   private upgradeSpot(): Rect {
     const { upgrade, hop } = this.ctx.layout().result;
@@ -83,7 +91,7 @@ export class ResultScene implements IScene {
     this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, swarm: res.isNewBest ? 1 : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
     this.resultView.render(r, res);
     this.buttons.render(r);
-    const line = this.reactions.of(HERO)?.line || (this.showsUpgrade && this.time > L.tip.from && this.time < L.tip.to ? this.ctx.text.tips.upgrade : '');
+    const line = this.reactions.of(HERO)?.line || (this.time > L.tip.from && this.time < L.tip.to ? this.news : '');
     if (line) this.bubble.above(r, line, L.hero.x, L.hero.y - L.hero.size * L.speechUp);
   }
 }

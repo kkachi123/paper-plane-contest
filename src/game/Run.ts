@@ -30,6 +30,7 @@ import { HeatRules } from './systems/HeatRules.js';
 import { LevelSystem } from './systems/LevelSystem.js';
 import { MomentumSystem } from './systems/MomentumSystem.js';
 import { MusicSystem } from './systems/MusicSystem.js';
+import { RunRecorder } from './systems/RunRecorder.js';
 import { SpawnSystem } from './systems/SpawnSystem.js';
 import { SquadSystem } from './systems/SquadSystem.js';
 import { World } from './World.js';
@@ -40,6 +41,7 @@ export class Run {
   readonly scenery = new Scenery();
   readonly world: World;
   readonly log: FlightLog;
+  readonly recorder: RunRecorder;
   readonly level: LevelSystem;
   readonly evolution: EvolutionSystem;
   readonly skills: SkillInventory;
@@ -77,6 +79,7 @@ export class Run {
     this.guns = new EnemyGunSystem(world);
     this.collision = new CollisionSystem(world, combat, events);
     this.log = new FlightLog(events, config.world);
+    this.recorder = new RunRecorder(events, this.log);
     this.level = new LevelSystem(events, config.level, stats, () => this.momentum.xpMul);
     this.evolution = new EvolutionSystem(events, config.evolution, stats);
     this.skills = new SkillInventory(config.skills, config.groups, config.skillRule, ctx.skills, { world, stats, events, combat });

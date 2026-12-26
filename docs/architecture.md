@@ -1,13 +1,15 @@
 # 천하제일 비행기 대회 구조도
 
-v0.19 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.19 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.19에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다. MultiShotSkill과 Storm은 없앴습니다.
+초록은 v0.19와 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다. MultiShotSkill과 Storm은 없앴습니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
+| 코디를 얻는 규칙 목록 (수정 1) | UnlockCondition, IUnlockRule | 조건이 종류와 숫자 하나뿐이라 "3번까지만 맞고 두 바퀴"처럼 묶을 수 없었음. 규칙이 모두 참이면 달성하고, 새 규칙을 더해도 Closet은 그대로 |
+| 한 판의 보스 기록 (수정 1) | RunRecorder, RunRecord | 규칙들이 같은 한 판의 기록만 보게 해, 서로 다른 판의 결과가 섞여 열리지 않게 함 |
 | 멀티샷 → 뭉치탄 | HeavyShotSkill | 탄 수가 연사, 분열, 피해와 서로 곱해져 끝없이 세짐. 수 대신 탄 하나를 키움 |
 | 종이 폭풍 → 집중 사격 | Focus | 같은 적을 이어서 맞힐수록 아픔. 보스에는 강하고 떼에는 약해짐. 조준 고리는 Focused를 듣는 FxDirector가 그림 |
 | 가까울수록 센 무기 | CloseHit, HomingSkill, BoomerangSkill, WaterBalloonSkill, Squadron | 거리 규칙 하나를 네 스킬이 함께 씀 |
@@ -1532,13 +1534,14 @@ class Closet {
   +Owns(item) bool
   +Buy(item) bool
   +Wear(item) bool
-  +Collect()
+  +Collect(run) List~ClosetItemConfig~
+  +Progress(item) UnlockProgress
 }
 class ClosetItemConfig {
   <<abstract ScriptableObject>>
   +slot : SlotId
   +displayName : string
-  +unlock : UnlockRule
+  +unlock : UnlockCondition
 }
 class PlaneItemConfig {
   <<ScriptableObject>>
@@ -1549,10 +1552,51 @@ class WearItemConfig {
   <<ScriptableObject>>
   +look : OutfitPart
 }
-class UnlockRule {
+class UnlockCondition {
   <<Serializable>>
-  +kind : Free | Gold | Bosses | Laps | Meters
+  +rules : List~IUnlockRule~
+  +IsMet(context) bool
+  +Progress(context) UnlockProgress
+}
+class IUnlockRule {
+  <<interface>>
+  +IsMet(context) bool
+  +Progress(context) UnlockProgress
+}
+class UnlockContext {
+  <<readonly struct>>
+  +Run : RunRecord
+  +Career, Best, Marks
+}
+class TotalRule {
+  <<Serializable>>
   +amount : int
+}
+class BossRule {
+  <<abstract Serializable>>
+  +order : int
+  #Accepts(boss) bool
+}
+class ClearBossRule {
+  <<Serializable>>
+}
+class AtMostRule {
+  <<Serializable>>
+  +field : Sec | Hits | FightHits
+  +most : float
+}
+class RunRecorder {
+  <<C# 클래스>>
+  +Record : RunRecord
+}
+class RunRecord {
+  <<Serializable>>
+  +bosses : List~BossRecord~
+}
+class BossMarks {
+  <<C# 클래스>>
+  +Reached : int
+  +At(order) BossRecord
 }
 class Wallet {
   <<C# 클래스>>
@@ -1629,15 +1673,27 @@ Hangar --> ISaveStore
 Hangar --> PlaneItemConfig
 PlaneItemConfig *-- AbilityStep
 AbilityStep *-- FlairConfig
-RunSettlement ..> Closet : 판이 끝나면 얻은 것 저장
+RunRecorder --> RunRecord : 보스마다 시간과 피격을 적음
+RunSettlement ..> RunRecord : 판이 끝나면 받음
+RunSettlement --> BossMarks : 가장 잘한 기록 갱신
+RunSettlement ..> Closet : 판이 끝나면 Collect
 Closet --> ClosetItemConfig
 Closet --> Wallet : 골드로 사기
-Closet ..> Career : 보스 수로 얻기
-Closet ..> BestRecord : 최고 거리로 얻기
+Closet ..> UnlockContext : 만들어서 조건에 넘김
+UnlockContext --> RunRecord : 방금 끝난 한 판
+UnlockContext --> Career : 지금까지 이긴 보스 수
+UnlockContext --> BestRecord : 최고 거리
+UnlockContext --> BossMarks : 화면에 보여 줄 기록
 Closet --> ISaveStore
 ClosetItemConfig <|-- PlaneItemConfig
 ClosetItemConfig <|-- WearItemConfig
-ClosetItemConfig *-- UnlockRule
+ClosetItemConfig *-- UnlockCondition
+UnlockCondition o-- IUnlockRule : 모두 참이면 달성
+IUnlockRule ..> UnlockContext : 읽기만 함
+IUnlockRule <|.. TotalRule : 보스 수, 최고 거리
+IUnlockRule <|.. BossRule
+BossRule <|-- ClearBossRule : 그 보스까지 이기기
+BossRule <|-- AtMostRule : 제한 시간, 피격 수
 AbilityStep --> PlaneAbility
 CharacterActor ..> Closet : 지금 옷차림
 RunController ..> Closet : 고른 비행기
@@ -1662,6 +1718,10 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
+cssClass "UnlockCondition,IUnlockRule,UnlockContext,TotalRule,BossRule,ClearBossRule,AtMostRule,RunRecorder,RunRecord,BossMarks" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "Closet,ClosetItemConfig,RunSettlement" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑧ 비행 중 아이템
@@ -1809,6 +1869,8 @@ ClockEffect ..> FoeClock
 | badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
 | Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |
+| unlocks/* (UnlockCondition, IUnlockRule, UnlockRuleRegistry) | `[SerializeReference] List<IUnlockRule>`를 가진 UnlockCondition. 등록 대신 인스펙터에서 규칙을 고름 | 구조도 ⑦ |
+| RunRecorder, RunRecord, BossMarks | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | Hangar | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | config/planeTiers | 단계마다의 비행기 프리팹 변형 | PlaneTierConfig (구조도 ⑦) |
 | ItemSystem, config/items | ItemDirector와 풍선 프리팹, ItemConfig, ItemRuleConfig | 구조도 ⑧ |

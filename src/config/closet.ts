@@ -1,5 +1,10 @@
 import type { Outfit } from './crowd.js';
 import type { FlairDef } from './flairs.js';
+import { bosses as bossList } from './bosses.js';
+import { encounters } from './encounters.js';
+import { biomes, scenery } from './scenery.js';
+import { clock } from './text.js';
+import { world } from './world.js';
 
 /** 입고 타는 자리. 자리마다 하나씩 고른다. */
 export type WearSlot = 'band' | 'suit' | 'hair' | 'face' | 'back';
@@ -9,8 +14,14 @@ export type SlotId = 'plane' | WearSlot;
 export const wearSlots: readonly WearSlot[] = ['band', 'suit', 'hair', 'face', 'back'];
 export const slots: readonly SlotId[] = ['plane', ...wearSlots];
 
-/** 얻는 법. 조건을 채우면 저절로 얻고, 골드는 사야 얻는다. */
-export type UnlockDef = { kind: 'free' } | { kind: 'gold' | 'bosses' | 'meters'; amount: number };
+/** 얻는 규칙 하나. 판단은 game/unlocks에 kind별로 있다. */
+export interface UnlockRuleDef {
+  kind: string;
+  params: Record<string, number>;
+}
+
+/** 얻는 법. 골드는 사야 얻고, record는 rules가 모두 참이 되면 저절로 얻는다. 한 판을 보는 규칙들은 모두 같은 판에서 채워야 한다. short는 칸에, long은 설명에 적는다. */
+export type UnlockDef = { kind: 'free' } | { kind: 'gold'; amount: number } | { kind: 'record'; rules: readonly UnlockRuleDef[]; short: string; long: string };
 
 /** 비행기의 특수 능력 하나. 동작은 game/abilities에 kind별로 있다. */
 export interface AbilityDef {
@@ -66,11 +77,29 @@ const SMOKE = ['#ffffff', '#cfd8e3'];
 
 const free: UnlockDef = { kind: 'free' };
 const gold = (amount: number): UnlockDef => ({ kind: 'gold', amount });
-const bosses = (amount: number): UnlockDef => ({ kind: 'bosses', amount });
-const meters = (amount: number): UnlockDef => ({ kind: 'meters', amount });
+const record = (short: string, long: string, ...rules: UnlockRuleDef[]): UnlockDef => ({ kind: 'record', rules, short, long });
+const count = (n: number): string => n.toLocaleString('ko-KR');
+const bosses = (amount: number): UnlockDef => record(`보스 ${amount}마리`, `보스 ${amount}마리 쓰러뜨리기`, { kind: 'bossTotal', params: { amount } });
+const meters = (amount: number): UnlockDef => record(`최고 ${count(amount)}m`, `한 번에 ${count(amount)}m 날기`, { kind: 'bestMeters', params: { amount } });
+
+/** 한 바퀴의 맵 수. 맵마다 끝에 보스가 하나씩 있어, order번째 보스를 이기면 맵 order곳을 지난 것이다 */
+const LAP = biomes.length;
+const TWO_LAPS = LAP * 2;
+const LAST_BOSS = bossList[encounters[biomes[LAP - 1].id].boss].name;
+const mapMeters = (order: number): string => `${count((order * scenery.biomeLength) / world.pxPerMeter)}m`;
+const clear = (order: number): UnlockRuleDef => ({ kind: 'clearBoss', params: { order } });
+const within = (order: number, most: number): UnlockRuleDef => ({ kind: 'timeLimit', params: { order, most } });
+const hitsWithin = (order: number, most: number): UnlockRuleDef => ({ kind: 'hitLimit', params: { order, most } });
+const unhurt = (order: number): UnlockRuleDef => ({ kind: 'bossHitLimit', params: { order, most: 0 } });
+
+const place = (order: number): string => (order === LAP ? '한 바퀴' : order === TWO_LAPS ? '두 바퀴' : mapMeters(order));
+/** sec초 안에 order번째 보스 이기기 */
+const timed = (order: number, sec: number): UnlockDef => record(`${clock(sec)} 안에 ${place(order)}`, `${clock(sec)} 안에 ${place(order)}${order % LAP === 0 ? ' 완주하기' : ' 보스 이기기'}`, clear(order), within(order, sec));
+/** 많아야 hits번 맞고 두 바퀴 완주하기 */
+const careful = (hits: number): UnlockDef => record(`${hits}번만 맞고 두 바퀴`, `${hits}번까지만 맞고 두 바퀴 완주하기`, clear(TWO_LAPS), hitsWithin(TWO_LAPS, hits));
 
 /**
- * 기록으로 얻는 것은 멀리 벌려 둔다. 자동 플레이로 잰 평균 도달 거리: 강화 전 15,800m, 강화 10단계 25,400m. 사람은 이보다 짧다.
+ * 기록으로 얻는 것은 멀리 벌려 둔다. 가장 높은 등급 여섯 가지는 강화하며 키워야 닿는다: 가상 플레이어(scripts/balance)의 절반이 처음 채운 때는 비행 시간으로 약 3~14시간이다.
  * 먼 목표로 얻는 비행기일수록 더 세다.
  *
  * 자리마다 첫 번째 것을 처음부터 입고 있다. 새 비행기와 옷은 항목만 추가한다. 한 쪽에 6개씩 보이고 넘치면 옆으로 넘긴다.
@@ -122,7 +151,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: meters(12000),
+    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: careful(3),
     steps: grow(
       { desc: '피해 +20%, 체력 +1, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } }] },
       { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
@@ -140,14 +169,14 @@ export const closet: readonly ClosetItem[] = [
 
   { slot: 'band', id: 'paperHat', name: '종이 모자', unlock: gold(1000), look: { band: undefined, hat: 'paper' } },
   { slot: 'band', id: 'helmet', name: '비행 헬멧', unlock: bosses(100), look: { band: undefined, hat: 'helmet' } },
-  { slot: 'band', id: 'crown', name: '왕관', unlock: meters(18000), look: { band: undefined, hat: 'crown' } },
+  { slot: 'band', id: 'crown', name: '왕관', unlock: record('두 바퀴 완주', `두 바퀴째 ${LAST_BOSS}까지 모두 이기기`, clear(TWO_LAPS)), look: { band: undefined, hat: 'crown' } },
 
   { slot: 'suit', id: 'blueSuit', name: '파란 운동복', unlock: free, look: {} },
   { slot: 'suit', id: 'redSuit', name: '빨간 운동복', unlock: gold(500), look: { suit: '#e84a5f' } },
   { slot: 'suit', id: 'yellowSuit', name: '노란 운동복', unlock: gold(500), look: { suit: '#ffcb3d', stripe: '#2b2f3f' } },
   { slot: 'suit', id: 'pinkSuit', name: '분홍 운동복', unlock: gold(800), look: { suit: '#ff9ac0' } },
   { slot: 'suit', id: 'blackSuit', name: '검은 도복', unlock: bosses(120), look: { suit: '#343a4f', stripe: '#ff5d73' } },
-  { slot: 'suit', id: 'goldSuit', name: '금빛 도복', unlock: meters(20000), look: { suit: '#f0b21c', stripe: '#fff6cf' } },
+  { slot: 'suit', id: 'goldSuit', name: '금빛 도복', unlock: record(`${LAST_BOSS} 안 맞고 이기기`, `두 바퀴째 ${LAST_BOSS}를 한 번도 안 맞고 이기기`, unhurt(TWO_LAPS)), look: { suit: '#f0b21c', stripe: '#fff6cf' } },
   { slot: 'suit', id: 'taekwondo', name: '태권도복', unlock: gold(1500), look: { suit: '#ffffff', stripe: '#2b2f3f', cut: 'taekwondo' } },
   { slot: 'suit', id: 'dino', name: '공룡 잠옷', unlock: gold(4000), look: { suit: '#6cc56a', stripe: '#fff1a8', cut: 'dino' } },
   { slot: 'suit', id: 'space', name: '우주복', unlock: bosses(180), look: { suit: '#eef2f8', stripe: '#ff9a2e', cut: 'space' } },
@@ -157,7 +186,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'hair', id: 'buns', name: '만두 머리', unlock: gold(400), look: { style: 'buns' } },
   { slot: 'hair', id: 'topknot', name: '상투', unlock: gold(800), look: { style: 'topknot' } },
   { slot: 'hair', id: 'afro', name: '폭탄 머리', unlock: bosses(70), look: { style: 'afro' } },
-  { slot: 'hair', id: 'awake', name: '각성 머리', unlock: meters(16000), look: { style: 'blaze', hair: '#ffd23f' } },
+  { slot: 'hair', id: 'awake', name: '각성 머리', unlock: timed(18, 300), look: { style: 'blaze', hair: '#ffd23f' } },
   { slot: 'hair', id: 'ponytail', name: '말총머리', unlock: gold(600), look: { style: 'ponytail' } },
   { slot: 'hair', id: 'twintails', name: '양갈래', unlock: gold(600), look: { style: 'twintails', hair: '#8a5630' } },
   { slot: 'hair', id: 'bolt', name: '번개 머리', unlock: bosses(150), look: { style: 'bolt', hair: '#59c8ff' } },
@@ -167,12 +196,12 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'face', id: 'glasses', name: '동그란 안경', unlock: gold(700), look: { face: 'glasses' } },
   { slot: 'face', id: 'shades', name: '선글라스', unlock: gold(1500), look: { face: 'shades' } },
   { slot: 'face', id: 'moustache', name: '콧수염', unlock: bosses(60), look: { face: 'moustache' } },
-  { slot: 'face', id: 'goggles', name: '비행 고글', unlock: meters(18000), look: { face: 'goggles' } },
+  { slot: 'face', id: 'goggles', name: '비행 고글', unlock: timed(LAP, 180), look: { face: 'goggles' } },
 
   { slot: 'back', id: 'bareBack', name: '맨등', unlock: free, look: {} },
   { slot: 'back', id: 'bag', name: '책가방', unlock: gold(800), look: { back: { id: 'bag', color: '#e8653a' } } },
   { slot: 'back', id: 'redCape', name: '빨간 망토', unlock: gold(1500), look: { back: { id: 'cape', color: '#e84a5f' } } },
   { slot: 'back', id: 'wings', name: '종이 날개', unlock: gold(3000), look: { back: { id: 'wings', color: '#ffffff' } } },
   { slot: 'back', id: 'jetpack', name: '제트팩', unlock: bosses(200), look: { back: { id: 'jetpack', color: '#e6ebf2' } } },
-  { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: meters(22000), look: { back: { id: 'cape', color: '#f0b21c' } } },
+  { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: timed(TWO_LAPS, 390), look: { back: { id: 'cape', color: '#f0b21c' } } },
 ];

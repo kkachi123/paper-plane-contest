@@ -4,7 +4,7 @@
 
 운동장에서 종이비행기를 던져 얼마나 멀리 날아가는지 겨루는 세로 슈팅 게임입니다. 한 손으로 끌어서 피하고, 자동으로 쏘고, 레벨이 오르면 스킬 3개 중 하나를 고릅니다. 스킬 칸은 5개이고, 같은 분류(사격, 날씨, 무기)의 레벨을 모을수록 그 분류의 빌드 스킬이 강해집니다. 다섯 칸을 한 분류로 채워 모두 Lv 3까지 올리고 보스를 6마리 이기면 '천하제일 기술'이 열립니다. 맵 끝마다 보스가 길을 막고, 모은 골드로 다음 판을 위한 강화를 삽니다.
 
-- 상태: v0.19. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
+- 상태: v0.19 수정 1. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
 - 플레이: https://claude.ai/artifact/Mp3wKnsS3nT9o4WPJqTfir (만든 사람만 열 수 있음)
 - 개발기록: [CHANGELOG.md](CHANGELOG.md)
 - 구조도: [docs/architecture.md](docs/architecture.md) (유니티로 만든다고 가정한 클래스 구조)
@@ -37,7 +37,7 @@ cd dist && python3 -m http.server 8000
 |---|---|
 | `src/config` | 수치, 문구, 적, 보스, 맵 출연표, 스킬, 강화, 효과음, 배경음 악보 등 모든 설정 데이터 |
 | `src/core` | 게임 루프, 입력, 저장, 효과음과 배경음, 진동, 화면 크기, 창과 버튼, 환경설정 저장 |
-| `src/game` | 게임 규칙, 스킬, 연출, 골드와 강화(`economy`), 비행기와 코디(`closet`), 비행기 능력(`abilities`), 기록(`records`), 창(`windows`), 그리기(`stage`) |
+| `src/game` | 게임 규칙, 스킬, 연출, 골드와 강화(`economy`), 비행기와 코디(`closet`), 비행기 능력(`abilities`), 코디를 얻는 규칙(`unlocks`), 기록(`records`), 창(`windows`), 그리기(`stage`) |
 | `src/dev`, `dev` | 개발용 빌드에만 들어가는 수치 조절 판 |
 | `public` | 게임 페이지 |
 | `docs` | 구조도 문서와 페이지 틀 |
@@ -57,4 +57,5 @@ cd dist && python3 -m http.server 8000
 | 적 떼의 모양 | `config/squads.ts`의 `shapes` | `game/squads/formations.ts`에 배치 함수 하나 |
 | 아이템 | `config/items.ts` | `game/items/registerItems.ts`에 효과 하나 |
 | 비행기 | `config/closet.ts`, 모습은 `planes.ts`와 `planeTiers.ts` | `game/abilities`에 클래스 하나, `registerAbilities`에 한 줄 |
+| 코디를 얻는 규칙 | `config/closet.ts`의 `rules` | 새 종류일 때만 `game/unlocks`에 클래스를 두고 `registerUnlockRules`에 한 줄 |
 | 새 아이콘, 새 탄 모습 | `config/badges.ts`, `config/effects.ts`의 `shots` | `game/view/badgeArts.ts`, `game/stage/figures`에 그림 하나와 `figures.ts`에 한 줄 |

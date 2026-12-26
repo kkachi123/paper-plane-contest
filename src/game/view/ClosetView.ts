@@ -1,4 +1,5 @@
 import type { ClosetItem, PlaneItem, WearSlot } from '../../config/closet.js';
+import { clock } from '../../config/text.js';
 import type { Outfit } from '../../config/crowd.js';
 import { look } from '../../config/look.js';
 import type { Rect, Vec2 } from '../../core/math.js';
@@ -71,7 +72,7 @@ export class ClosetView {
     });
     const y = c.y + c.h - L.nameUp;
     if (!owned && item.unlock.kind === 'gold') priceTag(r, t, all, item.unlock.amount, x - coinWidth(r, all, item.unlock.amount, type.small) / 2, y, type.small, t.navy);
-    else r.text(owned ? item.name : this.goal(item, 'short'), x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
+    else r.text(owned ? item.name : item.unlock.kind === 'record' ? item.unlock.short : '', x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
     if (worn) this.check(r, c);
     else if (closet.isNew(item)) this.newDot(r, c);
   }
@@ -143,8 +144,12 @@ export class ClosetView {
       this.ability(r, item);
       return;
     }
+    if (locked && item.unlock.kind === 'record') {
+      this.goal(r, item, item.unlock.long);
+      return;
+    }
     const price = locked && item.unlock.kind === 'gold' ? item.unlock.amount : null;
-    const words = [item.slot === 'plane' ? item.steps[0].desc : '', locked ? this.goal(item, 'long') : ''].filter((w) => w !== '').join(SEPARATOR);
+    const words = item.slot === 'plane' ? item.steps[0].desc : '';
     const alone = words === '' && price === null;
     const x = L.x + L.w / 2;
     r.text(item.name, x, L.y + (alone ? L.aloneY : L.nameY), { size: type.body, color: t.navy, align: 'center' });
@@ -158,6 +163,24 @@ export class ClosetView {
     const left = x - (leadW + coinWidth(r, all, price, type.label)) / 2;
     r.text(lead, left, y, { size: type.label, color: t.coral });
     priceTag(r, t, all, price, left + leadW, y, type.label, t.navy);
+  }
+
+  /** 기록으로 얻는 것: 이름, 조건, 얼마나 다가갔는지. 비행기는 능력을 이름 옆에 적는다. */
+  private goal(r: Renderer, item: ClosetItem, long: string): void {
+    const { theme: t } = this.ctx.config;
+    const { closet: { info: L, ability: A }, type } = this.ctx.layout();
+    const x = L.x + L.w / 2;
+    const wide = L.w - A.padX * 2;
+    const now = this.progress(item);
+    const drop = now === '' ? (A.nextY - A.descY) / 2 : 0;
+    if (item.slot === 'plane') {
+      const left = L.x + A.padX;
+      const nameW = r.measure(item.name, type.body) + A.padX;
+      r.text(item.name, left, L.y + A.nameY + drop / 2, { size: type.body, color: t.navy });
+      r.text(item.steps[0].desc, L.x + L.w - A.padX, L.y + A.nameY + drop / 2, { size: type.small, color: t.navy, align: 'right', maxWidth: wide - nameW });
+    } else r.text(item.name, x, L.y + A.nameY + drop / 2, { size: type.body, color: t.navy, align: 'center' });
+    r.text(long, x, L.y + A.descY + drop, { size: type.label, color: t.coral, align: 'center', maxWidth: wide });
+    if (now) r.text(now, x, L.y + A.nextY, { size: type.small, color: t.navy, align: 'center', maxWidth: wide });
   }
 
   /** 새로 얻은 것이 있다는 점. */
@@ -182,11 +205,12 @@ export class ClosetView {
     g.stroke();
   }
 
-  /** 기록으로 얻는 조건. short는 칸에, long은 채운 정도와 함께 설명에 적는다. 기록으로 얻는 것이 아니면 빈 글자. */
-  private goal(item: ClosetItem, form: 'short' | 'long'): string {
-    const { unlock: u } = item;
-    if (u.kind === 'free' || u.kind === 'gold') return '';
+  /** 조건에 얼마나 다가갔는지 적은 말. 아직 기록이 없으면 빈 글자. */
+  private progress(item: ClosetItem): string {
     const { text, closet } = this.ctx;
-    return text.closet.goals[u.kind][form].replace('{n}', u.amount.toLocaleString('ko-KR')).replace('{now}', (closet.achieved(item) ?? 0).toLocaleString('ko-KR'));
+    const now = closet.progress(item);
+    if (!now) return '';
+    const value = now.unit === 'time' ? clock(now.value) : now.value.toLocaleString('ko-KR');
+    return text.closet.now[now.unit].replace('{v}', value).replace('{goal}', now.goal.toLocaleString('ko-KR'));
   }
 }

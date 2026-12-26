@@ -1,3 +1,10 @@
+/** 시간(초)을 글자로. 제한 시간을 넘긴 기록이 제한과 같아 보이지 않게 올림한다 */
+export const clock = (sec: number): string => {
+  const whole = Math.ceil(sec);
+  const [min, rest] = [Math.floor(whole / 60), whole % 60];
+  return [min > 0 ? `${min}분` : '', rest > 0 || min === 0 ? `${rest}초` : ''].filter((w) => w !== '').join(' ');
+};
+
 /** 화면에 나오는 문구. 코드에 문자열을 박지 않는다. */
 export const text = {
   titleTop: '천하제일',
@@ -70,11 +77,11 @@ export const text = {
     unlock: '해금',
     raise: '강화',
     next: '다음',
-    /** 조건으로 얻는 것. short는 칸에, long은 설명에 적는다 */
-    goals: {
-      bosses: { short: '보스 {n}마리', long: '보스 {now}/{n}마리' },
-      meters: { short: '최고 {n}m', long: '최고 기록 {now}/{n}m' },
-    },
+    /** 조건에 얼마나 다가갔는지. 이름은 UnlockProgress의 unit */
+    now: { kills: '지금까지 {v}마리', meters: '최고 기록 {v}m', boss: '최고 기록 보스 {v}/{goal}번째', time: '가장 빠른 기록 {v}', hits: '가장 잘한 기록 {v}번 맞음', fightHits: '가장 잘한 기록 {v}번 맞음' },
+    /** 판이 끝나고 새로 얻은 것을 알릴 때 */
+    earned: '새 코디: {name}',
+    more: ' 외 {n}개',
   },
   enhance: {
     success: '성공!',

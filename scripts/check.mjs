@@ -140,6 +140,26 @@ export const check = async (js, extend = () => {}) => {
       health.takeDamage(health.hp);
     }));
   }
+  const rules = await registry('game/unlocks/IUnlockRule.js', 'UnlockRuleRegistry', 'registerUnlockRules', 'game/unlocks/registerUnlockRules.js');
+  const [{ UnlockCondition }, { BossMarks }, { RunRecorder }, { EventBus }] = await Promise.all(['game/unlocks/UnlockCondition.js', 'game/records/BossMarks.js', 'game/systems/RunRecorder.js', 'core/EventBus.js'].map(load));
+  for (const { name, unlock } of closet.filter((c) => c.unlock.kind === 'record')) {
+    test(`'${name}'을 얻는 조건`, () => {
+      need(unlock.short && unlock.long, '조건을 적은 글이 없다');
+      const condition = new UnlockCondition(unlock.rules.map((d) => rules.get(d.kind)(d)));
+      const saved = {};
+      const marks = new BossMarks({ get: (k, none) => saved[k] ?? none, set: (k, v) => (saved[k] = v) });
+      const none = { run: { bosses: [] }, career: { bossKills: 0 }, best: { value: 0 }, marks };
+      need(!condition.isMet(none), '아무 기록이 없어도 열린다');
+      // 한 번도 안 맞고 순식간에 아주 멀리 간 판
+      const events = new EventBus();
+      const recorder = new RunRecorder(events, { time: 0 });
+      for (let i = 0; i < 99; i++) events.emit('bossDefeated', {});
+      marks.submit(recorder.record);
+      const perfect = { run: recorder.record, career: { bossKills: 9999 }, best: { value: 999999 }, marks };
+      need(condition.isMet(perfect), '완벽한 판으로도 열리지 않는다');
+      need(condition.progress(perfect) !== null, '다가간 정도를 보여 줄 수 없다');
+    });
+  }
   // 좌우로 짝인 면이 서로 다른 쪽을 보면 한쪽 날개가 그려지지 않는다
   for (const { id, panels } of planes) {
     test(`비행기 모형 '${id}'의 좌우`, () => {

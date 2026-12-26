@@ -1,4 +1,5 @@
 import type { IStorage } from '../../core/storage/IStorage.js';
+import { emptyRecord } from './RunRecord.js';
 import type { RunEarnings } from './RunSettlement.js';
 
 const KEY = 'openRun';
@@ -7,12 +8,14 @@ const KEY = 'openRun';
 export class RunCheckpoint {
   constructor(private readonly storage: IStorage) {}
 
-  save({ meters, gold, bosses }: RunEarnings): void {
-    if (meters > 0 || gold > 0) this.storage.set<RunEarnings>(KEY, { meters, gold, bosses });
+  save({ meters, gold, bosses, record }: RunEarnings): void {
+    if (meters > 0 || gold > 0) this.storage.set<RunEarnings>(KEY, { meters, gold, bosses, record });
   }
 
   get saved(): RunEarnings | null {
-    return this.storage.get<RunEarnings | null>(KEY, null);
+    const saved = this.storage.get<RunEarnings | null>(KEY, null);
+    // 예전 판에서 저장한 것에는 보스별 기록이 없다
+    return saved && { ...saved, record: saved.record ?? emptyRecord };
   }
 
   clear(): void {

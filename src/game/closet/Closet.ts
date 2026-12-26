@@ -1,25 +1,33 @@
-import { wearSlots, type ClosetItem, type PlaneItem, type SlotId, type UnlockDef } from '../../config/closet.js';
+import { wearSlots, type ClosetItem, type PlaneItem, type SlotId } from '../../config/closet.js';
 import type { Outfit } from '../../config/crowd.js';
 import type { IStorage } from '../../core/storage/IStorage.js';
 import type { Wallet } from '../economy/Wallet.js';
+import { emptyRecord, type RunRecord } from '../records/RunRecord.js';
+import type { UnlockContext, UnlockProgress, UnlockRuleRegistry } from '../unlocks/IUnlockRule.js';
+import { UnlockCondition } from '../unlocks/UnlockCondition.js';
 
 const BOUGHT = 'closetBought';
 const WORN = 'closetWorn';
 const SEEN = 'closetSeen';
 const EARNED = 'closetEarned';
 
-/** 조건으로 얻는 것들을 재는 값: 지금까지 쓰러뜨린 보스 수, 한 판에 지구를 돈 최고 바퀴 수, 최고 거리(m). */
-export type Progress = Record<Exclude<UnlockDef['kind'], 'free' | 'gold'>, () => number>;
+/** 판이 바뀌어도 이어지는 기록들. 조건이 읽는다. */
+export type LastingRecords = Omit<UnlockContext, 'run'>;
 
-/** 옷장: 비행기와 코디를 얻고 갈아입는다. 화면과 능력은 모른다. */
+/** 옷장: 비행기와 코디를 얻고 갈아입는다. 화면과 능력, 규칙의 내용은 모른다. */
 export class Closet {
+  private readonly conditions = new Map<string, UnlockCondition>();
+
   constructor(
     private readonly items: readonly ClosetItem[],
     private readonly base: Outfit,
-    private readonly progress: Progress,
+    private readonly records: LastingRecords,
+    rules: UnlockRuleRegistry,
     private readonly storage: IStorage,
     private readonly wallet: Wallet,
-  ) {}
+  ) {
+    for (const { id, unlock: u } of items) if (u.kind === 'record') this.conditions.set(id, new UnlockCondition(u.rules.map((d) => rules.get(d.kind)(d))));
+  }
 
   list(slot: SlotId): ClosetItem[] {
     return this.items.filter((i) => i.slot === slot);
@@ -31,11 +39,12 @@ export class Closet {
     return u.kind === 'gold' ? this.bought.includes(item.id) : this.earned.includes(item.id) || this.reached(item);
   }
 
-  /** 조건을 채운 것을 얻은 것으로 저장한다. 한 번 얻으면 기록이나 조건이 달라져도 다시 잠기지 않는다. 판이 끝날 때와 게임을 켤 때 부른다. */
-  collect(): void {
+  /** 조건을 채운 것을 얻은 것으로 저장하고, 이번에 새로 얻은 것을 돌려준다. 한 번 얻으면 기록이나 조건이 달라져도 다시 잠기지 않는다. 판이 끝날 때 그 판의 기록으로, 게임을 켤 때는 쌓인 기록만으로 부른다. */
+  collect(run: RunRecord = emptyRecord): ClosetItem[] {
     const had = this.earned;
-    const fresh = this.items.filter((i) => this.reached(i) && !had.includes(i.id)).map((i) => i.id);
-    if (fresh.length > 0) this.storage.set(EARNED, [...had, ...fresh]);
+    const fresh = this.items.filter((i) => !had.includes(i.id) && this.reached(i, run));
+    if (fresh.length > 0) this.storage.set(EARNED, [...had, ...fresh.map((i) => i.id)]);
+    return fresh;
   }
 
   /** 모두 얻은 것으로 저장한다(테스트용). 새로 얻었다는 표시는 하지 않는다. */
@@ -44,9 +53,9 @@ export class Closet {
     for (const key of [BOUGHT, EARNED, SEEN]) this.storage.set(key, all);
   }
 
-  /** 조건을 얼마나 채웠는지. 조건으로 얻는 것이 아니면 null. */
-  achieved({ unlock: u }: ClosetItem): number | null {
-    return u.kind === 'free' || u.kind === 'gold' ? null : Math.min(u.amount, this.progress[u.kind]());
+  /** 조건에 얼마나 다가갔는지. 조건으로 얻는 것이 아니거나 아직 기록이 없으면 null. */
+  progress(item: ClosetItem): UnlockProgress | null {
+    return this.conditions.get(item.id)?.progress({ ...this.records, run: emptyRecord }) ?? null;
   }
 
   canBuy(item: ClosetItem): boolean {
@@ -104,12 +113,12 @@ export class Closet {
 
   private get news(): ClosetItem[] {
     const seen = this.storage.get<string[]>(SEEN, []);
-    return this.items.filter((i) => this.achieved(i) !== null && this.owns(i) && !seen.includes(i.id));
+    return this.items.filter((i) => i.unlock.kind === 'record' && this.owns(i) && !seen.includes(i.id));
   }
 
-  /** 지금 기록으로 조건을 채웠는지. */
-  private reached({ unlock: u }: ClosetItem): boolean {
-    return u.kind !== 'free' && u.kind !== 'gold' && this.progress[u.kind]() >= u.amount;
+  /** 조건을 채웠는지. run은 방금 끝난 판의 기록 */
+  private reached(item: ClosetItem, run: RunRecord = emptyRecord): boolean {
+    return this.conditions.get(item.id)?.isMet({ ...this.records, run }) ?? false;
   }
 
   /** 기록으로 얻은 것들. 저장이 없던 때에 얻은 것은 옷장에서 본 목록으로 되찾는다. */
