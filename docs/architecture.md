@@ -1,18 +1,17 @@
 # 천하제일 비행기 대회 구조도
 
-v0.17 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.17 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.17에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+주황은 v0.17 수정 1에서 바뀐 클래스입니다. 새로 생긴 클래스는 없습니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 스킬을 분류로 묶음 | SkillGroupConfig, SkillInventory | 분류마다 이름, 색, 빌드 스킬을 한 에셋에 적음. 분류나 스킬을 더해도 점수를 세는 코드는 그대로 |
-| 짝 합체 대신 빌드 스킬 | BuildPart | 빌드 스킬은 단계마다 켜지는 부분(ISkill)의 묶음. 합체 5종의 동작을 부분으로 다시 써서 새 클래스가 거의 없음 |
-| 카드가 분류 점수를 보여 줌 | GroupBarsView, SkillCardView, LevelUpView, SkillDraft | 고르면 몇 점이 되는지는 SkillDraft가 계산하고, 화면은 받은 값만 그림. 카드를 받지 않는 넘기기도 더함 |
-| 카드가 고르게 나옴 | LevelConfig | 필요한 경험치가 곱으로 늘지 않고 일정하게 늘어남 |
-| 기세 막대를 없애고 초속으로 통일 | MomentumSystem, MomentumConfig, HudView | 같은 내용을 두 번 보여 주던 막대를 없앰. 속도는 기세에 비례해 이어지고, 색과 불꽃만 구간으로 나뉨 |
+| 안 맞고 날면 계속 빨라짐 | MomentumSystem, MomentumConfig | 적을 1초 안에 잡아야 빨라지던 규칙을 없앰. 떼와 보스마다 따로 주던 몫도 없어져 규칙이 '1초마다, 처치마다, 맞으면'의 세 가지로 줄어듦 |
+| 최고 초속을 정함 | IPaceSource, CruiseSystem | 배율을 돌려주는 대신 "지금 속도에서 어디까지 가는지"를 답함. 레벨로 빨라진 만큼이 곱해져 끝없이 빨라지지 않음 |
+| 빠를수록 경험치를 더 받음 | LevelSystem, MomentumConfig | 느리게 날며 적을 더 잡는 쪽이 유리해지지 않게 함. LevelSystem은 배율을 받기만 하고 기세를 모름 |
+| 적 떼의 양을 데이터로 정함 | SquadSystem, SquadConfig | 속도에 비례하면 초속 100m에서 적이 너무 많아짐. 기세에 비례하게 바꿈 |
 
 ## 구조 점검
 
@@ -266,13 +265,14 @@ class CruiseSystem {
 }
 class IPaceSource {
   <<interface>>
-  +Boost : float
+  +Reach(pace) float
   +Wind : float
 }
 class MomentumSystem {
   <<MonoBehaviour>>
   +Value : float
   +Stage : int
+  +XpMul : float
   -Gain(amount)
   -Lose()
 }
@@ -288,9 +288,10 @@ MomentumSystem ..> RunEvents : EnemyKilled, PlayerHit 구독
 MomentumSystem ..> RunEvents : MomentumRaised, MomentumBroken 발행
 HudView ..> CruiseSystem : 초속
 HudView ..> MomentumSystem : 초속의 색
-cssClass "MomentumSystem,HudView,SkillInventory" changed
+LevelSystem ..> MomentumSystem : 경험치 배율
+cssClass "MomentumSystem,CruiseSystem,IPaceSource,LevelSystem,SquadSystem" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
-SquadSystem ..> MomentumSystem : 빨라진 만큼 적을 모음
+SquadSystem ..> MomentumSystem : 기세만큼 적을 모음
 SquadSystem --> EnemySpawner : 떼 세우기
 SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
@@ -866,10 +867,6 @@ class BadgeConfig {
   +color : Color
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
-cssClass "SkillGroupConfig,BuildPart,GroupBarsView" added
-cssClass "SkillInventory,SkillDraft,SkillRuleConfig,SkillCardView,LevelUpView,LightningSkill,PeriodicSkill,Storm,Squadron,HitBurst" changed
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -1199,10 +1196,11 @@ BiomeWeather --> WeatherConfig
 class MomentumConfig {
   <<ScriptableObject>>
   +stages : MomentumStage[]
-  +hold, swiftSec : float
-  +gainKill, gainSquad, gainBoss : float
-  +hitLoss, fade : float
-  +maxBoost : float
+  +topSpeed : float
+  +hold : float
+  +risePerSec, risePerKill : float
+  +hitLoss : float
+  +xpSlow, xpFast : float
 }
 class MomentumStage {
   <<Serializable>>
@@ -1215,6 +1213,7 @@ class SquadConfig {
   <<ScriptableObject>>
   +sizeMin, sizeMax : int
   +speedMin, speedMax : float
+  +extra : float
   +maxAlive : int
 }
 class Formation {
@@ -1227,9 +1226,7 @@ Formation --> MovePattern : 떼가 함께 쓰는 이동
 Formation <|-- VeeFormation
 Formation <|-- RowsFormation
 Formation <|-- RingFormation
-cssClass "MomentumStage,MomentumConfig" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
-cssClass "LevelConfig" changed
+cssClass "MomentumConfig,SquadConfig" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 

@@ -5,8 +5,8 @@ import type { RunEvents } from '../RunEvents.js';
 
 /** 나는 속도를 끌어올리는 것 하나. 새로 생기면 CruiseSystem.add로 보탠다. */
 export interface PaceSource {
-  /** 제 속도에 곱하는 배율. 1이면 그대로 */
-  readonly boost: number;
+  /** 제 속도의 배율이 pace일 때 이것까지 더한 배율 */
+  reach(pace: number): number;
   /** 스치는 바람의 세기(0~1) */
   readonly wind: number;
 }
@@ -35,10 +35,11 @@ export class CruiseSystem {
     return 1 + this.def.perLevel * (this.level - 1);
   }
 
-  /** 처음 속도에 곱하는 배율. 여럿이 겹치면 가장 센 것 하나만 따른다 */
+  /** 처음 속도에 곱하는 배율. 질주와 돌진은 이미 빠를 때도 느껴지게 그 위에 얹고, 둘이 겹치면 센 것만 따른다 */
   get power(): number {
-    const { dash } = this.def;
-    return this.pace * Math.max(1 + (dash.boost - 1) * this.dashing, 1 + (this.surgeBoost - 1) * this.surging, ...this.sources.map((s) => s.boost));
+    const { pace } = this;
+    const rush = Math.max((this.def.dash.boost - 1) * this.dashing, (this.surgeBoost - 1) * this.surging);
+    return Math.max(pace, ...this.sources.map((s) => s.reach(pace))) + pace * rush;
   }
 
   add(source: PaceSource): void {

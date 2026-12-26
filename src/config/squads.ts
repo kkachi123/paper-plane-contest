@@ -12,6 +12,8 @@ export interface SquadShapeDef {
 export interface SquadRuleDef {
   /** 한 떼의 수. 기세가 높을수록 max에 가까워진다 */
   size: { min: number; max: number };
+  /** 기세가 가득 찼을 때 평소에 나오는 적의 몇 배를 떼로 더 내보내는지 */
+  extra: number;
   /** 떼로 나온 적이 동시에 이보다 많아지면 다음 떼를 미룬다. 휴대폰에서 30마리까지 끊기지 않는 것을 재서 정했다 */
   maxAlive: number;
   /** 바탕 적의 속도에 곱한다. 기세가 높을수록 max에 가깝게 빨리 밀고 들어온다 */
@@ -25,9 +27,10 @@ export interface SquadRuleDef {
 
 const straight = { move: 'straightDown', moveParams: {} };
 
-/** 적 떼: 기세로 빨라져 만나지 못하고 지나친 만큼의 적이 무리를 지어 나온다. 기세가 없으면 나오지 않는다. */
+/** 적 떼: 빨리 날수록 많은 적이 무리를 지어 나온다. 기세가 없으면 나오지 않는다. */
 export const squads: SquadRuleDef = {
   size: { min: 5, max: 10 },
+  extra: 3,
   maxAlive: 30,
   speedMul: { min: 1.2, max: 2.4 },
   edge: 12,

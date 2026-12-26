@@ -306,6 +306,7 @@ export class PlayScene implements IScene {
       fx: run.fx.list,
       screen: this.overlay.isOpen ? calmScreen : run.fx.screen,
       wind: run.wind,
+      rush: this.phase === 'fly' ? run.rush : 0,
       swarm: this.overlay.isOpen ? this.overlay.swarm : 0,
       dim: this.overlay.isOpen ? this.ctx.config.theme.dim : 0,
       actor: this.actor(),

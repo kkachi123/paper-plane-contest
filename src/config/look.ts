@@ -14,7 +14,10 @@ export const look = {
   /** 언 적을 덮는 색과 진하기. 오래 얼어 있는 큰 적은 옅게 해서 생김새가 보이게 한다 */
   chill: { color: '#8fdcff', alpha: { normal: 0.5, elite: 0.32, boss: 0.18 } },
   /** 스치는 바람 줄기. 세기가 1이면 count만큼 나온다 */
-  wind: { count: 18, speed: 620, length: 70, width: 2.4, alpha: 0.55, color: '#ffffff' },
+  /** 바람 줄기. follow는 나아간 거리를 따라 흐르는 정도, stretch는 최고 속도에서 더 길어지는 배수 */
+  wind: { count: 26, speed: 620, follow: 0.6, length: 70, stretch: 1.8, width: 2.4, alpha: 0.55, color: '#ffffff' },
+  /** 최고 속도에서 땅 위의 물체가 세로로 늘어지는 정도(배수) */
+  streak: 0.9,
   /** 빛줄기 탄의 생김새(px). 꼬리의 밝은 심은 폭의 비율 */
   shot: { body: { w: 4.4, h: 10 }, core: { w: 2.6, h: 7.4 }, halo: 9, haloAlpha: 0.4, tailWidth: 7, tailCore: 0.4, tailAlpha: 0.42, tailBloom: 0.35 },
   /**

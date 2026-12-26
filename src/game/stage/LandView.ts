@@ -1,3 +1,4 @@
+import { look } from '../../config/look.js';
 import { playground as pg, scenery as cfg } from '../../config/scenery.js';
 import type { StageDef } from '../../config/types.js';
 import { lerp, seeded } from '../../core/math.js';
@@ -20,7 +21,7 @@ export class LandView {
     private readonly def: StageDef,
   ) {}
 
-  render(g: G, s: Scenery, distance: number, h: number, time: number): void {
+  render(g: G, s: Scenery, distance: number, h: number, time: number, rush: number): void {
     /** 거리 → 화면 세로 위치 */
     const y = (d: number): number => distance + h - d;
     const top = distance + h + BLEED;
@@ -34,7 +35,9 @@ export class LandView {
     for (const { def, start: at } of s.landmarks(low, top)) {
       drawLandmark(g, def, { y: (d) => y(d + at), low: low - at, top: top - at, wallX: (d) => s.wallX(d - def.at) });
     }
-    for (const p of s.props(distance - 60, distance + h + 60)) stamp(g, propSprite(p.kind, p.seed, p.tint), p.x, y(p.d), p.size);
+    // 빠를수록 땅 위의 물체가 세로로 늘어져 흐른다
+    const tall = 1 + look.streak * rush;
+    for (const p of s.props(distance - 60 * tall, distance + h + 60 * tall)) stamp(g, propSprite(p.kind, p.seed, p.tint), p.x, y(p.d), p.size, 1, tall);
     this.veil(g, s, distance, h);
     const sky = { time, distance, w: this.w, h, bleed: BLEED, riverX: (d: number) => s.riverX(d) };
     for (const w of s.weather(distance + h / 2)) drawWeather(g, w.kind, { ...sky, power: w.power });

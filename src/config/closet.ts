@@ -70,7 +70,7 @@ const bosses = (amount: number): UnlockDef => ({ kind: 'bosses', amount });
 const meters = (amount: number): UnlockDef => ({ kind: 'meters', amount });
 
 /**
- * 기록으로 얻는 것은 멀리 벌려 둔다. 자동 플레이로 잰 도달 거리: 강화 전 2,400m, 강화 10단계 5,900m, 20단계 8,400m, 최대 강화 10,100m.
+ * 기록으로 얻는 것은 멀리 벌려 둔다. 자동 플레이로 잰 평균 도달 거리: 강화 전 15,800m, 강화 10단계 25,400m. 사람은 이보다 짧다.
  * 먼 목표로 얻는 비행기일수록 더 세다.
  *
  * 자리마다 첫 번째 것을 처음부터 입고 있다. 새 비행기와 옷은 항목만 추가한다. 한 쪽에 6개씩 보이고 넘치면 옆으로 넘긴다.
@@ -122,7 +122,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: meters(6000),
+    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: meters(12000),
     steps: grow(
       { desc: '피해 +20%, 체력 +1, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } }] },
       { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
@@ -136,18 +136,18 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'band', id: 'blueBand', name: '파란 머리띠', unlock: gold(300), look: { band: '#3d8bff' } },
   { slot: 'band', id: 'greenBand', name: '초록 머리띠', unlock: gold(300), look: { band: '#2fb86a' } },
   { slot: 'band', id: 'blackBand', name: '검은 머리띠', unlock: bosses(15), look: { band: '#2b2f3f' } },
-  { slot: 'band', id: 'goldBand', name: '금 머리띠', unlock: meters(3000), look: { band: '#ffc21a' } },
+  { slot: 'band', id: 'goldBand', name: '금 머리띠', unlock: meters(6000), look: { band: '#ffc21a' } },
 
   { slot: 'band', id: 'paperHat', name: '종이 모자', unlock: gold(1000), look: { band: undefined, hat: 'paper' } },
   { slot: 'band', id: 'helmet', name: '비행 헬멧', unlock: bosses(100), look: { band: undefined, hat: 'helmet' } },
-  { slot: 'band', id: 'crown', name: '왕관', unlock: meters(9000), look: { band: undefined, hat: 'crown' } },
+  { slot: 'band', id: 'crown', name: '왕관', unlock: meters(18000), look: { band: undefined, hat: 'crown' } },
 
   { slot: 'suit', id: 'blueSuit', name: '파란 운동복', unlock: free, look: {} },
   { slot: 'suit', id: 'redSuit', name: '빨간 운동복', unlock: gold(500), look: { suit: '#e84a5f' } },
   { slot: 'suit', id: 'yellowSuit', name: '노란 운동복', unlock: gold(500), look: { suit: '#ffcb3d', stripe: '#2b2f3f' } },
   { slot: 'suit', id: 'pinkSuit', name: '분홍 운동복', unlock: gold(800), look: { suit: '#ff9ac0' } },
   { slot: 'suit', id: 'blackSuit', name: '검은 도복', unlock: bosses(120), look: { suit: '#343a4f', stripe: '#ff5d73' } },
-  { slot: 'suit', id: 'goldSuit', name: '금빛 도복', unlock: meters(10000), look: { suit: '#f0b21c', stripe: '#fff6cf' } },
+  { slot: 'suit', id: 'goldSuit', name: '금빛 도복', unlock: meters(20000), look: { suit: '#f0b21c', stripe: '#fff6cf' } },
   { slot: 'suit', id: 'taekwondo', name: '태권도복', unlock: gold(1500), look: { suit: '#ffffff', stripe: '#2b2f3f', cut: 'taekwondo' } },
   { slot: 'suit', id: 'dino', name: '공룡 잠옷', unlock: gold(4000), look: { suit: '#6cc56a', stripe: '#fff1a8', cut: 'dino' } },
   { slot: 'suit', id: 'space', name: '우주복', unlock: bosses(180), look: { suit: '#eef2f8', stripe: '#ff9a2e', cut: 'space' } },
@@ -157,7 +157,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'hair', id: 'buns', name: '만두 머리', unlock: gold(400), look: { style: 'buns' } },
   { slot: 'hair', id: 'topknot', name: '상투', unlock: gold(800), look: { style: 'topknot' } },
   { slot: 'hair', id: 'afro', name: '폭탄 머리', unlock: bosses(70), look: { style: 'afro' } },
-  { slot: 'hair', id: 'awake', name: '각성 머리', unlock: meters(8000), look: { style: 'blaze', hair: '#ffd23f' } },
+  { slot: 'hair', id: 'awake', name: '각성 머리', unlock: meters(16000), look: { style: 'blaze', hair: '#ffd23f' } },
   { slot: 'hair', id: 'ponytail', name: '말총머리', unlock: gold(600), look: { style: 'ponytail' } },
   { slot: 'hair', id: 'twintails', name: '양갈래', unlock: gold(600), look: { style: 'twintails', hair: '#8a5630' } },
   { slot: 'hair', id: 'bolt', name: '번개 머리', unlock: bosses(150), look: { style: 'bolt', hair: '#59c8ff' } },
@@ -167,12 +167,12 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'face', id: 'glasses', name: '동그란 안경', unlock: gold(700), look: { face: 'glasses' } },
   { slot: 'face', id: 'shades', name: '선글라스', unlock: gold(1500), look: { face: 'shades' } },
   { slot: 'face', id: 'moustache', name: '콧수염', unlock: bosses(60), look: { face: 'moustache' } },
-  { slot: 'face', id: 'goggles', name: '비행 고글', unlock: meters(9000), look: { face: 'goggles' } },
+  { slot: 'face', id: 'goggles', name: '비행 고글', unlock: meters(18000), look: { face: 'goggles' } },
 
   { slot: 'back', id: 'bareBack', name: '맨등', unlock: free, look: {} },
   { slot: 'back', id: 'bag', name: '책가방', unlock: gold(800), look: { back: { id: 'bag', color: '#e8653a' } } },
   { slot: 'back', id: 'redCape', name: '빨간 망토', unlock: gold(1500), look: { back: { id: 'cape', color: '#e84a5f' } } },
   { slot: 'back', id: 'wings', name: '종이 날개', unlock: gold(3000), look: { back: { id: 'wings', color: '#ffffff' } } },
   { slot: 'back', id: 'jetpack', name: '제트팩', unlock: bosses(200), look: { back: { id: 'jetpack', color: '#e6ebf2' } } },
-  { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: meters(11000), look: { back: { id: 'cape', color: '#f0b21c' } } },
+  { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: meters(22000), look: { back: { id: 'cape', color: '#f0b21c' } } },
 ];

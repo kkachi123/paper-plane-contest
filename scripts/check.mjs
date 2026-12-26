@@ -94,8 +94,8 @@ export const check = async (js, extend = () => {}) => {
     });
   }
   test('기세 단계', () => {
-    const { stages, hold, maxBoost } = config.momentum;
-    need(maxBoost > 1, '기세가 차도 빨라지지 않는다');
+    const { stages, hold, topSpeed, rise } = config.momentum;
+    need((topSpeed * config.world.pxPerMeter) / config.world.flySpeed > 1 && rise.perSec > 0, '맞지 않고 날아도 빨라지지 않는다');
     need(stages.length > 0 && stages[stages.length - 1].at < 1, '가장 높은 단계에 닿을 수 없다');
     need(stages.every((s, i) => s.at - (stages[i - 1]?.at ?? 0) > hold), '낮은 단계부터 적지 않았거나 단계 사이가 너무 좁다');
   });

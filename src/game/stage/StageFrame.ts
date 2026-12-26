@@ -67,6 +67,8 @@ export interface StageFrame {
   screen: ScreenFx;
   /** 스치는 바람의 세기(0~1) */
   wind: number;
+  /** 최고 속도에 견준 지금 빠르기(0~1). 클수록 땅과 바람이 길게 흐른다 */
+  rush: number;
   /** 무대를 어둡게 덮는 정도(0~1). 캐릭터는 덮지 않는다 */
   dim: number;
   /** 주인공(actor) 둘레를 도는 종이비행기들의 선명함(0~1). 레벨업과 최고 기록 */
@@ -85,5 +87,5 @@ export const calmScreen: ScreenFx = { shake: 0, edge: 0, white: 0, goldPop: 0 };
 
 /** 아무도 없는 무대. 씬은 필요한 칸만 덮어쓴다. */
 export const emptyFrame = (scenery: Scenery): StageFrame => ({
-  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], balloon: null, boons: [], fx: [], screen: calmScreen, wind: 0, dim: 0, swarm: 0, actor: null,
+  time: 0, distance: 0, scenery, crowd: [], flock: [], plane: null, enemies: [], projectiles: [], orbs: [], balloon: null, boons: [], fx: [], screen: calmScreen, wind: 0, rush: 0, dim: 0, swarm: 0, actor: null,
 });

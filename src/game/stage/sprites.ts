@@ -87,11 +87,12 @@ export class SpriteRing {
   }
 }
 
-export const stamp = (g: G, s: Sprite, x: number, y: number, scale = 1, alpha = 1): void => {
+export const stamp = (g: G, s: Sprite, x: number, y: number, scale = 1, alpha = 1, tall = 1): void => {
   const size = s.size * scale;
+  const high = size * tall;
   const before = g.globalAlpha;
   g.globalAlpha = before * alpha;
-  g.drawImage(s.img, x - size / 2, y - size / 2, size, size);
+  g.drawImage(s.img, x - size / 2, y - high / 2, size, high);
   g.globalAlpha = before;
 };
 

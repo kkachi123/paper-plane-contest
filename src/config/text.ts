@@ -4,7 +4,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: testSave.on ? 'v0.17 테스트용' : 'v0.17',
+  version: testSave.on ? 'v0.17.1 테스트용' : 'v0.17.1',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -12,7 +12,7 @@ export const text = {
     card: '마음에 드는 걸 하나 골라요',
     charge: '빨간 길을 피해요!',
     item: '풍선을 잡아 봐요!',
-    momentum: '적을 빨리 잡을수록 빨라져요!',
+    momentum: '안 맞을수록 빨라져요!',
     group: '같은 분류를 모으면 빌드 스킬이 켜져요',
     upgrade: '모은 골드로 더 강해질 수 있어요',
   },

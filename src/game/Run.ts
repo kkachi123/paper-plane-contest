@@ -77,14 +77,14 @@ export class Run {
     this.guns = new EnemyGunSystem(world);
     this.collision = new CollisionSystem(world, combat, events);
     this.log = new FlightLog(events, config.world);
-    this.level = new LevelSystem(events, config.level, stats);
+    this.level = new LevelSystem(events, config.level, stats, () => this.momentum.xpMul);
     this.evolution = new EvolutionSystem(events, config.evolution, stats);
     this.skills = new SkillInventory(config.skills, config.groups, config.skillRule, ctx.skills, { world, stats, events, combat });
     this.draft = new SkillDraft(this.skills, config.skillRule, stats, config.level.offerCount);
     this.cheer = new CheerSystem(events, cheerDef);
     this.gold = new GoldSystem(events, stats, config.gold);
     this.cruise = new CruiseSystem(events, config.cruise, stats);
-    this.momentum = new MomentumSystem(events, config.momentum);
+    this.momentum = new MomentumSystem(events, config.momentum, config.momentum.topSpeed / this.log.speed(1));
     this.cruise.add(this.momentum);
     this.squads = new SquadSystem(events, config.squads, this.spawner, config.world.width);
     const { plane } = ctx.closet;
@@ -107,6 +107,11 @@ export class Run {
   /** 스치는 바람. 거리가 멈춘 보스전에서도 날고 있어 보이게 한다. */
   get wind(): number {
     return Math.max(1 - this.boss.pace, this.cruise.wind);
+  }
+
+  /** 최고 속도에 견준 지금 빠르기(0~1). 멈춰 선 보스 앞에서는 0 */
+  get rush(): number {
+    return this.momentum.fill * this.boss.pace;
   }
 
   /** 지금 초속(m). 보스 앞에서 멈추면 null */
@@ -140,7 +145,7 @@ export class Run {
     this.boss.update(dt, this.log.distance);
     if (!this.boss.active) {
       this.spawner.update(dt, this.log.time);
-      this.squads.update(dt, this.momentum.boost - 1, this.momentum.value);
+      this.squads.update(dt, this.momentum.value);
     }
     this.guns.update(dt);
     world.update(dt);
