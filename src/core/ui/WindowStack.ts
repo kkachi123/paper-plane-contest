@@ -2,10 +2,17 @@ import type { IInput } from '../input/IInput.js';
 import type { Vec2 } from '../math.js';
 import type { Renderer } from '../Renderer.js';
 
+/** 손가락으로 미는 동작 */
+export interface Slide {
+  /** 이번 프레임에 움직인 거리 */
+  by: Vec2;
+  touching: boolean;
+}
+
 /** 씬 위에 뜨는 창의 계약. */
 export interface IWindow {
   onOpen(): void;
-  update(dt: number, tap: Vec2 | null, pressing: Vec2 | null): void;
+  update(dt: number, tap: Vec2 | null, pressing: Vec2 | null, slide: Slide): void;
   render(r: Renderer): void;
   /** 기기의 뒤로 가기. 없으면 뒤의 씬이 맡는다 */
   onBack?(): void;
@@ -46,8 +53,8 @@ export class WindowStack {
   }
 
   update(dt: number, input: IInput): void {
-    input.consumeDragDelta();
-    this.list[this.list.length - 1]?.update(dt, input.consumeTap(), input.pressing);
+    const slide = { by: input.consumeDragDelta(), touching: input.touching };
+    this.list[this.list.length - 1]?.update(dt, input.consumeTap(), input.pressing, slide);
   }
 
   render(r: Renderer): void {

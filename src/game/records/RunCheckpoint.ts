@@ -8,14 +8,14 @@ const KEY = 'openRun';
 export class RunCheckpoint {
   constructor(private readonly storage: IStorage) {}
 
-  save({ meters, gold, bosses, record }: RunEarnings): void {
-    if (meters > 0 || gold > 0) this.storage.set<RunEarnings>(KEY, { meters, gold, bosses, record });
+  save({ meters, sec, gold, bosses, record }: RunEarnings): void {
+    if (meters > 0 || gold > 0) this.storage.set<RunEarnings>(KEY, { meters, sec, gold, bosses, record });
   }
 
   get saved(): RunEarnings | null {
     const saved = this.storage.get<RunEarnings | null>(KEY, null);
-    // 예전 판에서 저장한 것에는 보스별 기록이 없다
-    return saved && { ...saved, record: saved.record ?? emptyRecord };
+    // 예전 판에서 저장한 것에는 보스별 기록과 시간이 없다
+    return saved && { ...saved, record: saved.record ?? emptyRecord, sec: saved.sec ?? 0 };
   }
 
   clear(): void {

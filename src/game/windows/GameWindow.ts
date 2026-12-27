@@ -2,7 +2,7 @@ import type { UiMoment } from '../../config/feedback.js';
 import type { Rect, Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
-import type { IWindow } from '../../core/ui/WindowStack.js';
+import type { IWindow, Slide } from '../../core/ui/WindowStack.js';
 import type { GameContext } from '../GameContext.js';
 
 /** 창의 공통 틀: 뒤를 어둡게 하고, 제목이 있는 종이를 톡 튀어나오게 띄운다. 내용은 이어받는 쪽이 채운다. */
@@ -26,7 +26,7 @@ export abstract class GameWindow implements IWindow {
     this.ctx.windows.close();
   }
 
-  update(dt: number, tap: Vec2 | null, pressing: Vec2 | null): void {
+  update(dt: number, tap: Vec2 | null, pressing: Vec2 | null, _slide: Slide): void {
     this.age += dt;
     this.buttons.update(tap, pressing);
   }

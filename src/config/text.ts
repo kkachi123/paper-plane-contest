@@ -22,7 +22,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.24 수정 1',
+  version: 'v0.25',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -152,6 +152,29 @@ export const text = {
     off: '끔',
     less: '−',
     more: '+',
+    leaveRank: '랭킹에서 내 기록 지우기',
+  },
+  rank: {
+    title: '랭킹',
+    loading: '불러오는 중…',
+    offline: ['랭킹을 불러오지 못했어요', '인터넷이 연결되면 다시 열어 주세요'],
+    empty: '아직 아무도 없어요. 첫 번째가 되어 보세요!',
+    noPlace: '-',
+    /** 새 기록을 세웠을 때 주인공이 하는 말 */
+    news: '지금 랭킹 {n}위야!',
+    name: {
+      title: '별명 정하기',
+      about: '랭킹에 보일 이름이에요',
+      redraw: '다른 이름',
+      join: '참가하기',
+      sends: '별명, 최고 거리, 비행기 모양만 올라가요',
+      joining: '참가하는 중…',
+      taken: '이미 있는 이름이라 새로 뽑았어요',
+      offline: '연결되지 않았어요. 잠시 뒤에 다시 해 주세요',
+    },
+    leaveAgain: '한 번 더 누르면 지워요',
+    leaving: '지우는 중…',
+    leaveFailed: '연결되지 않았어요. 다시 누르기',
   },
   career: {
     title: '내 기록',

@@ -20,6 +20,7 @@ import type { Dex } from './dex/Dex.js';
 import type { TipBook } from './guide/TipBook.js';
 import type { ItemRegistry } from './items/IItemEffect.js';
 import type { MovePatternRegistry } from './movement/MovePatternRegistry.js';
+import type { RankClub } from './rank/RankClub.js';
 import type { BestRecord } from './records/BestRecord.js';
 import type { Career } from './records/Career.js';
 import type { RunCheckpoint } from './records/RunCheckpoint.js';
@@ -57,6 +58,8 @@ export interface GameContext {
   dex: Dex;
   best: BestRecord;
   career: Career;
+  /** 랭킹. 서버를 쓸 수 없는 곳(웹 페이지)이면 null이고 버튼도 나오지 않는다 */
+  rank: RankClub | null;
   /** 끝난 판의 골드와 기록을 남긴다 */
   settlement: RunSettlement;
   /** 끝나지 않은 판을 적어 둔다 */

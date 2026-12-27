@@ -5,10 +5,14 @@ import type { SettingDef } from '../../core/settings/SettingsStore.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import type { IButton } from '../../core/ui/ButtonGroup.js';
 import type { GameContext } from '../GameContext.js';
+import type { RankClub } from '../rank/RankClub.js';
 import { GameWindow } from './GameWindow.js';
 
 /** 환경설정 창. 줄은 config/settings.ts를 그대로 따른다. */
 export class SettingsWindow extends GameWindow {
+  /** 랭킹에서 지우기: 한 번 누르면 armed, 다시 누르면 지운다 */
+  private leaving: 'idle' | 'armed' | 'busy' | 'failed' = 'idle';
+
   constructor(ctx: GameContext) {
     super(ctx, ctx.text.settings.title);
     const { layout, text, settings } = ctx;
@@ -21,12 +25,51 @@ export class SettingsWindow extends GameWindow {
       this.buttons.add(new CanvasButton(() => this.stepRect(i, -1), text.settings.less, stepper), 'step', () => this.shift(def, -1));
       this.buttons.add(new CanvasButton(() => this.stepRect(i, 1), text.settings.more, stepper), 'step', () => this.shift(def, 1));
     });
+    if (ctx.rank) this.addLeave(ctx.rank);
     this.buttons.add(new CanvasButton(() => this.closeRect(), text.close, layout().secondaryButton), 'close', () => ctx.windows.close());
+  }
+
+  override onOpen(): void {
+    super.onOpen();
+    if (this.leaving !== 'busy') this.leaving = 'idle';
+  }
+
+  /** 랭킹에서 내 기록 지우기. 참가했을 때만 보이고, 실수로 눌러도 괜찮게 두 번 눌러야 한다. */
+  private addLeave(club: RankClub): void {
+    const { layout, text } = this.ctx;
+    const faces = { idle: text.settings.leaveRank, armed: text.rank.leaveAgain, busy: text.rank.leaving, failed: text.rank.leaveFailed };
+    const button = new CanvasButton(
+      () => this.leaveRect(),
+      () => faces[this.leaving],
+      () => ({ ...(this.leaving === 'armed' ? layout().goldButton : layout().secondaryButton), fontSize: layout().settings.leaveRank.button.fontSize }),
+    );
+    this.buttons.add({ hit: (p) => club.name !== '' && button.hit(p), render: (r, pressed) => club.name !== '' && button.render(r, pressed) }, 'tap', () => {
+      if (this.leaving === 'busy') return 'limit';
+      if (this.leaving !== 'armed') {
+        this.leaving = 'armed';
+        return 'warn';
+      }
+      this.leaving = 'busy';
+      club.leave().then(
+        () => (this.leaving = 'idle'),
+        () => (this.leaving = 'failed'),
+      );
+    });
+  }
+
+  private get leaveHeight(): number {
+    return this.ctx.rank?.name ? this.ctx.layout().settings.leaveRank.h : 0;
+  }
+
+  private leaveRect(): Rect {
+    const { footer, leaveRank: { h, button } } = this.ctx.layout().settings;
+    const p = this.panel();
+    return { x: p.x + (p.w - button.w) / 2, y: p.y + p.h - footer - h + 4, w: button.w, h: button.h };
   }
 
   protected panel(): Rect {
     const L = this.ctx.layout().settings;
-    const h = L.row.y + this.ctx.settings.defs.length * L.row.h + L.footer;
+    const h = L.row.y + this.ctx.settings.defs.length * L.row.h + this.leaveHeight + L.footer;
     return { x: L.panel.x, y: L.panel.y - h / 2, w: L.panel.w, h };
   }
 

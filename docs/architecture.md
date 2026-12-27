@@ -1,20 +1,18 @@
 # 천하제일 비행기 대회 구조도
 
-v0.24 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.25 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.24에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.25에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 능력과 외형 | Closet | 능력은 Plane, 눈에 보이는 비행기는 LookPlane. 능력을 바꿔도 LookPlane은 그대로. 그리는 곳은 모두 LookPlane만 씀 |
-| 강화소의 쪽 | UpgradeView, IUpgradePage, BasicPage, AbilityPage | 강화소는 고른 쪽을 펼치기만 함. 강화의 종류가 더 생기면 IUpgradePage 하나를 더함 |
-| 특수 능력 | AbilityPage, PlaneItemConfig | 비행기를 얻으면 열리는 능력을 고르고 키움. 이름과 아이콘은 비행기 설정에 함께 있음 |
-| 두 화면 오가기 | PlaneVisit, ClosetView, UpgradeView | 고른 채로 보여 줄 비행기의 id만 건넴. 두 화면은 서로를 모르고, 받는 쪽은 보여 주기만 함 |
-| 새 능력 알림 | Closet | 얻었지만 아직 써 보거나 보지 않은 능력(NewAbilities)이 있으면 강화소 버튼에 점을 띄움 |
-| 고르는 칸 한 벌 | IRack, SlotRack, LookRack | 꾸미기 화면은 무엇을 고르는지 모르고 늘어놓기만 함. 따로 고르는 것이 더 생기면 IRack 하나를 더함 |
-| 판의 겉모습 | RunController | 꼬리, 불꽃, 빛은 외형에서, 폭발에 덧붙는 불꽃은 능력에서 가져옴 |
+| 순위표의 계약 | IRankBoard, FirestoreBoard | 게임은 순위표라는 계약만 알고 어느 서버인지는 모름. 서버를 바꾸거나 유니티로 옮기면 FirestoreBoard 하나만 갈아 끼움 |
+| 랭킹의 규칙 | RankClub | 참가, 올릴 기록이 있는지, 순위를 언제 다시 물을지. 닿지 않아도 게임은 그대로 돌아감 |
+| 게스트 계정 | GuestAccount | 가입 없이 쓰는 계정. v0.26에서 구글 계정을 이어 붙일 자리 |
+| 서버의 규칙 | config/rank, server/firestore.rules | 받아 줄 기록의 한계와 별명 낱말을 설정 한 곳에 적고, 서버 규칙 파일은 거기서 만듦 |
+| 밀어 보는 창 | IWindow, Scroller | 창도 손가락으로 미는 동작을 받음 |
 
 ## 구조 점검
 
@@ -24,7 +22,7 @@ v0.24 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입�
 | 기존 클래스 수정 없이 추가(OCP) | 통과 | 스킬, 분류, 빌드 스킬, 천하제일 기술, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
 | 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 천하제일 기술, 아이템, 비행기를 하나씩 써 보고, 도감의 등록 규칙과 소개를 확인하고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
-| 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
+| 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력, 랭킹 서버는 모두 계약(인터페이스)으로 사용 |
 | 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
 
 ## ① 판 진행과 전투
@@ -427,9 +425,19 @@ RunController --> SceneLoader : 결과, 다시 던지기
 TitleView --> SceneLoader
 SceneLoader --> ICurtain : 덮은 뒤에 바꿈
 ICurtain <|.. PaperCurtain
-cssClass "BackKey,IBackTarget,IHost,AndroidHost" added
+class RankWindow {
+  <<MonoBehaviour>>
+}
+class RankNameWindow {
+  <<MonoBehaviour>>
+}
+GameWindow <|-- RankWindow
+GameWindow <|-- RankNameWindow
+TitleView ..> RankNameWindow : 참가하기 전
+TitleView ..> RankWindow : 참가한 뒤
+cssClass "RankWindow,RankNameWindow" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "WindowStack,SceneLoader,RunController,TitleView" changed
+cssClass "WindowStack,TitleView,SettingsWindow" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2058,6 +2066,82 @@ DexToast --> RunEvents : 등록되면 작게 알림
 DexShareRule ..> Dex : 보상 코디의 조건
 ```
 
+## ⑩ 랭킹
+
+최고 거리를 서버에 올려 겨룹니다. 이름 칸은 겹치는 별명을 막는 데만 쓰고, 사람은 계정 번호로 구분합니다. 받아 줄지는 서버 규칙이 정합니다.
+
+```mermaid
+classDiagram
+direction TB
+class RankClub {
+  <<C# 클래스>>
+  +Name : string
+  +Draw() string
+  +Join(name) JoinResult
+  +Report() int?
+  +Load() RankSheet
+  +Leave()
+}
+class IRankBoard {
+  <<interface>>
+  +Join(entry) JoinResult
+  +Submit(entry) SubmitResult
+  +Top(count) RankRow[]
+  +PlaceOf(meters) int
+  +Leave(name)
+}
+class FirestoreBoard {
+  <<C# 클래스>>
+}
+class GuestAccount {
+  <<C# 클래스>>
+  +Id : string
+  +Enter() Pass
+  +Remove()
+}
+class RankConfig {
+  <<ScriptableObject>>
+  +top : int
+  +check : RankCheck
+  +names : string[]
+}
+class RankNameWindow {
+  <<MonoBehaviour>>
+}
+class RankWindow {
+  <<MonoBehaviour>>
+}
+class SettingsWindow {
+  <<MonoBehaviour>>
+}
+class ResultView {
+  <<MonoBehaviour>>
+}
+class BestRecord {
+  <<C# 클래스>>
+  +Value : int
+  +Sec : float
+}
+class ISaveStore {
+  <<interface>>
+}
+RankNameWindow --> RankClub : 별명 뽑기, 참가
+RankWindow --> RankClub : 순위 받기
+ResultView --> RankClub : 새 기록 올리고 순위 묻기
+SettingsWindow --> RankClub : 내 기록 지우기
+RankClub --> IRankBoard
+RankClub --> BestRecord : 올릴 기록
+RankClub --> RankConfig
+RankClub --> ISaveStore : 별명, 올린 거리
+IRankBoard <|.. FirestoreBoard
+FirestoreBoard --> GuestAccount : 출입증
+GuestAccount --> ISaveStore : 계정 번호와 열쇠
+cssClass "RankClub,IRankBoard,FirestoreBoard,GuestAccount,RankConfig,RankNameWindow,RankWindow" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "SettingsWindow,ResultView,BestRecord" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
 ## 웹 코드와 유니티 대응표
 
 | 웹 코드 | 유니티에서 | 구조도 |
@@ -2100,6 +2184,9 @@ DexShareRule ..> Dex : 보상 코디의 조건
 | SlotRack, LookRack | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | unlocks/* (UnlockCondition, IUnlockRule, UnlockRuleRegistry) | `[SerializeReference] List<IUnlockRule>`를 가진 UnlockCondition. 등록 대신 인스펙터에서 규칙을 고름 | 구조도 ⑦ |
 | RunRecorder, RunRecord, BossMarks | 같은 이름의 C# 클래스 | 구조도 ⑦ |
+| RankClub, IRankBoard, config/rank | 같은 이름의 C# 클래스, RankConfig | 구조도 ⑩ |
+| FirestoreBoard, GuestAccount, core/net | Firebase Unity SDK(Auth, Firestore)를 쓰는 같은 이름의 클래스 | 구조도 ⑩ |
+| Scroller | ScrollRect | 생략 |
 | Dex, DexRecorder, dex/registerCollectRules | 같은 이름의 C# 클래스, `[SerializeReference]` ICollectRule | 구조도 ⑨ |
 | dexPages, config/dex | DexCatalog와 DexEntryConfig | 구조도 ⑨ |
 | DexScene, BookshelfView, config/bookshelf | DexShelfView | 구조도 ⑨ |

@@ -8,14 +8,17 @@ import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import { Crowd } from '../crowd/Crowd.js';
 import { Reactions } from '../crowd/Reactions.js';
 import type { GameContext } from '../GameContext.js';
+import type { RankClub } from '../rank/RankClub.js';
 import type { RunEarnings } from '../records/RunSettlement.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
-import { gearIcon } from '../view/icons.js';
+import { gearIcon, trophyIcon } from '../view/icons.js';
 import { SpeechBubble } from '../view/SpeechBubble.js';
 import { label } from '../view/label.js';
 import { newDot } from '../view/tile.js';
 import { CareerWindow } from '../windows/CareerWindow.js';
+import { RankNameWindow } from '../windows/RankNameWindow.js';
+import { RankWindow } from '../windows/RankWindow.js';
 import { SettingsWindow } from '../windows/SettingsWindow.js';
 import { SceneKeys } from './SceneKeys.js';
 
@@ -48,9 +51,21 @@ export class TitleScene implements IScene {
       .add(new CanvasButton(() => this.menuRect(2), text.dex.button, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.dex))
       .add(new CanvasButton(() => this.menuRect(3), text.records, layout().secondaryButton), 'open', () => windows.open(career))
       .add(new CanvasButton(() => layout().title.settings, { icon: gearIcon }, layout().secondaryButton), 'open', () => windows.open(settings));
+    if (ctx.rank) this.addRank(ctx.rank);
     this.bubble = new SpeechBubble(ctx.config.theme, layout);
     this.crowd = new Crowd(ctx.config.intro, () => ctx.hangar.model(ctx.closet.lookPlane));
     if (recovered && recovered.gold > 0) this.news = text.recovered.replace('{n}', recovered.gold.toLocaleString('ko-KR'));
+  }
+
+  /** 참가하기 전에는 별명 정하기를, 참가한 뒤에는 순위를 연다. */
+  private addRank(club: RankClub): void {
+    const { layout, windows } = this.ctx;
+    const board = new RankWindow(this.ctx, club);
+    const naming = new RankNameWindow(this.ctx, club, () => {
+      windows.close();
+      windows.open(board);
+    });
+    this.buttons.add(new CanvasButton(() => layout().title.rank, { icon: trophyIcon }, layout().secondaryButton), 'open', () => windows.open(club.name ? board : naming));
   }
 
   /** 아래쪽 버튼 줄의 i번째 자리 */

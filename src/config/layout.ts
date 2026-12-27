@@ -41,6 +41,7 @@ export const createLayout = (h: number) => {
       /** 아래쪽 버튼 줄. 왼쪽부터 꾸미기, 강화소, 도감, 내 기록 */
       menu: { x: 14, y: h - 108 - spare * 0.05, w: 77, h: 44, gap: 8 },
       settings: rect(304, 14, 42, 40),
+      rank: rect(14, 14, 42, 40),
       bestY: h - 26,
       /** 한 번 더 누르면 꺼진다는 말: 최고 기록 자리에 잠깐 뜬다 */
       leave: { sec: 2, y: h - 46, h: 32, padX: 18, textY: 21 },
@@ -67,7 +68,7 @@ export const createLayout = (h: number) => {
       /** 처음 안내할 때 강화소 버튼이 통통 튀는 높이(px)와 빠르기 */
       hop: { px: 7, speed: 5 },
       /** 말풍선이 기록 글자 자리를 쓰므로, 기록을 먼저 보여 주고 이 시간(초) 동안만 말한다 */
-      tip: { from: 2, to: 6.5 },
+      tip: { from: 2, sec: 4.5 },
     },
     upgrade: {
       /** 골드가 많아도 겹치지 않게 왼쪽에 붙인다 */
@@ -241,6 +242,28 @@ export const createLayout = (h: number) => {
       footer: 84,
       close: { w: 130, h: 42 },
       versionGap: 14,
+      /** 랭킹에서 지우는 줄. 참가했을 때만 나온다 */
+      leaveRank: { h: 52, button: { w: 268, h: 40, fontSize: 16 } },
+    },
+    rank: {
+      panel: rect(16, h / 2 - 296 + spare * 0.02, 328, 592),
+      /** 순위 목록이 보이는 곳. 넘치는 줄은 위아래로 밀어서 본다 */
+      list: { y: 58, h: 400 },
+      row: { x: 14, w: 300, h: 46, gap: 5, radius: 13, textY: 29, placeX: 23, medalR: 14, planeX: 60, plane: 44, nameX: 86, nameW: 124, right: 10 },
+      /** 내 순위. 목록 아래에 늘 보인다 */
+      mine: { y: 470 },
+      lineGap: 26,
+      close: { w: 130, h: 40, bottom: 62 },
+      scroll: { friction: 3.2 },
+    },
+    rankName: {
+      panel: rect(24, h / 2 - 168, 312, 336),
+      aboutY: 68,
+      name: { x: 22, y: 88, w: 268, h: 62, radius: 16, textY: 40 },
+      redraw: { y: 166, w: 150, h: 42 },
+      noteY: 240,
+      close: { x: 22, w: 84, h: 48, y: 260 },
+      join: { x: 116, w: 174, h: 48, y: 260 },
     },
     career: {
       panel: rect(18, h / 2 - 264, 324, 528),

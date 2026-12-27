@@ -32,6 +32,8 @@ export class ResultScene implements IScene {
   /** 강화소를 처음 알려 주는 중 */
   private showsUpgrade = false;
   private fx!: FxSystem;
+  /** 새 기록으로 오른 순위. 서버가 답하기 전이거나 참가하지 않았으면 null */
+  private place: number | null = null;
 
   constructor(private readonly ctx: GameContext) {
     const { layout, text, scenes, upgrades } = ctx;
@@ -53,6 +55,15 @@ export class ResultScene implements IScene {
     this.fx = new FxSystem(config.fx, layout().hud.coinTo);
     if (this.result.isNewBest) confetti(this.fx, config.fx, config.world.width);
     this.ctx.input.consumeTap();
+    this.askPlace(this.result);
+  }
+
+  /** 새 기록을 올리고 순위를 묻는다. 답이 오기 전에 화면을 떠났으면 버린다. */
+  private askPlace(run: SettledRun): void {
+    this.place = null;
+    void this.ctx.rank?.report().then((place) => {
+      if (this.result === run) this.place = place;
+    });
   }
 
   exit(): void {
@@ -71,7 +82,14 @@ export class ResultScene implements IScene {
     if (Math.abs(tap.x - hero.x) < hero.size * crowd.touchX && tap.y < hero.y && tap.y > hero.y - hero.size * crowd.touchUp) this.ctx.cues.play(this.reactions.poke(HERO, 'winner').cue);
   }
 
-  /** 주인공이 할 말: 새로 얻은 코디가 먼저, 없으면 강화소 안내 */
+  /** 지금 주인공이 할 말. 할 말이 둘이면 차례로 한다 */
+  private get speech(): string {
+    const { tip } = this.ctx.layout().result;
+    const rank = this.place && this.result.isNewBest ? this.ctx.text.rank.news.replace('{n}', this.place.toLocaleString('ko-KR')) : '';
+    return this.time < tip.from ? '' : ([this.news, rank].filter(Boolean)[Math.floor((this.time - tip.from) / tip.sec)] ?? '');
+  }
+
+  /** 새로 얻은 코디가 먼저, 없으면 강화소 안내 */
   private get news(): string {
     const { text } = this.ctx;
     const [first, ...rest] = this.result.earned;
@@ -91,7 +109,7 @@ export class ResultScene implements IScene {
     this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, swarm: res.isNewBest ? 1 : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
     this.resultView.render(r, res);
     this.buttons.render(r);
-    const line = this.reactions.of(HERO)?.line || (this.time > L.tip.from && this.time < L.tip.to ? this.news : '');
+    const line = this.reactions.of(HERO)?.line || this.speech;
     if (line) this.bubble.above(r, line, L.hero.x, L.hero.y - L.hero.size * L.speechUp);
   }
 }

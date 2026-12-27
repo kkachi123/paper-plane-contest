@@ -8,6 +8,7 @@ import { look } from './config/look.js';
 import { transition } from './config/transition.js';
 import { biomes } from './config/scenery.js';
 import { createSettings } from './config/settings.js';
+import { rank as rankDef } from './config/rank.js';
 import { saveReset } from './config/saveReset.js';
 import { testSave } from './config/testSave.js';
 import { text } from './config/text.js';
@@ -43,6 +44,8 @@ import { TipBook } from './game/guide/TipBook.js';
 import { ItemRegistry } from './game/items/IItemEffect.js';
 import { registerItems } from './game/items/registerItems.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
+import type { IRankBoard } from './game/rank/IRankBoard.js';
+import { RankClub } from './game/rank/RankClub.js';
 import { BestRecord } from './game/records/BestRecord.js';
 import { BossMarks } from './game/records/BossMarks.js';
 import { Career } from './game/records/Career.js';
@@ -77,6 +80,8 @@ export interface AppOptions {
   host?: IHost;
   /** false면 테스트용 저장이 켜져 있어도 진짜 저장으로 연다 */
   trial?: boolean;
+  /** 랭킹을 둘 서버. 없거나 null을 주면 랭킹 없이 연다 */
+  board?: (storage: IStorage) => IRankBoard | null;
   tools?: (config: GameConfig, storage: IStorage) => DevTools;
 }
 
@@ -87,7 +92,7 @@ const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
 };
 
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
-const boot = async (host: IHost, trial: boolean, createTools: AppOptions['tools']): Promise<void> => {
+const boot = async ({ host, trial, board: createBoard, tools: createTools }: AppOptions & { host: IHost }): Promise<void> => {
   const config = createConfig();
   const mainSave = new BrowserStorage('note-pilot:');
   const trialSave = new BrowserStorage(testSave.prefix);
@@ -118,6 +123,8 @@ const boot = async (host: IHost, trial: boolean, createTools: AppOptions['tools'
   const upgrades = new UpgradeService(config.upgrades, config.enhanceRule, storage, wallet);
   const closet = new Closet(closetItems, heroOutfit, { career, best, marks, dex, upgrades }, unlockRules, storage, wallet);
   const hangar = new Hangar(storage, wallet, (plane) => closet.owns(plane));
+  const board = createBoard?.(storage);
+  const rank = board ? new RankClub(board, storage, best, () => hangar.model(closet.lookPlane), rankDef) : null;
   const checkpoint = new RunCheckpoint(storage);
   const settlement = new RunSettlement(best, career, marks, wallet, closet, checkpoint);
   const recovered = settlement.recover();
@@ -179,6 +186,7 @@ const boot = async (host: IHost, trial: boolean, createTools: AppOptions['tools'
     dex,
     best,
     career,
+    rank,
     settlement,
     checkpoint,
     tips: new TipBook(storage),
@@ -197,11 +205,13 @@ const boot = async (host: IHost, trial: boolean, createTools: AppOptions['tools'
   tools?.attach(element('stage', HTMLElement), game);
   host.onBack(new BackKey(scenes, windows, ctx.cues, SceneKeys.title).press);
   game.start();
+  // 지난번에 올리지 못한 기록을 올린다
+  void rank?.report();
 };
 
 /** 게임을 연다. 실패하면 화면에 이유를 보여 준다. */
-export const startApp = ({ host = new BrowserHost(), trial = testSave.on, tools }: AppOptions = {}): void => {
-  const opened = boot(host, trial, tools).catch((err: unknown) => {
+export const startApp = ({ host = new BrowserHost(), trial = testSave.on, ...rest }: AppOptions = {}): void => {
+  const opened = boot({ host, trial, ...rest }).catch((err: unknown) => {
     const box = document.getElementById('error');
     if (!box) return;
     box.hidden = false;

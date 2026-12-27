@@ -11,6 +11,8 @@ import type { RunRecord } from './RunRecord.js';
 /** 판이 끝나도 남는 것. */
 export interface RunEarnings {
   meters: number;
+  /** 비행 시간(초) */
+  sec: number;
   gold: number;
   /** 쓰러뜨린 보스 id. 쓰러뜨린 순서대로 */
   bosses: readonly string[];
@@ -23,8 +25,7 @@ export interface RunResult extends RunEarnings {
   /** 결과 화면 배경을 이어 그릴 거리(px) */
   distance: number;
   kills: number;
-  /** 비행 시간(초)과 맞은 횟수 */
-  sec: number;
+  /** 맞은 횟수 */
   hits: number;
   /** 도감에 새로 등록한 수 */
   dexAdded: number;
@@ -66,7 +67,7 @@ export class RunSettlement {
     this.wallet.add(run.gold);
     this.career.add(run.meters, run.bosses);
     const previousBest = this.best.value;
-    const isNewBest = this.best.submit(run.meters);
+    const isNewBest = this.best.submit(run.meters, run.sec);
     this.marks.submit(run.record);
     return { previousBest, isNewBest, earned: this.closet.collect(run.record) };
   }
