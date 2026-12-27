@@ -46,12 +46,6 @@ export class Dex {
     return this.got.has(key);
   }
 
-  /** 반드시 등록될 때까지 얼마나 왔는지. 처음 얻으면 바로 등록되는 것은 null */
-  progress(key: string): { value: number; goal: number } | null {
-    const goal = this.entries.get(key)?.rule.sure ?? 1;
-    return goal > 1 ? { value: Math.min(goal, this.met.get(key) ?? 0), goal } : null;
-  }
-
   /** 한 번 만났다. 이번에 등록되면 바로 저장하고 돌려준다. 날고 있는 동안 자주 부르므로 등록될 때만 저장한다. */
   meet(key: string): DexEntry | null {
     const found = this.entries.get(key);

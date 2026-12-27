@@ -118,7 +118,7 @@ export const createLayout = (h: number) => {
       row: { x: 14, y: 133 + spare * 0.28, w: 332, h: 95 + spare * 0.1, titleY: 14, tileY: 20, perPage: 3 },
       tile: { h: 69 + spare * 0.04, gap: 6, radius: 13, padX: 4, artY: 28 + spare * 0.02, enemy: 13.5, enemyDown: -1, badge: 36, nameUp: 7 },
       dotsY: 427 + spare * 0.62,
-      info: { x: 14, y: 438 + spare * 0.66, w: 332, h: 62, radius: 14, padX: 14, nameY: 26, lineY: 49 },
+      info: { x: 14, y: 438 + spare * 0.66, w: 332, h: 62, radius: 14, padX: 14, nameY: 26, lineY: 49, /** 소개가 없을 때의 이름 */ aloneY: 37 },
       toTitle: rect(110, h - 86 - spare * 0.12, 140, 50),
     },
     /** 날면서 도감에 등록했을 때의 작은 알림. 응원 말풍선 바로 아래 */

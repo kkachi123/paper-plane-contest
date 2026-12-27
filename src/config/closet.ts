@@ -156,10 +156,10 @@ export const closet: readonly ClosetItem[] = [
   {
     slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: careful(TWO_LAPS, 3),
     steps: grow(
-      { desc: '피해 +20%, 체력 +1, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } }] },
-      { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +20% → +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
-      { desc: '피해 +50%, 체력 +1, 골드 +100%', gain: '골드 +50% → +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#c4a4ff'], perSec: 17, size: 8 }, trail: { width: 2.3, long: 1.6, color: '#b48cff' } } },
-      { desc: '피해 +100%, 연사 +50%, 체력 +2, 골드 +100%', gain: '피해 +50→100%, 연사 +50%, 체력 +1→2', abilities: [{ kind: 'stats', params: { damageMul: 1, fireRateMul: 0.5, bonusMaxHp: 2 } }], flair: { glow: '#ffe07a', dust: { kind: 'flare', colors: ['#fff6cf', '#ffd23f', '#c4a4ff'], perSec: 28, size: 10 }, trail: { width: 3.2, long: 2, color: '#ffc933' } } },
+      { desc: '피해 +50%, 체력 +2, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5, bonusMaxHp: 2, goldMul: 0.5 } }] },
+      { desc: '피해 +50%, 체력 +2, 골드 +100%', gain: '골드 +50% → +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
+      { desc: '피해 +80%, 체력 +2, 골드 +100%', gain: '피해 +50% → +80%', abilities: [{ kind: 'stats', params: { damageMul: 0.8 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#c4a4ff'], perSec: 17, size: 8 }, trail: { width: 2.3, long: 1.6, color: '#b48cff' } } },
+      { desc: '피해 +150%, 연사 +50%, 체력 +3, 골드 +100%', gain: '피해 +80→150%, 연사 +50%, 체력 +2→3', abilities: [{ kind: 'stats', params: { damageMul: 1.5, fireRateMul: 0.5, bonusMaxHp: 3 } }], flair: { glow: '#ffe07a', dust: { kind: 'flare', colors: ['#fff6cf', '#ffd23f', '#c4a4ff'], perSec: 28, size: 10 }, trail: { width: 3.2, long: 2, color: '#ffc933' } } },
     ),
   },
 

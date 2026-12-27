@@ -45,7 +45,7 @@ export class DexView {
     r.text(mine ? entry.name : words.unknown, x, c.y + c.h - L.nameUp, { size: type.small, color: mine ? t.navy : t.muted, align: 'center', maxWidth: c.w - L.padX * 2 });
   }
 
-  /** 설명 칸: 이름과 만나는 곳, 그 아래에 소개. 아직 없으면 언제 등록되는지 */
+  /** 설명 칸: 이름과 만나는 곳, 그 아래에 소개. 아직 없으면 ???와 만나는 곳만 */
   info(r: Renderer, entry: DexEntry, line: string): void {
     const { dex, text: { dex: words }, config: { theme: t } } = this.ctx;
     const { dex: { info: L }, type } = this.ctx.layout();
@@ -53,11 +53,10 @@ export class DexView {
     const mine = dex.has(entry.key);
     const left = L.x + L.padX;
     const right = L.x + L.w - L.padX;
-    r.text(mine ? entry.name : words.unknown, left, L.y + L.nameY, { size: type.body, color: t.navy });
-    r.text(entry.place, right, L.y + L.nameY, { size: type.label, color: t.muted, align: 'right' });
-    const now = dex.progress(entry.key);
-    const wait = now ? words.sure.replace('{v}', String(now.value)).replace('{goal}', String(now.goal)) : words.first;
-    r.text(mine ? line : wait, left, L.y + L.lineY, { size: type.label, color: t.navy, maxWidth: right - left });
+    const y = L.y + (mine ? L.nameY : L.aloneY);
+    r.text(mine ? entry.name : words.unknown, left, y, { size: type.body, color: t.navy });
+    r.text(entry.place, right, y, { size: type.label, color: t.muted, align: 'right' });
+    if (mine) r.text(line, left, L.y + L.lineY, { size: type.label, color: t.navy, maxWidth: right - left });
   }
 
   tabText(tab: DexTabId): string {
