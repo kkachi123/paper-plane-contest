@@ -11,6 +11,7 @@ import type { GameContext } from '../GameContext.js';
 import type { Fx } from '../fx/FxSystem.js';
 import type { Dress, RaiseShow } from './RaiseShow.js';
 import { coinWidth, priceTag } from './goldLabel.js';
+import { label } from './label.js';
 import { drawCharacter } from '../stage/CharacterView.js';
 import { planeSprite, PlaneView } from '../stage/PlaneView.js';
 import { drawBursts } from '../stage/EffectView.js';
@@ -36,6 +37,23 @@ export class ClosetView {
   actionText(item: ClosetItem): string {
     const { closet, text } = this.ctx;
     return closet.owns(item) ? text.start : text.closet.unlock;
+  }
+
+  /** 지금 고른 능력과 외형의 비행기 이름 */
+  chosen(r: Renderer): void {
+    const { closet, text: { closet: { sides } }, config: { theme: t } } = this.ctx;
+    const { closet: { chosen: L }, type, centerX } = this.ctx.layout();
+    const words = [
+      { text: sides.ability, color: t.white, after: L.gap },
+      { text: closet.plane.name, color: t.gold, after: L.between },
+      { text: sides.look, color: t.white, after: L.gap },
+      { text: closet.lookPlane.name, color: t.gold, after: 0 },
+    ].map((w) => ({ ...w, w: r.measure(w.text, type.small) }));
+    let x = centerX - words.reduce((sum, { w, after }) => sum + w + after, 0) / 2;
+    for (const { text, color, w, after } of words) {
+      label(r, t, text, x, L.y, type.small, { align: 'left', color });
+      x += w + after;
+    }
   }
 
   /** 무대 오른쪽에 떠 있는 비행기의 자리. */

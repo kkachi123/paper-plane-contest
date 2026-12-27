@@ -83,9 +83,11 @@ export const createLayout = (h: number) => {
     },
     /** 출전 준비: 위에는 주인공과 비행기, 가운데는 고르는 칸, 아래는 설명과 버튼 */
     closet: {
-      titleY: 38 + spare * 0.08,
-      gold: { x: 346, y: 36 + spare * 0.08 },
-      hero: { x: 112, y: 188 + spare * 0.36, size: 29 + spare * 0.08 },
+      titleY: 32 + spare * 0.08,
+      gold: { x: 346, y: 28 + spare * 0.08 },
+      /** 제목 아래에 지금 고른 능력과 외형을 적는 줄. gap은 이름표 뒤, between은 둘 사이 */
+      chosen: { y: 53 + spare * 0.08, gap: 5, between: 16 },
+      hero: { x: 112, y: 188 + spare * 0.36, size: 29 + spare * 0.06 },
       plane: { x: 252, y: 134 + spare * 0.26, zoom: 1.3 + spare * 0.0027, bob: 5, bobSpeed: 2.2 },
       /** 갈아입고 좋아하는 시간 */
       moodSec: 1.1,

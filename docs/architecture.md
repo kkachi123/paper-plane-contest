@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.23 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.23 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.23에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
@@ -10,6 +10,7 @@ v0.23 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그
 | --- | --- | --- |
 | 능력과 외형 | Closet | 능력은 Plane, 눈에 보이는 비행기는 LookPlane. 그리는 곳은 모두 LookPlane만 씀 |
 | 고르는 칸 한 벌 | IRack, SlotRack, LookRack | 꾸미기 화면은 무엇을 고르는지 모르고 늘어놓기만 함. 따로 고르는 것이 더 생기면 IRack 하나를 더함 |
+| 지금 고른 것 안내 | ClosetView, RaiseShow | 그림은 언제나 LookPlane. RaiseShow가 끝날 때까지만 키운 비행기를 보여 줌 |
 | 판의 겉모습 | RunController | 꼬리, 불꽃, 빛은 외형에서, 폭발에 덧붙는 불꽃은 능력에서 가져옴 |
 
 ## 구조 점검
@@ -1517,6 +1518,7 @@ class PlaneTierConfig {
 class RaiseShow {
   <<MonoBehaviour>>
   -sequence : PlayableDirector
+  +IsBusy : bool
   +Play(before, after, grand)
 }
 class AbilityStep {
@@ -1770,7 +1772,7 @@ class Rammer {
 RamAbility *-- Rammer
 cssClass "IRack,SlotRack,LookRack" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Closet,ClosetView,RunController" changed
+cssClass "Closet,ClosetView,RaiseShow,RunController" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 

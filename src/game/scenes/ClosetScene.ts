@@ -50,14 +50,14 @@ export class ClosetScene implements IScene {
     this.show = new RaiseShow(this.fx, ctx.config.fx, ctx.config.world.width);
     this.view = new ClosetView(ctx, this.show);
     this.pager = new Pager(layout().closet.pager);
-    this.raiseButton = new ButtonGroup(ctx.cues).add(new CanvasButton(() => this.view.raiseRect(), text.closet.raise, () => (ctx.hangar.canRaise(this.plane) ? layout().goldButton : layout().mutedButton)), 'bought', () => this.raise());
+    this.raiseButton = new ButtonGroup(ctx.cues).add(new CanvasButton(() => this.view.raiseRect(), text.closet.raise, () => (ctx.hangar.canRaise(closet.plane) ? layout().goldButton : layout().mutedButton)), 'bought', () => this.raise());
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().closet.action, () => this.view.actionText(this.picked.item), () => this.actionStyle()), 'start', () => this.act())
       .add(new CanvasButton(() => layout().closet.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
-    const side = (i: number, looking: boolean, face: () => string): CanvasButton => new CanvasButton(() => this.sideRect(i), face, () => (this.looking === looking ? layout().closet.tabOn : layout().closet.tabOff));
+    const side = (i: number, looking: boolean, face: string): CanvasButton => new CanvasButton(() => this.sideRect(i), face, () => (this.looking === looking ? layout().closet.tabOn : layout().closet.tabOff));
     this.sides = new ButtonGroup(ctx.cues)
-      .add(side(0, false, () => text.closet.sides.ability.replace('{name}', closet.plane.name)), 'tap', () => this.open('plane'))
-      .add(side(1, true, () => text.closet.sides.look.replace('{name}', closet.borrowed?.name ?? text.closet.sameLook)), 'tap', () => this.open('plane', this.looks));
+      .add(side(0, false, text.closet.sides.ability), 'tap', () => this.open('plane'))
+      .add(side(1, true, text.closet.sides.look), 'tap', () => this.open('plane', this.looks));
     slots.forEach((slot, i) =>
       this.buttons.add(new CanvasButton(() => this.tabRect(i), text.closet.slots[slot], () => (this.slot === slot ? layout().closet.tabOn : layout().closet.tabOff)), 'tap', () => this.open(slot)),
     );
@@ -127,12 +127,12 @@ export class ClosetScene implements IScene {
   }
 
   private raise(): UiMoment {
-    const { hangar } = this.ctx;
-    const before = this.dress;
-    if (!hangar.raise(this.plane)) return 'deny';
-    this.show.start(before, { at: () => this.view.planeAt(this.time), grand: !hangar.next(this.plane) });
+    const { hangar, closet: { plane } } = this.ctx;
+    const before = this.dressOf(plane);
+    if (!hangar.raise(plane)) return 'deny';
+    this.show.start(before, { at: () => this.view.planeAt(this.time), grand: !hangar.next(plane) });
     this.dressed('hype');
-    return hangar.next(this.plane) ? 'bought' : 'enhanceGrand';
+    return hangar.next(plane) ? 'bought' : 'enhanceGrand';
   }
 
   /** 보고 있던 칸의 새것 표시를 지운다. */
@@ -204,16 +204,18 @@ export class ClosetScene implements IScene {
     return { ...layout().closet.hero, pose, podium: true, outfit: closet.outfit(this.picked.item), holding: this.mood ? undefined : (this.show.old ?? this.dress).model };
   }
 
-  /** 보여 줄 비행기: 고르는 중이면 그것, 아니면 지금의 외형. */
-  private get plane(): PlaneItem {
+  /** 보여 줄 모습: 언제나 실제로 날아갈 외형이다. 아직 없는 비행기를 보고 있으면 그것을, 방금 키웠으면 키운 비행기를 잠깐 보여 준다. */
+  private get dress(): Dress {
+    const { closet } = this.ctx;
     const { item } = this.picked;
-    return item.slot === 'plane' ? item : this.ctx.closet.lookPlane;
+    if (item.slot === 'plane' && !closet.owns(item)) return this.dressOf(item);
+    return this.dressOf(this.show.busy ? closet.plane : closet.lookPlane);
   }
 
-  /** 보여 줄 비행기의 지금 단계 모습. */
-  private get dress(): Dress {
+  /** 그 비행기의 지금 단계 모습. */
+  private dressOf(plane: PlaneItem): Dress {
     const { hangar } = this.ctx;
-    return { model: hangar.model(this.plane), flair: hangar.flair(this.plane) };
+    return { model: hangar.model(plane), flair: hangar.flair(plane) };
   }
 
   render(r: Renderer): void {
@@ -222,6 +224,7 @@ export class ClosetScene implements IScene {
     const { closet: L, type, centerX } = all;
     stage.render({ ...emptyFrame(this.scenery), time: this.time, dim: t.resultDim, actor: this.actor() });
     label(r, t, text.closet.title, centerX, L.titleY, type.distance, { color: t.gold });
+    this.view.chosen(r);
     goldLabel(r, t, all, wallet.gold, L.gold.x, L.gold.y, type.body, 'right');
     this.view.plane(r, this.dress, this.time, this.fx.list);
     this.rack.list().forEach((choice, i) => {
