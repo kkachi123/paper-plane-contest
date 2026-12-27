@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.21 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.21 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.21에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
@@ -13,6 +13,7 @@ v0.21 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그
 | 분류를 정한 출발 | HeadStartAbility | 그냥 종이비행기의 능력에 분류 하나를 더해 다시 씀 |
 | 느려짐 | CombatService, PlayerStats | 얼음 탄, 번개, 눈꽃, 눈보라가 저마다 느리게 하던 것을 CombatService 한곳으로 모음. 새 날씨 스킬도 탐험의 비행기 효과를 저절로 받음 |
 | 도감 보상 | DexShareRule | 진행도도 조건처럼 퍼센트로 알려 줌 |
+| 강화 합계로 얻는 비행기 | UnlockContext, UpgradeService | 쌓아서 채우는 규칙(TotalRule)을 다시 써서 등록 한 줄만 더함. 강화소는 옷장을 모름 |
 
 ## 구조 점검
 
@@ -1561,7 +1562,7 @@ class IUnlockRule {
 class UnlockContext {
   <<readonly struct>>
   +Run : RunRecord
-  +Career, Best, Marks, Dex
+  +Career, Best, Marks, Dex, Upgrades
 }
 class TotalRule {
   <<Serializable>>
@@ -1712,10 +1713,15 @@ ClosetItemConfig <|-- WearItemConfig
 ClosetItemConfig *-- UnlockCondition
 UnlockCondition o-- IUnlockRule : 모두 참이면 달성
 IUnlockRule ..> UnlockContext : 읽기만 함
-IUnlockRule <|.. TotalRule : 보스 수, 최고 거리
+IUnlockRule <|.. TotalRule : 보스 수, 강화 합계, 최고 거리
 IUnlockRule <|.. DexShareRule : 도감을 채운 만큼
 IUnlockRule <|.. BossRule
 UnlockContext --> Dex : 등록한 수
+UnlockContext --> UpgradeService : 강화 단계의 합
+class UpgradeService {
+  <<C# 클래스>>
+  +Total : int
+}
 BossRule <|-- ClearBossRule : 그 보스까지 이기기
 BossRule <|-- AtMostRule : 제한 시간, 피격 수
 AbilityStep --> PlaneAbility
@@ -1750,7 +1756,7 @@ class Rammer {
 RamAbility *-- Rammer
 cssClass "GroupCardAbility,BuildBoostAbility" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "HeadStartAbility,SkillDraft,SkillInventory,CombatService,DexShareRule" changed
+cssClass "HeadStartAbility,SkillDraft,SkillInventory,CombatService,DexShareRule,UnlockContext,UpgradeService" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 

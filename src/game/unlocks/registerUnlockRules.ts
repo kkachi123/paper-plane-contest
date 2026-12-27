@@ -7,6 +7,7 @@ import { TotalRule } from './TotalRule.js';
 export const registerUnlockRules = (rules: UnlockRuleRegistry): void => {
   rules
     .register('bossTotal', (d) => new TotalRule(d, 'kills', ({ career }) => career.bossKills))
+    .register('upgradeTotal', (d) => new TotalRule(d, 'steps', ({ upgrades }) => upgrades.total))
     .register('bestMeters', (d) => new TotalRule(d, 'meters', ({ best }) => best.value))
     .register('dexShare', (d) => new DexShareRule(d))
     .register('clearBoss', (d) => new ClearBossRule(d))

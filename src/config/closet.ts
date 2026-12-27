@@ -83,6 +83,8 @@ const total = (goal: string, rule: UnlockRuleDef): UnlockDef => ({ kind: 'record
 /** 한 판 안에서 모두 채우는 것 */
 const oneRun = (goal: string, rules: readonly UnlockRuleDef[], note?: string): UnlockDef => ({ kind: 'record', rules, goal, note, oneRun: true });
 const bosses = (amount: number): UnlockDef => total(`보스 ${amount}마리 처치`, { kind: 'bossTotal', params: { amount } });
+/** 강화소의 모든 강화에서 올린 단계를 더한 수. 실패한 횟수는 세지 않는다 */
+const upgraded = (amount: number): UnlockDef => total(`강화 합계 ${amount}단계`, { kind: 'upgradeTotal', params: { amount } });
 /** 도감을 채운 보람. 도감 화면의 다음 보상도 이 조건에서 찾는다 */
 const dexShare = (percent: number): UnlockDef => total(`도감 ${percent}% 채우기`, { kind: 'dexShare', params: { percent } });
 const meters = (amount: number): UnlockDef => total(`한 판에 ${count(amount)}m 도달`, { kind: 'bestMeters', params: { amount } });
@@ -164,7 +166,7 @@ export const closet: readonly ClosetItem[] = [
       { desc: '피해 +150%, 연사 +50%, 체력 +3, 골드 +100%', gain: '피해 +80→150%, 연사 +50%, 체력 +2→3', abilities: [{ kind: 'stats', params: { damageMul: 1.5, fireRateMul: 0.5, bonusMaxHp: 3 } }], flair: { glow: '#ffe07a', dust: { kind: 'flare', colors: ['#fff6cf', '#ffd23f', '#c4a4ff'], perSec: 28, size: 10 }, trail: { width: 3.2, long: 2, color: '#ffc933' } } },
     ),
   },
-  // 빌드 비행기: 한 분류를 고집할 때 빛난다. 다른 분류로 가면 능력 대부분이 쉰다
+  // 빌드 비행기: 한 분류를 고집할 때 빛난다. 다른 분류로 가면 능력 대부분이 쉰다. 셋은 취향 차이라서 비슷한 때(비행 시간 1시간 남짓)에 얻는다
   {
     slot: 'plane', id: 'marksman', name: '명사수', model: 'marksman', unlock: gold(10000),
     steps: grow(
@@ -175,7 +177,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'inventor', name: '발명가', model: 'inventor', unlock: bosses(120),
+    slot: 'plane', id: 'inventor', name: '발명가', model: 'inventor', unlock: upgraded(50),
     steps: grow(
       { desc: '무기 카드 보장, 편대 구체 +1', abilities: [{ kind: 'groupCard', params: { group: 'gear' } }, { kind: 'buildBoost', params: { part: 'squadron', count: 1 } }] },
       { desc: '무기 카드 보장, 편대 구체 +2', gain: '편대 구체 +1 → +2', abilities: [{ kind: 'buildBoost', params: { count: 2 } }], flair: { trail: { width: 1.6, long: 1.2, color: '#b99aff' }, dust: { kind: 'puff', colors: SMOKE, perSec: 6, size: 5 } } },
@@ -184,7 +186,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'explorer', name: '탐험의 비행기', model: 'explorer', unlock: dexShare(100),
+    slot: 'plane', id: 'explorer', name: '탐험의 비행기', model: 'explorer', unlock: dexShare(80),
     steps: grow(
       { desc: '날씨 카드 보장, 느려짐 1.5배 오래감', abilities: [{ kind: 'groupCard', params: { group: 'weather' } }, { kind: 'stats', params: { chillSecMul: 0.5 } }] },
       { desc: '날씨 카드 보장, 느려짐 2배 오래감', gain: '느려짐 1.5배 → 2배 오래감', abilities: [{ kind: 'stats', params: { chillSecMul: 1 } }], flair: { trail: { width: 1.8, long: 1.4, color: '#7fd0ff' } } },
@@ -240,5 +242,5 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'back', id: 'wings', name: '종이 날개', unlock: gold(3000), look: { back: { id: 'wings', color: '#ffffff' } } },
   { slot: 'back', id: 'jetpack', name: '제트팩', unlock: bosses(200), look: { back: { id: 'jetpack', color: '#e6ebf2' } } },
   { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: timed(TWO_LAPS, 390), look: { back: { id: 'cape', color: '#f0b21c' } } },
-  { slot: 'back', id: 'dexBag', name: '도감 배낭', unlock: dexShare(80), look: { back: { id: 'dexBag', color: '#3f9e6b' } } },
+  { slot: 'back', id: 'dexBag', name: '도감 배낭', unlock: dexShare(100), look: { back: { id: 'dexBag', color: '#3f9e6b' } } },
 ];

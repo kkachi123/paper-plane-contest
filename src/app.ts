@@ -106,7 +106,8 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const dex = new Dex(dexPages(config, biomes, text), dexRules, collectRules, storage);
   const unlockRules = new UnlockRuleRegistry();
   registerUnlockRules(unlockRules);
-  const closet = new Closet(closetItems, heroOutfit, { career, best, marks, dex }, unlockRules, storage, wallet);
+  const upgrades = new UpgradeService(config.upgrades, config.enhanceRule, storage, wallet);
+  const closet = new Closet(closetItems, heroOutfit, { career, best, marks, dex, upgrades }, unlockRules, storage, wallet);
   const hangar = new Hangar(storage, wallet, (plane) => closet.owns(plane));
   const checkpoint = new RunCheckpoint(storage);
   const settlement = new RunSettlement(best, career, marks, wallet, closet, checkpoint);
@@ -161,7 +162,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     settings,
     windows,
     wallet,
-    upgrades: new UpgradeService(config.upgrades, config.enhanceRule, storage, wallet),
+    upgrades,
     closet,
     hangar,
     abilities,

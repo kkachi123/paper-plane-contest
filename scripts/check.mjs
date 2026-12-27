@@ -163,7 +163,7 @@ export const check = async (js, extend = () => {}) => {
       const condition = new UnlockCondition(unlock.rules.map((d) => rules.get(d.kind)(d)));
       const saved = {};
       const marks = new BossMarks({ get: (k, none) => saved[k] ?? none, set: (k, v) => (saved[k] = v) });
-      const none = { run: { bosses: [] }, career: { bossKills: 0 }, best: { value: 0 }, marks, dex: { count: 0, total: 76 } };
+      const none = { run: { bosses: [] }, career: { bossKills: 0 }, best: { value: 0 }, marks, dex: { count: 0, total: 76 }, upgrades: { total: 0 } };
       need(!condition.isMet(none), '아무 기록이 없어도 열린다');
       need(condition.progress(none) !== null, '기록이 없을 때 0부터 보여 줄 수 없다');
       // 한 번도 안 맞고 순식간에 아주 멀리 간 판
@@ -171,7 +171,7 @@ export const check = async (js, extend = () => {}) => {
       const recorder = new RunRecorder(events, { time: 0 });
       for (let i = 0; i < 99; i++) events.emit('bossDefeated', {});
       marks.submit(recorder.record);
-      const perfect = { run: recorder.record, career: { bossKills: 9999 }, best: { value: 999999 }, marks, dex: { count: 76, total: 76 } };
+      const perfect = { run: recorder.record, career: { bossKills: 9999 }, best: { value: 999999 }, marks, dex: { count: 76, total: 76 }, upgrades: { total: config.upgrades.reduce((sum, u) => sum + u.steps.length, 0) } };
       need(condition.isMet(perfect), '완벽한 판으로도 열리지 않는다');
       need(condition.progress(perfect) !== null, '다가간 정도를 보여 줄 수 없다');
     });

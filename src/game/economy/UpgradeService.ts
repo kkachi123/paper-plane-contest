@@ -44,6 +44,11 @@ export class UpgradeService {
     return Math.min(def.steps.length, this.read(LEVELS, def));
   }
 
+  /** 모든 강화의 단계를 더한 수. */
+  get total(): number {
+    return this.defs.reduce((sum, d) => sum + this.level(d), 0);
+  }
+
   /** 다음 단계. 끝까지 올렸으면 null. */
   next(def: UpgradeDef): UpgradeStep | null {
     return def.steps[this.level(def)] ?? null;
