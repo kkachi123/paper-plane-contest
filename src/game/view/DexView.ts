@@ -1,4 +1,3 @@
-import type { DexTabId } from '../../config/dex.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { DexEntry } from '../dex/dexPages.js';
@@ -32,7 +31,15 @@ export class DexView {
   }
 
   rowTitle(r: Renderer, title: string, x: number, y: number): void {
-    label(r, this.ctx.config.theme, title, x, y, this.ctx.layout().type.label, { align: 'left' });
+    r.text(title, x, y, { size: this.ctx.layout().type.label, color: this.ctx.config.theme.navy });
+  }
+
+  /** 펼친 책의 머리: 책 이름과 그 책에서 모은 수 */
+  bookHead(r: Renderer, name: string, count: string): void {
+    const { theme: t } = this.ctx.config;
+    const { dex: { bookHead: L }, type } = this.ctx.layout();
+    r.text(name, L.left, L.y, { size: type.score, color: t.navy });
+    r.text(count, L.right, L.y, { size: type.body, color: t.muted, align: 'right' });
   }
 
   tile(r: Renderer, c: Rect, entry: DexEntry, picked: boolean): void {
@@ -57,10 +64,6 @@ export class DexView {
     r.text(mine ? entry.name : words.unknown, left, y, { size: type.body, color: t.navy });
     r.text(entry.place, right, y, { size: type.label, color: t.muted, align: 'right' });
     if (mine) r.text(line, left, L.y + L.lineY, { size: type.label, color: t.navy, maxWidth: right - left });
-  }
-
-  tabText(tab: DexTabId): string {
-    return this.ctx.text.dex.tabs[tab];
   }
 
   /** 등록한 것은 제 색으로, 아직 없는 것은 그림자로 */

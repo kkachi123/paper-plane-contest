@@ -22,7 +22,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.21 수정 1',
+  version: 'v0.22',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -115,7 +115,8 @@ export const text = {
   dex: {
     title: '도감',
     button: '도감',
-    tabs: { monster: '몬스터', skill: '스킬', item: '아이템' },
+    books: { monster: '몬스터', skill: '스킬', item: '아이템' },
+    toShelf: '책장으로',
     build: '빌드 스킬',
     item: '아이템',
     /** 아직 등록하지 못한 것의 이름 */

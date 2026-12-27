@@ -50,7 +50,7 @@ export const feedback: Record<FeedbackMoment, FeedbackCue> = {
   revive: { sound: 'revive', buzz: [80, 40, 160], slow: { sec: 0.6, scale: 0.15 } },
 };
 
-export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'deny' | 'wear' | 'bought' | 'fold' | 'press' | 'clang' | 'clank' | 'suspense' | 'enhanceOk' | 'enhanceGrand' | 'enhanceFail' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow';
+export type UiMoment = 'tap' | 'start' | 'open' | 'close' | 'step' | 'limit' | 'switchOn' | 'switchOff' | 'warn' | 'cards' | 'pick' | 'count' | 'resume' | 'deny' | 'wear' | 'bought' | 'fold' | 'press' | 'clang' | 'clank' | 'suspense' | 'enhanceOk' | 'enhanceGrand' | 'enhanceFail' | 'finish' | 'record' | 'pokeYelp' | 'pokeGrump' | 'pokeSpin' | 'pokeFall' | 'pokeBoing' | 'pokeThrow' | 'bookOut' | 'bookIn' | 'pageTurn';
 
 /** 판 밖에서 화면을 만질 때와 창이 바뀔 때의 신호. */
 export const uiFeedback: Record<UiMoment, Cue> = {
@@ -86,4 +86,7 @@ export const uiFeedback: Record<UiMoment, Cue> = {
   pokeFall: { sound: 'fall', buzz: [8, 220, 30] },
   pokeBoing: { sound: 'boing', buzz: [12] },
   pokeThrow: { sound: 'launch', buzz: [12] },
+  bookOut: { sound: 'bookOut', buzz: [12] },
+  bookIn: { sound: 'bookIn', buzz: [18] },
+  pageTurn: { sound: 'pageTurn', buzz: [6] },
 };

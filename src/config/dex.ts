@@ -6,9 +6,19 @@ export interface CollectRuleDef {
   params: Record<string, number>;
 }
 
-/** 도감의 탭. 순서대로 놓는다 */
-export type DexTabId = 'monster' | 'skill' | 'item';
-export const dexTabs: readonly DexTabId[] = ['monster', 'skill', 'item'];
+/** 도감의 책 */
+export type DexBookId = 'monster' | 'skill' | 'item';
+
+/** 책장의 칸 하나. 도감 한 탄이 한 칸이다 */
+export interface DexVolumeDef {
+  name: string;
+  /** 왼쪽부터 꽂는 순서 */
+  books: readonly DexBookId[];
+}
+
+/** 책장의 칸들. 위에서부터 놓는다. 1탄을 낸 뒤 더하는 것은 다음 칸에 넣는다. 한 칸뿐이면 이름은 보이지 않는다 */
+export const dexVolumes: readonly DexVolumeDef[] = [{ name: '1탄', books: ['monster', 'skill', 'item'] }];
+export const dexBooks: readonly DexBookId[] = dexVolumes.flatMap((v) => v.books);
 
 /** 도감에 들어가는 것의 종류. 적은 역할로 나눈다: 자주 만날수록 등록될 확률이 낮다 */
 export type DexSort = EnemyRole | 'boss' | 'skill' | 'item';

@@ -33,6 +33,11 @@ export class Pager {
     return this.count;
   }
 
+  /** 지금 펼쳐진 자리. 1.3이면 둘째 쪽에서 셋째 쪽으로 3할쯤 넘어갔다 */
+  get position(): number {
+    return this.page - this.offset / this.def.width;
+  }
+
   /** 넘어갔으면 true. dx는 이번 프레임에 손가락이 움직인 거리 */
   update(dt: number, dx: number, touching: boolean): boolean {
     const { width, turnPx, settle, edge } = this.def;

@@ -1,19 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.21 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.22 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.21에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.22에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 분류 카드 보장 | GroupCardAbility, SkillDraft | 카드를 뽑는 곳은 하나로 두고, 능력은 어느 분류를 보장할지만 알려 줌. 비행기마다 카드 뽑기를 새로 만들지 않음 |
-| 빌드 스킬 강화 | BuildBoostAbility, SkillInventory | 빌드 스킬이 켜질 때 쓰는 숫자에 더할 값만 넘김. 집중 사격이나 미사일 편대는 어느 비행기인지 모름 |
-| 분류를 정한 출발 | HeadStartAbility | 그냥 종이비행기의 능력에 분류 하나를 더해 다시 씀 |
-| 느려짐 | CombatService, PlayerStats | 얼음 탄, 번개, 눈꽃, 눈보라가 저마다 느리게 하던 것을 CombatService 한곳으로 모음. 새 날씨 스킬도 탐험의 비행기 효과를 저절로 받음 |
-| 도감 보상 | DexShareRule | 진행도도 조건처럼 퍼센트로 알려 줌 |
-| 강화 합계로 얻는 비행기 | UnlockContext, UpgradeService | 쌓아서 채우는 규칙(TotalRule)을 다시 써서 등록 한 줄만 더함. 강화소는 옷장을 모름 |
+| 책장과 책 | DexShelfView, DexVolumeConfig | 책장의 칸과 꽂을 책은 데이터. 도감 2탄은 칸을 하나 더 적으면 됨 |
+| 꺼내고 꽂는 연출 | BookShow | 시간만 세고 그리지 않음. 도중에 누르면 끝으로 건너뜀. 유니티에서는 Animator로 바꿀 수 있음 |
+| 책 안의 내용 | DexView, DexCatalog | 책장도 연출도 내용을 모르고, 칸과 설명은 예전 그대로 DexView가 맡음 |
 
 ## 구조 점검
 
@@ -942,8 +939,6 @@ class BadgeConfig {
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
 UltimateData --> BadgeConfig : 비행 화면 아이콘
-cssClass "SkillInventory,SkillDraft,PlayerStats,Focus" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -1754,10 +1749,6 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
-cssClass "GroupCardAbility,BuildBoostAbility" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "HeadStartAbility,SkillDraft,SkillInventory,CombatService,DexShareRule,UnlockContext,UpgradeService" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑧ 비행 중 아이템
@@ -1871,7 +1862,7 @@ ClockEffect ..> FoeClock
 
 ## ⑨ 도감
 
-만난 몬스터와 얻은 스킬, 아이템을 모읍니다. 몬스터는 잡을 때마다 운을 시험하고, 정해진 수를 잡으면 반드시 등록됩니다.
+만난 몬스터와 얻은 스킬, 아이템을 모읍니다. 책장에서 책을 꺼내 봅니다. 몬스터는 잡을 때마다 운을 시험하고, 정해진 수를 잡으면 반드시 등록됩니다.
 
 ```mermaid
 classDiagram
@@ -1891,7 +1882,24 @@ class Dex {
 }
 class DexCatalog {
   <<ScriptableObject>>
-  +pages : DexPage[]
+  +volumes : DexVolumeConfig[]
+}
+class DexVolumeConfig {
+  <<ScriptableObject>>
+  +displayName : string
+  +books : DexBook[]
+}
+class DexShelfView {
+  <<MonoBehaviour>>
+  -OnBook(id)
+  -OnBack()
+}
+class BookShow {
+  <<MonoBehaviour>>
+  +IsOpen, IsMoving : bool
+  +Open()
+  +Close()
+  +Skip()
 }
 class DexEntryConfig {
   <<ScriptableObject>>
@@ -1914,7 +1922,7 @@ class FirstRule {
 }
 class DexView {
   <<MonoBehaviour>>
-  -OnTab(id)
+  +Show(book)
   -OnTile(entry)
 }
 class DexToast {
@@ -1946,7 +1954,11 @@ DexRecorder --> Dex : 만났다고 알림
 RunController ..> Dex : 판이 끝나면 저장
 Dex --> DexCatalog
 Dex --> ISaveStore
-DexCatalog *-- DexEntryConfig
+DexCatalog *-- DexVolumeConfig : 한 탄에 하나
+DexVolumeConfig *-- DexEntryConfig
+DexShelfView --> DexCatalog : 칸마다 책을 꽂음
+DexShelfView --> BookShow : 꺼내고 꽂기
+DexShelfView --> DexView : 펼치면 보여 줌
 DexEntryConfig o-- ICollectRule
 ICollectRule <|.. LuckyRule : 몬스터, 보스
 ICollectRule <|.. FirstRule : 스킬, 아이템
@@ -1954,6 +1966,10 @@ DexView --> Dex : 무엇을 모았는지
 DexView --> ScrollSnap : 옆으로 넘기기
 DexToast --> RunEvents : 등록되면 작게 알림
 DexShareRule ..> Dex : 보상 코디의 조건
+cssClass "DexShelfView,DexVolumeConfig,BookShow" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "DexView,DexCatalog" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -1996,7 +2012,9 @@ DexShareRule ..> Dex : 보상 코디의 조건
 | RunRecorder, RunRecord, BossMarks | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | Dex, DexRecorder, dex/registerCollectRules | 같은 이름의 C# 클래스, `[SerializeReference]` ICollectRule | 구조도 ⑨ |
 | dexPages, config/dex | DexCatalog와 DexEntryConfig | 구조도 ⑨ |
-| DexScene, DexView, DexToast | DexView, DexToast 프리팹 | 구조도 ⑨ |
+| DexScene, BookshelfView, config/bookshelf | DexShelfView | 구조도 ⑨ |
+| DexView, DexToast, BookShow | 같은 이름. BookShow는 Animator로 바꿀 수 있음 | 구조도 ⑨ |
+| dexVolumes(config/dex) | DexVolumeConfig | 구조도 ⑨ |
 | Hangar | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | config/planeTiers | 단계마다의 비행기 프리팹 변형 | PlaneTierConfig (구조도 ⑦) |
 | ItemSystem, config/items | ItemDirector와 풍선 프리팹, ItemConfig, ItemRuleConfig | 구조도 ⑧ |

@@ -110,15 +110,24 @@ export const createLayout = (h: number) => {
       titleY: 38 + spare * 0.1,
       head: { left: 16, right: 344, y: 64 + spare * 0.16 },
       bar: { x: 14, y: 72 + spare * 0.17, w: 332, h: 12, mark: 3 },
-      tab: { x: 14, y: 94 + spare * 0.22, w: 105, h: 32, gap: 8.5 },
-      /** 탭마다 한 줄에 놓는 칸 수 */
+/** 책장: 옆판, 윗판, 선반의 두께와 책의 크기. 책은 모두 같은 두께다 */
+      shelf: {
+        x: 16, y: 112 + spare * 0.28, w: 328, h: 382 + spare * 0.5, radius: 8, side: 13, top: 16, board: 16, shade: 12, nameY: 24,
+        crown: { h: 16, out: 5 },
+        book: { w: 88, h: 306 + spare * 0.36, gap: 9, radius: 7, bandY: 16, bandH: 9, plateX: 14, plateY: 38, letter: 31, letterGap: 38, /** 모은 수가 놓이는 높이와 글자 밑줄 */ countH: 40, countY: 29 },
+      },
+      /** 펼친 책. edge는 종이 둘레로 보이는 표지, hinge는 표지의 접히는 띠 */
+      page: { x: 4, y: 10 + spare * 0.06, w: 352, h: 494 + spare * 0.82, radius: 13, edge: 7, paperRadius: 6, hinge: 26, titleH: 84, titleSize: 42 },
+      /** 책 이름과 그 책에서 모은 수 */
+      bookHead: { left: 24, right: 334, y: 45 + spare * 0.08 },
+      /** 책마다 한 줄에 놓는 칸 수 */
       columns: { monster: 4, skill: 5, item: 3 },
       /** 몇 개뿐인 줄은 이만큼으로 나눠 넓게 쓴다 */
       few: 3,
-      row: { x: 14, y: 133 + spare * 0.28, w: 332, h: 95 + spare * 0.1, titleY: 14, tileY: 20, perPage: 3 },
-      tile: { h: 69 + spare * 0.04, gap: 6, radius: 13, padX: 4, artY: 28 + spare * 0.02, enemy: 13.5, enemyDown: -1, badge: 36, nameUp: 7 },
-      dotsY: 427 + spare * 0.62,
-      info: { x: 14, y: 438 + spare * 0.66, w: 332, h: 62, radius: 14, padX: 14, nameY: 26, lineY: 49, /** 소개가 없을 때의 이름 */ aloneY: 37 },
+      row: { x: 20, y: 56 + spare * 0.12, w: 318, h: 110 + spare * 0.19, titleY: 15, tileY: 22, perPage: 3 },
+      tile: { h: 82 + spare * 0.13, gap: 6, radius: 13, padX: 4, artY: 35 + spare * 0.06, enemy: 15 + spare * 0.01, enemyDown: -1, badge: 41 + spare * 0.02, nameUp: 9 },
+      dotsY: 398 + spare * 0.72,
+      info: { x: 20, y: 412 + spare * 0.75, w: 318, h: 66, radius: 14, padX: 14, nameY: 28, lineY: 52, /** 소개가 없을 때의 이름 */ aloneY: 39 },
       toTitle: rect(110, h - 86 - spare * 0.12, 140, 50),
     },
     /** 날면서 도감에 등록했을 때의 작은 알림. 응원 말풍선 바로 아래 */

@@ -55,6 +55,10 @@ export const sound: SoundConfig = {
     bombFire: { layers: [{ wave: 'sine', from: 420, to: 130, sec: 0.22, gain: 0.55 }, { wave: 'noise', from: 900, to: 2200, sec: 0.2, gain: 0.35 }] },
     explode: { layers: [{ wave: 'sine', from: 150, to: 38, sec: 0.45, gain: 1 }, { wave: 'noise', from: 2200, to: 260, sec: 0.42, gain: 0.8 }, { wave: 'triangle', from: 320, to: 90, sec: 0.2, gain: 0.3 }] },
     wear: { layers: [{ wave: 'noise', from: 1600, to: 4200, sec: 0.12, gain: 0.4 }, ...tune('triangle', 0.28, 0.06, 0.12, [659, 880, 1175])] },
+    // 도감: 책이 스치며 빠져나와 표지가 넘어가고, 다시 꽂히고, 종이를 넘기는 소리
+    bookOut: { layers: [{ wave: 'noise', from: 500, to: 1500, sec: 0.2, gain: 0.45 }, { wave: 'noise', from: 1200, to: 3000, sec: 0.16, gain: 0.4, at: 0.36 }] },
+    bookIn: { layers: [{ wave: 'noise', from: 2400, to: 900, sec: 0.14, gain: 0.4 }, { wave: 'sine', from: 150, to: 70, sec: 0.12, gain: 0.7, at: 0.34 }, { wave: 'noise', from: 600, to: 250, sec: 0.08, gain: 0.5, at: 0.34 }] },
+    pageTurn: { layers: [{ wave: 'noise', from: 1500, to: 3600, sec: 0.14, gain: 0.4 }] },
     // 강화: 접고, 누르고, 두들기고, 붙는 소리와 결과
     fold: { layers: [{ wave: 'noise', from: 3400, to: 1200, sec: 0.09, gain: 0.55 }, { wave: 'triangle', from: 900, to: 500, sec: 0.05, gain: 0.2 }] },
     press: { layers: [{ wave: 'noise', from: 900, to: 300, sec: 0.16, gain: 0.7 }, { wave: 'sine', from: 180, to: 80, sec: 0.16, gain: 0.7 }] },

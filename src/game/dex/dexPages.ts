@@ -1,5 +1,5 @@
 import type { BadgeDef } from '../../config/badges.js';
-import { dexTabs, type DexSort, type DexTabId } from '../../config/dex.js';
+import { dexBooks, type DexSort, type DexBookId } from '../../config/dex.js';
 import type { BiomeDef } from '../../config/scenery.js';
 import type { TextDef } from '../../config/text.js';
 import type { EnemyTier, GameConfig } from '../../config/types.js';
@@ -24,7 +24,7 @@ export interface DexRow {
   entries: readonly DexEntry[];
 }
 
-export type DexPages = Readonly<Record<DexTabId, readonly DexRow[]>>;
+export type DexPages = Readonly<Record<DexBookId, readonly DexRow[]>>;
 
 /** 이벤트에서 도감의 이름표를 만드는 법. 목록을 만들 때와 등록할 때 같은 것을 쓴다. */
 export const dexKey = {
@@ -56,4 +56,4 @@ export const dexPages = ({ encounters, enemies, skills, groups, items }: GameCon
   };
 };
 
-export const dexEntries = (pages: DexPages): DexEntry[] => dexTabs.flatMap((tab) => pages[tab].flatMap((row) => row.entries));
+export const dexEntries = (pages: DexPages): DexEntry[] => dexBooks.flatMap((book) => pages[book].flatMap((row) => row.entries));

@@ -177,13 +177,18 @@ export const check = async (js, extend = () => {}) => {
     });
   }
   const collect = await registry('game/dex/ICollectRule.js', 'CollectRuleRegistry', 'registerCollectRules', 'game/dex/registerCollectRules.js');
-  const [{ dexRules, dexLines }, { dexPages, dexEntries }, { Dex }, { DexRecorder }, { biomes }, { text }] = await Promise.all(['config/dex.js', 'game/dex/dexPages.js', 'game/dex/Dex.js', 'game/dex/DexRecorder.js', 'config/scenery.js', 'config/text.js'].map(load));
+  const [{ dexRules, dexLines, dexBooks }, { dexPages, dexEntries }, { Dex }, { DexRecorder }, { biomes }, { text }] = await Promise.all(['config/dex.js', 'game/dex/dexPages.js', 'game/dex/Dex.js', 'game/dex/DexRecorder.js', 'config/scenery.js', 'config/text.js'].map(load));
   const pages = dexPages(config, biomes, text);
   const all = dexEntries(pages);
   test('도감 목록', () => {
     need(new Set(all.map((e) => e.key)).size === all.length, '겹치는 것이 있다');
     const lost = Object.keys(dexLines).filter((key) => !all.some((e) => e.key === key));
     need(lost.length === 0, `목록에 없는 소개가 있다: ${lost.join(', ')}`);
+  });
+  test('도감 책장', () => {
+    need(new Set(dexBooks).size === dexBooks.length, '두 번 꽂힌 책이 있다');
+    const lost = Object.keys(pages).filter((book) => !dexBooks.includes(book));
+    need(lost.length === 0, `책장에 꽂지 않은 책이 있다: ${lost.join(', ')}`);
   });
   for (const { key, name, sort } of all) {
     test(`도감 '${name}'`, () => {
