@@ -1,10 +1,12 @@
-import type { ClosetItem, PlaneItem, WearSlot } from '../../config/closet.js';
+import type { ClosetItem, PlaneItem, SlotId, WearSlot } from '../../config/closet.js';
 import { timer } from '../../config/text.js';
 import type { Outfit } from '../../config/crowd.js';
 import { look } from '../../config/look.js';
+import type { LayoutDef } from '../../config/layout.js';
 import type { Rect, Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { poses } from '../character/poses.js';
+import type { Choice } from '../closet/racks.js';
 import type { GameContext } from '../GameContext.js';
 import type { Fx } from '../fx/FxSystem.js';
 import type { Dress, RaiseShow } from './RaiseShow.js';
@@ -62,22 +64,32 @@ export class ClosetView {
     drawBursts(g, fx);
   }
 
-  tile(r: Renderer, c: Rect, item: ClosetItem, picked: boolean): void {
+  /** 그 자리의 칸 크기와 놓는 법 */
+  tileBox(slot: SlotId): LayoutDef['closet']['tile'] {
+    const { tile, planeTile } = this.ctx.layout().closet;
+    return slot === 'plane' ? { ...tile, ...planeTile } : tile;
+  }
+
+  nameOf({ item, same }: Choice): string {
+    return same ? this.ctx.text.closet.sameLook : item.name;
+  }
+
+  tile(r: Renderer, c: Rect, choice: Choice, picked: boolean, worn: boolean): void {
+    const { item } = choice;
     const { closet, hangar, config: { theme: t } } = this.ctx;
     const all = this.ctx.layout();
-    const { closet: { tile: L }, type } = all;
+    const { closet: { tile: L, planeTile }, type } = all;
     const owned = closet.owns(item);
-    const worn = closet.worn(item.slot) === item;
     r.roundRect(c.x, c.y, c.w, c.h, L.radius, owned ? t.white : t.empty, picked ? t.coral : t.navy, picked ? 5 : 3);
     const x = c.x + c.w / 2;
     r.withAlpha(owned ? 1 : L.lockedAlpha, () => {
-      if (item.slot === 'plane') stamp(r.ctx, planeSprite(hangar.model(item)), x, c.y + L.planeY, L.planeScale);
+      if (item.slot === 'plane') stamp(r.ctx, planeSprite(hangar.model(item)), x, c.y + planeTile.planeY, planeTile.planeScale);
       // 머리 모양은 모자나 두건에 가려지지 않게 벗겨서 보여 준다
       else this.fitting(r, c, item.slot, item.slot === 'hair' ? { ...closet.outfit(item), hat: undefined, cut: undefined } : closet.outfit(item));
     });
     const y = c.y + c.h - L.nameUp;
     if (!owned && item.unlock.kind === 'gold') priceTag(r, t, all, item.unlock.amount, x - coinWidth(r, all, item.unlock.amount, type.small) / 2, y, type.small, t.navy);
-    else r.text(this.tileText(item), x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
+    else r.text(this.tileText(choice), x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
     if (worn) this.check(r, c);
     else if (closet.isNew(item)) this.newDot(r, c);
   }
@@ -101,16 +113,17 @@ export class ClosetView {
     return { x: info.x + info.w - b.right - b.w, y: info.y + b.y, w: b.w, h: b.h };
   }
 
-  /** 설명 칸: 이름과 오른쪽 위의 필요한 것(값이나 진행도), 그 아래에 능력, 조건, 다음 단계. 어떤 것이든 같은 자리에 같은 모양으로 적는다. */
-  info(r: Renderer, item: ClosetItem): void {
+  /** 설명 칸: 이름과 오른쪽 위의 필요한 것(값이나 진행도), 그 아래에 능력, 조건, 다음 단계. 어떤 것이든 같은 자리에 같은 모양으로 적는다. 외형을 고르는 중이면(looking) 능력은 적지 않는다. */
+  info(r: Renderer, choice: Choice, looking: boolean): void {
+    const { item } = choice;
     const { closet, hangar, text: { closet: words }, config: { theme: t } } = this.ctx;
     const { closet: { info: L, ability: A }, type } = this.ctx.layout();
     const { unlock: u } = item;
     r.roundRect(L.x, L.y, L.w, L.h, L.radius, t.white, t.navy, 3);
     const locked = !closet.owns(item);
-    const next = item.slot === 'plane' && !locked ? hangar.next(item) : null;
+    const next = item.slot === 'plane' && !locked && !looking ? hangar.next(item) : null;
     const lines: Line[] = [];
-    if (item.slot === 'plane') (locked ? item.steps[0] : hangar.now(item)).desc.split('\n').forEach((line, i) => lines.push({ label: i === 0 ? words.lines.ability : '', words: line, color: t.ability }));
+    if (item.slot === 'plane' && !looking) (locked ? item.steps[0] : hangar.now(item)).desc.split('\n').forEach((line, i) => lines.push({ label: i === 0 ? words.lines.ability : '', words: line, color: t.ability }));
     if (next) lines.push({ label: words.lines.next, words: next.gain, color: t.navy });
     if (locked && u.kind === 'record') {
       lines.push({ label: words.lines.goal, words: u.goal, color: t.navy });
@@ -120,9 +133,10 @@ export class ClosetView {
     const left = L.x + L.padX;
     const right = L.x + L.w - L.padX;
     const top = L.y + rows[0];
-    r.text(item.name, left, top, { size: type.body, color: t.navy });
-    const nameW = r.measure(item.name, type.body);
-    if (item.slot === 'plane' && !locked) this.stars(r, item, left + nameW, top);
+    const name = this.nameOf(choice);
+    r.text(name, left, top, { size: type.body, color: t.navy });
+    const nameW = r.measure(name, type.body);
+    if (item.slot === 'plane' && !locked && !choice.same) this.stars(r, item, left + nameW, top);
     const price = next?.cost ?? (locked && u.kind === 'gold' ? u.amount : null);
     if (price !== null) priceTag(r, t, this.ctx.layout(), price, right - coinWidth(r, this.ctx.layout(), price, type.label), top, type.label, t.navy);
     else if (locked) r.text(this.progress(item, words.now), right, top, { size: type.label, color: t.navy, align: 'right', maxWidth: right - left - nameW - L.padX });
@@ -179,9 +193,10 @@ export class ClosetView {
   }
 
   /** 칸에 적는 글자: 가진 것은 이름, 쌓아서 얻는 것은 진행도, 한 판에 채우는 것은 특수 조건이라는 말. */
-  private tileText(item: ClosetItem): string {
+  private tileText(choice: Choice): string {
+    const { item } = choice;
     const { closet, text: { closet: words } } = this.ctx;
-    if (closet.owns(item) || item.unlock.kind !== 'record') return item.name;
+    if (closet.owns(item) || item.unlock.kind !== 'record') return this.nameOf(choice);
     return item.unlock.oneRun ? words.tile.oneRun : this.progress(item, words.tile);
   }
 

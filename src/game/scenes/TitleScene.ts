@@ -46,7 +46,7 @@ export class TitleScene implements IScene {
       .add(new CanvasButton(() => this.menuRect(3), text.records, layout().secondaryButton), 'open', () => windows.open(career))
       .add(new CanvasButton(() => layout().title.settings, { icon: gearIcon }, layout().secondaryButton), 'open', () => windows.open(settings));
     this.bubble = new SpeechBubble(ctx.config.theme, layout);
-    this.crowd = new Crowd(ctx.config.intro, () => ctx.hangar.model(ctx.closet.plane));
+    this.crowd = new Crowd(ctx.config.intro, () => ctx.hangar.model(ctx.closet.lookPlane));
     if (recovered && recovered.gold > 0) this.news = text.recovered.replace('{n}', recovered.gold.toLocaleString('ko-KR'));
   }
 

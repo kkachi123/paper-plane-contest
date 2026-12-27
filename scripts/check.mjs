@@ -41,7 +41,7 @@ export const check = async (js, extend = () => {}) => {
   const open = (plane = free[0], level = 0) => {
     const quiet = { play() {}, buzz() {}, prepare() {}, duck() {} };
     const hangar = hangarAt(plane, level);
-    const run = new Run({ config, moves, shotPatterns, shotFlights, skills, abilities, items, hangar, closet: { plane }, audio: quiet, haptics: quiet, music: quiet, upgrades: { applyTo() {} }, layout: () => ({ hud: { coinTo: { x: 0, y: 0 } } }) }, 640);
+    const run = new Run({ config, moves, shotPatterns, shotFlights, skills, abilities, items, hangar, closet: { plane, lookPlane: plane }, audio: quiet, haptics: quiet, music: quiet, upgrades: { applyTo() {} }, layout: () => ({ hud: { coinTo: { x: 0, y: 0 } } }) }, 640);
     run.events.on('projectileHit', ({ projectile: p }) => need(config.shots[p.spec.shape], `탄 '${p.spec.shape}'이 없다`));
     return run;
   };
@@ -176,6 +176,23 @@ export const check = async (js, extend = () => {}) => {
       need(condition.progress(perfect) !== null, '다가간 정도를 보여 줄 수 없다');
     });
   }
+  const { Closet } = await load('game/closet/Closet.js');
+  test('외형 따로 고르기', () => {
+    // 외형을 바꿔도 능력은 그대로고, 없는 비행기의 외형은 쓸 수 없어야 한다
+    const saved = {};
+    const storage = { get: (k, none) => saved[k] ?? none, set: (k, v) => (saved[k] = v) };
+    const wardrobe = new Closet(closet, {}, { career: { bossKills: 0 }, best: { value: 0 }, marks: { of: () => ({}) }, dex: { count: 0, total: 1 }, upgrades: { total: 0 } }, rules, storage, { gold: 0, spend: () => true });
+    const [first, other] = [free[0], free.find((p) => p.unlock.kind === 'gold')];
+    need(wardrobe.lookPlane === first && !wardrobe.borrowed, '처음 외형이 능력과 다르다');
+    need(!wardrobe.wearLook(other) && wardrobe.lookPlane === first, '없는 비행기의 외형이 씌워진다');
+    wardrobe.buy(other);
+    need(wardrobe.wearLook(other) && wardrobe.lookPlane === other && wardrobe.plane === first, '외형만 바뀌지 않는다');
+    wardrobe.wear(other);
+    wardrobe.wearLook(first);
+    need(wardrobe.plane === other && wardrobe.lookPlane === first, '능력을 바꾸면 고른 외형이 풀린다');
+    wardrobe.wearLook(null);
+    need(wardrobe.lookPlane === other, '능력과 같게 되돌릴 수 없다');
+  });
   const collect = await registry('game/dex/ICollectRule.js', 'CollectRuleRegistry', 'registerCollectRules', 'game/dex/registerCollectRules.js');
   const [{ dexRules, dexLines, dexBooks }, { dexPages, dexEntries }, { Dex }, { DexRecorder }, { biomes }, { text }] = await Promise.all(['config/dex.js', 'game/dex/dexPages.js', 'game/dex/Dex.js', 'game/dex/DexRecorder.js', 'config/scenery.js', 'config/text.js'].map(load));
   const pages = dexPages(config, biomes, text);

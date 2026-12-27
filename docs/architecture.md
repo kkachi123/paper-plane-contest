@@ -1,16 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.22 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.23 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.22에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.23에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 책장과 책 | DexShelfView, DexVolumeConfig | 책장의 칸과 꽂을 책은 데이터. 도감 2탄은 칸을 하나 더 적으면 됨 |
-| 꺼내고 꽂는 연출 | BookShow | 시간만 세고 그리지 않음. 도중에 누르면 끝으로 건너뜀. 유니티에서는 Animator로 바꿀 수 있음 |
-| 책 안의 내용 | DexView, DexCatalog | 책장도 연출도 내용을 모르고, 칸과 설명은 예전 그대로 DexView가 맡음 |
+| 능력과 외형 | Closet | 능력은 Plane, 눈에 보이는 비행기는 LookPlane. 그리는 곳은 모두 LookPlane만 씀 |
+| 고르는 칸 한 벌 | IRack, SlotRack, LookRack | 꾸미기 화면은 무엇을 고르는지 모르고 늘어놓기만 함. 따로 고르는 것이 더 생기면 IRack 하나를 더함 |
+| 판의 겉모습 | RunController | 꼬리, 불꽃, 빛은 외형에서, 폭발에 덧붙는 불꽃은 능력에서 가져옴 |
 
 ## 구조 점검
 
@@ -1483,6 +1483,18 @@ class ClosetView {
   -OnBuy()
   -OnRaise()
 }
+class IRack {
+  <<interface>>
+  +List() Choice[]
+  +IsWorn(choice) bool
+  +Wear(choice) bool
+}
+class SlotRack {
+  <<C# 클래스>>
+}
+class LookRack {
+  <<C# 클래스>>
+}
 class ScrollSnap {
   <<MonoBehaviour>>
   +Page : int
@@ -1520,6 +1532,8 @@ class FlairConfig {
 class Closet {
   <<C# 클래스>>
   +Plane : PlaneItemConfig
+  +LookPlane : PlaneItemConfig
+  +WearLook(plane) bool
   +Outfit : Outfit
   +HasNews : bool
   +Owns(item) bool
@@ -1681,6 +1695,11 @@ class CombatService {
   +Chill(enemy, sec, slow, weak)
 }
 ClosetView --> Closet
+ClosetView --> IRack : 칸에 늘어놓기
+IRack <|.. SlotRack : 능력이나 코디
+IRack <|.. LookRack : 외형만
+SlotRack --> Closet
+LookRack --> Closet
 ClosetView --> ScrollSnap : 옆으로 넘기기
 ClosetView --> Hangar : 능력 강화
 ClosetView --> RaiseShow : 강화한 순간
@@ -1721,7 +1740,7 @@ BossRule <|-- ClearBossRule : 그 보스까지 이기기
 BossRule <|-- AtMostRule : 제한 시간, 피격 수
 AbilityStep --> PlaneAbility
 CharacterActor ..> Closet : 지금 옷차림
-RunController ..> Closet : 고른 비행기
+RunController ..> Closet : 능력과 외형의 비행기
 RunController ..> Hangar : 지금 단계의 능력들
 RunController --> PlaneAbility : 시작할 때 만들고 매 프레임 실행
 PlaneAbility <|-- GustAbility : 글라이더 3단계
@@ -1749,6 +1768,10 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
+cssClass "IRack,SlotRack,LookRack" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "Closet,ClosetView,RunController" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑧ 비행 중 아이템
@@ -1966,10 +1989,6 @@ DexView --> Dex : 무엇을 모았는지
 DexView --> ScrollSnap : 옆으로 넘기기
 DexToast --> RunEvents : 등록되면 작게 알림
 DexShareRule ..> Dex : 보상 코디의 조건
-cssClass "DexShelfView,DexVolumeConfig,BookShow" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "DexView,DexCatalog" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -2008,6 +2027,7 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
 | Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |
+| SlotRack, LookRack | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | unlocks/* (UnlockCondition, IUnlockRule, UnlockRuleRegistry) | `[SerializeReference] List<IUnlockRule>`를 가진 UnlockCondition. 등록 대신 인스펙터에서 규칙을 고름 | 구조도 ⑦ |
 | RunRecorder, RunRecord, BossMarks | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | Dex, DexRecorder, dex/registerCollectRules | 같은 이름의 C# 클래스, `[SerializeReference]` ICollectRule | 구조도 ⑨ |

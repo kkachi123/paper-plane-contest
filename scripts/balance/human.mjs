@@ -88,7 +88,7 @@ export const fly = ({ seed, levels = {}, build = 'any', z = 0, plane = 'dart', s
   Math.random = seeded(seed);
   try {
     const run = new Run({
-      ...quiet, ...parts, config, layout: () => ({ hud: { coinTo: { x: 322, y: 79 } } }), closet: { plane: closet.find((c) => c.id === plane) },
+      ...quiet, ...parts, config, layout: () => ({ hud: { coinTo: { x: 322, y: 79 } } }), closet: { plane: closet.find((c) => c.id === plane), lookPlane: closet.find((c) => c.id === plane) },
       hangar: new Hangar({ get: (k, f) => (k === 'planeLevels' ? { [plane]: stage } : f), set() {} }, { gold: 0 }, () => true),
       upgrades: { applyTo(stats) { for (const u of upgrades) stats[u.stat] += u.steps.slice(0, levels[u.id] ?? 0).reduce((s, x) => s + x.gain, 0); } },
     }, HEIGHT);

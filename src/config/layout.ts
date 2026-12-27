@@ -92,7 +92,10 @@ export const createLayout = (h: number) => {
       tab: { x: 14, y: 219 + spare * 0.5, w: 51, h: 33, gap: 5.2 },
       tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 11, lift: 0 } satisfies ButtonStyle,
       tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 15, radius: 11, lift: 3 } satisfies ButtonStyle,
-      tile: { x: 14, y: 261 + spare * 0.55, w: 106, h: 79, gap: 6, columns: 3, rows: 2, radius: 14, planeY: 30, planeScale: 0.6, nameUp: 7, lockedAlpha: 0.55 },
+      tile: { x: 14, y: 261 + spare * 0.55, w: 106, h: 79, gap: 6, columns: 3, rows: 2, radius: 14, nameUp: 7, lockedAlpha: 0.55 },
+      /** 비행기 칸은 위에 능력과 외형을 바꾸는 버튼이 있어 조금 낮다 */
+      side: { x: 14, y: 257 + spare * 0.53, w: 163, h: 24, gap: 6 },
+      planeTile: { y: 287 + spare * 0.55, h: 66, planeY: 24, planeScale: 0.46 },
       /** 칸 안의 주인공: 발 위치와 크기. 머리에 쓰는 것은 머리만 크게, 등에 메는 것은 뒤돌아서 보여 준다 */
       fitting: { suit: { y: 57, size: 12.5 }, hair: { y: 70, size: 15 }, band: { y: 82, size: 19 }, face: { y: 101, size: 26 }, back: { y: 58, size: 12.5, turn: 2.75 } },
       pager: { width: world.width, turnPx: 46, settle: 14, edge: 0.3 },
@@ -110,7 +113,7 @@ export const createLayout = (h: number) => {
       titleY: 38 + spare * 0.1,
       head: { left: 16, right: 344, y: 64 + spare * 0.16 },
       bar: { x: 14, y: 72 + spare * 0.17, w: 332, h: 12, mark: 3 },
-/** 책장: 옆판, 윗판, 선반의 두께와 책의 크기. 책은 모두 같은 두께다 */
+      /** 책장: 옆판, 윗판, 선반의 두께와 책의 크기. 책은 모두 같은 두께다 */
       shelf: {
         x: 16, y: 112 + spare * 0.28, w: 328, h: 382 + spare * 0.5, radius: 8, side: 13, top: 16, board: 16, shade: 12, nameY: 24,
         crown: { h: 16, out: 5 },

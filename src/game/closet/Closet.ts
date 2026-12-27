@@ -10,6 +10,7 @@ const BOUGHT = 'closetBought';
 const WORN = 'closetWorn';
 const SEEN = 'closetSeen';
 const EARNED = 'closetEarned';
+const LOOK = 'planeLook';
 
 /** 판이 바뀌어도 이어지는 기록들. 조건이 읽는다. */
 export type LastingRecords = Omit<UnlockContext, 'run'>;
@@ -62,11 +63,11 @@ export class Closet {
     return item.unlock.kind === 'gold' && !this.owns(item) && this.wallet.gold >= item.unlock.amount;
   }
 
-  /** 사서 바로 입는다. 못 사면 false. */
+  /** 못 사면 false. */
   buy(item: ClosetItem): boolean {
     if (item.unlock.kind !== 'gold' || this.owns(item) || !this.wallet.spend(item.unlock.amount)) return false;
     this.storage.set(BOUGHT, [...this.bought, item.id]);
-    return this.wear(item);
+    return true;
   }
 
   wear(item: ClosetItem): boolean {
@@ -80,11 +81,30 @@ export class Closet {
     return list.find((i) => i.id === this.wornIds[slot] && this.owns(i)) ?? list[0];
   }
 
-  /** 지금 타는 비행기. */
+  /** 지금 타는 비행기. 능력은 이 비행기의 것이다. */
   get plane(): PlaneItem {
     const item = this.worn('plane');
     if (item.slot !== 'plane') throw new Error('비행기 목록이 비어 있음');
     return item;
+  }
+
+  /** 능력과 따로 고른 외형. 능력과 같게 두었으면 null */
+  get borrowed(): PlaneItem | null {
+    const id = this.storage.get(LOOK, '');
+    const item = this.items.find((i) => i.id === id);
+    return item?.slot === 'plane' && this.owns(item) ? item : null;
+  }
+
+  /** 눈에 보이는 비행기. 그림은 모두 이것으로 그린다. */
+  get lookPlane(): PlaneItem {
+    return this.borrowed ?? this.plane;
+  }
+
+  /** 외형만 바꾼다. null이면 능력과 같게. 없는 비행기면 false. */
+  wearLook(plane: PlaneItem | null): boolean {
+    if (plane && !this.owns(plane)) return false;
+    this.storage.set(LOOK, plane?.id ?? '');
+    return true;
   }
 
   /** 지금 옷차림. trying을 주면 그것을 걸쳐 본 모습. */

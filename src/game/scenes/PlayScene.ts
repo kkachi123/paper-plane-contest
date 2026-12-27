@@ -72,7 +72,7 @@ export class PlayScene implements IScene {
     this.toast = new ItemToast(config.theme, layout);
     this.dexToast = new DexToast(config.theme, text, layout);
     this.guide = new GuideView(config.theme, text, layout);
-    this.crowd = new Crowd(config.intro, () => ctx.hangar.model(ctx.closet.plane));
+    this.crowd = new Crowd(config.intro, () => ctx.hangar.model(ctx.closet.lookPlane));
   }
 
   enter(): void {
@@ -80,7 +80,7 @@ export class PlayScene implements IScene {
     this.run = new Run(this.ctx, this.ctx.renderer.height);
     this.motion = new PlaneMotion(config.intro);
     this.cheeredAt = -Infinity;
-    this.flair = this.ctx.hangar.flair(this.ctx.closet.plane);
+    this.flair = this.ctx.hangar.flair(this.ctx.closet.lookPlane);
     const { events } = this.run;
     events.on('shotFired', () => this.motion.kick());
     events.on('planeEvolved', () => this.motion.evolve());
@@ -258,7 +258,7 @@ export class PlayScene implements IScene {
   }
 
   private planeLook(): PlaneLook | null {
-    const look = this.posedPlane(this.ctx.hangar.model(this.ctx.closet.plane));
+    const look = this.posedPlane(this.ctx.hangar.model(this.ctx.closet.lookPlane));
     // 돌진이 기세보다, 기세가 평소 모습보다 앞선다
     const over = this.phase !== 'fly' ? {} : this.run.cruise.isSurging ? boostFlair : this.run.momentum.current?.flair;
     return look && { ...look, parts: this.run.evolution.parts, flair: { ...this.flair, ...over } };
@@ -268,7 +268,7 @@ export class PlayScene implements IScene {
   private wingmen(): PlaneLook[] {
     const { run } = this;
     if (this.phase !== 'fly') return [];
-    const model = this.ctx.hangar.model(this.ctx.closet.plane);
+    const model = this.ctx.hangar.model(this.ctx.closet.lookPlane);
     return run.items.wingmen.map(({ x, y }) => ({ model, x, y, bank: 0, climb: 0, roll: 0, lift: 0, scale: 1, visible: true }));
   }
 

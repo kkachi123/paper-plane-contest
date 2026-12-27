@@ -90,7 +90,7 @@ export class Run {
     this.momentum = new MomentumSystem(events, config.momentum, config.momentum.topSpeed / this.log.speed(1));
     this.cruise.add(this.momentum);
     this.squads = new SquadSystem(events, config.squads, this.spawner, config.world.width);
-    const { plane } = ctx.closet;
+    const { plane, lookPlane } = ctx.closet;
     const reach = { world, stats, events, combat, level: this.level, cruise: this.cruise, skills: this.skills, draft: this.draft };
     this.abilities = ctx.hangar.abilities(plane).map((def) => ctx.abilities.get(def.kind)(def, reach));
     const itemReach = { ...reach, spawner: this.spawner };
@@ -98,7 +98,9 @@ export class Run {
     this.items = new ItemSystem(events, world, config.itemRule, effects, { passed: () => this.journey.passed, room: () => this.boss.room(this.log.distance), pace: () => this.cruise.pace });
     this.fx = new FxSystem(config.fx, ctx.layout().hud.coinTo);
     this.effects = new FxDirector(events, this.fx, config.fx, config.shots, world.player, world.bounds, () => this.cruise.isSurging);
-    this.flair = new FlairSystem(events, this.fx, ctx.hangar.flair(plane), world.player, config.fx, config.world.width);
+    // 겉모습은 고른 외형을 따르고, 폭발탄에 덧붙는 불꽃은 폭발탄을 쏘는 능력을 따른다
+    const flair = { ...ctx.hangar.flair(lookPlane), embers: ctx.hangar.flair(plane).embers };
+    this.flair = new FlairSystem(events, this.fx, flair, world.player, config.fx, config.world.width);
     this.feedback = new FeedbackSystem(events, feedbackCues, ctx.audio, ctx.haptics);
     new MusicSystem(events, this.journey, ctx.music, config.music);
   }
