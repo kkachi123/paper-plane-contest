@@ -169,11 +169,29 @@ export const inked = (g: G, pieces: readonly Piece[], width: number, ink: string
   }
 };
 
+/**
+ * 그림이 있는 자리에만 색을 입힌다. amount가 1이면 그 색으로 덮고, 작을수록 원래 색이 남는다.
+ * 캔버스의 합성 기능(source-in, source-atop)은 기기에 따라 네모 전체를 칠하므로 쓰지 않고, 점마다 직접 섞는다.
+ */
+export const dye = (g: G, color: string, amount = 1): void => {
+  const { width, height } = g.canvas;
+  const image = g.getImageData(0, 0, width, height);
+  const { data } = image;
+  const [r, green, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) * amount);
+  const keep = 1 - amount;
+  // 큰 보스는 점이 수십만 개라, 안쪽 반복문 없이 한 번에 섞는다
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] === 0) continue;
+    data[i] = data[i] * keep + r;
+    data[i + 1] = data[i + 1] * keep + green;
+    data[i + 2] = data[i + 2] * keep + b;
+  }
+  g.putImageData(image, 0, 0);
+};
+
 /** 그림의 실루엣만 한 색으로 칠한다(그림자, 번쩍임). */
 export const silhouette = (key: string, s: Sprite, color: string): Sprite =>
   sprite(`flat:${color}:${key}`, s.size, (g) => {
     g.drawImage(s.img, -s.size / 2, -s.size / 2, s.size, s.size);
-    g.globalCompositeOperation = 'source-in';
-    g.fillStyle = color;
-    g.fillRect(-s.size, -s.size, s.size * 2, s.size * 2);
+    dye(g, color);
   });

@@ -1,6 +1,6 @@
 import type { BiomeDef, PropKind } from '../../config/scenery.js';
 import { seeded } from '../../core/math.js';
-import { disc, oval, poly, sprite, TAU, type G, type Sprite } from './sprites.js';
+import { dye, disc, oval, poly, sprite, TAU, type G, type Sprite } from './sprites.js';
 
 const star = (g: G, r: number, n: number, inner: number, fill: string, turn = 0): void =>
   poly(g, Array.from({ length: n * 2 }, (_, i) => {
@@ -309,11 +309,6 @@ export const propSprite = (kind: PropKind, seed: number, tint?: BiomeDef['tint']
   const v = seed % VARIANTS;
   return sprite(`${kind}${v}${tint?.color ?? ''}`, 100, (g) => {
     props[kind](g, v);
-    if (!tint) return;
-    // 그림이 있는 자리에만 빛깔을 덧입힌다
-    g.globalCompositeOperation = 'source-atop';
-    g.globalAlpha = tint.amount;
-    g.fillStyle = tint.color;
-    g.fillRect(-50, -50, 100, 100);
+    if (tint) dye(g, tint.color, tint.amount);
   });
 };
