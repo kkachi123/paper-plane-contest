@@ -178,11 +178,11 @@ export class ClosetView {
     g.stroke();
   }
 
-  /** 칸에 적는 글자: 가진 것은 이름, 쌓아서 얻는 것은 진행도, 한 판에 채우는 것은 그렇다는 말. */
+  /** 칸에 적는 글자: 가진 것은 이름, 쌓아서 얻는 것은 진행도. 한 판에 채우는 것은 비워 두고 설명 칸에만 적는다. */
   private tileText(item: ClosetItem): string {
     const { closet, text: { closet: words } } = this.ctx;
     if (closet.owns(item) || item.unlock.kind !== 'record') return item.name;
-    return item.unlock.oneRun ? words.tile.oneRun : this.progress(item, words.tile);
+    return item.unlock.oneRun ? '' : this.progress(item, words.tile);
   }
 
   /** 조건에 얼마나 다가갔는지. forms는 unit마다 적는 모양 */
