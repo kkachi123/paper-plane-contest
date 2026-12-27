@@ -4,7 +4,7 @@ import type { Closet } from './Closet.js';
 /** 꾸미기 화면의 칸 하나에 놓이는 것 */
 export interface Choice {
   item: ClosetItem;
-  /** '능력과 같게' 칸. item은 지금 타는 비행기다 */
+  /** '비행기 그대로' 칸. item은 지금 타는 비행기다 */
   same?: boolean;
 }
 
@@ -15,7 +15,7 @@ export interface IRack {
   wear(choice: Choice): boolean;
 }
 
-/** 자리 하나의 것들. 비행기 자리라면 능력을 고르는 셈이다. */
+/** 자리 하나의 것들. */
 export class SlotRack implements IRack {
   constructor(
     private readonly closet: Closet,
@@ -35,7 +35,7 @@ export class SlotRack implements IRack {
   }
 }
 
-/** 비행기의 외형만 고른다. 맨 앞은 능력과 같게 두는 칸이다. */
+/** 비행기의 겉모습만 덮는다. 맨 앞은 덮지 않는 칸이다. */
 export class LookRack implements IRack {
   constructor(private readonly closet: Closet) {}
 

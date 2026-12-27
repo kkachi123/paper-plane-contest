@@ -1,8 +1,7 @@
-import type { ClosetItem, PlaneItem, SlotId, WearSlot } from '../../config/closet.js';
+import type { ClosetItem, PlaneItem, WearSlot } from '../../config/closet.js';
 import { timer } from '../../config/text.js';
 import type { Outfit } from '../../config/crowd.js';
 import { look } from '../../config/look.js';
-import type { LayoutDef } from '../../config/layout.js';
 import type { Rect, Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { poses } from '../character/poses.js';
@@ -39,15 +38,16 @@ export class ClosetView {
     return closet.owns(item) ? text.start : text.closet.unlock;
   }
 
-  /** 지금 고른 능력과 외형의 비행기 이름 */
+  /** 외형을 덮어쓴 동안, 능력은 어느 비행기고 외형은 어느 비행기인지. 덮지 않았으면 그림과 같으니 적지 않는다. */
   chosen(r: Renderer): void {
-    const { closet, text: { closet: { sides } }, config: { theme: t } } = this.ctx;
+    const { closet, text: { closet: { chosen } }, config: { theme: t } } = this.ctx;
     const { closet: { chosen: L }, type, centerX } = this.ctx.layout();
+    if (!closet.borrowed) return;
     const words = [
-      { text: sides.ability, color: t.white, after: L.gap },
+      { text: chosen.ability, color: t.white, after: L.gap },
       { text: closet.plane.name, color: t.gold, after: L.between },
-      { text: sides.look, color: t.white, after: L.gap },
-      { text: closet.lookPlane.name, color: t.gold, after: 0 },
+      { text: chosen.look, color: t.white, after: L.gap },
+      { text: closet.borrowed.name, color: t.gold, after: 0 },
     ].map((w) => ({ ...w, w: r.measure(w.text, type.small) }));
     let x = centerX - words.reduce((sum, { w, after }) => sum + w + after, 0) / 2;
     for (const { text, color, w, after } of words) {
@@ -82,12 +82,6 @@ export class ClosetView {
     drawBursts(g, fx);
   }
 
-  /** 그 자리의 칸 크기와 놓는 법 */
-  tileBox(slot: SlotId): LayoutDef['closet']['tile'] {
-    const { tile, planeTile } = this.ctx.layout().closet;
-    return slot === 'plane' ? { ...tile, ...planeTile } : tile;
-  }
-
   nameOf({ item, same }: Choice): string {
     return same ? this.ctx.text.closet.sameLook : item.name;
   }
@@ -96,12 +90,12 @@ export class ClosetView {
     const { item } = choice;
     const { closet, hangar, config: { theme: t } } = this.ctx;
     const all = this.ctx.layout();
-    const { closet: { tile: L, planeTile }, type } = all;
+    const { closet: { tile: L }, type } = all;
     const owned = closet.owns(item);
     r.roundRect(c.x, c.y, c.w, c.h, L.radius, owned ? t.white : t.empty, picked ? t.coral : t.navy, picked ? 5 : 3);
     const x = c.x + c.w / 2;
     r.withAlpha(owned ? 1 : L.lockedAlpha, () => {
-      if (item.slot === 'plane') stamp(r.ctx, planeSprite(hangar.model(item)), x, c.y + planeTile.planeY, planeTile.planeScale);
+      if (item.slot === 'plane') stamp(r.ctx, planeSprite(hangar.model(item)), x, c.y + L.planeY, L.planeScale);
       // 머리 모양은 모자나 두건에 가려지지 않게 벗겨서 보여 준다
       else this.fitting(r, c, item.slot, item.slot === 'hair' ? { ...closet.outfit(item), hat: undefined, cut: undefined } : closet.outfit(item));
     });
@@ -131,7 +125,7 @@ export class ClosetView {
     return { x: info.x + info.w - b.right - b.w, y: info.y + b.y, w: b.w, h: b.h };
   }
 
-  /** 설명 칸: 이름과 오른쪽 위의 필요한 것(값이나 진행도), 그 아래에 능력, 조건, 다음 단계. 어떤 것이든 같은 자리에 같은 모양으로 적는다. 외형을 고르는 중이면(looking) 능력은 적지 않는다. */
+  /** 설명 칸: 이름과 오른쪽 위의 필요한 것(값이나 진행도), 그 아래에 능력, 조건, 다음 단계. 어떤 것이든 같은 자리에 같은 모양으로 적는다. 외형 탭이면(looking) 능력은 적지 않는다. */
   info(r: Renderer, choice: Choice, looking: boolean): void {
     const { item } = choice;
     const { closet, hangar, text: { closet: words }, config: { theme: t } } = this.ctx;

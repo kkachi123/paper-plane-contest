@@ -10,7 +10,10 @@ export type SlotId = 'plane' | WearSlot;
 
 /** 화면에 늘어놓는 순서. 옷은 이 순서대로 덧입힌다 */
 export const wearSlots: readonly WearSlot[] = ['band', 'suit', 'hair', 'face', 'back'];
-export const slots: readonly SlotId[] = ['plane', ...wearSlots];
+
+/** 꾸미기 화면의 탭. look은 비행기의 겉모습만 다른 비행기로 덮는 곳이다 */
+export type ClosetTab = SlotId | 'look';
+export const closetTabs: readonly ClosetTab[] = ['plane', 'look', ...wearSlots];
 
 /** 얻는 규칙 하나. 판단은 game/unlocks에 kind별로 있다. */
 export interface UnlockRuleDef {

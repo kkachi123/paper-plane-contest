@@ -22,7 +22,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.23 수정 1',
+  version: 'v0.23 수정 2',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -90,11 +90,12 @@ export const text = {
   closet: {
     title: '출전 준비',
     button: '꾸미기',
-    slots: { plane: '비행기', band: '모자', suit: '옷', hair: '머리', face: '얼굴', back: '등' },
+    tabs: { plane: '비행기', look: '외형', band: '모자', suit: '옷', hair: '머리', face: '얼굴', back: '등' },
     unlock: '해금',
-    /** 비행기의 능력과 외형을 따로 고르는 버튼이자, 위쪽에 지금 고른 것을 알릴 때의 이름표 */
-    sides: { ability: '능력', look: '외형' },
-    sameLook: '능력과 같게',
+    /** 외형 탭의 첫 칸: 덮지 않고 타는 비행기의 모습 그대로 */
+    sameLook: '비행기 그대로',
+    /** 외형을 덮어쓴 동안 제목 아래에 적는 이름표 */
+    chosen: { ability: '능력', look: '외형' },
     raise: '강화',
     /** 설명 칸의 줄 이름 */
     lines: { ability: '능력', goal: '조건', next: '다음' },

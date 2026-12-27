@@ -91,7 +91,7 @@ export class Closet {
     return item;
   }
 
-  /** 능력과 따로 고른 외형. 능력과 같게 두었으면 null */
+  /** 겉모습만 덮어쓴 비행기. 덮지 않았으면 null */
   get borrowed(): PlaneItem | null {
     const id = this.storage.get(LOOK, '');
     const item = this.items.find((i) => i.id === id);
@@ -103,7 +103,7 @@ export class Closet {
     return this.borrowed ?? this.plane;
   }
 
-  /** 외형만 바꾼다. null이면 능력과 같게. 없는 비행기면 false. */
+  /** 외형만 덮는다. null이면 타는 비행기 그대로. 없는 비행기면 false. */
   wearLook(plane: PlaneItem | null): boolean {
     if (plane && !this.owns(plane)) return false;
     this.storage.set(LOOK, plane?.id ?? '');

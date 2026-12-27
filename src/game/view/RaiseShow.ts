@@ -49,11 +49,6 @@ export class RaiseShow {
     this.pop(this.burst.at(), this.burst.grand);
   }
 
-  /** 방금 키운 비행기를 보여 주는 동안이다. */
-  get busy(): boolean {
-    return this.time < def.showSec;
-  }
-
   /** 바뀌기 전이면 예전 모습, 아니면 null. */
   get old(): Dress | null {
     return this.time < def.chargeSec ? this.before : null;

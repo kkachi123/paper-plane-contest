@@ -85,19 +85,17 @@ export const createLayout = (h: number) => {
     closet: {
       titleY: 32 + spare * 0.08,
       gold: { x: 346, y: 28 + spare * 0.08 },
-      /** 제목 아래에 지금 고른 능력과 외형을 적는 줄. gap은 이름표 뒤, between은 둘 사이 */
+      /** 외형을 덮어쓴 동안 제목 아래에 능력과 외형을 적는 줄. gap은 이름표 뒤, between은 둘 사이 */
       chosen: { y: 53 + spare * 0.08, gap: 5, between: 16 },
       hero: { x: 112, y: 188 + spare * 0.36, size: 29 + spare * 0.06 },
       plane: { x: 252, y: 134 + spare * 0.26, zoom: 1.3 + spare * 0.0027, bob: 5, bobSpeed: 2.2 },
       /** 갈아입고 좋아하는 시간 */
       moodSec: 1.1,
-      tab: { x: 14, y: 219 + spare * 0.5, w: 51, h: 33, gap: 5.2 },
+      /** first는 글자가 긴 첫 탭(비행기)의 너비 */
+      tab: { x: 14, y: 219 + spare * 0.5, first: 57, w: 41, h: 33, gap: 4.8 },
       tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 11, lift: 0 } satisfies ButtonStyle,
       tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 15, radius: 11, lift: 3 } satisfies ButtonStyle,
-      tile: { x: 14, y: 261 + spare * 0.55, w: 106, h: 79, gap: 6, columns: 3, rows: 2, radius: 14, nameUp: 7, lockedAlpha: 0.55 },
-      /** 비행기 칸은 위에 능력과 외형을 바꾸는 버튼이 있어 조금 낮다 */
-      side: { x: 14, y: 257 + spare * 0.53, w: 163, h: 24, gap: 6 },
-      planeTile: { y: 287 + spare * 0.55, h: 66, planeY: 24, planeScale: 0.46 },
+      tile: { x: 14, y: 261 + spare * 0.55, w: 106, h: 79, gap: 6, columns: 3, rows: 2, radius: 14, planeY: 30, planeScale: 0.6, nameUp: 7, lockedAlpha: 0.55 },
       /** 칸 안의 주인공: 발 위치와 크기. 머리에 쓰는 것은 머리만 크게, 등에 메는 것은 뒤돌아서 보여 준다 */
       fitting: { suit: { y: 57, size: 12.5 }, hair: { y: 70, size: 15 }, band: { y: 82, size: 19 }, face: { y: 101, size: 26 }, back: { y: 58, size: 12.5, turn: 2.75 } },
       pager: { width: world.width, turnPx: 46, settle: 14, edge: 0.3 },
