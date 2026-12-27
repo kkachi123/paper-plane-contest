@@ -194,6 +194,11 @@ export const check = async (js, extend = () => {}) => {
     wardrobe.wear(first);
     need(wardrobe.lookPlane === other, '외형을 고른 적이 없을 때 능력을 바꾸면 모습이 바뀐다');
     for (const plane of closet.filter((i) => i.slot === 'plane')) iconOf(plane.ability);
+    delete saved.abilitySeen;
+    need(wardrobe.newAbilities.includes(other), '비행기를 얻어도 새 능력이 열렸다고 알리지 않는다');
+    wardrobe.wear(other);
+    wardrobe.wear(first);
+    need(wardrobe.newAbilities.length === 0, '써 본 능력을 새것이라고 알린다');
   });
   const collect = await registry('game/dex/ICollectRule.js', 'CollectRuleRegistry', 'registerCollectRules', 'game/dex/registerCollectRules.js');
   const [{ dexRules, dexLines, dexBooks }, { dexPages, dexEntries }, { Dex }, { DexRecorder }, { biomes }, { text }] = await Promise.all(['config/dex.js', 'game/dex/dexPages.js', 'game/dex/Dex.js', 'game/dex/DexRecorder.js', 'config/scenery.js', 'config/text.js'].map(load));

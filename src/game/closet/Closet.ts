@@ -11,6 +11,7 @@ const WORN = 'closetWorn';
 const SEEN = 'closetSeen';
 const EARNED = 'closetEarned';
 const LOOK = 'planeLook';
+const ABILITY_SEEN = 'abilitySeen';
 
 /** 판이 바뀌어도 이어지는 기록들. 조건이 읽는다. */
 export type LastingRecords = Omit<UnlockContext, 'run'>;
@@ -77,7 +78,10 @@ export class Closet {
   wear(item: ClosetItem): boolean {
     if (!this.owns(item)) return false;
     // 능력을 바꿔도 지금 보이는 비행기는 그대로 남는다
-    if (item.slot === 'plane') this.wearLook(this.lookPlane);
+    if (item.slot === 'plane') {
+      this.wearLook(this.lookPlane);
+      this.seeAbilities([this.plane, item]);
+    }
     this.storage.set(WORN, { ...this.wornIds, [item.slot]: item.id });
     return true;
   }
@@ -130,6 +134,21 @@ export class Closet {
   markSeen(slot: SlotId): void {
     const fresh = this.news.filter((i) => i.slot === slot).map((i) => i.id);
     if (fresh.length > 0) this.storage.set(SEEN, [...this.storage.get<string[]>(SEEN, []), ...fresh]);
+  }
+
+  /** 비행기를 얻어 새로 열렸는데 아직 강화소에서 보지 못한 능력. 이미 쓰고 있는 것은 뺀다. */
+  get newAbilities(): ClosetItem[] {
+    const seen = this.storage.get<string[]>(ABILITY_SEEN, []);
+    return this.list('plane').filter((i) => i.unlock.kind !== 'free' && i !== this.plane && this.owns(i) && !seen.includes(i.id));
+  }
+
+  markAbilitiesSeen(): void {
+    this.seeAbilities(this.newAbilities);
+  }
+
+  private seeAbilities(planes: readonly ClosetItem[]): void {
+    const seen = this.storage.get<string[]>(ABILITY_SEEN, []);
+    this.storage.set(ABILITY_SEEN, [...new Set([...seen, ...planes.map((i) => i.id)])]);
   }
 
   private get news(): ClosetItem[] {

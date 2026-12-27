@@ -26,6 +26,9 @@ export const createLayout = (h: number) => {
     /** 살 수 있을 때 눈에 띄는 버튼 */
     goldButton: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 4 } satisfies ButtonStyle,
     mutedButton: { fill: theme.empty, stroke: theme.navy, textColor: theme.navy, fontSize: 18, radius: 14, lift: 0 } satisfies ButtonStyle,
+    /** 여럿 가운데 하나를 고르는 버튼의 고른 모양과 고르지 않은 모양 */
+    tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 11, lift: 0 } satisfies ButtonStyle,
+    tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 15, radius: 11, lift: 3 } satisfies ButtonStyle,
     title: {
       topY: 66 + spare * 0.12,
       bottomY: 124 + spare * 0.12,
@@ -65,9 +68,22 @@ export const createLayout = (h: number) => {
       tip: { from: 2, to: 6.5 },
     },
     upgrade: {
-      titleY: 46 + spare * 0.12,
-      gold: { x: cx, y: 78 + spare * 0.14 },
-      card: { x: 14, y: 90 + spare * 0.16, w: 332, h: 78, gap: 5 + spare * 0.07, radius: 16 },
+      /** 골드가 많아도 겹치지 않게 왼쪽에 붙인다 */
+      title: { x: 18, y: 32 + spare * 0.08 },
+      gold: { x: 346, y: 28 + spare * 0.08 },
+      /** 기본 강화와 특수 능력을 오가는 버튼 */
+      tab: { x: 14, y: 45 + spare * 0.13, w: 163, h: 32, gap: 6 },
+      card: { x: 14, y: 87 + spare * 0.17, w: 332, h: 78, gap: 5 + spare * 0.07, radius: 16 },
+      /** 특수 능력: 위에는 고르는 칸, 아래는 큰 아이콘과 설명 */
+      ability: {
+        tile: { x: 14, y: 87 + spare * 0.17, w: 106, h: 78 + spare * 0.06, gap: 6, columns: 3, rows: 3, radius: 14, badge: { y: 9 + spare * 0.03, size: 42 }, nameUp: 9 + spare * 0.02, lockedAlpha: 0.55 },
+        dots: { y: 340 + spare * 0.35, gap: 15, r: 3.6 },
+        info: {
+          x: 14, y: 349 + spare * 0.4, w: 332, h: 144, radius: 16, padX: 14, lockedAlpha: 0.55, badge: { y: 14, size: 58, gap: 12 },
+          nameY: 39, nameOnlyY: 51, starY: 58, star: { gap: 21, r: 9 }, priceY: 28, lineY: 98, lineGap: 25, labelGap: 8,
+        },
+        raise: rect(242, 349 + spare * 0.4 + 36, 90, 36),
+      },
       padX: 11,
       badge: { size: 50, gap: 10 },
       nameY: 22,
@@ -85,27 +101,18 @@ export const createLayout = (h: number) => {
     closet: {
       titleY: 32 + spare * 0.08,
       gold: { x: 346, y: 28 + spare * 0.08 },
-      /** 제목 아래에 지금 고른 능력과 외형을 적는 줄. gap은 이름표 뒤, between은 둘 사이 */
-      chosen: { y: 53 + spare * 0.08, gap: 5, between: 16 },
       hero: { x: 112, y: 188 + spare * 0.36, size: 29 + spare * 0.06 },
       plane: { x: 252, y: 134 + spare * 0.26, zoom: 1.3 + spare * 0.0027, bob: 5, bobSpeed: 2.2 },
       /** 갈아입고 좋아하는 시간 */
       moodSec: 1.1,
       tab: { x: 14, y: 219 + spare * 0.5, w: 51, h: 33, gap: 5.2 },
-      tabOn: { fill: theme.gold, stroke: theme.navy, textColor: theme.navy, fontSize: 15, radius: 11, lift: 0 } satisfies ButtonStyle,
-      tabOff: { fill: theme.white, stroke: theme.navy, textColor: theme.muted, fontSize: 15, radius: 11, lift: 3 } satisfies ButtonStyle,
-      tile: { x: 14, y: 261 + spare * 0.55, w: 106, h: 79, gap: 6, columns: 3, rows: 2, radius: 14, nameUp: 7, lockedAlpha: 0.55 },
-      /** 비행기 칸은 위에 능력과 외형을 바꾸는 버튼이 있어 조금 낮다. badge는 능력 아이콘 */
-      side: { x: 14, y: 257 + spare * 0.53, w: 163, h: 24, gap: 6 },
-      planeTile: { y: 287 + spare * 0.55, h: 66, planeY: 24, planeScale: 0.46, badge: { y: 7, size: 36 } },
+      tile: { x: 14, y: 261 + spare * 0.55, w: 106, h: 79, gap: 6, columns: 3, rows: 2, radius: 14, planeY: 31, planeScale: 0.56, nameUp: 7, lockedAlpha: 0.55, /** 비행기가 열어 주는 능력의 아이콘 */ badge: { at: 6, size: 23 } },
       /** 칸 안의 주인공: 발 위치와 크기. 머리에 쓰는 것은 머리만 크게, 등에 메는 것은 뒤돌아서 보여 준다 */
       fitting: { suit: { y: 57, size: 12.5 }, hair: { y: 70, size: 15 }, band: { y: 82, size: 19 }, face: { y: 101, size: 26 }, back: { y: 58, size: 12.5, turn: 2.75 } },
       pager: { width: world.width, turnPx: 46, settle: 14, edge: 0.3 },
       dots: { y: 433 + spare * 0.58, gap: 15, r: 3.6 },
       /** 설명 칸. rowY는 줄 수마다의 글자 높이. 첫 줄은 이름과 값(또는 진행도), 다음 줄부터 이름표와 내용 */
-      info: { x: 14, y: 443 + spare * 0.62, w: 332, h: 70, radius: 14, padX: 14, labelGap: 8, fromGap: 6, rowY: [[42], [30, 53], [23, 43, 62]] },
-      /** 가진 비행기: 이름 옆의 별과, 값 아래의 강화 버튼 */
-      ability: { starGap: 17, starR: 7.5, raise: { w: 74, h: 32, right: 10, y: 30, gap: 7 } },
+      info: { x: 14, y: 443 + spare * 0.62, w: 332, h: 70, radius: 14, padX: 14, labelGap: 8, rowY: [[42], [30, 53], [23, 43, 62]], /** 줄 수마다 능력 아이콘의 크기 */ badge: [0, 22, 17] },
       go: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 21, radius: 14, lift: 4 } satisfies ButtonStyle,
       action: rect(40, h - 78 - spare * 0.12, 170, 50),
       toTitle: rect(222, h - 78 - spare * 0.12, 98, 50),

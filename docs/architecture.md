@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.23 수정 3 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.23 수정 4 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.23에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
@@ -9,9 +9,10 @@ v0.23 수정 3 기준. 유니티로 만든다고 가정한 클래스 구조입�
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
 | 능력과 외형 | Closet | 능력은 Plane, 눈에 보이는 비행기는 LookPlane. 능력을 바꿔도 LookPlane은 그대로. 그리는 곳은 모두 LookPlane만 씀 |
+| 강화소의 쪽 | UpgradeView, IUpgradePage, BasicPage, AbilityPage | 강화소는 고른 쪽을 펼치기만 함. 강화의 종류가 더 생기면 IUpgradePage 하나를 더함 |
+| 특수 능력 | AbilityPage, PlaneItemConfig | 비행기를 얻으면 열리는 능력을 고르고 키움. 이름과 아이콘은 비행기 설정에 함께 있음 |
+| 새 능력 알림 | Closet | 얻었지만 아직 써 보거나 보지 않은 능력(NewAbilities)이 있으면 강화소 버튼에 점을 띄움 |
 | 고르는 칸 한 벌 | IRack, SlotRack, LookRack | 꾸미기 화면은 무엇을 고르는지 모르고 늘어놓기만 함. 따로 고르는 것이 더 생기면 IRack 하나를 더함 |
-| 능력의 이름과 아이콘 | PlaneItemConfig, ClosetView | 능력을 고르는 칸은 비행기 그림 대신 이것을 보여 줌. 새 비행기는 설정에 한 칸만 더함 |
-| 비행기가 바뀌는 연출 | ClosetView, RaiseShow | 외형을 고를 때와, 외형으로 쓰는 비행기를 강화할 때만 나옴 |
 | 판의 겉모습 | RunController | 꼬리, 불꽃, 빛은 외형에서, 폭발에 덧붙는 불꽃은 능력에서 가져옴 |
 
 ## 구조 점검
@@ -1412,7 +1413,36 @@ class UpgradeConfig {
 }
 class UpgradeView {
   <<MonoBehaviour>>
+  -pages : IUpgradePage[]
+  -OnTurn(page)
+}
+class IUpgradePage {
+  <<interface>>
+  +HasNews : bool
+  +Open()
+  +Close()
+}
+class BasicPage {
+  <<MonoBehaviour>>
   -OnAttempt(config)
+}
+class AbilityPage {
+  <<MonoBehaviour>>
+  -OnPick(plane)
+  -OnRaise()
+}
+class Closet {
+  <<C# 클래스>>
+  +NewAbilities : List~PlaneItemConfig~
+}
+class Hangar {
+  <<C# 클래스>>
+  +Raise(plane) bool
+}
+class RaiseShow {
+  <<MonoBehaviour>>
+  -sequence : PlayableDirector
+  +Play(at, grand)
 }
 class ResultView {
   <<MonoBehaviour>>
@@ -1443,7 +1473,14 @@ ResultView --> TipBook : 첫 추락
 TipBook --> ISaveStore
 GoldSystem ..> RunEvents : EnemyKilled 구독, GoldGained 발행
 GoldSystem ..> PlayerStats : 골드 배율
-UpgradeView --> UpgradeService
+UpgradeView o-- IUpgradePage : 골라서 펼치기
+IUpgradePage <|.. BasicPage : 기본 강화
+IUpgradePage <|.. AbilityPage : 특수 능력
+BasicPage --> UpgradeService
+AbilityPage --> Closet : 쓸 능력 고르기
+AbilityPage --> Hangar : 별 올리기
+AbilityPage --> RaiseShow : 별이 채워지는 순간
+Hangar --> Wallet : 단계 값
 UpgradeService --> Wallet
 UpgradeService --> UpgradeConfig
 UpgradeService ..> PlayerStats
@@ -1463,13 +1500,17 @@ UpgradeConfig --> BadgeConfig : 강화소 아이콘
 UpgradeConfig *-- UpgradeStep
 UpgradeService --> EnhanceRule
 UpgradeService ..> Attempt : 결과를 먼저 저장
-UpgradeView --> EnhanceView : 결과를 보여 줌
+BasicPage --> EnhanceView : 결과를 보여 줌
 EnhanceView ..> Attempt
 EnhanceView --> ShowConfig : 구간별 박자
 EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
+cssClass "IUpgradePage,BasicPage,AbilityPage" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "UpgradeView,Closet,RaiseShow" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑦ 비행기와 코디
@@ -1487,9 +1528,9 @@ class ClosetView {
 }
 class IRack {
   <<interface>>
-  +List() Choice[]
-  +IsWorn(choice) bool
-  +Wear(choice) bool
+  +List() ClosetItemConfig[]
+  +IsWorn(item) bool
+  +Wear(item) bool
 }
 class SlotRack {
   <<C# 클래스>>
@@ -1516,11 +1557,6 @@ class PlaneTierConfig {
   +parts : GameObject[]
   +tip : Transform
 }
-class RaiseShow {
-  <<MonoBehaviour>>
-  -sequence : PlayableDirector
-  +Play(before, after, grand)
-}
 class AbilityStep {
   <<Serializable>>
   +cost : int
@@ -1538,6 +1574,7 @@ class Closet {
   +WearLook(plane) bool
   +Outfit : Outfit
   +HasNews : bool
+  +NewAbilities : List~PlaneItemConfig~
   +Owns(item) bool
   +Buy(item) bool
   +Wear(item) bool
@@ -1700,14 +1737,13 @@ class CombatService {
 }
 ClosetView --> Closet
 ClosetView --> IRack : 칸에 늘어놓기
-IRack <|.. SlotRack : 능력과 코디
-IRack <|.. LookRack : 외형만
+IRack <|.. SlotRack : 코디
+IRack <|.. LookRack : 비행기의 모습
 SlotRack --> Closet
 LookRack --> Closet
 ClosetView --> ScrollSnap : 옆으로 넘기기
-ClosetView --> Hangar : 능력 강화
-ClosetView --> RaiseShow : 강화한 순간
-RaiseShow ..> FlairPlayer : 불꽃과 비행운
+ClosetView ..> Hangar : 단계마다의 모습
+ClosetView ..> FlairPlayer : 불꽃과 비행운
 Hangar --> PlaneTierConfig : 단계마다의 모습
 Hangar --> Wallet : 단계 값
 Hangar --> ISaveStore
@@ -1774,7 +1810,7 @@ class Rammer {
 RamAbility *-- Rammer
 cssClass "IRack,SlotRack,LookRack" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Closet,ClosetView,PlaneItemConfig,RaiseShow,RunController" changed
+cssClass "Closet,ClosetView,PlaneItemConfig,RunController" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2006,6 +2042,7 @@ DexShareRule ..> Dex : 보상 코디의 조건
 | TitleScene, SceneManager | TitleView, SceneManagement | 구조도 ② |
 | CuePlayer, FeedbackSystem, SynthAudio, BrowserHaptics | CuePlayer, FeedbackPlayer와 AudioSource, 모바일 진동 플러그인, Time.timeScale | 구조도 ②, ③ |
 | GoldSystem, Wallet, UpgradeService, UpgradeScene | GoldSystem, Wallet, UpgradeService, UpgradeView | 구조도 ⑥ |
+| BasicPage, AbilityPage, AbilityView | 쪽마다의 프리팹과 같은 이름의 컴포넌트 | BasicPage, AbilityPage (구조도 ⑥) |
 | RunSettlement, RunCheckpoint, BestRecord, Career, TipBook | 같은 이름 | 구조도 ⑥ |
 | Renderer, CanvasButton, ButtonGroup, icons, label, layout | uGUI, TextMeshPro, Button, RectTransform 앵커 | 생략 |
 | importPlayLog | 생략(웹 v0.4까지의 기록을 옮기는 코드) | 생략 |
@@ -2046,9 +2083,9 @@ DexShareRule ..> Dex : 보상 코디의 조건
 | World.foePace | FoeClock. 적과 적 탄이 deltaTime에 곱해서 씀 | 구조도 ⑧ |
 | ItemView, ItemToast | 풍선 프리팹, 원형으로 줄어드는 Image, 떠오르는 TextMeshPro | ItemView (구조도 ③) |
 | components/Rammer | 같은 이름 | 구조도 ⑦, ⑧ |
-| RaiseShow | 강화 순간의 Timeline과 파티클 | 구조도 ⑦ |
+| RaiseShow | 강화 순간의 Timeline과 파티클 | 구조도 ⑥ |
 | FlairDust | 비행기 프리팹의 파티클 (비행 중과 꾸미기 화면이 함께 씀) | FlairPlayer (구조도 ③) |
-| Pager | ScrollRect와 쪽 맞춤 컴포넌트 | ScrollSnap (구조도 ⑦) |
+| Pager, PickGrid | Grid Layout Group, ScrollRect와 쪽 맞춤 컴포넌트 | ScrollSnap (구조도 ⑦) |
 | FlairSystem, config/flairs | 비행기 프리팹의 파티클과 TrailRenderer 설정 | FlairPlayer (구조도 ③), FlairConfig (구조도 ⑦) |
 | wearArts | 코디마다의 스프라이트를 캐릭터 뼈대 자리에 붙임 | CharacterActor (구조도 ③) |
 | abilities/* | PlaneAbility를 상속한 클래스 | 구조도 ⑦ |

@@ -22,7 +22,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.23 수정 3',
+  version: 'v0.23 수정 4',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -80,6 +80,9 @@ export const text = {
   upgrade: {
     title: '종이 강화소',
     button: '강화소',
+    /** 위에서 오가는 두 쪽 */
+    pages: { basic: '기본 강화', ability: '특수 능력' },
+    raise: '강화',
     buttonReady: '강화하기!',
     start: '던지러 가기',
     max: '최고 단계',
@@ -92,9 +95,8 @@ export const text = {
     button: '꾸미기',
     slots: { plane: '비행기', band: '모자', suit: '옷', hair: '머리', face: '얼굴', back: '등' },
     unlock: '해금',
-    /** 비행기의 능력과 외형을 따로 고르는 버튼이자, 제목 아래에 지금 고른 것을 알릴 때의 이름표 */
-    sides: { ability: '능력', look: '외형' },
-    raise: '강화',
+    /** 비행기를 얻으면 열리는 능력, 능력을 열어 주는 비행기 */
+    opens: '{name} 해금',
     /** 설명 칸의 줄 이름 */
     lines: { ability: '능력', goal: '조건', next: '다음' },
     /** 조건에 얼마나 다가갔는지. 이름은 UnlockProgress의 unit. 거리는 채웠는데 다른 것이 모자라면 가장 잘한 기록과 목표를 함께 적는다 */

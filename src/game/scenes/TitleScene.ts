@@ -14,6 +14,7 @@ import { emptyFrame } from '../stage/StageFrame.js';
 import { gearIcon } from '../view/icons.js';
 import { SpeechBubble } from '../view/SpeechBubble.js';
 import { label } from '../view/label.js';
+import { newDot } from '../view/tile.js';
 import { CareerWindow } from '../windows/CareerWindow.js';
 import { SettingsWindow } from '../windows/SettingsWindow.js';
 import { SceneKeys } from './SceneKeys.js';
@@ -96,6 +97,7 @@ export class TitleScene implements IScene {
     label(r, t, text.titleBottom, cx, L.bottomY, type.title);
     text.question.forEach((line, i) => label(r, t, line, cx, L.questionY + i * L.questionGap, type.body));
     this.buttons.render(r);
+    if (this.ctx.closet.newAbilities.length > 0) newDot(r, t, this.menuRect(1));
     const speech = this.crowd.speech(L.hero, L.crowd, this.reactions);
     if (this.news && speech.length === 0) this.bubble.above(r, this.news, L.hero.x, L.hero.y - L.hero.size * crowdCfg.speechUp);
     for (const s of speech) this.bubble.above(r, s.line, s.x, s.y);
