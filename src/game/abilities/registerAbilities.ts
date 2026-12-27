@@ -1,7 +1,7 @@
 import { isStatKey } from '../PlayerStats.js';
 import { BombAbility } from './BombAbility.js';
 import { DashWaveAbility } from './DashWaveAbility.js';
-import { num, type AbilityRegistry } from './IAbility.js';
+import { num, str, type AbilityRegistry } from './IAbility.js';
 import { RamAbility } from './RamAbility.js';
 import { ReviveAbility } from './ReviveAbility.js';
 
@@ -18,9 +18,21 @@ export const registerAbilities = (abilities: AbilityRegistry): void => {
       player.health.heal(player.maxHp - before, player.maxHp);
       return {};
     })
-    /** 스킬을 고르고 출발한다 */
-    .register('headStart', (d, { level }) => {
+    /** 스킬을 고르고 출발한다. group을 적으면 그 분류의 카드만 나온다 */
+    .register('headStart', (d, { level, draft }) => {
       level.grantPicks(num(d, 'picks'));
+      if (d.params.group !== undefined) draft.openWith(str(d, 'group'), num(d, 'picks'));
+      return {};
+    })
+    /** 레벨업마다 이 분류의 카드가 적어도 한 장은 나온다 */
+    .register('groupCard', (d, { draft }) => {
+      draft.favor(str(d, 'group'));
+      return {};
+    })
+    /** 빌드 스킬의 한 부분(part)을 키운다. 나머지 params를 그 부분의 숫자에 더한다 */
+    .register('buildBoost', (d, { skills }) => {
+      const { part: _, ...extra } = d.params;
+      skills.tune(str(d, 'part'), Object.fromEntries(Object.keys(extra).map((key) => [key, num(d, key)])));
       return {};
     })
     /** 맞은 순간 바람이 일어 둘레의 탄을 날려 보낸다 */

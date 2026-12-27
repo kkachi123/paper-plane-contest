@@ -46,3 +46,26 @@ export const rim = (line: readonly P3[], [dx, dz]: readonly [number, number], sl
   };
   return line.slice(1).map((b, i) => ({ points: [line[i], b, inner(b), inner(line[i])], color, thick: 1 }));
 };
+
+/** 면 위에 붙인 톱니바퀴. 이가 teeth개이고 가운데에 축이 있다. */
+export const gearMark = (x: number, y: number, z: number, r: number, teeth: number, slope: number, color: string, hub: string): PanelDef[] => {
+  const ring = (n: number, len: (i: number) => number, up: number): P3[] =>
+    Array.from({ length: n }, (_, i) => {
+      const a = ((i + 0.5) / n) * Math.PI * 2;
+      const dx = Math.cos(a) * len(i);
+      return [x + dx, y + up + dx * slope, z + Math.sin(a) * len(i)];
+    });
+  return [
+    { points: ring(teeth * 4, (i) => (i % 4 < 2 ? r : r * 0.74), 0.4), color, thick: 0.8 },
+    { points: ring(8, () => r * 0.36, 0.9), color: hub, thick: 0.4 },
+  ];
+};
+
+/** 선을 따라 띄엄띄엄 붙인 조각들. width는 조각의 굵기 */
+export const dashes = (from: P3, to: P3, count: number, width: number, color: string): PanelDef[] => {
+  const at = (k: number, side: number): P3 => [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k, from[2] + (to[2] - from[2]) * k + side];
+  return Array.from({ length: count }, (_, i) => {
+    const [a, b] = [i / count, (i + 0.6) / count];
+    return { points: [at(a, -width / 2), at(b, -width / 2), at(b, width / 2), at(a, width / 2)], color, thick: 0.3 };
+  });
+};

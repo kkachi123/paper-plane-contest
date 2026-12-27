@@ -72,6 +72,8 @@ const PAPERS = ['#ff5d73', '#ffcf3f', '#4fb8e8', '#7ed08a', '#c79bf0'];
 const LEAVES = ['#2ccb97', '#8eeccb', '#ffffff'];
 const FEATHERS = ['#ffd23f', '#ff9a3c', '#f07fc4'];
 const SMOKE = ['#ffffff', '#cfd8e3'];
+const AIM = ['#ffe07a', '#ffffff', '#ffb91f'];
+const SNOW = ['#ffffff', '#bfe9ff', '#7fd0ff'];
 
 const free: UnlockDef = { kind: 'free' };
 const gold = (amount: number): UnlockDef => ({ kind: 'gold', amount });
@@ -162,6 +164,34 @@ export const closet: readonly ClosetItem[] = [
       { desc: '피해 +150%, 연사 +50%, 체력 +3, 골드 +100%', gain: '피해 +80→150%, 연사 +50%, 체력 +2→3', abilities: [{ kind: 'stats', params: { damageMul: 1.5, fireRateMul: 0.5, bonusMaxHp: 3 } }], flair: { glow: '#ffe07a', dust: { kind: 'flare', colors: ['#fff6cf', '#ffd23f', '#c4a4ff'], perSec: 28, size: 10 }, trail: { width: 3.2, long: 2, color: '#ffc933' } } },
     ),
   },
+  // 빌드 비행기: 한 분류를 고집할 때 빛난다. 다른 분류로 가면 능력 대부분이 쉰다
+  {
+    slot: 'plane', id: 'marksman', name: '명사수', model: 'marksman', unlock: gold(10000),
+    steps: grow(
+      { desc: '사격 카드 보장, 집중 사격 절반 이어짐', abilities: [{ kind: 'groupCard', params: { group: 'shot' } }, { kind: 'buildBoost', params: { part: 'focus', carry: 0.5 } }] },
+      { desc: '사격 카드 보장, 집중 사격 모두 이어짐', gain: '집중 사격 절반 → 모두 이어짐', abilities: [{ kind: 'buildBoost', params: { carry: 1 } }], flair: { trail: { width: 1.5, long: 1.7, color: '#ffcf4a' } } },
+      { desc: '사격 카드 보장, 집중 사격 모두 이어짐, 체력 +1', gain: '체력 +1 추가', abilities: [{ kind: 'stats', params: { bonusMaxHp: 1 } }], flair: { trail: { width: 2.1, long: 2.2, color: '#ffc62e' }, dust: { kind: 'flare', colors: AIM, perSec: 8, size: 5 } } },
+      { desc: '사격 카드 보장, 집중 사격 모두 이어짐, 체력 +1\n집중 사격 한도 +50%, 사격 스킬 1개 고르고 출발', gain: '한도 +50%, 사격 스킬 1개 고르고 출발', abilities: [{ kind: 'buildBoost', params: { top: 0.5 } }, { kind: 'headStart', params: { picks: 1, group: 'shot' } }], flair: { glow: '#ffd970', trail: { width: 2.7, long: 2.8, color: '#ffb91f' }, dust: { kind: 'flare', colors: AIM, perSec: 18, size: 7 } } },
+    ),
+  },
+  {
+    slot: 'plane', id: 'inventor', name: '발명가', model: 'inventor', unlock: bosses(120),
+    steps: grow(
+      { desc: '무기 카드 보장, 편대 구체 +1', abilities: [{ kind: 'groupCard', params: { group: 'gear' } }, { kind: 'buildBoost', params: { part: 'squadron', count: 1 } }] },
+      { desc: '무기 카드 보장, 편대 구체 +2', gain: '편대 구체 +1 → +2', abilities: [{ kind: 'buildBoost', params: { count: 2 } }], flair: { trail: { width: 1.6, long: 1.2, color: '#b99aff' }, dust: { kind: 'puff', colors: SMOKE, perSec: 6, size: 5 } } },
+      { desc: '무기 카드 보장, 편대 구체 +2, 체력 +1', gain: '체력 +1 추가', abilities: [{ kind: 'stats', params: { bonusMaxHp: 1 } }], flair: { flame: { scale: 1.2 }, trail: { width: 2.3, long: 1.5, color: '#9b7cf0' }, dust: { kind: 'puff', colors: SMOKE, perSec: 11, size: 6 } } },
+      { desc: '무기 카드 보장, 편대 구체 +3, 체력 +1\n무기 스킬 1개 고르고 출발', gain: '구체 +2 → +3, 무기 스킬 1개 고르고 출발', abilities: [{ kind: 'buildBoost', params: { count: 3 } }, { kind: 'headStart', params: { picks: 1, group: 'gear' } }], flair: { glow: '#c4a4ff', flame: { scale: 1.7, color: '#a066ff', core: '#f1e4ff' }, trail: { width: 3, long: 1.9, color: '#8b5cf6' }, dust: { kind: 'puff', colors: [...SMOKE, '#c4a4ff'], perSec: 18, size: 7.5 } } },
+    ),
+  },
+  {
+    slot: 'plane', id: 'explorer', name: '탐험의 비행기', model: 'explorer', unlock: dexShare(100),
+    steps: grow(
+      { desc: '날씨 카드 보장, 느려짐 1.5배 오래감', abilities: [{ kind: 'groupCard', params: { group: 'weather' } }, { kind: 'stats', params: { chillSecMul: 0.5 } }] },
+      { desc: '날씨 카드 보장, 느려짐 2배 오래감', gain: '느려짐 1.5배 → 2배 오래감', abilities: [{ kind: 'stats', params: { chillSecMul: 1 } }], flair: { trail: { width: 1.8, long: 1.4, color: '#7fd0ff' } } },
+      { desc: '날씨 카드 보장, 느려짐 2배 오래감, 체력 +1', gain: '체력 +1 추가', abilities: [{ kind: 'stats', params: { bonusMaxHp: 1 } }], flair: { trail: { width: 2.5, long: 1.8, color: '#58b7e6' }, dust: { kind: 'scrap', colors: SNOW, perSec: 7, size: 5 } } },
+      { desc: '날씨 카드 보장, 느려짐 2배 오래감, 체력 +1\n느려진 적 피해 +10%, 날씨 스킬 1개 고르고 출발', gain: '느려진 적 피해 +10%, 날씨 스킬 1개 고르고 출발', abilities: [{ kind: 'stats', params: { bonusWeak: 0.1 } }, { kind: 'headStart', params: { picks: 1, group: 'weather' } }], flair: { glow: '#a5e0ff', trail: { width: 3.4, long: 2.2, color: '#38a5f5' }, dust: { kind: 'scrap', colors: SNOW, perSec: 15, size: 6.5 } } },
+    ),
+  },
 
   { slot: 'band', id: 'redBand', name: '빨간 머리띠', unlock: free, look: {} },
   { slot: 'band', id: 'noBand', name: '맨머리', unlock: free, look: { band: undefined } },
@@ -173,7 +203,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'band', id: 'paperHat', name: '종이 모자', unlock: gold(1000), look: { band: undefined, hat: 'paper' } },
   { slot: 'band', id: 'helmet', name: '비행 헬멧', unlock: bosses(100), look: { band: undefined, hat: 'helmet' } },
   { slot: 'band', id: 'crown', name: '왕관', unlock: passed(TWO_LAPS), look: { band: undefined, hat: 'crown' } },
-  { slot: 'band', id: 'explorerHat', name: '탐험가 모자', unlock: dexShare(25), look: { band: undefined, hat: 'explorer' } },
+  { slot: 'band', id: 'explorerHat', name: '탐험가 모자', unlock: dexShare(20), look: { band: undefined, hat: 'explorer' } },
 
   { slot: 'suit', id: 'blueSuit', name: '파란 운동복', unlock: free, look: {} },
   { slot: 'suit', id: 'redSuit', name: '빨간 운동복', unlock: gold(500), look: { suit: '#e84a5f' } },
@@ -184,7 +214,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'suit', id: 'taekwondo', name: '태권도복', unlock: gold(1500), look: { suit: '#ffffff', stripe: '#2b2f3f', cut: 'taekwondo' } },
   { slot: 'suit', id: 'dino', name: '공룡 잠옷', unlock: gold(4000), look: { suit: '#6cc56a', stripe: '#fff1a8', cut: 'dino' } },
   { slot: 'suit', id: 'space', name: '우주복', unlock: bosses(180), look: { suit: '#eef2f8', stripe: '#ff9a2e', cut: 'space' } },
-  { slot: 'suit', id: 'explorerVest', name: '탐험가 조끼', unlock: dexShare(75), look: { suit: '#c9a063', stripe: '#8a5f2c', cut: 'vest' } },
+  { slot: 'suit', id: 'explorerVest', name: '탐험가 조끼', unlock: dexShare(60), look: { suit: '#c9a063', stripe: '#8a5f2c', cut: 'vest' } },
 
   { slot: 'hair', id: 'spiky', name: '삐죽 머리', unlock: free, look: {} },
   { slot: 'hair', id: 'bowl', name: '바가지 머리', unlock: gold(400), look: { style: 'bob' } },
@@ -202,7 +232,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'face', id: 'shades', name: '선글라스', unlock: gold(1500), look: { face: 'shades' } },
   { slot: 'face', id: 'moustache', name: '콧수염', unlock: bosses(60), look: { face: 'moustache' } },
   { slot: 'face', id: 'goggles', name: '비행 고글', unlock: timed(LAP, 180), look: { face: 'goggles' } },
-  { slot: 'face', id: 'magnifier', name: '돋보기 안경', unlock: dexShare(50), look: { face: 'magnifier' } },
+  { slot: 'face', id: 'magnifier', name: '돋보기 안경', unlock: dexShare(40), look: { face: 'magnifier' } },
 
   { slot: 'back', id: 'bareBack', name: '맨등', unlock: free, look: {} },
   { slot: 'back', id: 'bag', name: '책가방', unlock: gold(800), look: { back: { id: 'bag', color: '#e8653a' } } },
@@ -210,5 +240,5 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'back', id: 'wings', name: '종이 날개', unlock: gold(3000), look: { back: { id: 'wings', color: '#ffffff' } } },
   { slot: 'back', id: 'jetpack', name: '제트팩', unlock: bosses(200), look: { back: { id: 'jetpack', color: '#e6ebf2' } } },
   { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: timed(TWO_LAPS, 390), look: { back: { id: 'cape', color: '#f0b21c' } } },
-  { slot: 'back', id: 'dexBag', name: '도감 배낭', unlock: dexShare(100), look: { back: { id: 'dexBag', color: '#3f9e6b' } } },
+  { slot: 'back', id: 'dexBag', name: '도감 배낭', unlock: dexShare(80), look: { back: { id: 'dexBag', color: '#3f9e6b' } } },
 ];

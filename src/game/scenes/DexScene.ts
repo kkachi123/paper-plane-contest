@@ -35,7 +35,7 @@ export class DexScene implements IScene {
     this.pager = new Pager(layout().closet.pager);
     this.rewards = closetItems
       .map((item) => ({ name: item.name, now: closet.progress(item) }))
-      .flatMap(({ name, now }) => (now?.unit === 'entries' ? [{ name, goal: now.goal }] : []))
+      .flatMap(({ name, now }) => (now?.unit === 'share' ? [{ name, goal: now.goal }] : []))
       .sort((a, b) => a.goal - b.goal);
     this.buttons = new ButtonGroup(ctx.cues).add(new CanvasButton(() => layout().dex.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
     dexTabs.forEach((tab, i) => this.buttons.add(new CanvasButton(() => this.tabRect(i), this.view.tabText(tab), () => (this.tab === tab ? layout().closet.tabOn : layout().closet.tabOff)), 'tap', () => this.open(tab)));

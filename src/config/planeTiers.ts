@@ -1,4 +1,4 @@
-import { rim, starMark, tube, type P3, type PanelDef } from './planeShapes.js';
+import { dashes, gearMark, rim, starMark, tube, type P3, type PanelDef } from './planeShapes.js';
 
 /** 능력을 한 단계 키웠을 때 달라지는 모습. 앞 단계 위에 덧붙인다. */
 export interface PlaneTierDef {
@@ -31,6 +31,15 @@ const ROSE = '#e25fb8';
 const TAPE = '#d9c48a';
 const PURPLE = '#7a45dd';
 const LILAC = '#c4a4ff';
+const SIGHT = '#3d4a66';
+const DARK = '#5d6b8a';
+const DARK_LIGHT = '#7382a3';
+const COPPER = '#c9743a';
+const BRASS = '#f0b93c';
+const TEAL = '#35a79f';
+const LEATHER = '#8f5a30';
+const FOREST = '#3f9e6b';
+const ICE = '#9fdcff';
 
 /** 비행기마다 1, 2, 3단계. 1단계는 고유한 색과 무늬, 2단계는 날개 모양, 3단계는 금테를 두른 완성형이다. */
 export const planeTiers: Record<string, readonly PlaneTierDef[]> = {
@@ -193,6 +202,92 @@ export const planeTiers: Record<string, readonly PlaneTierDef[]> = {
         { points: [[0.6, 8, -26], [3, 8.6, -17], [0.6, 8.4, -6]], color: '#ff6fae', thick: 1 },
         { points: [[3, 4.4, 20], [12, 8.4, 30], [7, 6, 32], [0.6, 4, 42], [0.6, 3.6, 22]], color: PURPLE, thick: 1 },
         ...rim([[12, 8.6, 30.4], [6.6, 6, 32.4], [0.6, 4.4, 43]], [-1, -3.4], 0.5, GOLD),
+      ],
+    },
+  ],
+  marksman: [
+    {
+      // 흰 종이를 어둡게 칠한 위장
+      recolor: { [WHITE]: DARK, '#eef4fb': DARK_LIGHT, [SIGHT]: '#2b3448' },
+      panels: [
+        { points: [[6, 5.8, -8], [18, 12.4, 5.4], [16, 11.4, 8.4], [6, 6, -2]], color: AMBER, thick: 1 },
+      ],
+    },
+    {
+      tip: [38, 23, 27],
+      panels: [
+        { points: [[23, 15, 9], [39, 24.4, 23], [38, 23.8, 30], [25, 16, 21]], color: DARK_LIGHT, thick: 1.1 },
+        { points: [[31, 19.8, 15.6], [39, 24.8, 23], [38, 24.4, 30], [31.4, 20, 25]], color: AMBER, thick: 1 },
+        ...tube(17, 12.6, -20, 4, 1.4, 1.8, '#2b3448'),
+        ...tube(17, 12.6, -23, -19.4, 2.4, 2.4, AMBER),
+        { points: [[4, 3.6, 18], [14, 9.4, 25], [11, 8, 35], [3, 3.4, 25]], color: DARK, thick: 1 },
+      ],
+    },
+    {
+      panels: [
+        ...rim([[0.6, 0.8, -30], [5.6, 4.6, -13.4], [26, 16.8, 11.6], [40, 25, 22.4]], [-2.8, 2.4], 0.62, GOLD),
+        ...tube(0, 2.4, -38, -35, 3, 3, GOLD),
+        ...tube(0, 2.4, -31, -28, 3, 3, GOLD),
+        ...starMark(17, 12.8, 13, 5.4, 0.6, GOLD),
+        { points: [[11, 15.4, 23], [12.6, 18, 25], [12, 17, 31], [10.6, 14.6, 29]], color: GOLD, thick: 1 },
+      ],
+    },
+  ],
+  inventor: [
+    {
+      recolor: { [TEAL]: PURPLE },
+      panels: [
+        { points: [[6, 6.6, -10.6], [11, 9.6, -10.2], [11, 9.6, 4.6], [6, 6.6, 5.4]], color: PURPLE, thick: 0.8 },
+        { points: [[0.6, 4.6, -14], [4.4, 5.4, -14], [4, 5, 2], [0.6, 4.6, 2]], color: BRASS, thick: 1 },
+      ],
+    },
+    {
+      // 엔진 두 개와 뒤쪽 날개
+      tip: [42, 26, 2],
+      flames: [[23, 13, 10]],
+      panels: [
+        { points: [[30, 19.4, -13], [43, 26.6, -10], [43, 26.6, 1], [30, 19.4, 3]], color: LILAC, thick: 1.1 },
+        ...tube(23, 16, -19, 6, 3.4, 4.2, COPPER),
+        ...tube(23, 16, -24, -19, 1, 3.4, BRASS),
+        ...tube(23, 16, 6, 10, 4.2, 5, METAL),
+        { points: [[24, 19.6, -23.4], [33, 25, -24.4], [33, 25, -21.6], [24, 19.6, -20.8]], color: BRASS, thick: 0.6 },
+        { points: [[12, 8.4, 15], [23, 14.6, 20], [22, 14, 27], [12, 8.4, 25]], color: LILAC, thick: 1 },
+      ],
+    },
+    {
+      panels: [
+        ...rim([[6, 5.2, -19.4], [31, 20.2, -14.6], [44.4, 27.6, -11.4], [44.4, 27.6, 1.6]], [-1.6, 2.8], 0.58, GOLD),
+        ...gearMark(12.6, 11.4, -3.4, 8.4, 8, 0.58, GOLD, PURPLE),
+        ...gearMark(35.6, 24, -3.6, 5, 8, 0.56, GOLD, PURPLE),
+        ...tube(0, 6, -18, -12, 5.6, 5.6, GOLD),
+        { points: [[2, 5, 25], [9, 8.4, 30], [6, 7, 37], [0.6, 4.6, 32]], color: GOLD, thick: 1 },
+      ],
+    },
+  ],
+  explorer: [
+    {
+      recolor: { [LEATHER]: DEEP_SKY, [FOREST]: SKY },
+      panels: [
+        { points: [[3.4, 4.6, 5], [16, 11.4, 6], [15, 10.8, 10.4], [3.2, 4.2, 13]], color: SKY, thick: 1 },
+      ],
+    },
+    {
+      tip: [50, 31, 9],
+      panels: [
+        { points: [[34, 21.6, -3], [52, 32.4, 4], [50, 31.4, 12], [34, 21.6, 7]], color: ICE, thick: 1.1 },
+        { points: [[31, 19.6, 5], [45, 28, 14.6], [42, 26.4, 19], [28, 18, 12]], color: SKY, thick: 1.1 },
+        { points: [[24, 15, 10], [34, 21, 21], [30, 19, 24.4], [19, 12.4, 12]], color: ICE, thick: 1 },
+        { points: [[8, 6.8, 22], [18, 11.8, 33], [11, 8.4, 34], [5, 5.4, 28]], color: DEEP_SKY, thick: 1 },
+        { points: [[5, 4.6, -27], [18, 12, -21], [18, 12.2, -16.4], [7, 5.8, -20]], color: SKY, thick: 1 },
+      ],
+    },
+    {
+      panels: [
+        ...rim([[0.6, 0.8, -40], [8.6, 6.2, -23], [25.6, 16.6, -13], [38, 24.2, -2.4], [53.4, 33.4, 3]], [-2, 3], 0.62, GOLD),
+        ...starMark(24, 18.4, 1.6, 8.6, 0.6, GOLD),
+        ...dashes([40, 26.6, 5.4], [49, 32, 8.4], 2, 2, WHITE),
+        { points: [[0.6, 6.8, -26], [2.8, 7.6, -15], [0.6, 7.4, 0]], color: GOLD, thick: 1 },
+        { points: [[0.6, 4.4, 28], [5, 6.2, 36], [0.6, 4.6, 45]], color: GOLD, thick: 1 },
       ],
     },
   ],

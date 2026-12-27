@@ -22,13 +22,13 @@ export class DexView {
   header(r: Renderer, rewards: readonly DexReward[]): void {
     const { dex, text: { dex: words }, config: { theme: t } } = this.ctx;
     const { dex: { head: L, bar: b }, type } = this.ctx.layout();
-    const next = rewards.find((w) => w.goal > dex.count);
+    const share = dex.count / dex.total;
+    const next = rewards.find((w) => w.goal > share * 100);
     label(r, t, `${dex.count}/${dex.total}`, L.left, L.y, type.body, { align: 'left', color: t.gold });
     label(r, t, next ? words.next.replace('{n}', String(next.goal)).replace('{name}', next.name) : words.done, L.right, L.y, type.label, { align: 'right' });
     r.roundRect(b.x, b.y, b.w, b.h, b.h / 2, t.white, t.navy, 3);
-    const share = dex.count / dex.total;
     if (share > 0) r.roundRect(b.x, b.y, Math.max(b.h, b.w * share), b.h, b.h / 2, t.gold, t.navy, 3);
-    for (const { goal } of rewards) if (goal < dex.total) r.roundRect(b.x + (b.w * goal) / dex.total - b.mark / 2, b.y, b.mark, b.h, 0, t.navy);
+    for (const { goal } of rewards) if (goal < 100) r.roundRect(b.x + (b.w * goal) / 100 - b.mark / 2, b.y, b.mark, b.h, 0, t.navy);
   }
 
   rowTitle(r: Renderer, title: string, x: number, y: number): void {

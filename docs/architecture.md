@@ -1,24 +1,25 @@
 # 천하제일 비행기 대회 구조도
 
-v0.20 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.21 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.20에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.21에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 도감 | Dex, DexCatalog | 무엇을 등록했는지만 기억함. 목록은 게임 설정에서 만들어, 몬스터나 스킬을 더하면 도감에도 저절로 들어감 |
-| 등록되는 규칙 | ICollectRule, LuckyRule, FirstRule | 몬스터는 확률과 확정, 스킬과 아이템은 처음 얻을 때. 종류마다 규칙만 바꿔 끼움 |
-| 판과 도감 사이 | DexRecorder | 이벤트를 듣고 도감에 알리기만 함. 스킬, 아이템, 전투 코드는 도감을 모름 |
-| 도감 보상 | DexShareRule | v0.19에 만든 해금 규칙 목록에 하나를 더함. Closet의 코드는 그대로 |
+| 분류 카드 보장 | GroupCardAbility, SkillDraft | 카드를 뽑는 곳은 하나로 두고, 능력은 어느 분류를 보장할지만 알려 줌. 비행기마다 카드 뽑기를 새로 만들지 않음 |
+| 빌드 스킬 강화 | BuildBoostAbility, SkillInventory | 빌드 스킬이 켜질 때 쓰는 숫자에 더할 값만 넘김. 집중 사격이나 미사일 편대는 어느 비행기인지 모름 |
+| 분류를 정한 출발 | HeadStartAbility | 그냥 종이비행기의 능력에 분류 하나를 더해 다시 씀 |
+| 느려짐 | CombatService, PlayerStats | 얼음 탄, 번개, 눈꽃, 눈보라가 저마다 느리게 하던 것을 CombatService 한곳으로 모음. 새 날씨 스킬도 탐험의 비행기 효과를 저절로 받음 |
+| 도감 보상 | DexShareRule | 진행도도 조건처럼 퍼센트로 알려 줌 |
 
 ## 구조 점검
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
-| 기존 클래스 수정 없이 추가(OCP) | 통과 비행기, 도감, 강화, 소리,, 분류, 빌드 스킬, 천하제일 기술, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
+| 기존 클래스 수정 없이 추가(OCP) | 통과 | 스킬, 분류, 빌드 스킬, 천하제일 기술, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
 | 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 천하제일 기술, 아이템, 비행기를 하나씩 써 보고, 도감의 등록 규칙과 소개를 확인하고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
 | 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
@@ -680,6 +681,7 @@ class SkillInventory {
   +CanLearn(config) bool
   +Groups() GroupState[]
   +Learn(config)
+  +Tune(partId, extra)
 }
 class SkillDraft {
   <<C# 클래스>>
@@ -687,6 +689,8 @@ class SkillDraft {
   +Slots : SkillSummary[]
   +Deal() SkillOffer[]
   +Reroll(shown) SkillOffer[]
+  +Favor(group)
+  +OpenWith(group, hands)
 }
 class SkillRuleConfig {
   <<ScriptableObject>>
@@ -748,6 +752,7 @@ class PlayerStats {
   +goldMul : float
   +xpMul : float
   +bonusMaxHp : int
+  +chillSecMul, bonusWeak : float
 }
 class IProjectileModifier {
   <<interface>>
@@ -790,6 +795,7 @@ class Focus {
   <<C# 클래스>>
   -aims : Dictionary
   -Press(bullet, enemy)
+  -HandedOver(full) int
 }
 class CloseHit {
   <<static C# 클래스>>
@@ -935,6 +941,8 @@ class BadgeConfig {
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
 UltimateData --> BadgeConfig : 비행 화면 아이콘
+cssClass "SkillInventory,SkillDraft,PlayerStats,Focus" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -1626,6 +1634,23 @@ class StatsAbility {
 }
 class HeadStartAbility {
   +picks : int
+  +group : SkillGroupConfig
+}
+class GroupCardAbility {
+  +group : SkillGroupConfig
+}
+class BuildBoostAbility {
+  +part : BuildPart
+  +extra : StatAmount[]
+}
+class SkillDraft {
+  <<C# 클래스>>
+  +Favor(group)
+  +OpenWith(group, hands)
+}
+class SkillInventory {
+  <<MonoBehaviour>>
+  +Tune(partId, extra)
 }
 class RamAbility {
   +interval, damage : float
@@ -1657,6 +1682,7 @@ class CruiseSystem {
 }
 class CombatService {
   <<C# 클래스>>
+  +Chill(enemy, sec, slow, weak)
 }
 ClosetView --> Closet
 ClosetView --> ScrollSnap : 옆으로 넘기기
@@ -1699,13 +1725,19 @@ RunController ..> Hangar : 지금 단계의 능력들
 RunController --> PlaneAbility : 시작할 때 만들고 매 프레임 실행
 PlaneAbility <|-- GustAbility : 글라이더 3단계
 PlaneAbility <|-- DashWaveAbility : 제트 3단계
-PlaneAbility <|-- StatsAbility : 글라이더, 천하제일
-PlaneAbility <|-- HeadStartAbility : 그냥 종이비행기
+PlaneAbility <|-- StatsAbility : 글라이더, 천하제일, 탐험의 비행기
+PlaneAbility <|-- HeadStartAbility : 그냥 종이비행기, 빌드 비행기 3단계
+PlaneAbility <|-- GroupCardAbility : 빌드 비행기
+PlaneAbility <|-- BuildBoostAbility : 명사수, 발명가
 PlaneAbility <|-- RamAbility : 제트
 PlaneAbility <|-- BombAbility : 로켓
 PlaneAbility <|-- ReviveAbility : 불사조
 StatsAbility ..> PlayerStats
 HeadStartAbility ..> LevelSystem
+HeadStartAbility ..> SkillDraft : 정한 분류의 카드만
+GroupCardAbility ..> SkillDraft : 늘 한 장 보장
+BuildBoostAbility ..> SkillInventory : 빌드 스킬의 숫자에 더하기
+CombatService ..> PlayerStats : 느려지는 시간과 피해
 RamAbility ..> CruiseSystem
 RamAbility ..> CombatService
 BombAbility ..> CombatService
@@ -1716,9 +1748,9 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
-cssClass "DexShareRule,Dex" added
+cssClass "GroupCardAbility,BuildBoostAbility" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "UnlockContext" changed
+cssClass "HeadStartAbility,SkillDraft,SkillInventory,CombatService,DexShareRule" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1916,10 +1948,6 @@ DexView --> Dex : 무엇을 모았는지
 DexView --> ScrollSnap : 옆으로 넘기기
 DexToast --> RunEvents : 등록되면 작게 알림
 DexShareRule ..> Dex : 보상 코디의 조건
-cssClass "DexRecorder,Dex,DexCatalog,DexEntryConfig,ICollectRule,LuckyRule,FirstRule,DexView,DexToast,DexShareRule" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "RunEvents" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표

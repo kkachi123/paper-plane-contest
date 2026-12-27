@@ -9,7 +9,7 @@ export class SnowBurst extends HitBurst {
     super.start();
     const { def: d } = this;
     this.ctx.events.on('projectileHit', ({ projectile, enemy }) => {
-      if (projectile.spec.tag === 'fragment') enemy.chill(num(d, 'sec'), num(d, 'slow'), num(d, 'weak'));
+      if (projectile.spec.tag === 'fragment') this.ctx.combat.chill(enemy, num(d, 'sec'), num(d, 'slow'), num(d, 'weak'));
     });
   }
 

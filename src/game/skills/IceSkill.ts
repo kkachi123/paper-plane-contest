@@ -16,7 +16,7 @@ export class IceSkill implements ISkill, IProjectileModifier {
     if (this.level === 0) {
       this.ctx.world.player.weapon.addModifier(this);
       this.ctx.events.on('projectileHit', ({ projectile, enemy }) => {
-        if (projectile.spec.tag === 'bullet') enemy.chill(num(this.def, 'sec'), this.at('slow'), this.at('weak'));
+        if (projectile.spec.tag === 'bullet') this.ctx.combat.chill(enemy, num(this.def, 'sec'), this.at('slow'), this.at('weak'));
       });
     }
     this.level = level;

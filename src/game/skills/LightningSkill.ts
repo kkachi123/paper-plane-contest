@@ -13,7 +13,7 @@ export class LightningSkill extends PeriodicSkill {
       const e = targets[i % targets.length];
       if (!e.alive) continue;
       events.emit('zapped', { path: [{ x: e.x + (Math.random() - 0.5) * 60, y: 0 }, { x: e.x, y: e.y }] });
-      if (num(d, 'chillSec') > 0) e.chill(num(d, 'chillSec'), num(d, 'slow'), num(d, 'weak'));
+      if (num(d, 'chillSec') > 0) combat.chill(e, num(d, 'chillSec'), num(d, 'slow'), num(d, 'weak'));
       combat.damageEnemy(e, this.damage);
     }
   }

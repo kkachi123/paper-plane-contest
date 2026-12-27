@@ -1,5 +1,5 @@
 import type { BadgeDef } from '../../config/badges.js';
-import type { GroupDef } from '../../config/groups.js';
+import type { BuildPartDef, GroupDef } from '../../config/groups.js';
 import type { SkillDef, SkillRuleDef } from '../../config/types.js';
 import type { Vec2 } from '../../core/math.js';
 import type { ISkill, SkillContext } from './ISkill.js';
@@ -36,6 +36,8 @@ export class SkillInventory {
   private readonly owned = new Map<string, Owned>();
   /** 분류마다 지금 단계와, 켜진 빌드 스킬의 부분들 */
   private readonly builds: { def: GroupDef; stage: number; parts: Map<string, ISkill> }[];
+  /** 비행기가 빌드 스킬의 부분마다 더해 주는 숫자 */
+  private readonly tuned = new Map<string, Readonly<Record<string, number>>>();
 
   private bossesBeaten = 0;
   private ultimate: { def: GroupDef; skill: ISkill } | null = null;
@@ -78,6 +80,13 @@ export class SkillInventory {
       for (const o of this.owned.values()) if (o.def.group === def.id) points += o.level;
       return { def, points, stage: Math.min(def.build.stages.length, Math.floor(points / this.rule.stagePoints)) };
     });
+  }
+
+  /** 빌드 스킬의 한 부분이 켜질 때 쓸 숫자에 extra를 더한다. 켜지기 전에만 부른다. */
+  tune(partId: string, extra: Readonly<Record<string, number>>): void {
+    const part = this.builds.flatMap((b) => b.def.build.parts).find((p) => p.id === partId);
+    for (const key of Object.keys(extra)) if (typeof part?.params[key] !== 'number') throw new Error(`Build part '${partId}' has no number '${key}'`);
+    this.tuned.set(partId, extra);
   }
 
   learn(def: SkillDef): void {
@@ -142,6 +151,12 @@ export class SkillInventory {
     this.ctx.events.emit('ultimateGained', { group });
   }
 
+  private tunedPart(part: BuildPartDef): BuildPartDef {
+    const params = { ...part.params };
+    for (const [key, more] of Object.entries(this.tuned.get(part.id) ?? {})) params[key] = Number(params[key]) + more;
+    return { ...part, params };
+  }
+
   /** 점수가 찬 분류의 빌드 스킬을 올린다. */
   private grow(): void {
     this.groups().forEach(({ stage }, i) => {
@@ -151,7 +166,7 @@ export class SkillInventory {
         for (const part of build.def.build.parts) {
           if (part.from > build.stage) continue;
           let skill = build.parts.get(part.id);
-          if (!skill) build.parts.set(part.id, (skill = this.registry.get(part.kind)(part, this.ctx)));
+          if (!skill) build.parts.set(part.id, (skill = this.registry.get(part.kind)(this.tunedPart(part), this.ctx)));
           skill.onLevel(build.stage - part.from + 1);
         }
         this.ctx.events.emit('buildRaised', { group: build.def, stage: build.stage });

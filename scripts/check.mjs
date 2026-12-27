@@ -36,10 +36,11 @@ export const check = async (js, extend = () => {}) => {
     if (!ok) throw new Error(message);
   };
   const free = closet.filter((c) => c.slot === 'plane');
+  const hangarAt = (plane, level) => new Hangar({ get: (key, none) => (key === 'planeLevels' ? { [plane.id]: level } : none), set() {} }, { gold: 0 }, () => true);
   /** 비행기 하나로 한 판을 연다. */
   const open = (plane = free[0], level = 0) => {
     const quiet = { play() {}, buzz() {}, prepare() {}, duck() {} };
-    const hangar = new Hangar({ get: (key, none) => (key === 'planeLevels' ? { [plane.id]: level } : none), set() {} }, { gold: 0 }, () => true);
+    const hangar = hangarAt(plane, level);
     const run = new Run({ config, moves, shotPatterns, shotFlights, skills, abilities, items, hangar, closet: { plane }, audio: quiet, haptics: quiet, music: quiet, upgrades: { applyTo() {} }, layout: () => ({ hud: { coinTo: { x: 0, y: 0 } } }) }, 640);
     run.events.on('projectileHit', ({ projectile: p }) => need(config.shots[p.spec.shape], `탄 '${p.spec.shape}'이 없다`));
     return run;
@@ -134,6 +135,20 @@ export const check = async (js, extend = () => {}) => {
     plane.steps.forEach((_, level) => test(`비행기 '${plane.name}' ${level}단계`, () => {
       need(planes.some((p) => p.id === modelAt(plane.model, level)), `모형 '${plane.model}'이 없다`);
       const run = open(plane, level);
+      // 분류를 정해 둔 비행기: 고르고 출발하는 카드는 모두 그 분류이고, 그 뒤로도 다시 뽑기까지 한 장은 꼭 나온다
+      const kept = hangarAt(plane, level).abilities(plane);
+      const paramOf = (kind, name) => kept.find((a) => a.kind === kind)?.params[name];
+      const [favored, first] = [paramOf('groupCard', 'group'), paramOf('headStart', 'group')];
+      const cardsOf = (group, cards) => cards.filter((o) => o.def.group === group).length;
+      if (first) for (let i = 0; i < paramOf('headStart', 'picks'); i++) {
+        const cards = run.draft.deal();
+        need(cards.length > 0 && cardsOf(first, cards) === cards.length, `'${first}'이 아닌 카드로 출발한다`);
+      }
+      if (favored) for (let i = 0; i < 40; i++) {
+        let cards = run.draft.deal();
+        need(cardsOf(favored, cards) > 0, `'${favored}' 카드가 빠졌다`);
+        if (run.draft.canReroll(cards)) need(cardsOf(favored, (cards = run.draft.reroll(cards))) > 0, `다시 뽑으면 '${favored}' 카드가 빠진다`);
+      }
       fly(run, 12);
       const { health } = run.world.player;
       health.update(9);

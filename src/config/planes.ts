@@ -1,6 +1,6 @@
 import type { MountId } from './planeParts.js';
 import { planeTiers, type PlaneTierDef } from './planeTiers.js';
-import { starMark, tube, type P3, type PanelDef } from './planeShapes.js';
+import { dashes, gearMark, starMark, tube, type P3, type PanelDef } from './planeShapes.js';
 
 export interface PlaneDef {
   id: string;
@@ -28,6 +28,15 @@ const GOLD_LIGHT = '#ffe89a';
 const GOLD_DARK = '#d9962a';
 const FLAME = '#ff9a3c';
 const AMBER = '#ffcf4a';
+const SIGHT = '#3d4a66';
+const COPPER = '#c9743a';
+const BRASS = '#f0b93c';
+const TEAL = '#35a79f';
+const MAP = '#efdcab';
+const MAP_LIGHT = '#fbf0cf';
+const LEATHER = '#8f5a30';
+const FOREST = '#3f9e6b';
+const ROUTE = '#e0703a';
 
 const jetPanels: PanelDef[] = [
   { points: [[0.6, 0, -42], [4, 3.6, 20], [0.6, -10, 20]], color: BODY, thick: 1 },
@@ -119,6 +128,61 @@ const basePlanes: PlaneDef[] = [
       { points: [[11, 8.6, 17], [27, 18, 18.6], [24, 16.4, 25], [12, 9.2, 22]], color: RED, thick: 0.9 },
       ...starMark(23.5, 17, 5, 7, 0.6, WHITE),
       ...tube(8, 5.4, 9, 23, 3, 4, METAL),
+    ],
+  },
+  {
+    // 긴 총열과 조준경을 얹은 날씬한 저격수
+    id: 'marksman',
+    tip: [27, 17, 22],
+    nozzles: [[3, 2, 23]],
+    mounts: { wing: [25, 16.4, 17], tail: [0, 3, 22], rocket: [14, 13, 14], crown: [0, 3, -15] },
+    panels: [
+      ...tube(0, 2.4, -44, -22, 1.9, 2.3, SIGHT),
+      ...tube(0, 2.4, -47, -42.6, 3.1, 3.1, AMBER),
+      { points: [[0.6, 0, -27], [3.6, 3.2, 22], [0.6, -11, 22]], color: BODY, thick: 1 },
+      { points: [[0.6, 0, -28], [5, 4, -12], [26, 16.4, 14], [27, 17, 22], [4, 3.2, 17]], color: WHITE, thick: 1.4 },
+      { points: [[0.8, 1.8, -25], [5, 5.6, -11], [14, 10.6, 0], [3.4, 5.4, 9]], color: FOLD, thick: 2 },
+      { points: [[19, 12.8, 5], [26, 17.2, 14], [27, 17.8, 22], [20, 13.4, 19.6]], color: AMBER, thick: 0.8 },
+      { points: [[2.4, 3, -20], [14, 9.4, -13], [14, 9.4, -8.5], [4, 4, -12]], color: SIGHT, thick: 1 },
+      { points: [[5, 4.6, 11], [12, 15, 24], [11.4, 14, 30], [4.6, 4.6, 22]], color: SIGHT, thick: 1 },
+      ...tube(0, 9.4, -9, 5, 3, 3, SIGHT),
+      ...tube(0, 9.4, -11, -8.6, 3.8, 3.8, AMBER),
+    ],
+  },
+  {
+    // 구리판과 톱니바퀴, 프로펠러를 테이프로 붙인 발명품
+    id: 'inventor',
+    tip: [31, 19, 3],
+    nozzles: [[3, 2, 26]],
+    mounts: { wing: [28, 18, -3], tail: [0, 3, 26], rocket: [14, 13, 4], crown: [0, 5, -20] },
+    panels: [
+      { points: [[1.6, 4.6, -35], [17, 9.6, -36.4], [17.6, 9.8, -32.6], [1.6, 4.6, -31.4]], color: BRASS, thick: 0.8 },
+      ...tube(0, 3, -36, -16, 2.6, 5.4, COPPER),
+      { points: [[0.6, 0, -20], [4, 3, 24], [0.6, -11, 24], [0.6, -9, -16]], color: BODY, thick: 1 },
+      { points: [[0.6, 1, -20], [6, 4.8, -18], [31, 19.6, -13], [31, 19.6, 3], [5, 4.4, 8], [3, 3, 24], [0.6, 1.6, 26]], color: WHITE, thick: 1.4 },
+      { points: [[6, 5.6, -18.4], [31, 20.4, -13.4], [31, 20.4, -8.6], [6, 5.8, -11.6]], color: FOLD, thick: 1.8 },
+      { points: [[26, 17.6, -14], [32.6, 21.2, -13], [32.6, 21.2, 4], [26, 17.6, 4.4]], color: TEAL, thick: 1 },
+      { points: [[1, 3.6, 13], [14, 9.4, 17], [14, 9.4, 25], [1, 3.6, 27]], color: TEAL, thick: 1 },
+      { points: [[6, 6.4, 1.6], [12, 9.8, 0.6], [12.6, 10.2, 5], [6.4, 6.6, 6]], color: TAPE, thick: 0.5 },
+      ...gearMark(17.5, 13.4, -4.2, 6.6, 8, 0.58, COPPER, BRASS),
+    ],
+  },
+  {
+    // 보물 지도로 접은 넓은 날개. 길을 따라가면 나침반이 있다
+    id: 'explorer',
+    tip: [36, 23, 7],
+    nozzles: [[3, 2, 22]],
+    mounts: { wing: [31, 20.4, 4], tail: [0, 3, 22], rocket: [15, 14, 6], crown: [0, 4, -20] },
+    panels: [
+      { points: [[0.6, 0, -36], [3, 3, 20], [0.6, -11, 20]], color: BODY, thick: 1 },
+      { points: [[1, 3.4, 13], [10, 7.6, 27], [4.6, 5.4, 26], [0.6, 3.4, 34]], color: FOREST, thick: 1 },
+      { points: [[0.6, 0, -36], [8, 5.6, -21], [25, 16, -11], [37, 23.4, 1], [34, 21.6, 12], [18, 11.8, 12], [3, 3, 20]], color: MAP, thick: 1.4 },
+      { points: [[0.8, 1.8, -33], [7.6, 6.8, -19], [18, 12.8, -12.6], [12, 9.8, -3], [3.4, 5.6, 4]], color: MAP_LIGHT, thick: 2 },
+      { points: [[0.6, 0.6, -38], [5.6, 4.4, -26], [4.6, 4.6, -21], [0.8, 2.6, -25]], color: LEATHER, thick: 1.6 },
+      { points: [[25, 16.8, -11], [37, 24.2, 1], [34.6, 23, 3.4], [23.4, 16, -7.4]], color: LEATHER, thick: 0.8 },
+      ...dashes([5.4, 6, 11.4], [16.4, 12, 1], 3, 1.9, ROUTE),
+      ...gearMark(24, 17, 1.6, 5.6, 1, 0.6, LEATHER, LEATHER).slice(1),
+      ...starMark(24, 17.6, 1.6, 6.2, 0.6, FOREST),
     ],
   },
 ];

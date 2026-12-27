@@ -22,7 +22,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.20 수정 2',
+  version: 'v0.21',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -96,9 +96,9 @@ export const text = {
     /** 설명 칸의 줄 이름 */
     lines: { ability: '능력', goal: '조건', next: '다음' },
     /** 조건에 얼마나 다가갔는지. 이름은 UnlockProgress의 unit. 거리는 채웠는데 다른 것이 모자라면 가장 잘한 기록과 목표를 함께 적는다 */
-    now: { kills: '{v}/{goal}마리', entries: '{v}/{goal}종', meters: '{v}/{goal}m', time: '최고 {v} / 목표 {goal}', hits: '최소 {v}번 / 목표 {goal}번 이하', fightHits: '최소 {v}번 / 목표 {goal}번' },
-    /** 칸에 적는 짧은 말. 한 판에 채우는 조건은 적지 않고, 누르면 설명 칸에 나온다 */
-    tile: { kills: '보스 {v}/{goal}', entries: '도감 {v}/{goal}', meters: '{v}/{goal}m' },
+    now: { kills: '{v}/{goal}마리', share: '{v}/{goal}%', meters: '{v}/{goal}m', time: '최고 {v} / 목표 {goal}', hits: '최소 {v}번 / 목표 {goal}번 이하', fightHits: '최소 {v}번 / 목표 {goal}번' },
+    /** 칸에 적는 짧은 말. 한 판에 채우는 조건은 누르면 설명 칸에 나온다 */
+    tile: { kills: '보스 {v}/{goal}', share: '도감 {v}/{goal}%', meters: '{v}/{goal}m', oneRun: '특수 조건' },
     /** 판이 끝나고 새로 얻은 것을 알릴 때 */
     earned: '새 코디: {name}',
     more: ' 외 {n}개',
@@ -120,7 +120,7 @@ export const text = {
     item: '아이템',
     /** 아직 등록하지 못한 것의 이름 */
     unknown: '???',
-    next: '{n}종 보상: {name}',
+    next: '{n}% 보상: {name}',
     done: '도감 완성!',
     /** 날고 있을 때 이름 앞에 붙이는 말과, 결과 화면에 적는 이번 판에 등록한 수 */
     added: '도감 등록!',

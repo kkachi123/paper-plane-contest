@@ -6,11 +6,11 @@ import { Ultimate } from './Ultimate.js';
 /** 천하제일 눈보라: 화면의 적이 모두 얼어붙고, 벼락이 차례로 떨어져 깨뜨린다. */
 export class Blizzard extends Ultimate {
   protected release(): void {
-    const { def: d, ctx: { world, events } } = this;
+    const { def: d, ctx: { world, events, combat } } = this;
     const sec = num(d, 'freezeSec');
     events.emit('blizzarded', { sec });
     const freeze = (left: number): void => {
-      for (const e of world.enemies) if (e.alive && e.inPlay) e.chill(left, num(d, 'slow'), num(d, 'weak'));
+      for (const e of world.enemies) if (e.alive && e.inPlay) combat.chill(e, left, num(d, 'slow'), num(d, 'weak'));
     };
     freeze(sec);
     const [strikes, gap, wait] = [num(d, 'strikes'), num(d, 'gapSec'), num(d, 'waitSec')];

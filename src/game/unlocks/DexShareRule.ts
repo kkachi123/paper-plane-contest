@@ -1,7 +1,7 @@
 import type { UnlockRuleDef } from '../../config/closet.js';
 import { num, type IUnlockRule, type UnlockContext, type UnlockProgress } from './IUnlockRule.js';
 
-/** 도감을 percent%까지 채우기. 도감에 들어갈 것이 늘면 채울 수도 함께 는다. */
+/** 도감을 percent%까지 채우기. 진행도도 퍼센트로 보여 준다. */
 export class DexShareRule implements IUnlockRule {
   private readonly percent: number;
 
@@ -10,15 +10,14 @@ export class DexShareRule implements IUnlockRule {
   }
 
   isMet(ctx: UnlockContext): boolean {
-    return ctx.dex.count >= this.goal(ctx);
+    return this.share(ctx) >= this.percent;
   }
 
   progress(ctx: UnlockContext): UnlockProgress {
-    const goal = this.goal(ctx);
-    return { unit: 'entries', value: Math.min(goal, ctx.dex.count), goal };
+    return { unit: 'share', value: Math.min(this.percent, this.share(ctx)), goal: this.percent };
   }
 
-  private goal({ dex }: UnlockContext): number {
-    return Math.ceil((dex.total * this.percent) / 100);
+  private share({ dex }: UnlockContext): number {
+    return Math.floor((dex.count * 100) / dex.total);
   }
 }

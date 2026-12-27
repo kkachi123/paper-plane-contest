@@ -17,7 +17,7 @@ export interface UnlockContext {
 
 /** 지금까지 가장 잘한 정도. unit이 화면에 적는 방법을 정한다(config/text의 closet.now). */
 export interface UnlockProgress {
-  unit: 'kills' | 'entries' | 'meters' | 'time' | 'hits' | 'fightHits';
+  unit: 'kills' | 'share' | 'meters' | 'time' | 'hits' | 'fightHits';
   value: number;
   /** 채워야 하는 값 */
   goal: number;

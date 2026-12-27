@@ -71,7 +71,7 @@ export class Run {
     ctx.upgrades.applyTo(stats);
     const factory = new EntityFactory(config, ctx.moves, ctx.shotPatterns, ctx.shotFlights);
     const world = (this.world = new World(factory.createPlayer(stats, height), { width: config.world.width, height }));
-    const combat = new CombatService(events);
+    const combat = new CombatService(events, stats);
     this.journey = new JourneySystem(events, this.scenery, config.encounters);
     const heat = new HeatRules(config.heat);
     this.boss = new BossSystem(events, world, factory, this.journey, heat, config.boss);
@@ -91,7 +91,7 @@ export class Run {
     this.cruise.add(this.momentum);
     this.squads = new SquadSystem(events, config.squads, this.spawner, config.world.width);
     const { plane } = ctx.closet;
-    const reach = { world, stats, events, combat, level: this.level, cruise: this.cruise };
+    const reach = { world, stats, events, combat, level: this.level, cruise: this.cruise, skills: this.skills, draft: this.draft };
     this.abilities = ctx.hangar.abilities(plane).map((def) => ctx.abilities.get(def.kind)(def, reach));
     const itemReach = { ...reach, spawner: this.spawner };
     const effects = new Map(config.items.map((def) => [def, ctx.items.get(def.kind)(def, itemReach)]));

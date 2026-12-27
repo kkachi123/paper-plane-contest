@@ -8,6 +8,9 @@ export class PlayerStats {
   /** 맞은 뒤 무적 시간과 질주 시간에 더하는 초 */
   bonusInvincibleSec = 0;
   bonusDashSec = 0;
+  /** 적을 느려지게 하는 시간의 배율과, 느려진 적이 더 받는 피해 */
+  chillSecMul = 1;
+  bonusWeak = 0;
   /** 레벨업 때 더 나오는 카드 수 */
   bonusCards = 0;
 }
