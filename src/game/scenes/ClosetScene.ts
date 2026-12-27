@@ -16,6 +16,7 @@ import { RaiseShow, type Dress } from '../view/RaiseShow.js';
 import { ClosetView } from '../view/ClosetView.js';
 import { goldLabel } from '../view/goldLabel.js';
 import { label } from '../view/label.js';
+import { pageDots } from '../view/pageDots.js';
 import { SceneKeys } from './SceneKeys.js';
 
 /** 비행기와 옷을 고르는 화면. 가진 것은 누르면 바로 갈아입고, 없는 것은 걸쳐 보고 살 수 있다. 가진 비행기는 능력을 키울 수 있다. */
@@ -189,7 +190,7 @@ export class ClosetScene implements IScene {
       const at = this.tileRect(i);
       if (at) this.view.tile(r, at, item, item === this.picked);
     });
-    this.view.dots(r, this.pager.pages, this.pager.page);
+    pageDots(r, t, this.pager.pages, this.pager.page, { ...L.dots, x: centerX });
     this.view.info(r, this.picked);
     if (this.raising) this.raiseButton.render(r);
     this.buttons.render(r);

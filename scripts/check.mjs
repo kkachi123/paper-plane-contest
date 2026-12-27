@@ -148,7 +148,7 @@ export const check = async (js, extend = () => {}) => {
       const condition = new UnlockCondition(unlock.rules.map((d) => rules.get(d.kind)(d)));
       const saved = {};
       const marks = new BossMarks({ get: (k, none) => saved[k] ?? none, set: (k, v) => (saved[k] = v) });
-      const none = { run: { bosses: [] }, career: { bossKills: 0 }, best: { value: 0 }, marks };
+      const none = { run: { bosses: [] }, career: { bossKills: 0 }, best: { value: 0 }, marks, dex: { count: 0, total: 76 } };
       need(!condition.isMet(none), '아무 기록이 없어도 열린다');
       need(condition.progress(none) !== null, '기록이 없을 때 0부터 보여 줄 수 없다');
       // 한 번도 안 맞고 순식간에 아주 멀리 간 판
@@ -156,11 +156,45 @@ export const check = async (js, extend = () => {}) => {
       const recorder = new RunRecorder(events, { time: 0 });
       for (let i = 0; i < 99; i++) events.emit('bossDefeated', {});
       marks.submit(recorder.record);
-      const perfect = { run: recorder.record, career: { bossKills: 9999 }, best: { value: 999999 }, marks };
+      const perfect = { run: recorder.record, career: { bossKills: 9999 }, best: { value: 999999 }, marks, dex: { count: 76, total: 76 } };
       need(condition.isMet(perfect), '완벽한 판으로도 열리지 않는다');
       need(condition.progress(perfect) !== null, '다가간 정도를 보여 줄 수 없다');
     });
   }
+  const collect = await registry('game/dex/ICollectRule.js', 'CollectRuleRegistry', 'registerCollectRules', 'game/dex/registerCollectRules.js');
+  const [{ dexRules, dexLines }, { dexPages, dexEntries }, { Dex }, { DexRecorder }, { biomes }, { text }] = await Promise.all(['config/dex.js', 'game/dex/dexPages.js', 'game/dex/Dex.js', 'game/dex/DexRecorder.js', 'config/scenery.js', 'config/text.js'].map(load));
+  const pages = dexPages(config, biomes, text);
+  const all = dexEntries(pages);
+  test('도감 목록', () => {
+    need(new Set(all.map((e) => e.key)).size === all.length, '겹치는 것이 있다');
+    const lost = Object.keys(dexLines).filter((key) => !all.some((e) => e.key === key));
+    need(lost.length === 0, `목록에 없는 소개가 있다: ${lost.join(', ')}`);
+  });
+  for (const { key, name, sort } of all) {
+    test(`도감 '${name}'`, () => {
+      need(dexLines[key], `소개가 없다(config/dex.ts의 '${key}')`);
+      // 운이 끝까지 나빠도 정해진 수에서 등록되고, 다시 열어도 남아 있어야 한다
+      const saved = {};
+      const storage = { get: (k, none) => saved[k] ?? none, set: (k, v) => (saved[k] = v) };
+      const dex = new Dex(pages, dexRules, collect, storage, () => 0.999);
+      const { sure } = collect.get(dexRules[sort].kind)(dexRules[sort]);
+      for (let i = 1; i < sure; i++) need(!dex.meet(key), '정해진 수보다 먼저 등록된다');
+      need(dex.meet(key)?.key === key, '정해진 수를 채워도 등록되지 않는다');
+      need(!dex.meet(key) && dex.count === 1, '두 번 등록된다');
+      need(new Dex(pages, dexRules, collect, storage).has(key), '저장되지 않는다');
+    });
+  }
+  test('도감 등록', () => {
+    // 판에서 나오는 이벤트가 모두 도감의 이름표와 이어지는지
+    const dex = new Dex(pages, dexRules, collect, { get: (_k, none) => none, set() {} }, () => 0);
+    const events = new EventBus();
+    const recorder = new DexRecorder(events, dex);
+    for (const def of Object.values(config.enemies)) events.emit('enemyKilled', { enemy: { def } });
+    for (const def of config.skills) events.emit('skillLearned', { def });
+    for (const group of config.groups) for (const name of ['buildRaised', 'ultimateGained']) events.emit(name, { group, stage: 1 });
+    for (const def of config.items) events.emit('itemTaken', { def });
+    need(recorder.added === dex.total && dex.count === dex.total, `${dex.total}종 가운데 ${dex.count}종만 등록된다`);
+  });
   // 좌우로 짝인 면이 서로 다른 쪽을 보면 한쪽 날개가 그려지지 않는다
   for (const { id, panels } of planes) {
     test(`비행기 모형 '${id}'의 좌우`, () => {

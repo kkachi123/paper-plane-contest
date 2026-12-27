@@ -81,6 +81,8 @@ const total = (goal: string, rule: UnlockRuleDef): UnlockDef => ({ kind: 'record
 /** 한 판 안에서 모두 채우는 것 */
 const oneRun = (goal: string, rules: readonly UnlockRuleDef[], note?: string): UnlockDef => ({ kind: 'record', rules, goal, note, oneRun: true });
 const bosses = (amount: number): UnlockDef => total(`보스 ${amount}마리 처치`, { kind: 'bossTotal', params: { amount } });
+/** 도감을 채운 보람. 도감 화면의 다음 보상도 이 조건에서 찾는다 */
+const dexShare = (percent: number): UnlockDef => total(`도감 ${percent}% 채우기`, { kind: 'dexShare', params: { percent } });
 const meters = (amount: number): UnlockDef => total(`한 판에 ${count(amount)}m 도달`, { kind: 'bestMeters', params: { amount } });
 
 /** 한 바퀴의 맵 수. 맵마다 끝에 보스가 있어, order번째 맵의 보스를 통과하면 맵 order곳을 지난 것이다. 두 바퀴째부터는 한 맵에 보스가 둘이고, 둘 다 이겨야 통과다 */
@@ -171,6 +173,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'band', id: 'paperHat', name: '종이 모자', unlock: gold(1000), look: { band: undefined, hat: 'paper' } },
   { slot: 'band', id: 'helmet', name: '비행 헬멧', unlock: bosses(100), look: { band: undefined, hat: 'helmet' } },
   { slot: 'band', id: 'crown', name: '왕관', unlock: passed(TWO_LAPS), look: { band: undefined, hat: 'crown' } },
+  { slot: 'band', id: 'explorerHat', name: '탐험가 모자', unlock: dexShare(25), look: { band: undefined, hat: 'explorer' } },
 
   { slot: 'suit', id: 'blueSuit', name: '파란 운동복', unlock: free, look: {} },
   { slot: 'suit', id: 'redSuit', name: '빨간 운동복', unlock: gold(500), look: { suit: '#e84a5f' } },
@@ -181,6 +184,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'suit', id: 'taekwondo', name: '태권도복', unlock: gold(1500), look: { suit: '#ffffff', stripe: '#2b2f3f', cut: 'taekwondo' } },
   { slot: 'suit', id: 'dino', name: '공룡 잠옷', unlock: gold(4000), look: { suit: '#6cc56a', stripe: '#fff1a8', cut: 'dino' } },
   { slot: 'suit', id: 'space', name: '우주복', unlock: bosses(180), look: { suit: '#eef2f8', stripe: '#ff9a2e', cut: 'space' } },
+  { slot: 'suit', id: 'explorerVest', name: '탐험가 조끼', unlock: dexShare(75), look: { suit: '#c9a063', stripe: '#8a5f2c', cut: 'vest' } },
 
   { slot: 'hair', id: 'spiky', name: '삐죽 머리', unlock: free, look: {} },
   { slot: 'hair', id: 'bowl', name: '바가지 머리', unlock: gold(400), look: { style: 'bob' } },
@@ -198,6 +202,7 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'face', id: 'shades', name: '선글라스', unlock: gold(1500), look: { face: 'shades' } },
   { slot: 'face', id: 'moustache', name: '콧수염', unlock: bosses(60), look: { face: 'moustache' } },
   { slot: 'face', id: 'goggles', name: '비행 고글', unlock: timed(LAP, 180), look: { face: 'goggles' } },
+  { slot: 'face', id: 'magnifier', name: '돋보기 안경', unlock: dexShare(50), look: { face: 'magnifier' } },
 
   { slot: 'back', id: 'bareBack', name: '맨등', unlock: free, look: {} },
   { slot: 'back', id: 'bag', name: '책가방', unlock: gold(800), look: { back: { id: 'bag', color: '#e8653a' } } },
@@ -205,4 +210,5 @@ export const closet: readonly ClosetItem[] = [
   { slot: 'back', id: 'wings', name: '종이 날개', unlock: gold(3000), look: { back: { id: 'wings', color: '#ffffff' } } },
   { slot: 'back', id: 'jetpack', name: '제트팩', unlock: bosses(200), look: { back: { id: 'jetpack', color: '#e6ebf2' } } },
   { slot: 'back', id: 'goldCape', name: '금빛 망토', unlock: timed(TWO_LAPS, 390), look: { back: { id: 'cape', color: '#f0b21c' } } },
+  { slot: 'back', id: 'dexBag', name: '도감 배낭', unlock: dexShare(100), look: { back: { id: 'dexBag', color: '#3f9e6b' } } },
 ];

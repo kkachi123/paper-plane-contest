@@ -41,6 +41,7 @@ export class FeedbackSystem {
     events.on('ultimateGained', () => this.play('build'));
     events.on('ultimateUnleashed', () => this.play('ultimate'));
     events.on('buildRaised', () => this.play('build'));
+    events.on('dexAdded', () => this.play('dexAdded'));
     events.on('squadSwept', () => this.play('sweep'));
     events.on('momentumRaised', ({ top }) => this.play(top ? 'momentum' : 'momentumUp'));
     events.on('momentumBroken', () => this.play('momentumLost'));

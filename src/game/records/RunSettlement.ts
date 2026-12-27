@@ -26,6 +26,8 @@ export interface RunResult extends RunEarnings {
   /** 비행 시간(초)과 맞은 횟수 */
   sec: number;
   hits: number;
+  /** 도감에 새로 등록한 수 */
+  dexAdded: number;
   skills: SkillSummary[];
 }
 

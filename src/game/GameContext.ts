@@ -16,6 +16,7 @@ import type { Closet } from './closet/Closet.js';
 import type { Hangar } from './closet/Hangar.js';
 import type { UpgradeService } from './economy/UpgradeService.js';
 import type { Wallet } from './economy/Wallet.js';
+import type { Dex } from './dex/Dex.js';
 import type { TipBook } from './guide/TipBook.js';
 import type { ItemRegistry } from './items/IItemEffect.js';
 import type { MovePatternRegistry } from './movement/MovePatternRegistry.js';
@@ -52,6 +53,8 @@ export interface GameContext {
   abilities: AbilityRegistry;
   /** 비행 중에 내려오는 아이템의 동작 */
   items: ItemRegistry;
+  /** 만난 몬스터와 얻은 스킬, 아이템의 도감 */
+  dex: Dex;
   best: BestRecord;
   career: Career;
   /** 끝난 판의 골드와 기록을 남긴다 */

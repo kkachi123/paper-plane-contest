@@ -1,5 +1,6 @@
 import type { UnlockRuleDef } from '../../config/closet.js';
 import { Registry } from '../../core/Registry.js';
+import type { Dex } from '../dex/Dex.js';
 import type { BestRecord } from '../records/BestRecord.js';
 import type { BossMarks } from '../records/BossMarks.js';
 import type { Career } from '../records/Career.js';
@@ -11,11 +12,12 @@ export interface UnlockContext {
   readonly career: Pick<Career, 'bossKills'>;
   readonly best: Pick<BestRecord, 'value'>;
   readonly marks: Pick<BossMarks, 'at'>;
+  readonly dex: Pick<Dex, 'count' | 'total'>;
 }
 
 /** 지금까지 가장 잘한 정도. unit이 화면에 적는 방법을 정한다(config/text의 closet.now). */
 export interface UnlockProgress {
-  unit: 'kills' | 'meters' | 'time' | 'hits' | 'fightHits';
+  unit: 'kills' | 'entries' | 'meters' | 'time' | 'hits' | 'fightHits';
   value: number;
   /** 채워야 하는 값 */
   goal: number;

@@ -58,6 +58,17 @@ export const hatArts: Record<HatId, HatArt> = {
       oval(g, -0.72, -0.86, 0.12, 0.24, 'rgba(255,255,255,.6)', 0.6);
     },
   },
+  /** 챙이 넓은 탐험가 모자 */
+  explorer: {
+    draw: (g) => {
+      inked(g, [
+        [(k) => { k.moveTo(-0.92, -0.72); k.bezierCurveTo(-0.98, -1.95, -0.3, -1.82, 0, -1.66); k.bezierCurveTo(0.3, -1.82, 0.98, -1.95, 0.92, -0.72); k.closePath(); }, '#d9b06c'],
+        [(k) => k.ellipse(0, -0.66, 1.62, 0.3, 0, 0, TAU), '#e8c587'],
+      ], c.outline);
+      poly(g, [[-0.9, -1.04], [0.9, -1.04], [0.92, -0.78], [-0.92, -0.78]], '#8a5630');
+      disc(g, 0.52, -0.91, 0.15, GOLD);
+    },
+  },
 };
 
 const lens = (g: G, s: number, r: number, fill: string): void => oval(g, s * 0.4, 0.05, r, r, fill);
@@ -110,6 +121,18 @@ export const faceArts: Record<FaceWearId, (g: G) => void> = {
     g.quadraticCurveTo(s * 0.12, 0.44, 0, 0.34);
     g.fill();
   }),
+  /** 눈이 커다랗게 비치는 돋보기 */
+  magnifier: (g) => {
+    stroke(g, 0.09, DARK, [[-1.12, -0.06], [1.12, -0.06]]);
+    both((s) => {
+      const x = s * 0.45;
+      disc(g, x, 0.05, 0.45, '#8a5630');
+      disc(g, x, 0.05, 0.36, '#e2f5ff');
+      disc(g, x, 0.07, 0.23, DARK);
+      disc(g, x - 0.08, -0.02, 0.08, PAPER);
+      stroke(g, 0.06, 'rgba(255,255,255,.9)', [[x + 0.12, 0.27], [x + 0.25, 0.14]]);
+    });
+  },
 };
 
 interface BackArt {
@@ -169,6 +192,20 @@ export const backArts: Record<BackId, BackArt> = {
     }),
     strap: straps,
   },
+  /** 도감이 꽂힌 커다란 배낭. 어깨 위로 돌돌 만 지도가 보인다 */
+  dexBag: {
+    draw: (g, place, away, color) => {
+      inked(g, [
+        body(place, [[-1.12, 2.02, -0.45], [1.12, 2.02, -0.45], [1.12, 1.68, -0.45], [-1.12, 1.68, -0.45]], '#f3dfae'),
+        body(place, [[-0.92, 1.72, -0.4], [0.92, 1.72, -0.4], [1.02, 0.42, -0.4], [-1.02, 0.42, -0.4]], color),
+      ], c.outline);
+      if (!away) return;
+      inked(g, [body(place, [[-0.52, 1.42, -0.5], [0.52, 1.42, -0.5], [0.52, 0.62, -0.5], [-0.52, 0.62, -0.5]], '#ff5d73'), body(place, [[-0.34, 1.26, -0.5], [0.34, 1.26, -0.5], [0.34, 1.02, -0.5], [-0.34, 1.02, -0.5]], PAPER)], c.outline * 0.6);
+      const p = place(0, 0.82, -0.5);
+      disc(g, p.x, p.y, 0.1, GOLD);
+    },
+    strap: straps,
+  },
 };
 
 interface CutArt {
@@ -203,6 +240,19 @@ export const cutArts: Record<CutId, CutArt> = {
       dots.forEach((color, i) => {
         const p = place((i - 1) * 0.2, 1.08, 0.66);
         disc(g, p.x, p.y, 0.075, color);
+      });
+    },
+  },
+  /** 주머니가 달린 탐험가 조끼. 안에는 흰 셔츠를 입었다 */
+  vest: {
+    front: (g, place, o) => {
+      const trim = o.stripe ?? '#8a5f2c';
+      const shirt = [[-0.3, 1.76, 0.3], [0.3, 1.76, 0.3], [0.12, 0.5, 0.64], [-0.12, 0.5, 0.64]] as const;
+      const [x, y] = [0.26, 0.3];
+      inked(g, [body(place, shirt, PAPER)], 0.05, trim);
+      both((s) => {
+        inked(g, [body(place, [[s * 0.4, 1.02, 0.56], [s * (0.4 + x), 1.02, 0.42], [s * (0.4 + x), 1.02 - y, 0.46], [s * 0.4, 1.02 - y, 0.6]], '#e3c08a')], 0.045, trim);
+        lineOn(g, place, 0.07, trim, [[s * 0.38, 0.94, 0.58], [s * (0.42 + x), 0.94, 0.44]]);
       });
     },
   },

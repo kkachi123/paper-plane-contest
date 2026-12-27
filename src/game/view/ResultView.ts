@@ -1,5 +1,5 @@
 import type { LayoutDef } from '../../config/layout.js';
-import { flightText, type TextDef } from '../../config/text.js';
+import { dexText, flightText, type TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { SettledRun } from '../records/RunSettlement.js';
@@ -22,7 +22,7 @@ export class ResultView {
     const h = p.pad * 2 + cell.h + flight.h + (res.skills.length > 0 ? skills.h : 0);
     r.roundRect(p.x, p.y, p.w, h, p.radius, this.theme.white, this.theme.navy, 3);
     this.cells(r, res);
-    r.text(flightText(this.text, res.sec, res.hits), p.x + p.w / 2, p.y + p.pad + cell.h + flight.y, { size: type.small, color: this.theme.navy, align: 'center' });
+    r.text(flightText(this.text, res.sec, res.hits) + dexText(this.text, res.dexAdded), p.x + p.w / 2, p.y + p.pad + cell.h + flight.y, { size: type.small, color: this.theme.navy, align: 'center' });
     this.skills(r, res);
   }
 

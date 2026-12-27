@@ -35,9 +35,8 @@ export const createLayout = (h: number) => {
       /** 아이들이 줄지어 서는 범위(발 위치) */
       crowd: { top: 252 + spare * 0.22, bottom: h - 196 - spare * 0.09 },
       start: rect(70, h - 186 - spare * 0.08, 220, 60),
-      closet: rect(20, h - 108 - spare * 0.05, 102, 44),
-      upgrade: rect(129, h - 108 - spare * 0.05, 102, 44),
-      records: rect(238, h - 108 - spare * 0.05, 102, 44),
+      /** 아래쪽 버튼 줄. 왼쪽부터 꾸미기, 강화소, 도감, 내 기록 */
+      menu: { x: 14, y: h - 108 - spare * 0.05, w: 77, h: 44, gap: 8 },
       settings: rect(304, 14, 42, 40),
       bestY: h - 26,
     },
@@ -106,6 +105,24 @@ export const createLayout = (h: number) => {
       action: rect(40, h - 78 - spare * 0.12, 170, 50),
       toTitle: rect(222, h - 78 - spare * 0.12, 98, 50),
     },
+    /** 도감: 위에는 모은 수와 다음 보상, 가운데는 묶음마다 한 줄, 아래는 설명 */
+    dex: {
+      titleY: 38 + spare * 0.1,
+      head: { left: 16, right: 344, y: 64 + spare * 0.16 },
+      bar: { x: 14, y: 72 + spare * 0.17, w: 332, h: 12, mark: 3 },
+      tab: { x: 14, y: 94 + spare * 0.22, w: 105, h: 32, gap: 8.5 },
+      /** 탭마다 한 줄에 놓는 칸 수 */
+      columns: { monster: 4, skill: 5, item: 3 },
+      /** 몇 개뿐인 줄은 이만큼으로 나눠 넓게 쓴다 */
+      few: 3,
+      row: { x: 14, y: 133 + spare * 0.28, w: 332, h: 95 + spare * 0.1, titleY: 14, tileY: 20, perPage: 3 },
+      tile: { h: 69 + spare * 0.04, gap: 6, radius: 13, padX: 4, artY: 28 + spare * 0.02, enemy: 13.5, enemyDown: -1, badge: 36, nameUp: 7 },
+      dotsY: 427 + spare * 0.62,
+      info: { x: 14, y: 438 + spare * 0.66, w: 332, h: 62, radius: 14, padX: 14, nameY: 26, lineY: 49 },
+      toTitle: rect(110, h - 86 - spare * 0.12, 140, 50),
+    },
+    /** 날면서 도감에 등록했을 때의 작은 알림. 응원 말풍선 바로 아래 */
+    dexToast: { sec: 1.5, y: 138, h: 24, padX: 12, gap: 6, textY: 17, drop: 12, alpha: 0.88 },
     /** 강화 연출 화면 */
     enhance: {
       nameY: 42 + spare * 0.1,

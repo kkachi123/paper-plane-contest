@@ -95,14 +95,6 @@ export class ClosetView {
     g.restore();
   }
 
-  /** 몇 쪽 가운데 몇 번째인지. 한 쪽뿐이면 그리지 않는다. */
-  dots(r: Renderer, pages: number, page: number): void {
-    if (pages < 2) return;
-    const { theme: t } = this.ctx.config;
-    const { closet: { dots: L }, centerX } = this.ctx.layout();
-    for (let i = 0; i < pages; i++) r.circle(centerX + (i - (pages - 1) / 2) * L.gap, L.y, L.r, i === page ? t.gold : t.white, t.navy, 2);
-  }
-
   /** 강화 버튼의 자리. */
   raiseRect(): Rect {
     const { info, ability: { raise: b } } = this.ctx.layout().closet;

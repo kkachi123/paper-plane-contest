@@ -1,6 +1,7 @@
 import { createConfig } from './config/index.js';
 import { closet as closetItems } from './config/closet.js';
 import { heroOutfit } from './config/crowd.js';
+import { dexRules } from './config/dex.js';
 import { uiFeedback } from './config/feedback.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
@@ -32,6 +33,10 @@ import { Hangar } from './game/closet/Hangar.js';
 import { UpgradeService } from './game/economy/UpgradeService.js';
 import { Wallet } from './game/economy/Wallet.js';
 import type { GameContext } from './game/GameContext.js';
+import { Dex } from './game/dex/Dex.js';
+import { dexKey, dexPages } from './game/dex/dexPages.js';
+import { CollectRuleRegistry } from './game/dex/ICollectRule.js';
+import { registerCollectRules } from './game/dex/registerCollectRules.js';
 import { TipBook } from './game/guide/TipBook.js';
 import { ItemRegistry } from './game/items/IItemEffect.js';
 import { registerItems } from './game/items/registerItems.js';
@@ -44,6 +49,7 @@ import { importPlayLog } from './game/records/importPlayLog.js';
 import { RunCheckpoint } from './game/records/RunCheckpoint.js';
 import { RunSettlement } from './game/records/RunSettlement.js';
 import { ClosetScene } from './game/scenes/ClosetScene.js';
+import { DexScene } from './game/scenes/DexScene.js';
 import { PlayScene } from './game/scenes/PlayScene.js';
 import { ResultScene } from './game/scenes/ResultScene.js';
 import { registerUnlockRules } from './game/unlocks/registerUnlockRules.js';
@@ -95,13 +101,18 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
   importPlayLog(storage, career);
   const marks = new BossMarks(storage);
+  const collectRules = new CollectRuleRegistry();
+  registerCollectRules(collectRules);
+  const dex = new Dex(dexPages(config, biomes, text), dexRules, collectRules, storage);
   const unlockRules = new UnlockRuleRegistry();
   registerUnlockRules(unlockRules);
-  const closet = new Closet(closetItems, heroOutfit, { career, best, marks }, unlockRules, storage, wallet);
+  const closet = new Closet(closetItems, heroOutfit, { career, best, marks, dex }, unlockRules, storage, wallet);
   const hangar = new Hangar(storage, wallet, (plane) => closet.owns(plane));
   const checkpoint = new RunCheckpoint(storage);
   const settlement = new RunSettlement(best, career, marks, wallet, closet, checkpoint);
   const recovered = settlement.recover();
+  // 도감이 생기기 전에 이긴 보스도 센다
+  dex.bring(Object.fromEntries(Object.entries(career.data.bosses).map(([id, times]) => [dexKey.monster(id), times])));
   closet.collect();
   if (testSave.on) fillSave(wallet, closet, testSave);
 
@@ -155,6 +166,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     hangar,
     abilities,
     items,
+    dex,
     best,
     career,
     settlement,
@@ -170,7 +182,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
     shotFlights,
   };
 
-  scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, recovered)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx));
+  scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, recovered)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx)).register(SceneKeys.dex, new DexScene(ctx));
   scenes.change(SceneKeys.title);
   tools?.attach(host, game);
   game.start();

@@ -1,30 +1,25 @@
 # 천하제일 비행기 대회 구조도
 
-v0.19 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.20 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.19와 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다. MultiShotSkill과 Storm은 없앴습니다.
+초록은 v0.20에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 코디를 얻는 규칙 목록 (수정 1) | UnlockCondition, IUnlockRule | 조건이 종류와 숫자 하나뿐이라 "3번까지만 맞고 두 바퀴"처럼 묶을 수 없었음. 규칙이 모두 참이면 달성하고, 새 규칙을 더해도 Closet은 그대로 |
-| 한 판의 보스 기록 (수정 1) | RunRecorder, RunRecord | 규칙들이 같은 한 판의 기록만 보게 해, 서로 다른 판의 결과가 섞여 열리지 않게 함 |
-| 멀티샷 → 뭉치탄 | HeavyShotSkill | 탄 수가 연사, 분열, 피해와 서로 곱해져 끝없이 세짐. 수 대신 탄 하나를 키움 |
-| 종이 폭풍 → 집중 사격 | Focus | 같은 적을 이어서 맞힐수록 아픔. 보스에는 강하고 떼에는 약해짐. 조준 고리는 Focused를 듣는 FxDirector가 그림 |
-| 가까울수록 센 무기 | CloseHit, HomingSkill, BoomerangSkill, WaterBalloonSkill, Squadron | 거리 규칙 하나를 네 스킬이 함께 씀 |
-| 뚫을수록 약해지는 탄 | Bullet, PierceSkill | 떼를 한 줄로 쓸어버리지 않게 함 |
-| 한 번만 튕기는 도탄, 둘로만 갈라지는 분열탄 | RicochetSkill, SplitSkill | 단계마다 수 대신 세기가 자람 |
-| 천하제일 기술을 얻는 때 | SkillInventory, SkillRuleConfig, LevelUpView | 보스를 이긴 수도 조건에 넣어, 운이 좋아도 너무 빨리 완성되지 않음 |
-| 들어서는 보스는 다치지 않음 | Enemy, Ultimate | 나오자마자 체력이 절반씩 깎이던 것을 막음. 기술은 그동안 기다림 |
+| 도감 | Dex, DexCatalog | 무엇을 등록했는지만 기억함. 목록은 게임 설정에서 만들어, 몬스터나 스킬을 더하면 도감에도 저절로 들어감 |
+| 등록되는 규칙 | ICollectRule, LuckyRule, FirstRule | 몬스터는 확률과 확정, 스킬과 아이템은 처음 얻을 때. 종류마다 규칙만 바꿔 끼움 |
+| 판과 도감 사이 | DexRecorder | 이벤트를 듣고 도감에 알리기만 함. 스킬, 아이템, 전투 코드는 도감을 모름 |
+| 도감 보상 | DexShareRule | v0.19에 만든 해금 규칙 목록에 하나를 더함. Closet의 코드는 그대로 |
 
 ## 구조 점검
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
-| 기존 클래스 수정 없이 추가(OCP) | 통과 | 적, 보스, 맵, 스킬, 분류, 빌드 스킬, 천하제일 기술, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
-| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 천하제일 기술, 아이템, 비행기를 하나씩 써 보고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
+| 기존 클래스 수정 없이 추가(OCP) | 통과 비행기, 도감, 강화, 소리,, 분류, 빌드 스킬, 천하제일 기술, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
+| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 천하제일 기술, 아이템, 비행기를 하나씩 써 보고, 도감의 등록 규칙과 소개를 확인하고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
 | 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력은 모두 계약(인터페이스)으로 사용 |
 | 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
@@ -303,8 +298,6 @@ SquadSystem ..> RunEvents : SquadSwept 발행
 RunController --> CruiseSystem : 카드를 고르면 질주
 CruiseSystem ..> RunEvents : LevelUp, PlaneEvolved 구독, Dashed 발행
 FlightLog ..> CruiseSystem : 속도 배율
-cssClass "Bullet,SkillInventory,Enemy" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ② 화면과 환경설정
@@ -667,8 +660,6 @@ class ItemView {
   +ShowRing(item, left)
 }
 ItemView ..> RunEvents : ItemTaken 구독
-cssClass "LevelUpView,FxDirector" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -944,10 +935,6 @@ class BadgeConfig {
 }
 SkillConfig --> BadgeConfig : 카드 아이콘
 UltimateData --> BadgeConfig : 비행 화면 아이콘
-cssClass "HeavyShotSkill,Focus,CloseHit" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "HomingSkill,BoomerangSkill,WaterBalloonSkill,Squadron,PierceSkill,RicochetSkill,SplitSkill,LightningSkill,SkillInventory,SkillRuleConfig,LevelUpView,Ultimate" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑤ 설정 데이터
@@ -1566,7 +1553,7 @@ class IUnlockRule {
 class UnlockContext {
   <<readonly struct>>
   +Run : RunRecord
-  +Career, Best, Marks
+  +Career, Best, Marks, Dex
 }
 class TotalRule {
   <<Serializable>>
@@ -1585,6 +1572,14 @@ class AtMostRule {
   <<Serializable>>
   +field : Sec | Hits | FightHits
   +most : float
+}
+class DexShareRule {
+  <<Serializable>>
+  +percent : int
+}
+class Dex {
+  <<C# 클래스>>
+  +Count, Total : int
 }
 class RunRecorder {
   <<C# 클래스>>
@@ -1692,7 +1687,9 @@ ClosetItemConfig *-- UnlockCondition
 UnlockCondition o-- IUnlockRule : 모두 참이면 달성
 IUnlockRule ..> UnlockContext : 읽기만 함
 IUnlockRule <|.. TotalRule : 보스 수, 최고 거리
+IUnlockRule <|.. DexShareRule : 도감을 채운 만큼
 IUnlockRule <|.. BossRule
+UnlockContext --> Dex : 등록한 수
 BossRule <|-- ClearBossRule : 그 보스까지 이기기
 BossRule <|-- AtMostRule : 제한 시간, 피격 수
 AbilityStep --> PlaneAbility
@@ -1719,9 +1716,9 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
-cssClass "UnlockCondition,IUnlockRule,UnlockContext,TotalRule,BossRule,ClearBossRule,AtMostRule,RunRecorder,RunRecord,BossMarks" added
+cssClass "DexShareRule,Dex" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Closet,ClosetItemConfig,RunSettlement" changed
+cssClass "UnlockContext" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -1834,6 +1831,98 @@ TwinsEffect ..> BulletPool : 따라 쏘기
 ClockEffect ..> FoeClock
 ```
 
+## ⑨ 도감
+
+만난 몬스터와 얻은 스킬, 아이템을 모읍니다. 몬스터는 잡을 때마다 운을 시험하고, 정해진 수를 잡으면 반드시 등록됩니다.
+
+```mermaid
+classDiagram
+direction TB
+class DexRecorder {
+  <<C# 클래스>>
+  +Added : int
+  -Meet(key)
+}
+class Dex {
+  <<C# 클래스>>
+  +Count, Total : int
+  +Has(key) bool
+  +Progress(key) int
+  +Meet(key) DexEntryConfig
+  +Bring(met)
+  +Save()
+}
+class DexCatalog {
+  <<ScriptableObject>>
+  +pages : DexPage[]
+}
+class DexEntryConfig {
+  <<ScriptableObject>>
+  +displayName, line, place : string
+  +art : Sprite
+  +rule : ICollectRule
+}
+class ICollectRule {
+  <<interface>>
+  +Sure : int
+  +Accepts(times, luck) bool
+}
+class LuckyRule {
+  <<Serializable>>
+  +chance : float
+  +sure : int
+}
+class FirstRule {
+  <<Serializable>>
+}
+class DexView {
+  <<MonoBehaviour>>
+  -OnTab(id)
+  -OnTile(entry)
+}
+class DexToast {
+  <<MonoBehaviour>>
+  -waiting : Queue~string~
+  +Show(name)
+}
+class ScrollSnap {
+  <<MonoBehaviour>>
+}
+class RunEvents {
+  <<C# 클래스>>
+  +EnemyKilled, ItemTaken
+  +SkillLearned, BuildRaised
+  +UltimateGained, DexAdded
+}
+class RunController {
+  <<MonoBehaviour>>
+}
+class ISaveStore {
+  <<interface>>
+}
+class DexShareRule {
+  <<Serializable>>
+}
+RunController --> DexRecorder : 판마다 새로 만듦
+DexRecorder --> RunEvents : 듣고, 등록되면 알림
+DexRecorder --> Dex : 만났다고 알림
+RunController ..> Dex : 판이 끝나면 저장
+Dex --> DexCatalog
+Dex --> ISaveStore
+DexCatalog *-- DexEntryConfig
+DexEntryConfig o-- ICollectRule
+ICollectRule <|.. LuckyRule : 몬스터, 보스
+ICollectRule <|.. FirstRule : 스킬, 아이템
+DexView --> Dex : 무엇을 모았는지
+DexView --> ScrollSnap : 옆으로 넘기기
+DexToast --> RunEvents : 등록되면 작게 알림
+DexShareRule ..> Dex : 보상 코디의 조건
+cssClass "DexRecorder,Dex,DexCatalog,DexEntryConfig,ICollectRule,LuckyRule,FirstRule,DexView,DexToast,DexShareRule" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "RunEvents" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
 ## 웹 코드와 유니티 대응표
 
 | 웹 코드 | 유니티에서 | 구조도 |
@@ -1872,6 +1961,9 @@ ClockEffect ..> FoeClock
 | Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |
 | unlocks/* (UnlockCondition, IUnlockRule, UnlockRuleRegistry) | `[SerializeReference] List<IUnlockRule>`를 가진 UnlockCondition. 등록 대신 인스펙터에서 규칙을 고름 | 구조도 ⑦ |
 | RunRecorder, RunRecord, BossMarks | 같은 이름의 C# 클래스 | 구조도 ⑦ |
+| Dex, DexRecorder, dex/registerCollectRules | 같은 이름의 C# 클래스, `[SerializeReference]` ICollectRule | 구조도 ⑨ |
+| dexPages, config/dex | DexCatalog와 DexEntryConfig | 구조도 ⑨ |
+| DexScene, DexView, DexToast | DexView, DexToast 프리팹 | 구조도 ⑨ |
 | Hangar | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | config/planeTiers | 단계마다의 비행기 프리팹 변형 | PlaneTierConfig (구조도 ⑦) |
 | ItemSystem, config/items | ItemDirector와 풍선 프리팹, ItemConfig, ItemRuleConfig | 구조도 ⑧ |

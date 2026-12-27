@@ -1,4 +1,5 @@
 import { AtMostRule, ClearBossRule } from './BossRule.js';
+import { DexShareRule } from './DexShareRule.js';
 import type { UnlockRuleRegistry } from './IUnlockRule.js';
 import { TotalRule } from './TotalRule.js';
 
@@ -7,6 +8,7 @@ export const registerUnlockRules = (rules: UnlockRuleRegistry): void => {
   rules
     .register('bossTotal', (d) => new TotalRule(d, 'kills', ({ career }) => career.bossKills))
     .register('bestMeters', (d) => new TotalRule(d, 'meters', ({ best }) => best.value))
+    .register('dexShare', (d) => new DexShareRule(d))
     .register('clearBoss', (d) => new ClearBossRule(d))
     .register('timeLimit', (d) => new AtMostRule(d, 'sec', 'time'))
     .register('hitLimit', (d) => new AtMostRule(d, 'hits', 'hits'))

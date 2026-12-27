@@ -1,8 +1,8 @@
 export type HairId = 'spiky' | 'bob' | 'buns' | 'short' | 'topknot' | 'afro' | 'blaze' | 'ponytail' | 'twintails' | 'bolt';
-export type HatId = 'paper' | 'crown' | 'helmet';
-export type CutId = 'track' | 'taekwondo' | 'space' | 'dino';
-export type FaceWearId = 'bandage' | 'glasses' | 'shades' | 'goggles' | 'moustache';
-export type BackId = 'cape' | 'bag' | 'wings' | 'jetpack';
+export type HatId = 'paper' | 'crown' | 'helmet' | 'explorer';
+export type CutId = 'track' | 'taekwondo' | 'space' | 'dino' | 'vest';
+export type FaceWearId = 'bandage' | 'glasses' | 'shades' | 'goggles' | 'moustache' | 'magnifier';
+export type BackId = 'cape' | 'bag' | 'wings' | 'jetpack' | 'dexBag';
 
 /** 옷차림. 캐릭터 하나의 색과 머리 모양. */
 export interface Outfit {

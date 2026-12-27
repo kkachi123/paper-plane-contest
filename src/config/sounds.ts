@@ -24,6 +24,7 @@ export const sound: SoundConfig = {
     pick: { layers: tune('sine', 0.4, 0.08, 0.16, [784, 1175]) },
     arrive: { layers: tune('sine', 0.28, 0.12, 0.3, [659, 988]) },
     item: { layers: [{ wave: 'noise', from: 3600, to: 1400, sec: 0.06, gain: 0.5 }, ...tune('triangle', 0.3, 0.06, 0.16, [784, 1047, 1568])] },
+    dexAdded: { layers: [{ wave: 'noise', from: 900, to: 2600, sec: 0.08, gain: 0.25 }, ...tune('sine', 0.26, 0.09, 0.2, [1047, 1319, 1568])] },
     sweep: { minGapSec: 0.4, layers: [{ wave: 'noise', from: 1800, to: 4600, sec: 0.12, gain: 0.3 }, ...tune('triangle', 0.24, 0.05, 0.14, [659, 880, 1319])] },
     momentumUp: { layers: [{ wave: 'noise', from: 400, to: 3000, sec: 0.4, gain: 0.4 }, ...tune('triangle', 0.24, 0.06, 0.16, [523, 784])] },
     momentumLost: { layers: [{ wave: 'triangle', from: 620, to: 130, sec: 0.45, gain: 0.26 }, { wave: 'noise', from: 2200, to: 200, sec: 0.4, gain: 0.3 }] },

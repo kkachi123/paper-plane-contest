@@ -11,6 +11,9 @@ export const clock = (sec: number): string => {
   return [min > 0 ? `${min}분` : '', rest > 0 || min === 0 ? `${rest}초` : ''].filter((w) => w !== '').join(' ');
 };
 
+/** 이번 판에 도감에 등록한 수. 없으면 빈 글자 */
+export const dexText = (def: TextDef, added: number): string => (added > 0 ? ` · ${def.dex.run.replace('{n}', String(added))}` : '');
+
 /** 이번 판의 비행 시간과 맞은 횟수. 코디 조건을 채웠는지 견줘 볼 수 있다 */
 export const flightText = (def: TextDef, sec: number, hits: number): string => def.flight.replace('{time}', timer(sec)).replace('{hits}', String(hits));
 
@@ -19,7 +22,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.19',
+  version: 'v0.20',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -67,6 +70,8 @@ export const text = {
   ultimate: '천하제일 기술',
   revived: '다시 일어났다!',
   arrived: '도착!',
+  /** 아이템을 잡은 순간 비행기 위에 뜨는 말 */
+  itemTaken: '{name}!',
   /** 떼를 모두 잡았을 때, 가장 빨라졌거나 맞아서 느려졌을 때 비행기 위에 뜨는 말 */
   swept: '싹쓸이!',
   slowed: '주춤!',
@@ -91,9 +96,9 @@ export const text = {
     /** 설명 칸의 줄 이름 */
     lines: { ability: '능력', goal: '조건', next: '다음' },
     /** 조건에 얼마나 다가갔는지. 이름은 UnlockProgress의 unit. 거리는 채웠는데 다른 것이 모자라면 가장 잘한 기록과 목표를 함께 적는다 */
-    now: { kills: '{v}/{goal}마리', meters: '{v}/{goal}m', time: '최고 {v} / 목표 {goal}', hits: '최소 {v}번 / 목표 {goal}번 이하', fightHits: '최소 {v}번 / 목표 {goal}번' },
+    now: { kills: '{v}/{goal}마리', entries: '{v}/{goal}종', meters: '{v}/{goal}m', time: '최고 {v} / 목표 {goal}', hits: '최소 {v}번 / 목표 {goal}번 이하', fightHits: '최소 {v}번 / 목표 {goal}번' },
     /** 칸에 적는 짧은 말. 한 판에 채우는 조건은 눌러서 본다 */
-    tile: { kills: '보스 {v}/{goal}', meters: '{v}/{goal}m', oneRun: '한 판 도전' },
+    tile: { kills: '보스 {v}/{goal}', entries: '도감 {v}/{goal}', meters: '{v}/{goal}m', oneRun: '한 판 도전' },
     /** 판이 끝나고 새로 얻은 것을 알릴 때 */
     earned: '새 코디: {name}',
     more: ' 외 {n}개',
@@ -106,6 +111,23 @@ export const text = {
     nextOdds: '다음 성공 확률',
     again: '한 번 더',
     done: '확인',
+  },
+  dex: {
+    title: '도감',
+    button: '도감',
+    tabs: { monster: '몬스터', skill: '스킬', item: '아이템' },
+    build: '빌드 스킬',
+    item: '아이템',
+    /** 아직 등록하지 못한 것의 이름 */
+    unknown: '???',
+    /** 반드시 등록될 때까지 잡은 수. 처음 얻으면 바로 등록되는 것은 first */
+    sure: '확정까지 {v}/{goal}',
+    first: '플레이 중에 얻으면 바로 등록돼요',
+    next: '{n}종 보상: {name}',
+    done: '도감 완성!',
+    /** 날고 있을 때 이름 앞에 붙이는 말과, 결과 화면에 적는 이번 판에 등록한 수 */
+    added: '도감 등록!',
+    run: '도감 +{n}',
   },
   confirmAgain: '한 번 더 누르면 끝나요',
   pause: {

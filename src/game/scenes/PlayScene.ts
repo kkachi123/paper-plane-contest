@@ -5,6 +5,7 @@ import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
+import { DexRecorder } from '../dex/DexRecorder.js';
 import { Crowd } from '../crowd/Crowd.js';
 import { PlaneMotion } from '../flight/PlaneMotion.js';
 import type { GameContext } from '../GameContext.js';
@@ -13,6 +14,7 @@ import { Run } from '../Run.js';
 import { calmScreen, type Actor, type PlaneLook } from '../stage/StageFrame.js';
 import { ItemToast } from '../view/ItemToast.js';
 import { Banner } from '../view/Banner.js';
+import { DexToast } from '../view/DexToast.js';
 import { CheerView } from '../view/CheerView.js';
 import { GroupBars } from '../view/GroupBars.js';
 import { GuideView } from '../view/GuideView.js';
@@ -36,8 +38,10 @@ export class PlayScene implements IScene {
   private readonly buttons: ButtonGroup<UiMoment>;
   private readonly pauseWindow: PauseWindow;
   private readonly countdown: CountdownWindow;
+  private readonly dexToast: DexToast;
   private motion!: PlaneMotion;
   private run!: Run;
+  private dexRecorder!: DexRecorder;
   private phase: Phase = 'launch';
   /** 지금 단계에 들어선 뒤 지난 시간 */
   private phaseTime = 0;
@@ -66,6 +70,7 @@ export class PlayScene implements IScene {
     this.cheerView = new CheerView(config.theme, layout);
     this.banner = new Banner(config.theme, layout);
     this.toast = new ItemToast(config.theme, layout);
+    this.dexToast = new DexToast(config.theme, text, layout);
     this.guide = new GuideView(config.theme, text, layout);
     this.crowd = new Crowd(config.intro, () => ctx.hangar.model(ctx.closet.plane));
   }
@@ -80,7 +85,10 @@ export class PlayScene implements IScene {
     events.on('shotFired', () => this.motion.kick());
     events.on('planeEvolved', () => this.motion.evolve());
     events.on('biomeEntered', ({ name, home }) => this.banner.show(home ? text.lap : text.arrived, name));
-    events.on('itemTaken', ({ def }) => this.toast.show(def.name));
+    events.on('itemTaken', ({ def }) => this.toast.show(text.itemTaken.replace('{name}', def.name)));
+    this.dexRecorder = new DexRecorder(events, this.ctx.dex);
+    this.dexToast.clear();
+    events.on('dexAdded', ({ entry }) => this.dexToast.show(entry.name));
     events.on('squadSwept', () => {
       if (this.time - this.praisedAt < config.squads.praiseEverySec) return;
       this.praisedAt = this.time;
@@ -130,6 +138,7 @@ export class PlayScene implements IScene {
     this.phaseTime += dt;
     this.banner.update(dt);
     this.toast.update(dt);
+    this.dexToast.update(dt);
     this.guide.update(dt);
     if (this.phase === 'launch') this.updateLaunch(dt);
     else if (this.phase === 'fly') {
@@ -153,6 +162,7 @@ export class PlayScene implements IScene {
   /** 도중에 꺼져도 잃지 않게 지금까지 번 것을 적어 둔다. */
   private keepSafe(): void {
     this.saveDue = false;
+    this.ctx.dex.save();
     if (!this.settled) this.ctx.checkpoint.save(this.result());
   }
 
@@ -197,6 +207,7 @@ export class PlayScene implements IScene {
     windows.clear();
     music.duck(false);
     this.settled = true;
+    this.ctx.dex.save();
     scenes.change(to, settlement.settle(this.result()));
   }
 
@@ -229,7 +240,7 @@ export class PlayScene implements IScene {
   private result(): RunResult {
     const { log, skills, gold, boss, recorder } = this.run;
     return {
-      meters: log.meters, distance: log.distance, kills: log.kills, gold: gold.total, bosses: boss.defeated, record: recorder.record, sec: log.time, hits: recorder.hits, skills: skills.summary(),
+      meters: log.meters, distance: log.distance, kills: log.kills, gold: gold.total, bosses: boss.defeated, record: recorder.record, sec: log.time, hits: recorder.hits, dexAdded: this.dexRecorder.added, skills: skills.summary(),
     };
   }
 
@@ -321,6 +332,7 @@ export class PlayScene implements IScene {
     this.hud.render(r, { hp: Math.max(0, p.hp), maxHp: p.maxHp, meters: run.log.meters, sec: run.log.time, level: run.level.level, speed: this.phase === 'fly' && run.speed !== null ? { value: run.speed, color: run.momentum.current?.color } : null, xpProgress: run.level.progress, gold: run.gold.total, bosses: run.boss.current.map((b) => ({ name: b.def.name, hpRatio: b.hpRatio })), hurt: run.fx.screen.edge, goldPop: run.fx.screen.goldPop, skills: run.skills.summary() });
     if (this.phase === 'fly') this.buttons.render(r);
     if (this.phase === 'fly') this.toast.render(r, p);
+    this.dexToast.render(r);
     this.banner.render(r);
     this.cheerView.render(r, run.cheer.state);
   }

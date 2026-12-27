@@ -1,7 +1,7 @@
 import { crowd as crowdCfg } from '../../config/crowd.js';
 import type { UiMoment } from '../../config/feedback.js';
 import type { IScene } from '../../core/IScene.js';
-import type { Vec2 } from '../../core/math.js';
+import type { Rect, Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
@@ -40,13 +40,20 @@ export class TitleScene implements IScene {
     const career = new CareerWindow(ctx, bossOrder);
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().title.start, text.start, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play, undefined, { cover: false }))
-      .add(new CanvasButton(() => layout().title.closet, text.closet.button, () => (ctx.closet.hasNews ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.closet))
-      .add(new CanvasButton(() => layout().title.upgrade, text.upgrade.button, () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
-      .add(new CanvasButton(() => layout().title.records, text.records, layout().secondaryButton), 'open', () => windows.open(career))
+      .add(new CanvasButton(() => this.menuRect(0), text.closet.button, () => (ctx.closet.hasNews ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.closet))
+      .add(new CanvasButton(() => this.menuRect(1), text.upgrade.button, () => (ctx.upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
+      .add(new CanvasButton(() => this.menuRect(2), text.dex.button, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.dex))
+      .add(new CanvasButton(() => this.menuRect(3), text.records, layout().secondaryButton), 'open', () => windows.open(career))
       .add(new CanvasButton(() => layout().title.settings, { icon: gearIcon }, layout().secondaryButton), 'open', () => windows.open(settings));
     this.bubble = new SpeechBubble(ctx.config.theme, layout);
     this.crowd = new Crowd(ctx.config.intro, () => ctx.hangar.model(ctx.closet.plane));
     if (recovered && recovered.gold > 0) this.news = text.recovered.replace('{n}', recovered.gold.toLocaleString('ko-KR'));
+  }
+
+  /** 아래쪽 버튼 줄의 i번째 자리 */
+  private menuRect(i: number): Rect {
+    const { x, y, w, h, gap } = this.ctx.layout().title.menu;
+    return { x: x + i * (w + gap), y, w, h };
   }
 
   enter(): void {

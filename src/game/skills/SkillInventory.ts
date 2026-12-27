@@ -85,6 +85,7 @@ export class SkillInventory {
     if (!mine) {
       mine = { def, skill: this.registry.get(def.kind)(def, this.ctx), level: 0 };
       this.owned.set(def.id, mine);
+      this.ctx.events.emit('skillLearned', { def });
     }
     mine.level = Math.min(def.maxLevel, mine.level + 1);
     mine.skill.onLevel(mine.level);

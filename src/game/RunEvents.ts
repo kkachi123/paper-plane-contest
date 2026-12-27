@@ -1,6 +1,7 @@
 import type { GroupDef } from '../config/groups.js';
-import type { SplashStyle } from '../config/types.js';
+import type { SkillDef, SplashStyle } from '../config/types.js';
 import type { Vec2 } from '../core/math.js';
+import type { DexEntry } from './dex/dexPages.js';
 import type { Enemy } from './entities/Enemy.js';
 import type { ItemDef } from '../config/items.js';
 import type { Projectile, ProjectileSpec } from './entities/Projectile.js';
@@ -55,6 +56,10 @@ export interface RunEvents {
   swung: object;
   /** 눈보라가 sec초 동안 화면을 덮음 */
   blizzarded: { sec: number };
+  /** 이번 판에 처음 배운 스킬 */
+  skillLearned: { def: SkillDef };
+  /** 도감에 새로 등록됨 */
+  dexAdded: { entry: DexEntry };
   /** 다섯 칸을 한 분류로 채워 천하제일 기술을 얻음 */
   ultimateGained: { group: GroupDef };
   /** 천하제일 기술이 나감 */
