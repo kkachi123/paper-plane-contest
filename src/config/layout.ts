@@ -81,8 +81,10 @@ export const createLayout = (h: number) => {
         info: {
           x: 14, y: 349 + spare * 0.4, w: 332, h: 144, radius: 16, padX: 14, lockedAlpha: 0.55, badge: { y: 14, size: 58, gap: 12 },
           nameY: 39, nameOnlyY: 51, starY: 58, star: { gap: 21, r: 9 }, priceY: 28, lineY: 98, lineGap: 25, labelGap: 8,
+          /** 조건 앞에 놓는 비행기 그림의 크기와 차지하는 너비 */
+          plane: { scale: 0.3, w: 32 },
         },
-        raise: rect(242, 349 + spare * 0.4 + 36, 90, 36),
+        act: rect(242, 349 + spare * 0.4 + 36, 90, 36),
       },
       padX: 11,
       badge: { size: 50, gap: 10 },
@@ -113,6 +115,7 @@ export const createLayout = (h: number) => {
       dots: { y: 433 + spare * 0.58, gap: 15, r: 3.6 },
       /** 설명 칸. rowY는 줄 수마다의 글자 높이. 첫 줄은 이름과 값(또는 진행도), 다음 줄부터 이름표와 내용 */
       info: { x: 14, y: 443 + spare * 0.62, w: 332, h: 70, radius: 14, padX: 14, labelGap: 8, rowY: [[42], [30, 53], [23, 43, 62]], /** 줄 수마다 능력 아이콘의 크기 */ badge: [0, 22, 17] },
+      toAbility: rect(246, 443 + spare * 0.62 + 17, 90, 32),
       go: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 21, radius: 14, lift: 4 } satisfies ButtonStyle,
       action: rect(40, h - 78 - spare * 0.12, 170, 50),
       toTitle: rect(222, h - 78 - spare * 0.12, 98, 50),

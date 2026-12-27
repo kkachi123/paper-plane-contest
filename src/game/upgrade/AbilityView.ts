@@ -2,11 +2,20 @@ import type { PlaneItem } from '../../config/closet.js';
 import type { Rect, Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { GameContext } from '../GameContext.js';
-import { poly, starPoints } from '../stage/sprites.js';
+import { planeSprite } from '../stage/PlaneView.js';
+import { poly, stamp, starPoints } from '../stage/sprites.js';
 import { badge } from '../view/badge.js';
 import { coinWidth, priceTag } from '../view/goldLabel.js';
 import type { RaiseShow } from '../view/RaiseShow.js';
 import { newDot, tileCard, wornMark, type TileState } from '../view/tile.js';
+
+/** 설명 칸의 한 줄. model은 글 앞에 놓는 비행기 그림 */
+interface Line {
+  label: string;
+  words: string;
+  color: string;
+  model?: string;
+}
 
 /** 특수 능력의 칸과 설명을 그린다. */
 export class AbilityView {
@@ -33,11 +42,11 @@ export class AbilityView {
     else if (fresh) newDot(r, t, c);
   }
 
-  /** 설명 칸: 이름과 별, 능력. 가진 것이면 다음 단계와 값을, 아니면 어느 비행기를 얻어야 하는지 적는다. */
-  info(r: Renderer, plane: PlaneItem): void {
+  /** 설명 칸: 이름과 별, 능력. 가진 것이면 다음 단계를(쓰고 있으면 값도), 아니면 어느 비행기를 얻어야 하는지 그림과 함께 적는다. */
+  info(r: Renderer, plane: PlaneItem, worn: boolean): void {
     const { closet, hangar, text: { closet: words }, config: { theme: t } } = this.ctx;
     const all = this.ctx.layout();
-    const { upgrade: { ability: { info: L, raise } }, type } = all;
+    const { upgrade: { ability: { info: L, act } }, type } = all;
     const owned = closet.owns(plane);
     const next = owned ? hangar.next(plane) : null;
     r.roundRect(L.x, L.y, L.w, L.h, L.radius, t.white, t.navy, 3);
@@ -46,16 +55,19 @@ export class AbilityView {
     const beside = left + L.badge.size + L.badge.gap;
     r.text(plane.ability.name, beside, L.y + (owned ? L.nameY : L.nameOnlyY), { size: type.emphasis, color: t.navy });
     if (owned) this.stars(r, plane, beside, L.y + L.starY);
-    if (next) priceTag(r, t, all, next.cost, raise.x + (raise.w - coinWidth(r, all, next.cost, type.label)) / 2, L.y + L.priceY, type.label, t.navy);
+    if (next && worn) priceTag(r, t, all, next.cost, act.x + (act.w - coinWidth(r, all, next.cost, type.label)) / 2, L.y + L.priceY, type.label, t.navy);
 
     const now = (owned ? hangar.now(plane) : plane.steps[0]).desc.split('\n').map((line, i) => ({ label: i === 0 ? words.lines.ability : '', words: line, color: t.ability }));
     const more = next ? [{ label: words.lines.next, words: next.gain, color: t.navy }] : [];
-    const goal = owned ? [] : [{ label: words.lines.goal, words: words.opens.replace('{name}', plane.name), color: t.navy }];
+    const goal = owned ? [] : [{ label: words.lines.goal, words: words.opens.replace('{name}', plane.name), color: t.navy, model: hangar.model(plane) }];
     const indent = r.measure(words.lines.ability, type.label) + L.labelGap;
-    [...now, ...more, ...goal].forEach((line, i) => {
+    const lines: Line[] = [...now, ...more, ...goal];
+    lines.forEach((line, i) => {
       const y = L.y + L.lineY + i * L.lineGap;
+      const x = left + indent + (line.model ? L.plane.w : 0);
+      if (line.model) stamp(r.ctx, planeSprite(line.model), left + indent + L.plane.w / 2 - 3, y - type.label * 0.36, L.plane.scale);
       r.text(line.label, left, y, { size: type.label, color: t.muted });
-      r.text(line.words, left + indent, y, { size: type.label, color: line.color, maxWidth: L.w - L.padX * 2 - indent });
+      r.text(line.words, x, y, { size: type.label, color: line.color, maxWidth: L.x + L.w - L.padX - x });
     });
   }
 

@@ -18,12 +18,13 @@ import { label } from '../view/label.js';
 import { pageDots } from '../view/pageDots.js';
 import { PickGrid } from '../view/PickGrid.js';
 import { newDot } from '../view/tile.js';
-import { SceneKeys } from './SceneKeys.js';
+import { SceneKeys, type PlaneVisit } from './SceneKeys.js';
 
 /** 비행기와 옷을 고르는 화면. 가진 것은 누르면 바로 갈아입고, 없는 것은 걸쳐 보고 살 수 있다. 비행기는 여기서 모습만 고르고, 얻으면 열리는 능력은 강화소에서 고른다. */
 export class ClosetScene implements IScene {
   private readonly scenery = new Scenery();
   private readonly buttons: ButtonGroup<UiMoment>;
+  private readonly toAbility: ButtonGroup<UiMoment>;
   private readonly view: ClosetView;
   private readonly grid: PickGrid;
   private readonly fx: FxSystem;
@@ -43,6 +44,7 @@ export class ClosetScene implements IScene {
     this.dust = new FlairDust(this.fx);
     this.view = new ClosetView(ctx);
     this.grid = new PickGrid(() => layout().closet.tile, layout().closet.pager);
+    this.toAbility = new ButtonGroup(ctx.cues).add(new CanvasButton(() => layout().closet.toAbility, text.closet.toAbility, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.upgrade, { plane: this.picked.id } satisfies PlaneVisit));
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().closet.action, () => this.view.actionText(this.picked), () => this.actionStyle()), 'start', () => this.act())
       .add(new CanvasButton(() => layout().closet.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
@@ -51,10 +53,12 @@ export class ClosetScene implements IScene {
     );
   }
 
-  enter(): void {
+  /** 비행기를 건네받으면 그 비행기를 고른 채로 펼친다. 보기만 할 뿐 외형은 그대로다. */
+  enter(data?: unknown): void {
+    const visit = data as PlaneVisit | undefined;
     this.ctx.music.play(this.ctx.config.music.home);
     this.ctx.input.consumeTap();
-    this.open('plane');
+    this.open('plane', visit?.plane);
     this.mood = null;
   }
 
@@ -71,18 +75,24 @@ export class ClosetScene implements IScene {
     const { input } = this.ctx;
     if (this.grid.update(dt, input)) this.ctx.cues.play('step');
     const tap = input.consumeTap();
+    if (this.hasAbility && this.toAbility.update(tap, input.pressing)) return;
     if (!this.buttons.update(tap, input.pressing) && tap) this.pick(tap);
   }
 
   /** 그 자리의 칸을 펼친다. 보고 있던 칸의 새것 표시는 지운다. */
-  private open(slot: SlotId): void {
+  private open(slot: SlotId, show?: string): void {
     const { closet } = this.ctx;
     closet.markSeen(this.slot);
     this.slot = slot;
     this.rack = slot === 'plane' ? new LookRack(closet) : new SlotRack(closet, slot);
-    this.picked = this.wornItem();
     const list = this.rack.list();
+    this.picked = list.find((item) => item.id === show) ?? this.wornItem();
     this.grid.open(list.length, list.indexOf(this.picked));
+  }
+
+  /** 가진 비행기를 보고 있어 강화소에서 그 능력을 쓸 수 있다. */
+  private get hasAbility(): boolean {
+    return this.picked.slot === 'plane' && this.ctx.closet.owns(this.picked);
   }
 
   private wornItem(): ClosetItem {
@@ -161,6 +171,7 @@ export class ClosetScene implements IScene {
     });
     pageDots(r, t, this.grid.pages, this.grid.page, { ...L.dots, x: centerX });
     this.view.info(r, this.picked);
+    if (this.hasAbility) this.toAbility.render(r);
     this.buttons.render(r);
     slots.forEach((slot, i) => {
       if (closet.list(slot).some((item) => closet.isNew(item))) newDot(r, t, this.tabRect(i));

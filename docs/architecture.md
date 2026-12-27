@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.23 수정 4 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.23 수정 5 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.23에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
@@ -11,6 +11,7 @@ v0.23 수정 4 기준. 유니티로 만든다고 가정한 클래스 구조입�
 | 능력과 외형 | Closet | 능력은 Plane, 눈에 보이는 비행기는 LookPlane. 능력을 바꿔도 LookPlane은 그대로. 그리는 곳은 모두 LookPlane만 씀 |
 | 강화소의 쪽 | UpgradeView, IUpgradePage, BasicPage, AbilityPage | 강화소는 고른 쪽을 펼치기만 함. 강화의 종류가 더 생기면 IUpgradePage 하나를 더함 |
 | 특수 능력 | AbilityPage, PlaneItemConfig | 비행기를 얻으면 열리는 능력을 고르고 키움. 이름과 아이콘은 비행기 설정에 함께 있음 |
+| 두 화면 오가기 | PlaneVisit, ClosetView, UpgradeView | 고른 채로 보여 줄 비행기의 id만 건넴. 두 화면은 서로를 모르고, 받는 쪽은 보여 주기만 함 |
 | 새 능력 알림 | Closet | 얻었지만 아직 써 보거나 보지 않은 능력(NewAbilities)이 있으면 강화소 버튼에 점을 띄움 |
 | 고르는 칸 한 벌 | IRack, SlotRack, LookRack | 꾸미기 화면은 무엇을 고르는지 모르고 늘어놓기만 함. 따로 고르는 것이 더 생기면 IRack 하나를 더함 |
 | 판의 겉모습 | RunController | 꼬리, 불꽃, 빛은 외형에서, 폭발에 덧붙는 불꽃은 능력에서 가져옴 |
@@ -1429,7 +1430,11 @@ class BasicPage {
 class AbilityPage {
   <<MonoBehaviour>>
   -OnPick(plane)
-  -OnRaise()
+  -OnAct() 보러 가기, 쓰기, 강화
+}
+class PlaneVisit {
+  <<readonly struct>>
+  +plane : string
 }
 class Closet {
   <<C# 클래스>>
@@ -1479,6 +1484,8 @@ IUpgradePage <|.. AbilityPage : 특수 능력
 BasicPage --> UpgradeService
 AbilityPage --> Closet : 쓸 능력 고르기
 AbilityPage --> Hangar : 별 올리기
+AbilityPage ..> PlaneVisit : 그 비행기를 보러 꾸미기로
+UpgradeView ..> PlaneVisit : 꾸미기에서 받음
 AbilityPage --> RaiseShow : 별이 채워지는 순간
 Hangar --> Wallet : 단계 값
 UpgradeService --> Wallet
@@ -1507,7 +1514,7 @@ EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
-cssClass "IUpgradePage,BasicPage,AbilityPage" added
+cssClass "IUpgradePage,BasicPage,AbilityPage,PlaneVisit" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 cssClass "UpgradeView,Closet,RaiseShow" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41

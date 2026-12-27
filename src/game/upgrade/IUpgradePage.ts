@@ -8,7 +8,8 @@ export interface IUpgradePage {
   readonly covering: boolean;
   /** 아직 보지 못한 것이 있다 */
   readonly hasNews: boolean;
-  open(): void;
+  /** show는 고른 채로 보여 줄 것의 id */
+  open(show?: string): void;
   close(): void;
   /** tap은 강화소의 버튼이 쓰고 남은 것 */
   update(dt: number, tap: Vec2 | null): void;

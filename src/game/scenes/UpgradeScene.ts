@@ -14,21 +14,23 @@ import type { IUpgradePage } from '../upgrade/IUpgradePage.js';
 import { goldLabel } from '../view/goldLabel.js';
 import { label } from '../view/label.js';
 import { newDot } from '../view/tile.js';
-import { SceneKeys } from './SceneKeys.js';
+import { SceneKeys, type PlaneVisit } from './SceneKeys.js';
 
 /** 모은 골드로 더 강해지는 곳. 위의 버튼으로 기본 강화와 특수 능력을 오간다. */
 export class UpgradeScene implements IScene {
   private readonly scenery = new Scenery();
   private readonly buttons: ButtonGroup<UiMoment>;
   private readonly pages: readonly { name: string; page: IUpgradePage }[];
+  private readonly abilities: IUpgradePage;
   private page: IUpgradePage;
   private time = 0;
 
   constructor(private readonly ctx: GameContext) {
     const { layout, text, scenes } = ctx;
+    this.abilities = new AbilityPage(ctx);
     this.pages = [
       { name: text.upgrade.pages.basic, page: new BasicPage(ctx) },
-      { name: text.upgrade.pages.ability, page: new AbilityPage(ctx) },
+      { name: text.upgrade.pages.ability, page: this.abilities },
     ];
     this.page = this.pages[0].page;
     this.buttons = new ButtonGroup(ctx.cues)
@@ -39,11 +41,13 @@ export class UpgradeScene implements IScene {
     );
   }
 
-  enter(): void {
+  /** 비행기를 건네받으면 그 비행기의 특수 능력을 펼친다. */
+  enter(data?: unknown): void {
+    const visit = data as PlaneVisit | undefined;
     this.ctx.music.play(this.ctx.config.music.home);
     this.ctx.input.consumeTap();
-    this.page = this.pages[0].page;
-    this.page.open();
+    this.page = visit ? this.abilities : this.pages[0].page;
+    this.page.open(visit?.plane);
   }
 
   exit(): void {
