@@ -25,8 +25,8 @@ export const bringSave = (from: IStorage, to: IStorage, { bring }: typeof testSa
   to.set(OPENED, true);
 };
 
-/** 골드를 가득 채우고 옷장을 모두 연다. */
-export const fillSave = (wallet: Wallet, closet: Closet, { gold }: typeof testSave): void => {
+/** 골드를 가득 채우고, 옷장에서 정해진 것을 연다. */
+export const fillSave = (wallet: Wallet, closet: Closet, { gold, unlock }: typeof testSave): void => {
   if (wallet.gold < gold) wallet.add(gold - wallet.gold);
-  closet.openAll();
+  closet.openAll(unlock);
 };

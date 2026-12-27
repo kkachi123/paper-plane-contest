@@ -1,4 +1,4 @@
-import { wearSlots, type ClosetItem, type PlaneItem, type SlotId } from '../../config/closet.js';
+import { wearSlots, type ClosetItem, type PlaneItem, type SlotId, type UnlockDef } from '../../config/closet.js';
 import type { Outfit } from '../../config/crowd.js';
 import type { IStorage } from '../../core/storage/IStorage.js';
 import type { Wallet } from '../economy/Wallet.js';
@@ -48,10 +48,13 @@ export class Closet {
     return fresh;
   }
 
-  /** 모두 얻은 것으로 저장한다(테스트용). 새로 얻었다는 표시는 하지 않는다. */
-  openAll(): void {
-    const all = this.items.map((i) => i.id);
-    for (const key of [BOUGHT, EARNED, SEEN]) this.storage.set(key, all);
+  /** 얻는 법이 kinds인 것을 모두 얻은 것으로 저장한다(테스트용). 새로 얻었다는 표시는 하지 않는다. */
+  openAll(kinds: readonly UnlockDef['kind'][] = ['gold', 'record']): void {
+    const all = this.items.filter((i) => kinds.includes(i.unlock.kind));
+    const ids = (kind: UnlockDef['kind']): string[] => all.filter((i) => i.unlock.kind === kind).map((i) => i.id);
+    this.storage.set(BOUGHT, [...new Set([...this.bought, ...ids('gold')])]);
+    this.storage.set(EARNED, [...new Set([...this.earned, ...ids('record')])]);
+    this.storage.set(SEEN, [...new Set([...this.storage.get<string[]>(SEEN, []), ...ids('record')])]);
   }
 
   /** 조건에 얼마나 다가갔는지. 조건으로 얻는 것이 아니거나 아직 기록이 없으면 null. */
