@@ -15,14 +15,15 @@ export const resetSaves = (main: BrowserStorage, others: readonly BrowserStorage
   main.set(RESET, mark);
 };
 
-/** 테스트용 저장을 처음 열 때, 진짜 저장에서 정해진 것만 베껴 온다. 진짜 저장에는 쓰지 않는다. */
-export const bringSave = (from: IStorage, to: IStorage, { bring }: typeof testSave): void => {
-  if (to.get(OPENED, false)) return;
+/** 테스트용 저장을 처음 열거나 표시가 바뀌었을 때, 비우고 진짜 저장에서 정해진 것만 베껴 온다. 진짜 저장에는 쓰지 않는다. */
+export const bringSave = (from: IStorage, to: BrowserStorage, { bring, mark }: typeof testSave): void => {
+  if (to.get<unknown>(OPENED, null) === mark) return;
+  to.clear();
   for (const key of bring) {
     const value = from.get<unknown>(key, null);
     if (value !== null) to.set(key, value);
   }
-  to.set(OPENED, true);
+  to.set(OPENED, mark);
 };
 
 /** 골드를 가득 채우고, 옷장에서 정해진 것을 연다. */

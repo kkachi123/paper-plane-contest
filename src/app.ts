@@ -83,7 +83,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   const trialSave = new BrowserStorage(testSave.prefix);
   resetSaves(mainSave, [trialSave], saveReset);
   const storage = testSave.on ? trialSave : mainSave;
-  if (testSave.on) bringSave(mainSave, storage, testSave);
+  if (testSave.on) bringSave(mainSave, trialSave, testSave);
   const tools = createTools?.(config, storage);
   const host = element('stage', HTMLElement);
   const canvas = element('ui', HTMLCanvasElement);
