@@ -7,6 +7,8 @@ export interface IWindow {
   onOpen(): void;
   update(dt: number, tap: Vec2 | null, pressing: Vec2 | null): void;
   render(r: Renderer): void;
+  /** 기기의 뒤로 가기. 없으면 뒤의 씬이 맡는다 */
+  onBack?(): void;
 }
 
 /** 겹쳐 열린 창들. 맨 위 창만 보이고 입력을 받으며, 하나라도 열려 있으면 뒤의 씬은 멈춘다. */
@@ -29,6 +31,14 @@ export class WindowStack {
   /** 맨 위 창을 닫는다. 아래에 창이 있으면 다시 보인다. */
   close(): void {
     this.list.pop();
+  }
+
+  /** 뒤로 가기를 맨 위 창에 알린다. 창이 맡았으면 true */
+  back(): boolean {
+    const top = this.list[this.list.length - 1];
+    if (!top?.onBack) return false;
+    top.onBack();
+    return true;
   }
 
   clear(): void {

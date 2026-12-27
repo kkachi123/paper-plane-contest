@@ -29,6 +29,8 @@ export class TitleScene implements IScene {
   private time = 0;
   /** 게임을 켰을 때 주인공이 전하는 말. 화면을 떠나면 사라진다 */
   private news = '';
+  /** 이때까지 뒤로 가기를 다시 누르면 게임을 끈다 */
+  private leaveUntil = 0;
 
   /** bossOrder: "내 기록"에 보여 줄 보스 목록(나오는 순서). recovered: 도중에 꺼진 지난 판에서 넣어 준 것 */
   constructor(
@@ -65,6 +67,7 @@ export class TitleScene implements IScene {
 
   exit(): void {
     this.news = '';
+    this.leaveUntil = 0;
     this.reactions.clear();
   }
 
@@ -75,6 +78,14 @@ export class TitleScene implements IScene {
     this.reactions.update(dt);
     const tap = input.consumeTap();
     if (!this.buttons.update(tap, input.pressing) && tap) this.poke(tap);
+  }
+
+  /** 처음 누르면 물어보고, 그 말이 떠 있는 동안 다시 누르면 게임을 끄게 둔다. */
+  onBack(): boolean {
+    if (this.time < this.leaveUntil) return false;
+    this.leaveUntil = this.time + this.ctx.layout().title.leave.sec;
+    this.ctx.cues.play('warn');
+    return true;
   }
 
   private poke(p: Vec2): void {
@@ -102,6 +113,14 @@ export class TitleScene implements IScene {
     if (this.news && speech.length === 0) this.bubble.above(r, this.news, L.hero.x, L.hero.y - L.hero.size * crowdCfg.speechUp);
     for (const s of speech) this.bubble.above(r, s.line, s.x, s.y);
     const best = this.ctx.best.value;
-    if (best > 0) label(r, t, `${text.best} ${best.toLocaleString('ko-KR')}${text.meter}`, cx, L.bestY, type.label);
+    if (this.time < this.leaveUntil) this.askLeave(r);
+    else if (best > 0) label(r, t, `${text.best} ${best.toLocaleString('ko-KR')}${text.meter}`, cx, L.bestY, type.label);
+  }
+  private askLeave(r: Renderer): void {
+    const { config: { theme: t }, text } = this.ctx;
+    const { title: { leave: L }, type, centerX: cx } = this.ctx.layout();
+    const w = r.measure(text.leave, type.body) + L.padX * 2;
+    r.roundRect(cx - w / 2, L.y, w, L.h, L.h / 2, t.navy);
+    r.text(text.leave, cx, L.y + L.textY, { size: type.body, color: t.white, align: 'center' });
   }
 }

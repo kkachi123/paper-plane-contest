@@ -159,6 +159,15 @@ export class PlayScene implements IScene {
     if (this.phase !== 'crash' && !this.overlay.isOpen && !this.ctx.windows.has(this.pauseWindow)) this.pause();
   }
 
+  /** 하던 판을 멈춘다(다시 셋을 세는 중에도). 카드를 고르거나 떨어지는 중에는 아무 일도 하지 않는다. */
+  onBack(): boolean {
+    if (this.phase !== 'crash' && !this.settled && !this.overlay.isOpen) {
+      this.ctx.cues.play('open');
+      this.pause();
+    }
+    return true;
+  }
+
   /** 도중에 꺼져도 잃지 않게 지금까지 번 것을 적어 둔다. */
   private keepSafe(): void {
     this.saveDue = false;

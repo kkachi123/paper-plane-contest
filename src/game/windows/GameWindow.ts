@@ -21,6 +21,11 @@ export abstract class GameWindow implements IWindow {
     this.age = 0;
   }
 
+  onBack(): void {
+    this.ctx.cues.play('close');
+    this.ctx.windows.close();
+  }
+
   update(dt: number, tap: Vec2 | null, pressing: Vec2 | null): void {
     this.age += dt;
     this.buttons.update(tap, pressing);

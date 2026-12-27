@@ -1,8 +1,8 @@
 # 천하제일 비행기 대회 구조도
 
-v0.23 수정 6 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.24 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.23에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.24에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
@@ -340,6 +340,30 @@ class SettingsWindow {
 class CareerWindow {
   <<MonoBehaviour>>
 }
+class BackKey {
+  <<C# 클래스>>
+  +Press() bool
+}
+class IBackTarget {
+  <<interface>>
+  +OnBack() bool
+}
+class IHost {
+  <<interface>>
+  +BackPressed : event
+  +Ready()
+  +Quit()
+}
+class AndroidHost {
+  <<MonoBehaviour>>
+}
+AndroidHost ..|> IHost
+IHost ..> BackKey : 뒤로 가기, false면 끔
+BackKey --> WindowStack : ① 맨 위 창
+BackKey --> IBackTarget : ② 지금 화면
+BackKey --> SceneLoader : ③ 처음 화면으로
+IBackTarget <|.. RunController : 멈춤
+IBackTarget <|.. TitleView : 두 번 눌러야 끔
 class TitleView {
   <<MonoBehaviour>>
 }
@@ -403,6 +427,10 @@ RunController --> SceneLoader : 결과, 다시 던지기
 TitleView --> SceneLoader
 SceneLoader --> ICurtain : 덮은 뒤에 바꿈
 ICurtain <|.. PaperCurtain
+cssClass "BackKey,IBackTarget,IHost,AndroidHost" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "WindowStack,SceneLoader,RunController,TitleView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ③ 캐릭터와 연출
@@ -1514,10 +1542,6 @@ EnhanceView --> EnhanceAct : 구간별 그림
 EnhanceAct <|-- FoldAct
 EnhanceAct <|-- HammerAct
 EnhanceAct <|-- AssembleAct : 부품 합체, 최종 합체
-cssClass "IUpgradePage,BasicPage,AbilityPage,PlaneVisit" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "UpgradeView,Closet,RaiseShow" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑦ 비행기와 코디
@@ -1815,10 +1839,6 @@ class Rammer {
   +Strike(at, reach, damage)
 }
 RamAbility *-- Rammer
-cssClass "IRack,SlotRack,LookRack" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Closet,ClosetView,PlaneItemConfig,RunController" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑧ 비행 중 아이템
@@ -2047,6 +2067,8 @@ DexShareRule ..> Dex : 보상 코디의 조건
 | WindowStack, GameWindow, PauseWindow, CountdownWindow, SettingsWindow, CareerWindow | 같은 이름(Canvas 프리팹) | 구조도 ② |
 | SettingsStore, config/settings | SettingsStore, SettingConfig. 음량은 AudioMixer | 구조도 ② |
 | TitleScene, SceneManager | TitleView, SceneManagement | 구조도 ② |
+| BackKey, IHost, AndroidHost, IScene의 onBack | BackKey, IHost, IBackTarget. 뒤로 가기는 Input System의 Cancel, 끄기는 Application.Quit | 구조도 ② |
+| Capacitor, android 폴더, scripts/app | 유니티의 안드로이드 빌드 설정 | 생략 |
 | CuePlayer, FeedbackSystem, SynthAudio, BrowserHaptics | CuePlayer, FeedbackPlayer와 AudioSource, 모바일 진동 플러그인, Time.timeScale | 구조도 ②, ③ |
 | GoldSystem, Wallet, UpgradeService, UpgradeScene | GoldSystem, Wallet, UpgradeService, UpgradeView | 구조도 ⑥ |
 | BasicPage, AbilityPage, AbilityView | 쪽마다의 프리팹과 같은 이름의 컴포넌트 | BasicPage, AbilityPage (구조도 ⑥) |

@@ -42,6 +42,8 @@ export const createLayout = (h: number) => {
       menu: { x: 14, y: h - 108 - spare * 0.05, w: 77, h: 44, gap: 8 },
       settings: rect(304, 14, 42, 40),
       bestY: h - 26,
+      /** 한 번 더 누르면 꺼진다는 말: 최고 기록 자리에 잠깐 뜬다 */
+      leave: { sec: 2, y: h - 46, h: 32, padX: 18, textY: 21 },
     },
     result: {
       headingY: 42 + spare * 0.08,

@@ -1,15 +1,23 @@
 {
   "name": "paper-plane-contest",
-  "version": "0.9.0",
+  "version": "0.24.0",
   "private": true,
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
+    "build:app": "node scripts/build.mjs --app && node scripts/app.mjs",
     "build:docs": "npm run -s build && node scripts/behavior.mjs && node scripts/docs.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.2",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/core": "8.7.2",
+    "@capacitor/splash-screen": "8.0.3"
   }
 }

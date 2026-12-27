@@ -18,6 +18,7 @@ import { SynthAudio } from './core/audio/SynthAudio.js';
 import { TrackRenderer } from './core/audio/TrackRenderer.js';
 import { CuePlayer } from './core/feedback/CuePlayer.js';
 import { Game } from './core/Game.js';
+import { BrowserHost, type IHost } from './core/host/IHost.js';
 import { BrowserHaptics } from './core/haptics/Haptics.js';
 import { PointerInput } from './core/input/PointerInput.js';
 import { Renderer } from './core/Renderer.js';
@@ -32,6 +33,7 @@ import { Closet } from './game/closet/Closet.js';
 import { Hangar } from './game/closet/Hangar.js';
 import { UpgradeService } from './game/economy/UpgradeService.js';
 import { Wallet } from './game/economy/Wallet.js';
+import { BackKey } from './game/BackKey.js';
 import type { GameContext } from './game/GameContext.js';
 import { Dex } from './game/dex/Dex.js';
 import { dexKey, dexPages } from './game/dex/dexPages.js';
@@ -70,6 +72,14 @@ export interface DevTools {
   attach(host: HTMLElement, game: Game): void;
 }
 
+/** 게임을 어디에 어떻게 담을지. 적지 않은 것은 웹의 기본을 쓴다. */
+export interface AppOptions {
+  host?: IHost;
+  /** false면 테스트용 저장이 켜져 있어도 진짜 저장으로 연다 */
+  trial?: boolean;
+  tools?: (config: GameConfig, storage: IStorage) => DevTools;
+}
+
 const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
   const el = document.getElementById(id);
   if (!(el instanceof type)) throw new Error(`Missing #${id}`);
@@ -77,15 +87,14 @@ const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
 };
 
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
-const boot = async (createTools?: (config: GameConfig, storage: IStorage) => DevTools): Promise<void> => {
+const boot = async (host: IHost, trial: boolean, createTools: AppOptions['tools']): Promise<void> => {
   const config = createConfig();
   const mainSave = new BrowserStorage('note-pilot:');
   const trialSave = new BrowserStorage(testSave.prefix);
   resetSaves(mainSave, [trialSave], saveReset);
-  const storage = testSave.on ? trialSave : mainSave;
-  if (testSave.on) bringSave(mainSave, trialSave, testSave);
+  const storage = trial ? trialSave : mainSave;
+  if (trial) bringSave(mainSave, trialSave, testSave);
   const tools = createTools?.(config, storage);
-  const host = element('stage', HTMLElement);
   const canvas = element('ui', HTMLCanvasElement);
   const { width, minHeight, maxHeight, maxDt } = config.world;
 
@@ -115,7 +124,7 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
   // 도감이 생기기 전에 이긴 보스도 센다
   dex.bring(Object.fromEntries(Object.entries(career.data.bosses).map(([id, times]) => [dexKey.monster(id), times])));
   closet.collect();
-  if (testSave.on) fillSave(wallet, closet, testSave);
+  if (trial) fillSave(wallet, closet, testSave);
 
   const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
   const stage = new StageView(element('view', HTMLCanvasElement), config, () => closet.outfit());
@@ -185,16 +194,18 @@ const boot = async (createTools?: (config: GameConfig, storage: IStorage) => Dev
 
   scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, recovered)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx)).register(SceneKeys.dex, new DexScene(ctx));
   scenes.change(SceneKeys.title);
-  tools?.attach(host, game);
+  tools?.attach(element('stage', HTMLElement), game);
+  host.onBack(new BackKey(scenes, windows, ctx.cues, SceneKeys.title).press);
   game.start();
 };
 
 /** 게임을 연다. 실패하면 화면에 이유를 보여 준다. */
-export const startApp = (createTools?: (config: GameConfig, storage: IStorage) => DevTools): void => {
-  boot(createTools).catch((err: unknown) => {
+export const startApp = ({ host = new BrowserHost(), trial = testSave.on, tools }: AppOptions = {}): void => {
+  const opened = boot(host, trial, tools).catch((err: unknown) => {
     const box = document.getElementById('error');
     if (!box) return;
     box.hidden = false;
     box.textContent = `게임을 열지 못했어요. 새로고침해도 같으면 다른 브라우저에서 열어 주세요. (${err instanceof Error ? err.message : String(err)})`;
   });
+  void opened.then(() => host.ready());
 };

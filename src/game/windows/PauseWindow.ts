@@ -20,7 +20,7 @@ export class PauseWindow extends GameWindow {
 
   constructor(
     ctx: GameContext,
-    actions: PauseActions,
+    private readonly actions: PauseActions,
     private readonly flight: () => { sec: number; hits: number },
   ) {
     super(ctx, ctx.text.pause.title);
@@ -54,6 +54,12 @@ export class PauseWindow extends GameWindow {
   override onOpen(): void {
     super.onOpen();
     this.armed = null;
+  }
+
+  /** 그냥 닫으면 곧바로 날게 되므로, 계속하기와 같이 셋을 세고 돌아간다. */
+  override onBack(): void {
+    this.ctx.cues.play('close');
+    this.actions.resume();
   }
 
   protected panel(): Rect {

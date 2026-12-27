@@ -1,26 +1,49 @@
 // 빌드: TypeScript를 모듈 단위 JS로 컴파일한다(번들·압축 없음).
 //   npm run build      출시용(dist/). 개발용 도구는 들어가지 않는다
 //   npm run build:dev  수치 조절 판이 있는 개발용(dist-dev/)
+//   npm run build:app  안드로이드 앱에 담을 것(dist-app/). 이어서 앱 파일까지 만든다
 import { execSync } from 'node:child_process';
 import { copyFileSync, cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { check } from './check.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
-const dev = process.argv.includes('--dev');
-const out = join(root, dev ? 'dist-dev' : 'dist');
+
+/** 빌드의 종류: 담을 폴더, 그 종류에만 들어가는 js 폴더, 페이지를 고치는 일 */
+const kinds = {
+  web: { out: 'dist', folder: null, dress: () => {} },
+  dev: {
+    out: 'dist-dev',
+    folder: 'dev',
+    dress: (out) => {
+      copyFileSync(join(root, 'dev/dev.css'), join(out, 'dev.css'));
+      edit(join(out, 'index.html'), (s) => s.replace('</head>', '<link rel="stylesheet" href="dev.css">\n</head>'));
+    },
+  },
+  app: {
+    out: 'dist-app',
+    folder: 'android',
+    dress: (out) => {
+      // 묶지 않은 모듈은 꾸러미 이름으로 불러올 수 없어, 앱 연결 코드를 옆에 두고 그 길로 바꾼다
+      copyFileSync(join(root, 'node_modules/@capacitor/core/dist/index.js'), join(out, 'js/android/capacitor.js'));
+      edit(join(out, 'js/android/AndroidHost.js'), (s) => s.replace("'@capacitor/core'", "'./capacitor.js'"));
+      edit(join(out, 'index.html'), (s) => s.replace(/<meta name="claude:search"[^>]*>\n/, ''));
+      copyFileSync(join(root, 'app/too-old.html'), join(out, 'too-old.html'));
+    },
+  },
+};
+const edit = (file, change) => writeFileSync(file, change(readFileSync(file, 'utf8')));
+
+const kind = kinds[process.argv.find((a) => a.startsWith('--'))?.slice(2) ?? 'web'];
+const out = join(root, kind.out);
 
 rmSync(out, { recursive: true, force: true });
 execSync(`npx tsc --outDir "${join(out, 'js')}"`, { cwd: root, stdio: 'inherit' });
 cpSync(join(root, 'public'), out, { recursive: true });
 
-if (dev) {
-  copyFileSync(join(root, 'dev/dev.css'), join(out, 'dev.css'));
-  const page = join(out, 'index.html');
-  writeFileSync(page, readFileSync(page, 'utf8').replace('js/main.js', 'js/dev/main.js').replace('</head>', '<link rel="stylesheet" href="dev.css">\n</head>'));
-} else {
-  rmSync(join(out, 'js/dev'), { recursive: true });
-}
+for (const { folder } of Object.values(kinds)) if (folder && folder !== kind.folder) rmSync(join(out, 'js', folder), { recursive: true });
+if (kind.folder) edit(join(out, 'index.html'), (s) => s.replace('js/main.js', `js/${kind.folder}/main.js`));
+kind.dress(out);
 const problems = await check(join(out, 'js'));
 if (problems.length > 0) {
   console.error(`콘텐츠 검사에서 걸린 것 ${problems.length}개\n${problems.join('\n')}`);

@@ -59,6 +59,17 @@ export class DexScene implements IScene {
 
   exit(): void {}
 
+  /** 읽던 책은 꽂고, 움직이는 중이면 건너뛴다. 책장 앞이면 처음 화면에 맡긴다. */
+  onBack(): boolean {
+    if (this.show.isAway) return false;
+    if (this.show.moving) this.show.skip();
+    else {
+      this.ctx.cues.play('bookIn');
+      this.show.close();
+    }
+    return true;
+  }
+
   update(dt: number): void {
     this.time += dt;
     const { input, cues } = this.ctx;

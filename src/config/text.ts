@@ -22,7 +22,7 @@ export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.23 수정 6',
+  version: 'v0.24',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -36,6 +36,8 @@ export const text = {
   },
   /** 도중에 꺼진 판에서 번 것을 넣어 준 뒤 */
   recovered: '지난번에 번 {n}골드, 챙겨 뒀어!',
+  /** 처음 화면에서 뒤로 가기를 눌렀을 때 */
+  leave: '한 번 더 누르면 꺼져요',
   start: '던지기',
   records: '내 기록',
   best: '최고 기록',

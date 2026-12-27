@@ -19,6 +19,7 @@ export interface ChangeOptions {
 export class SceneManager {
   private readonly scenes = new Registry<IScene>('scene');
   private current: IScene | null = null;
+  private key = '';
   private pending: { key: string; data?: unknown } | null = null;
   /** 가리개의 진행(0~2). 쉬는 동안 2 */
   private u = 2;
@@ -44,6 +45,10 @@ export class SceneManager {
     return this.u < 1;
   }
 
+  get currentKey(): string {
+    return this.key;
+  }
+
   /** 가리개를 움직이고, 다 덮으면 씬을 바꾼다. */
   advance(dt: number): void {
     this.u = this.u < 1 ? Math.min(1, this.u + dt / this.sec.cover) : Math.min(2, this.u + dt / this.sec.reveal);
@@ -51,6 +56,7 @@ export class SceneManager {
     const { key, data } = this.pending;
     this.pending = null;
     this.current?.exit();
+    this.key = key;
     this.current = this.scenes.get(key);
     this.current.enter(data);
   }
@@ -62,6 +68,11 @@ export class SceneManager {
   /** 화면이 가려졌음을 지금 씬에 알린다. */
   hide(): void {
     this.current?.onHide?.();
+  }
+
+  /** 뒤로 가기를 지금 씬에 알린다. 씬이 할 일을 했으면 true */
+  back(): boolean {
+    return this.current?.onBack?.() ?? false;
   }
 
   render(r: Renderer): void {

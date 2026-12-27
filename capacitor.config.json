@@ -1,0 +1,12 @@
+{
+  "appId": "com.kkachi123.paperplane",
+  "appName": "천하제일 비행기 대회",
+  "webDir": "dist-app",
+  "backgroundColor": "#a9cfe4",
+  "server": { "errorPath": "too-old.html" },
+  "android": { "minWebViewVersion": 99 },
+  "plugins": {
+    "SystemBars": { "hidden": true, "initialViewportFitValueHint": "cover" },
+    "SplashScreen": { "launchAutoHide": false, "launchFadeOutDuration": 200, "backgroundColor": "#a9cfe4" }
+  }
+}

@@ -8,4 +8,6 @@ export interface IScene {
   render(r: Renderer): void;
   /** 다른 앱으로 가거나 화면이 꺼질 때 */
   onHide?(): void;
+  /** 기기의 뒤로 가기. 스스로 할 일을 했으면 true */
+  onBack?(): boolean;
 }
