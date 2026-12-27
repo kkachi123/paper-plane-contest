@@ -33,8 +33,8 @@ export class ClosetScene implements IScene {
   private rack: IRack;
   private picked: ClosetItem;
   private time = 0;
-  /** 갈아입은 뒤 잠깐 짓는 자세. swap이면 비행기를 바꿔 쥐느라 손이 빈다 */
-  private mood: { pose: PoseId; since: number; swap: boolean } | null = null;
+  /** 갈아입은 뒤 잠깐 짓는 자세 */
+  private mood: { pose: PoseId; since: number } | null = null;
 
   constructor(private readonly ctx: GameContext) {
     const { layout, text, scenes, closet } = ctx;
@@ -132,7 +132,7 @@ export class ClosetScene implements IScene {
   }
 
   private dressed(pose: PoseId): void {
-    this.mood = { pose, since: this.time, swap: this.slot === 'plane' };
+    this.mood = { pose, since: this.time };
   }
 
   private tabRect(i: number): Rect {
@@ -143,7 +143,7 @@ export class ClosetScene implements IScene {
   private actor(): Actor {
     const { closet, layout } = this.ctx;
     const pose = this.mood ? poses[this.mood.pose](this.time - this.mood.since) : poses.ready(this.time);
-    return { ...layout().closet.hero, pose, podium: true, outfit: closet.outfit(this.picked), holding: this.mood?.swap ? undefined : this.dress.model };
+    return { ...layout().closet.hero, pose, podium: true, outfit: closet.outfit(this.picked), holding: this.dress.model };
   }
 
   /** 보여 줄 비행기: 비행기를 고르는 중이면 보고 있는 것, 아니면 지금의 외형. */

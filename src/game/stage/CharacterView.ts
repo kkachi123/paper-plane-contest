@@ -69,7 +69,8 @@ export const drawCharacter = (g: G, a: Actor, hero: Outfit): void => {
   };
   const arms = { right: armLine(p.right, 1, place), left: armLine(p.left, -1, place) };
   const middle = place([0, SHOULDER.y, 0]).depth;
-  const front = (l: ArmLine): boolean => (l.elbow.depth + l.hand.depth) / 2 > middle;
+  /** 머리 앞에 그리는 팔. 앞을 볼 때 비행기를 든 팔은 늘 앞에 두어, 손 없이 비행기만 떠 보이지 않게 한다 */
+  const front = (l: ArmLine): boolean => (a.holding !== undefined && !away && l === arms.right) || (l.elbow.depth + l.hand.depth) / 2 > middle;
 
   g.save();
   g.translate(a.x, a.y);
