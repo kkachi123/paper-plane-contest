@@ -31,7 +31,7 @@ cd dist && python3 -m http.server 8000
 
 브라우저에서 `http://localhost:8000`을 엽니다. 타입 검사만 하려면 `npm run typecheck`를 씁니다. 밸런스를 만질 때는 수치 조절 판이 붙은 `npm run build:dev`(결과는 `dist-dev`)를 씁니다. 확대해서 보는 구조도 페이지는 `npm run build:docs`로 만듭니다.
 
-안드로이드 앱 파일은 `npm run build:app`으로 만듭니다(결과는 `dist-apk`). 안드로이드 SDK(플랫폼 36)와 JDK 21이 필요합니다. `android/app/test.keystore`는 시험용 앱에만 쓰는 서명이고, 스토어용 서명은 저장소에 넣지 않습니다.
+안드로이드 앱 파일은 `npm run build:app`으로 만듭니다(결과는 `dist-apk`). 안드로이드 SDK(플랫폼 36)와 JDK 21이 필요합니다. `android/app/test.keystore`는 시험용 앱에만 쓰는 서명이고, 스토어용 서명은 저장소에 넣지 않습니다. 아이콘과 시작 화면의 그림은 `npm run icons`로 다시 그립니다(Playwright 필요).
 
 ## 폴더
 
