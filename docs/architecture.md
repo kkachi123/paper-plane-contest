@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.23 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.23 수정 3 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.23에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
@@ -8,9 +8,10 @@ v0.23 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입�
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 비행기와 외형 | Closet | 능력은 Plane, 눈에 보이는 비행기는 LookPlane. 외형을 덮지 않으면 둘이 같음. 그리는 곳은 모두 LookPlane만 씀 |
+| 능력과 외형 | Closet | 능력은 Plane, 눈에 보이는 비행기는 LookPlane. 능력을 바꿔도 LookPlane은 그대로. 그리는 곳은 모두 LookPlane만 씀 |
 | 고르는 칸 한 벌 | IRack, SlotRack, LookRack | 꾸미기 화면은 무엇을 고르는지 모르고 늘어놓기만 함. 따로 고르는 것이 더 생기면 IRack 하나를 더함 |
-| 외형 탭 | ClosetView | 비행기, 모자처럼 탭 하나. 외형을 덮어쓴 동안에만 능력과 외형의 이름을 적음 |
+| 능력의 이름과 아이콘 | PlaneItemConfig, ClosetView | 능력을 고르는 칸은 비행기 그림 대신 이것을 보여 줌. 새 비행기는 설정에 한 칸만 더함 |
+| 비행기가 바뀌는 연출 | ClosetView, RaiseShow | 외형을 고를 때와, 외형으로 쓰는 비행기를 강화할 때만 나옴 |
 | 판의 겉모습 | RunController | 꼬리, 불꽃, 빛은 외형에서, 폭발에 덧붙는 불꽃은 능력에서 가져옴 |
 
 ## 구조 점검
@@ -1552,6 +1553,8 @@ class ClosetItemConfig {
 class PlaneItemConfig {
   <<ScriptableObject>>
   +prefab : GameObject
+  +abilityName : string
+  +abilityIcon : Sprite
   +steps : AbilityStep[]
 }
 class WearItemConfig {
@@ -1697,8 +1700,8 @@ class CombatService {
 }
 ClosetView --> Closet
 ClosetView --> IRack : 칸에 늘어놓기
-IRack <|.. SlotRack : 비행기와 코디
-IRack <|.. LookRack : 외형 탭
+IRack <|.. SlotRack : 능력과 코디
+IRack <|.. LookRack : 외형만
 SlotRack --> Closet
 LookRack --> Closet
 ClosetView --> ScrollSnap : 옆으로 넘기기
@@ -1771,7 +1774,7 @@ class Rammer {
 RamAbility *-- Rammer
 cssClass "IRack,SlotRack,LookRack" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "Closet,ClosetView,RunController" changed
+cssClass "Closet,ClosetView,PlaneItemConfig,RaiseShow,RunController" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 

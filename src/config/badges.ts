@@ -1,4 +1,4 @@
-/** 스킬과 강화의 아이콘: 그림(game/view/badgeArts.ts)의 이름과 바탕색. 바탕색은 스킬의 분류나 강화의 종류를 나타낸다. 아이템(item)은 풍선 안에 그림만 쓴다. */
+/** 스킬과 강화, 비행기 능력의 아이콘: 그림(game/view/badgeArts.ts)의 이름과 바탕색. 바탕색은 스킬의 분류나 강화의 종류를 나타낸다. 아이템(item)은 풍선 안에 그림만 쓴다. */
 export interface BadgeDef {
   art: string;
   color: string;
@@ -42,4 +42,10 @@ export const badges = {
   twins: badge('twins', 'item'),
   clock: badge('clock', 'item'),
   bandage: badge('bandage', 'item'),
+  cards: badge('cards', 'growth'),
+  sturdy: badge('sturdy', 'life'),
+  dash: badge('dash', 'attack'),
+  bomb: badge('bomb', 'gear'),
+  revive: badge('revive', 'shot'),
+  allRound: badge('allRound', 'ultimate'),
 } as const;

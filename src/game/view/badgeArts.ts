@@ -1,5 +1,5 @@
 import { look } from '../../config/look.js';
-import { disc, inked, poly, TAU, type G, type Piece } from '../stage/sprites.js';
+import { disc, inked, poly, starPoints, TAU, type G, type Piece } from '../stage/sprites.js';
 
 /** 아이콘 그림. 단위는 칸의 절반 = 1, 원점은 칸 한가운데. 새 아이콘은 항목만 추가한다. */
 const LINE = 0.09;
@@ -182,6 +182,54 @@ export const badgeArts: Record<string, (g: G) => void> = {
       g.fillStyle = '#f0b98a';
       g.fillRect(-0.14, -0.12, 0.28, 0.24);
     });
+  },
+  /** 시작 스킬: 부채처럼 펼친 카드와 별 */
+  cards: (g) => {
+    for (const [turn, c] of [[-0.42, '#ffb3c0'], [0.42, '#bfe9ff']] as const) at(g, 0, 0.5, turn, 1, () => ink(g, [box(-0.27, -0.98, 0.54, 0.8, 0.09), c]));
+    ink(g, [box(-0.31, -0.6, 0.62, 0.94, 0.09), PAPER]);
+    at(g, 0, -0.13, -Math.PI / 2, 1, () => ink(g, [closed(...starPoints(5, 0.24, 0.12)), GOLD]));
+  },
+  /** 튼튼함: 하트가 든 방패 */
+  sturdy: (g) => {
+    ink(g, [(k) => (k.moveTo(0, -0.74), k.quadraticCurveTo(0.34, -0.52, 0.62, -0.52), k.quadraticCurveTo(0.66, 0.34, 0, 0.78), k.quadraticCurveTo(-0.66, 0.34, -0.62, -0.52), k.quadraticCurveTo(-0.34, -0.52, 0, -0.74)), PAPER]);
+    ink(g, [heart(0, 0, 0.36), RED]);
+  },
+  /** 질주: 바람을 가르며 앞으로 쏘아지는 비행기 */
+  dash: (g) => {
+    at(g, 0.16, -0.16, Math.PI / 4, 1, () => {
+      for (const [x, from, to] of [[-0.34, 0.5, 0.86], [0, 0.4, 0.98], [0.34, 0.5, 0.86]]) {
+        stroke(g, NAVY, 0.22, shape([x, from], [x, to]));
+        stroke(g, WHITE, 0.1, shape([x, from], [x, to]));
+      }
+      plane(g, 0, -0.06, 1.24);
+    });
+  },
+  /** 폭발탄: 심지에 불이 붙은 둥근 폭탄 */
+  bomb: (g) => {
+    stroke(g, NAVY, 0.2, (k) => (k.moveTo(0.22, -0.3), k.quadraticCurveTo(0.3, -0.62, 0.54, -0.56)));
+    stroke(g, '#ffe0b8', 0.08, (k) => (k.moveTo(0.22, -0.3), k.quadraticCurveTo(0.3, -0.62, 0.54, -0.56)));
+    ink(g, [circle(-0.1, 0.16, 0.52), '#4a5a8c']);
+    at(g, 0.17, -0.26, 0.55, 1, () => ink(g, [box(-0.17, -0.1, 0.34, 0.2), '#8d9cc7']));
+    disc(g, -0.28, -0.02, 0.11, WHITE);
+    at(g, 0.56, -0.54, 0.2, 1, () => ink(g, [closed(...starPoints(6, 0.26, 0.13)), GOLD]));
+  },
+  /** 부활: 불길 속에서 날개를 펴고 솟는 하트 */
+  revive: (g) => {
+    for (const side of [-1, 1]) {
+      g.save();
+      g.scale(side, 1);
+      ink(g, [closed([0.2, 0.3], [0.44, -0.02], [0.78, -0.44], [0.74, -0.06], [0.66, 0.12], [0.56, 0.3], [0.36, 0.44]), WHITE]);
+      g.restore();
+    }
+    ink(g, [heart(0, 0.2, 0.46), RED]);
+    ink(g, upArrow(0, -0.5, 0.26));
+  },
+  /** 만능: 별이 박힌 왕관 */
+  allRound: (g) => {
+    ink(g, [closed([-0.56, 0.44], [-0.68, -0.32], [-0.3, 0], [0, -0.56], [0.3, 0], [0.68, -0.32], [0.56, 0.44]), GOLD]);
+    ink(g, [circle(-0.68, -0.38, 0.1), WHITE], [circle(0, -0.62, 0.1), WHITE], [circle(0.68, -0.38, 0.1), WHITE]);
+    disc(g, 0, 0.18, 0.13, RED);
+    for (const x of [-0.32, 0.32]) disc(g, x, 0.24, 0.08, '#4fb8e8');
   },
   /** 빳빳한 종이: 날이 선 종이와 올라가는 화살표 */
   crispPaper: (g) => {

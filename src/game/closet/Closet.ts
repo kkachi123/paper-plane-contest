@@ -73,8 +73,11 @@ export class Closet {
     return true;
   }
 
+  /** 그 자리에 쓴다. 비행기면 능력만 바뀐다. */
   wear(item: ClosetItem): boolean {
     if (!this.owns(item)) return false;
+    // 능력을 바꿔도 지금 보이는 비행기는 그대로 남는다
+    if (item.slot === 'plane') this.wearLook(this.lookPlane);
     this.storage.set(WORN, { ...this.wornIds, [item.slot]: item.id });
     return true;
   }
@@ -91,22 +94,17 @@ export class Closet {
     return item;
   }
 
-  /** 겉모습만 덮어쓴 비행기. 덮지 않았으면 null */
-  get borrowed(): PlaneItem | null {
+  /** 눈에 보이는 비행기. 그림은 모두 이것으로 그린다. 외형을 고른 적이 없으면 타는 비행기 그대로다. */
+  get lookPlane(): PlaneItem {
     const id = this.storage.get(LOOK, '');
     const item = this.items.find((i) => i.id === id);
-    return item?.slot === 'plane' && this.owns(item) ? item : null;
+    return item?.slot === 'plane' && this.owns(item) ? item : this.plane;
   }
 
-  /** 눈에 보이는 비행기. 그림은 모두 이것으로 그린다. */
-  get lookPlane(): PlaneItem {
-    return this.borrowed ?? this.plane;
-  }
-
-  /** 외형만 덮는다. null이면 타는 비행기 그대로. 없는 비행기면 false. */
-  wearLook(plane: PlaneItem | null): boolean {
-    if (plane && !this.owns(plane)) return false;
-    this.storage.set(LOOK, plane?.id ?? '');
+  /** 외형만 바꾼다. 없는 비행기면 false. */
+  wearLook(plane: PlaneItem): boolean {
+    if (!this.owns(plane)) return false;
+    this.storage.set(LOOK, plane.id);
     return true;
   }
 

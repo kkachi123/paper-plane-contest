@@ -1,3 +1,4 @@
+import { badges, type BadgeDef } from './badges.js';
 import type { Outfit } from './crowd.js';
 import type { FlairDef } from './flairs.js';
 import { biomes, scenery } from './scenery.js';
@@ -11,9 +12,8 @@ export type SlotId = 'plane' | WearSlot;
 /** 화면에 늘어놓는 순서. 옷은 이 순서대로 덧입힌다 */
 export const wearSlots: readonly WearSlot[] = ['band', 'suit', 'hair', 'face', 'back'];
 
-/** 꾸미기 화면의 탭. look은 비행기의 겉모습만 다른 비행기로 덮는 곳이다 */
-export type ClosetTab = SlotId | 'look';
-export const closetTabs: readonly ClosetTab[] = ['plane', 'look', ...wearSlots];
+/** 꾸미기 화면의 탭 순서 */
+export const slots: readonly SlotId[] = ['plane', ...wearSlots];
 
 /** 얻는 규칙 하나. 판단은 game/unlocks에 kind별로 있다. */
 export interface UnlockRuleDef {
@@ -51,6 +51,8 @@ export interface PlaneItem extends ItemBase {
   slot: 'plane';
   /** 비행기 모형 id(config/planes.ts). 단계마다의 모습은 config/planeTiers.ts */
   model: string;
+  /** 능력을 고르는 칸에 보이는 이름과 아이콘 */
+  ability: { name: string; badge: BadgeDef };
   /** 첫 칸은 처음부터 가진 능력. 다음 칸부터 골드로 올린다 */
   steps: AbilityStep[];
 }
@@ -116,7 +118,7 @@ const flawless = (order: number): UnlockDef => oneRun(`${gate(order)}전에서 �
  */
 export const closet: readonly ClosetItem[] = [
   {
-    slot: 'plane', id: 'dart', name: '그냥 종이비행기', model: 'dart', unlock: free,
+    slot: 'plane', id: 'dart', name: '그냥 종이비행기', model: 'dart', ability: { name: '시작 스킬', badge: badges.cards }, unlock: free,
     steps: grow(
       { desc: '스킬 1개를 고르고 출발', abilities: [{ kind: 'headStart', params: { picks: 1 } }] },
       { desc: '스킬 2개를 고르고 출발', gain: '스킬 1개 → 2개', abilities: [{ kind: 'headStart', params: { picks: 2 } }], flair: { trail: { width: 1.7, long: 1.2, color: '#58bdff' } } },
@@ -125,7 +127,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'glider', name: '글라이더', model: 'glider', unlock: gold(2000),
+    slot: 'plane', id: 'glider', name: '글라이더', model: 'glider', ability: { name: '튼튼함', badge: badges.sturdy }, unlock: gold(2000),
     steps: grow(
       { desc: '체력 +1, 맞은 뒤 무적 2초', abilities: [{ kind: 'stats', params: { bonusMaxHp: 1, bonusInvincibleSec: 1 } }] },
       { desc: '체력 +1, 맞은 뒤 무적 2.5초', gain: '무적 2초 → 2.5초', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 1.5 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#3fd6a0' } } },
@@ -134,7 +136,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'jet', name: '제트', model: 'jet', unlock: gold(3000),
+    slot: 'plane', id: 'jet', name: '제트', model: 'jet', ability: { name: '질주', badge: badges.dash }, unlock: gold(3000),
     steps: grow(
       { desc: '7초마다 질주, 무적으로 들이받기', abilities: [{ kind: 'ram', params: { interval: 7, extraSec: 1, damage: 250, reach: 46 } }] },
       { desc: '7초마다 질주, 들이받기 피해 2배', gain: '들이받기 피해 2배', abilities: [{ kind: 'ram', params: { damage: 500 } }], flair: { flame: { scale: 1.4 }, trail: { width: 1.3, long: 1.2, color: '#7db4ff' } } },
@@ -143,7 +145,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'rocket', name: '로켓', model: 'rocket', unlock: bosses(40),
+    slot: 'plane', id: 'rocket', name: '로켓', model: 'rocket', ability: { name: '폭발탄', badge: badges.bomb }, unlock: bosses(40),
     steps: grow(
       { desc: '10초마다 큰 폭발탄 1발', abilities: [{ kind: 'bomb', params: { interval: 10, first: 4, count: 1, gap: 30, speed: 360, damage: 320, radius: 13, blast: 95, shape: 'bomb' } }] },
       { desc: '10초마다 폭발탄, 폭발 피해 2배', gain: '폭발 피해 2배', abilities: [{ kind: 'bomb', params: { damage: 640 } }], flair: { flame: { scale: 1.4 }, embers: 8, dust: { kind: 'puff', colors: SMOKE, perSec: 6, size: 6 } } },
@@ -152,7 +154,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'phoenix', name: '불사조', model: 'phoenix', unlock: bosses(80),
+    slot: 'plane', id: 'phoenix', name: '불사조', model: 'phoenix', ability: { name: '부활', badge: badges.revive }, unlock: bosses(80),
     steps: grow(
       { desc: '쓰러지면 체력 1로 한 번 부활', abilities: [{ kind: 'revive', params: { hp: 1, safeSec: 2.5, blast: 0, power: 1, powerSec: 0 } }] },
       { desc: '쓰러지면 체력 2로 한 번 부활', gain: '부활 체력 1 → 2', abilities: [{ kind: 'revive', params: { hp: 2 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#ffb02e' } } },
@@ -161,7 +163,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: careful(TWO_LAPS, 3),
+    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', ability: { name: '만능', badge: badges.allRound }, unlock: careful(TWO_LAPS, 3),
     steps: grow(
       { desc: '피해 +50%, 체력 +2, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5, bonusMaxHp: 2, goldMul: 0.5 } }] },
       { desc: '피해 +50%, 체력 +2, 골드 +100%', gain: '골드 +50% → +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
@@ -171,7 +173,7 @@ export const closet: readonly ClosetItem[] = [
   },
   // 빌드 비행기: 한 분류를 고집할 때 빛난다. 다른 분류로 가면 능력 대부분이 쉰다. 셋은 취향 차이라서 비슷한 때(비행 시간 1시간 남짓)에 얻는다
   {
-    slot: 'plane', id: 'marksman', name: '명사수', model: 'marksman', unlock: gold(10000),
+    slot: 'plane', id: 'marksman', name: '명사수', model: 'marksman', ability: { name: '사격 빌드', badge: badges.focus }, unlock: gold(10000),
     steps: grow(
       { desc: '사격 카드 보장, 집중 사격 절반 이어짐', abilities: [{ kind: 'groupCard', params: { group: 'shot' } }, { kind: 'buildBoost', params: { part: 'focus', carry: 0.5 } }] },
       { desc: '사격 카드 보장, 집중 사격 모두 이어짐', gain: '집중 사격 절반 → 모두 이어짐', abilities: [{ kind: 'buildBoost', params: { carry: 1 } }], flair: { trail: { width: 1.5, long: 1.7, color: '#ffcf4a' } } },
@@ -180,7 +182,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'inventor', name: '발명가', model: 'inventor', unlock: upgraded(50),
+    slot: 'plane', id: 'inventor', name: '발명가', model: 'inventor', ability: { name: '무기 빌드', badge: badges.squadron }, unlock: upgraded(50),
     steps: grow(
       { desc: '무기 카드 보장, 편대 구체 +1', abilities: [{ kind: 'groupCard', params: { group: 'gear' } }, { kind: 'buildBoost', params: { part: 'squadron', count: 1 } }] },
       { desc: '무기 카드 보장, 편대 구체 +2', gain: '편대 구체 +1 → +2', abilities: [{ kind: 'buildBoost', params: { count: 2 } }], flair: { trail: { width: 1.6, long: 1.2, color: '#b99aff' }, dust: { kind: 'puff', colors: SMOKE, perSec: 6, size: 5 } } },
@@ -189,7 +191,7 @@ export const closet: readonly ClosetItem[] = [
     ),
   },
   {
-    slot: 'plane', id: 'explorer', name: '탐험의 비행기', model: 'explorer', unlock: dexShare(80),
+    slot: 'plane', id: 'explorer', name: '탐험의 비행기', model: 'explorer', ability: { name: '날씨 빌드', badge: badges.snowBurst }, unlock: dexShare(80),
     steps: grow(
       { desc: '날씨 카드 보장, 느려짐 1.5배 오래감', abilities: [{ kind: 'groupCard', params: { group: 'weather' } }, { kind: 'stats', params: { chillSecMul: 0.5 } }] },
       { desc: '날씨 카드 보장, 느려짐 2배 오래감', gain: '느려짐 1.5배 → 2배 오래감', abilities: [{ kind: 'stats', params: { chillSecMul: 1 } }], flair: { trail: { width: 1.8, long: 1.4, color: '#7fd0ff' } } },
