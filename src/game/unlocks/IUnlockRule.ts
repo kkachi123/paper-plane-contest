@@ -10,12 +10,12 @@ export interface UnlockContext {
   readonly run: RunRecord;
   readonly career: Pick<Career, 'bossKills'>;
   readonly best: Pick<BestRecord, 'value'>;
-  readonly marks: Pick<BossMarks, 'reached' | 'at'>;
+  readonly marks: Pick<BossMarks, 'at'>;
 }
 
 /** 지금까지 가장 잘한 정도. unit이 화면에 적는 방법을 정한다(config/text의 closet.now). */
 export interface UnlockProgress {
-  unit: 'kills' | 'meters' | 'boss' | 'time' | 'hits' | 'fightHits';
+  unit: 'kills' | 'meters' | 'time' | 'hits' | 'fightHits';
   value: number;
   /** 채워야 하는 값 */
   goal: number;

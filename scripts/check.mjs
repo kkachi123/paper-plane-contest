@@ -144,12 +144,13 @@ export const check = async (js, extend = () => {}) => {
   const [{ UnlockCondition }, { BossMarks }, { RunRecorder }, { EventBus }] = await Promise.all(['game/unlocks/UnlockCondition.js', 'game/records/BossMarks.js', 'game/systems/RunRecorder.js', 'core/EventBus.js'].map(load));
   for (const { name, unlock } of closet.filter((c) => c.unlock.kind === 'record')) {
     test(`'${name}'을 얻는 조건`, () => {
-      need(unlock.short && unlock.long, '조건을 적은 글이 없다');
+      need(unlock.goal, '조건을 적은 글이 없다');
       const condition = new UnlockCondition(unlock.rules.map((d) => rules.get(d.kind)(d)));
       const saved = {};
       const marks = new BossMarks({ get: (k, none) => saved[k] ?? none, set: (k, v) => (saved[k] = v) });
       const none = { run: { bosses: [] }, career: { bossKills: 0 }, best: { value: 0 }, marks };
       need(!condition.isMet(none), '아무 기록이 없어도 열린다');
+      need(condition.progress(none) !== null, '기록이 없을 때 0부터 보여 줄 수 없다');
       // 한 번도 안 맞고 순식간에 아주 멀리 간 판
       const events = new EventBus();
       const recorder = new RunRecorder(events, { time: 0 });

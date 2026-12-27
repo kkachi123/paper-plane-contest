@@ -1,7 +1,5 @@
 import type { Outfit } from './crowd.js';
 import type { FlairDef } from './flairs.js';
-import { bosses as bossList } from './bosses.js';
-import { encounters } from './encounters.js';
 import { biomes, scenery } from './scenery.js';
 import { clock } from './text.js';
 import { world } from './world.js';
@@ -20,8 +18,8 @@ export interface UnlockRuleDef {
   params: Record<string, number>;
 }
 
-/** 얻는 법. 골드는 사야 얻고, record는 rules가 모두 참이 되면 저절로 얻는다. 한 판을 보는 규칙들은 모두 같은 판에서 채워야 한다. short는 칸에, long은 설명에 적는다. */
-export type UnlockDef = { kind: 'free' } | { kind: 'gold'; amount: number } | { kind: 'record'; rules: readonly UnlockRuleDef[]; short: string; long: string };
+/** 얻는 법. 골드는 사야 얻고, record는 rules가 모두 참이 되면 저절로 얻는다. oneRun이면 모두 같은 한 판에서 채워야 한다. goal은 조건, note는 덧붙이는 설명. */
+export type UnlockDef = { kind: 'free' } | { kind: 'gold'; amount: number } | { kind: 'record'; rules: readonly UnlockRuleDef[]; goal: string; note?: string; oneRun?: boolean };
 
 /** 비행기의 특수 능력 하나. 동작은 game/abilities에 kind별로 있다. */
 export interface AbilityDef {
@@ -33,7 +31,7 @@ export interface AbilityDef {
 export interface AbilityStep {
   /** 이 단계로 올리는 값(골드) */
   cost: number;
-  /** 이 단계의 능력 전체와, 앞 단계보다 좋아지는 점 */
+  /** 이 단계의 능력 전체와, 앞 단계보다 좋아지는 점. 있던 값이 커지면 '1 → 2'로 앞뒤를 모두 적는다 */
   desc: string;
   gain: string;
   abilities: AbilityDef[];
@@ -77,26 +75,29 @@ const SMOKE = ['#ffffff', '#cfd8e3'];
 
 const free: UnlockDef = { kind: 'free' };
 const gold = (amount: number): UnlockDef => ({ kind: 'gold', amount });
-const record = (short: string, long: string, ...rules: UnlockRuleDef[]): UnlockDef => ({ kind: 'record', rules, short, long });
 const count = (n: number): string => n.toLocaleString('ko-KR');
-const bosses = (amount: number): UnlockDef => record(`보스 ${amount}마리`, `보스 ${amount}마리 쓰러뜨리기`, { kind: 'bossTotal', params: { amount } });
-const meters = (amount: number): UnlockDef => record(`최고 ${count(amount)}m`, `한 번에 ${count(amount)}m 날기`, { kind: 'bestMeters', params: { amount } });
+/** 여러 판에 걸쳐 쌓는 것 */
+const total = (goal: string, rule: UnlockRuleDef): UnlockDef => ({ kind: 'record', rules: [rule], goal });
+/** 한 판 안에서 모두 채우는 것 */
+const oneRun = (goal: string, rules: readonly UnlockRuleDef[], note?: string): UnlockDef => ({ kind: 'record', rules, goal, note, oneRun: true });
+const bosses = (amount: number): UnlockDef => total(`보스 ${amount}마리 처치`, { kind: 'bossTotal', params: { amount } });
+const meters = (amount: number): UnlockDef => total(`한 판에 ${count(amount)}m 도달`, { kind: 'bestMeters', params: { amount } });
 
-/** 한 바퀴의 맵 수. 맵마다 끝에 보스가 하나씩 있어, order번째 보스를 이기면 맵 order곳을 지난 것이다 */
+/** 한 바퀴의 맵 수. 맵마다 끝에 보스가 있어, order번째 맵의 보스를 통과하면 맵 order곳을 지난 것이다. 두 바퀴째부터는 한 맵에 보스가 둘이고, 둘 다 이겨야 통과다 */
 const LAP = biomes.length;
 const TWO_LAPS = LAP * 2;
-const LAST_BOSS = bossList[encounters[biomes[LAP - 1].id].boss].name;
-const mapMeters = (order: number): string => `${count((order * scenery.biomeLength) / world.pxPerMeter)}m`;
-const clear = (order: number): UnlockRuleDef => ({ kind: 'clearBoss', params: { order } });
+/** order번째 맵의 끝까지 거리(m). 플레이 화면에 보이는 거리로 조건을 적는다 */
+const metersAt = (order: number): number => (order * scenery.biomeLength) / world.pxPerMeter;
+const gate = (order: number): string => `${count(metersAt(order))}m 보스`;
+const clear = (order: number): UnlockRuleDef => ({ kind: 'clearBoss', params: { order, meters: metersAt(order) } });
 const within = (order: number, most: number): UnlockRuleDef => ({ kind: 'timeLimit', params: { order, most } });
 const hitsWithin = (order: number, most: number): UnlockRuleDef => ({ kind: 'hitLimit', params: { order, most } });
 const unhurt = (order: number): UnlockRuleDef => ({ kind: 'bossHitLimit', params: { order, most: 0 } });
 
-const place = (order: number): string => (order === LAP ? '한 바퀴' : order === TWO_LAPS ? '두 바퀴' : mapMeters(order));
-/** sec초 안에 order번째 보스 이기기 */
-const timed = (order: number, sec: number): UnlockDef => record(`${clock(sec)} 안에 ${place(order)}`, `${clock(sec)} 안에 ${place(order)}${order % LAP === 0 ? ' 완주하기' : ' 보스 이기기'}`, clear(order), within(order, sec));
-/** 많아야 hits번 맞고 두 바퀴 완주하기 */
-const careful = (hits: number): UnlockDef => record(`${hits}번만 맞고 두 바퀴`, `${hits}번까지만 맞고 두 바퀴 완주하기`, clear(TWO_LAPS), hitsWithin(TWO_LAPS, hits));
+const passed = (order: number): UnlockDef => oneRun(`${gate(order)} 통과`, [clear(order)]);
+const timed = (order: number, sec: number): UnlockDef => oneRun(`${clock(sec)} 안에 ${gate(order)} 통과`, [clear(order), within(order, sec)]);
+const careful = (order: number, hits: number): UnlockDef => oneRun(`${hits}번 이하로 맞고 ${gate(order)} 통과`, [clear(order), hitsWithin(order, hits)]);
+const flawless = (order: number): UnlockDef => oneRun(`${gate(order)}전에서 안 맞고 통과`, [clear(order), unhurt(order)], '보스전 전에는 맞아도 돼요');
 
 /**
  * 기록으로 얻는 것은 멀리 벌려 둔다. 가장 높은 등급 여섯 가지는 강화하며 키워야 닿는다: 가상 플레이어(scripts/balance)의 절반이 처음 채운 때는 비행 시간으로 약 3~14시간이다.
@@ -109,18 +110,18 @@ export const closet: readonly ClosetItem[] = [
     slot: 'plane', id: 'dart', name: '그냥 종이비행기', model: 'dart', unlock: free,
     steps: grow(
       { desc: '스킬 1개를 고르고 출발', abilities: [{ kind: 'headStart', params: { picks: 1 } }] },
-      { desc: '스킬 2개를 고르고 출발', gain: '스킬 2개', abilities: [{ kind: 'headStart', params: { picks: 2 } }], flair: { trail: { width: 1.7, long: 1.2, color: '#58bdff' } } },
-      { desc: '스킬 2개, 경험치 +40%', gain: '경험치 +40%', abilities: [{ kind: 'stats', params: { xpMul: 0.4 } }], flair: { trail: { width: 2.3, long: 1.5, color: '#38a5f5' }, dust: { kind: 'scrap', colors: PAPERS, perSec: 6, size: 5 } } },
-      { desc: '스킬 4개, 경험치 +40%, 카드 4장 중 고르기', gain: '스킬 4개, 카드 4장', abilities: [{ kind: 'headStart', params: { picks: 4 } }, { kind: 'stats', params: { bonusCards: 1 } }], flair: { party: true, glow: '#8fd3ff', trail: { width: 3, long: 1.8, color: '#38a5f5' }, dust: { kind: 'scrap', colors: PAPERS, perSec: 14, size: 6.5 } } },
+      { desc: '스킬 2개를 고르고 출발', gain: '스킬 1개 → 2개', abilities: [{ kind: 'headStart', params: { picks: 2 } }], flair: { trail: { width: 1.7, long: 1.2, color: '#58bdff' } } },
+      { desc: '스킬 2개, 경험치 +40%', gain: '경험치 +40% 추가', abilities: [{ kind: 'stats', params: { xpMul: 0.4 } }], flair: { trail: { width: 2.3, long: 1.5, color: '#38a5f5' }, dust: { kind: 'scrap', colors: PAPERS, perSec: 6, size: 5 } } },
+      { desc: '스킬 4개, 경험치 +40%, 카드 4장 중 고르기', gain: '스킬 2개 → 4개, 카드 3장 → 4장', abilities: [{ kind: 'headStart', params: { picks: 4 } }, { kind: 'stats', params: { bonusCards: 1 } }], flair: { party: true, glow: '#8fd3ff', trail: { width: 3, long: 1.8, color: '#38a5f5' }, dust: { kind: 'scrap', colors: PAPERS, perSec: 14, size: 6.5 } } },
     ),
   },
   {
     slot: 'plane', id: 'glider', name: '글라이더', model: 'glider', unlock: gold(2000),
     steps: grow(
       { desc: '체력 +1, 맞은 뒤 무적 2초', abilities: [{ kind: 'stats', params: { bonusMaxHp: 1, bonusInvincibleSec: 1 } }] },
-      { desc: '체력 +1, 무적 2.5초', gain: '무적 2.5초', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 1.5 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#3fd6a0' } } },
-      { desc: '체력 +2, 무적 2.5초', gain: '체력 +2', abilities: [{ kind: 'stats', params: { bonusMaxHp: 2 } }], flair: { trail: { width: 2.7, long: 1.8, color: '#2ccb97' }, dust: { kind: 'scrap', colors: LEAVES, perSec: 6, size: 5 } } },
-      { desc: '체력 +3, 무적 3초, 맞으면 주변 탄 제거', gain: '체력 +3, 주변 탄 제거', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 2, bonusMaxHp: 3 } }, { kind: 'gust', params: { reach: 170 } }], flair: { glow: '#8ef0cb', trail: { width: 3.6, long: 2.2, color: '#22c08c' }, dust: { kind: 'scrap', colors: LEAVES, perSec: 13, size: 6.5 } } },
+      { desc: '체력 +1, 맞은 뒤 무적 2.5초', gain: '무적 2초 → 2.5초', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 1.5 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#3fd6a0' } } },
+      { desc: '체력 +2, 맞은 뒤 무적 2.5초', gain: '체력 +1 → +2', abilities: [{ kind: 'stats', params: { bonusMaxHp: 2 } }], flair: { trail: { width: 2.7, long: 1.8, color: '#2ccb97' }, dust: { kind: 'scrap', colors: LEAVES, perSec: 6, size: 5 } } },
+      { desc: '체력 +3, 맞으면 3초 무적과 주변 탄 제거', gain: '체력 +2→3, 무적 2.5→3초, 탄 제거', abilities: [{ kind: 'stats', params: { bonusInvincibleSec: 2, bonusMaxHp: 3 } }, { kind: 'gust', params: { reach: 170 } }], flair: { glow: '#8ef0cb', trail: { width: 3.6, long: 2.2, color: '#22c08c' }, dust: { kind: 'scrap', colors: LEAVES, perSec: 13, size: 6.5 } } },
     ),
   },
   {
@@ -128,8 +129,8 @@ export const closet: readonly ClosetItem[] = [
     steps: grow(
       { desc: '7초마다 질주, 무적으로 들이받기', abilities: [{ kind: 'ram', params: { interval: 7, extraSec: 1, damage: 250, reach: 46 } }] },
       { desc: '7초마다 질주, 들이받기 피해 2배', gain: '들이받기 피해 2배', abilities: [{ kind: 'ram', params: { damage: 500 } }], flair: { flame: { scale: 1.4 }, trail: { width: 1.3, long: 1.2, color: '#7db4ff' } } },
-      { desc: '6초마다 질주, 들이받기 피해 2배', gain: '6초마다 질주', abilities: [{ kind: 'ram', params: { interval: 6 } }], flair: { flame: { scale: 1.8 }, trail: { width: 1.8, long: 1.5, color: '#5a9bff' } } },
-      { desc: '6초마다 질주, 피해 2배, 끝에 충격파', gain: '질주 끝에 충격파', abilities: [{ kind: 'dashWave', params: { damage: 500, reach: 240 } }], flair: { glow: '#8fbcff', flame: { scale: 2.3, color: '#2f8bff', core: '#d8f3ff' }, trail: { width: 2.6, long: 1.8, color: '#3f8bff' }, dust: { kind: 'flare', colors: ['#bfe6ff', '#5fc4ff'], perSec: 12, size: 6 } } },
+      { desc: '6초마다 질주, 들이받기 피해 2배', gain: '질주 7초 → 6초마다', abilities: [{ kind: 'ram', params: { interval: 6 } }], flair: { flame: { scale: 1.8 }, trail: { width: 1.8, long: 1.5, color: '#5a9bff' } } },
+      { desc: '6초마다 질주, 피해 2배, 끝에 충격파', gain: '질주 끝에 충격파 추가', abilities: [{ kind: 'dashWave', params: { damage: 500, reach: 240 } }], flair: { glow: '#8fbcff', flame: { scale: 2.3, color: '#2f8bff', core: '#d8f3ff' }, trail: { width: 2.6, long: 1.8, color: '#3f8bff' }, dust: { kind: 'flare', colors: ['#bfe6ff', '#5fc4ff'], perSec: 12, size: 6 } } },
     ),
   },
   {
@@ -137,26 +138,26 @@ export const closet: readonly ClosetItem[] = [
     steps: grow(
       { desc: '10초마다 큰 폭발탄 1발', abilities: [{ kind: 'bomb', params: { interval: 10, first: 4, count: 1, gap: 30, speed: 360, damage: 320, radius: 13, blast: 95, shape: 'bomb' } }] },
       { desc: '10초마다 폭발탄, 폭발 피해 2배', gain: '폭발 피해 2배', abilities: [{ kind: 'bomb', params: { damage: 640 } }], flair: { flame: { scale: 1.4 }, embers: 8, dust: { kind: 'puff', colors: SMOKE, perSec: 6, size: 6 } } },
-      { desc: '6초마다 폭발탄, 폭발 피해 2배', gain: '6초마다 폭발탄', abilities: [{ kind: 'bomb', params: { interval: 6 } }], flair: { flame: { scale: 1.7 }, embers: 14, dust: { kind: 'puff', colors: SMOKE, perSec: 12, size: 7 } } },
-      { desc: '6초마다 폭발탄 2발, 폭발 피해 2배', gain: '폭발탄 2발씩', abilities: [{ kind: 'bomb', params: { count: 2 } }], flair: { glow: '#ffb765', flame: { scale: 2.2, color: '#ff6a1f', core: '#ffe98a' }, embers: 20, dust: { kind: 'puff', colors: [...SMOKE, '#ffb765'], perSec: 20, size: 8.5 } } },
+      { desc: '6초마다 폭발탄, 폭발 피해 2배', gain: '폭발탄 10초 → 6초마다', abilities: [{ kind: 'bomb', params: { interval: 6 } }], flair: { flame: { scale: 1.7 }, embers: 14, dust: { kind: 'puff', colors: SMOKE, perSec: 12, size: 7 } } },
+      { desc: '6초마다 폭발탄 2발, 폭발 피해 2배', gain: '폭발탄 1발 → 2발', abilities: [{ kind: 'bomb', params: { count: 2 } }], flair: { glow: '#ffb765', flame: { scale: 2.2, color: '#ff6a1f', core: '#ffe98a' }, embers: 20, dust: { kind: 'puff', colors: [...SMOKE, '#ffb765'], perSec: 20, size: 8.5 } } },
     ),
   },
   {
     slot: 'plane', id: 'phoenix', name: '불사조', model: 'phoenix', unlock: bosses(80),
     steps: grow(
       { desc: '쓰러지면 체력 1로 한 번 부활', abilities: [{ kind: 'revive', params: { hp: 1, safeSec: 2.5, blast: 0, power: 1, powerSec: 0 } }] },
-      { desc: '쓰러지면 체력 2로 한 번 부활', gain: '체력 2로 부활', abilities: [{ kind: 'revive', params: { hp: 2 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#ffb02e' } } },
-      { desc: '체력 2로 부활, 적의 탄을 지우고 큰 피해', gain: '부활할 때 큰 피해', abilities: [{ kind: 'revive', params: { blast: 900 } }], flair: { trail: { width: 2.6, long: 1.8, color: '#f07fc4' }, dust: { kind: 'flare', colors: FEATHERS, perSec: 10, size: 7 } } },
-      { desc: '체력 2로 부활, 큰 피해, 10초 동안 피해 2배', gain: '부활 뒤 피해 2배', abilities: [{ kind: 'revive', params: { power: 2, powerSec: 10 } }], flair: { glow: '#ffc46b', trail: { width: 3.6, long: 2.3, color: '#ffb02e' }, dust: { kind: 'flare', colors: FEATHERS, perSec: 22, size: 9 } } },
+      { desc: '쓰러지면 체력 2로 한 번 부활', gain: '부활 체력 1 → 2', abilities: [{ kind: 'revive', params: { hp: 2 } }], flair: { trail: { width: 1.9, long: 1.4, color: '#ffb02e' } } },
+      { desc: '체력 2로 부활, 모든 적에 큰 피해', gain: '모든 적에 큰 피해 추가', abilities: [{ kind: 'revive', params: { blast: 900 } }], flair: { trail: { width: 2.6, long: 1.8, color: '#f07fc4' }, dust: { kind: 'flare', colors: FEATHERS, perSec: 10, size: 7 } } },
+      { desc: '체력 2로 부활, 모든 적에 큰 피해, 10초간 피해 2배', gain: '부활 뒤 10초간 피해 2배', abilities: [{ kind: 'revive', params: { power: 2, powerSec: 10 } }], flair: { glow: '#ffc46b', trail: { width: 3.6, long: 2.3, color: '#ffb02e' }, dust: { kind: 'flare', colors: FEATHERS, perSec: 22, size: 9 } } },
     ),
   },
   {
-    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: careful(3),
+    slot: 'plane', id: 'champion', name: '천하제일 비행기', model: 'champion', unlock: careful(TWO_LAPS, 3),
     steps: grow(
       { desc: '피해 +20%, 체력 +1, 골드 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.2, bonusMaxHp: 1, goldMul: 0.5 } }] },
-      { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
-      { desc: '피해 +50%, 체력 +1, 골드 +100%', gain: '골드 +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#c4a4ff'], perSec: 17, size: 8 }, trail: { width: 2.3, long: 1.6, color: '#b48cff' } } },
-      { desc: '피해 +100%, 연사 +50%, 체력 +2, 골드 +100%', gain: '피해 +100%, 연사 +50%, 체력 +2', abilities: [{ kind: 'stats', params: { damageMul: 1, fireRateMul: 0.5, bonusMaxHp: 2 } }], flair: { glow: '#ffe07a', dust: { kind: 'flare', colors: ['#fff6cf', '#ffd23f', '#c4a4ff'], perSec: 28, size: 10 }, trail: { width: 3.2, long: 2, color: '#ffc933' } } },
+      { desc: '피해 +50%, 체력 +1, 골드 +50%', gain: '피해 +20% → +50%', abilities: [{ kind: 'stats', params: { damageMul: 0.5 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#ffc62e'], perSec: 9, size: 7 }, trail: { width: 1.6, long: 1.2, color: '#ffcb3d' } } },
+      { desc: '피해 +50%, 체력 +1, 골드 +100%', gain: '골드 +50% → +100%', abilities: [{ kind: 'stats', params: { goldMul: 1 } }], flair: { dust: { kind: 'flare', colors: ['#ffe07a', '#c4a4ff'], perSec: 17, size: 8 }, trail: { width: 2.3, long: 1.6, color: '#b48cff' } } },
+      { desc: '피해 +100%, 연사 +50%, 체력 +2, 골드 +100%', gain: '피해 +50→100%, 연사 +50%, 체력 +1→2', abilities: [{ kind: 'stats', params: { damageMul: 1, fireRateMul: 0.5, bonusMaxHp: 2 } }], flair: { glow: '#ffe07a', dust: { kind: 'flare', colors: ['#fff6cf', '#ffd23f', '#c4a4ff'], perSec: 28, size: 10 }, trail: { width: 3.2, long: 2, color: '#ffc933' } } },
     ),
   },
 
@@ -169,14 +170,14 @@ export const closet: readonly ClosetItem[] = [
 
   { slot: 'band', id: 'paperHat', name: '종이 모자', unlock: gold(1000), look: { band: undefined, hat: 'paper' } },
   { slot: 'band', id: 'helmet', name: '비행 헬멧', unlock: bosses(100), look: { band: undefined, hat: 'helmet' } },
-  { slot: 'band', id: 'crown', name: '왕관', unlock: record('두 바퀴 완주', `두 바퀴째 ${LAST_BOSS}까지 모두 이기기`, clear(TWO_LAPS)), look: { band: undefined, hat: 'crown' } },
+  { slot: 'band', id: 'crown', name: '왕관', unlock: passed(TWO_LAPS), look: { band: undefined, hat: 'crown' } },
 
   { slot: 'suit', id: 'blueSuit', name: '파란 운동복', unlock: free, look: {} },
   { slot: 'suit', id: 'redSuit', name: '빨간 운동복', unlock: gold(500), look: { suit: '#e84a5f' } },
   { slot: 'suit', id: 'yellowSuit', name: '노란 운동복', unlock: gold(500), look: { suit: '#ffcb3d', stripe: '#2b2f3f' } },
   { slot: 'suit', id: 'pinkSuit', name: '분홍 운동복', unlock: gold(800), look: { suit: '#ff9ac0' } },
   { slot: 'suit', id: 'blackSuit', name: '검은 도복', unlock: bosses(120), look: { suit: '#343a4f', stripe: '#ff5d73' } },
-  { slot: 'suit', id: 'goldSuit', name: '금빛 도복', unlock: record(`${LAST_BOSS} 안 맞고 이기기`, `두 바퀴째 ${LAST_BOSS}를 한 번도 안 맞고 이기기`, unhurt(TWO_LAPS)), look: { suit: '#f0b21c', stripe: '#fff6cf' } },
+  { slot: 'suit', id: 'goldSuit', name: '금빛 도복', unlock: flawless(TWO_LAPS), look: { suit: '#f0b21c', stripe: '#fff6cf' } },
   { slot: 'suit', id: 'taekwondo', name: '태권도복', unlock: gold(1500), look: { suit: '#ffffff', stripe: '#2b2f3f', cut: 'taekwondo' } },
   { slot: 'suit', id: 'dino', name: '공룡 잠옷', unlock: gold(4000), look: { suit: '#6cc56a', stripe: '#fff1a8', cut: 'dino' } },
   { slot: 'suit', id: 'space', name: '우주복', unlock: bosses(180), look: { suit: '#eef2f8', stripe: '#ff9a2e', cut: 'space' } },

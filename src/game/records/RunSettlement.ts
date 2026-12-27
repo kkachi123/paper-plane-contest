@@ -23,6 +23,9 @@ export interface RunResult extends RunEarnings {
   /** 결과 화면 배경을 이어 그릴 거리(px) */
   distance: number;
   kills: number;
+  /** 비행 시간(초)과 맞은 횟수 */
+  sec: number;
+  hits: number;
   skills: SkillSummary[];
 }
 

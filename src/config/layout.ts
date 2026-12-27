@@ -47,12 +47,14 @@ export const createLayout = (h: number) => {
       /** 최고 기록에 얼마나 다가갔는지 */
       bestBar: rect(60, 130 + spare * 0.14, 240, 13),
       bestY: 168 + spare * 0.15,
-      hero: { x: cx, y: 316 + spare * 0.42, size: 36 + spare * 0.07 },
+      hero: { x: cx, y: 308 + spare * 0.42, size: 33.5 + spare * 0.07 },
       /** 말풍선 높이(머리 반지름 배수). 머리카락을 가리지 않게 바로 위에 띄운다 */
       speechUp: 3.75,
-      panel: { x: 20, y: 322 + spare * 0.45, w: 320, radius: 18, pad: 9 },
+      panel: { x: 20, y: 314 + spare * 0.45, w: 320, radius: 18, pad: 9 },
       /** 골드, 처치, 보스 칸 */
-      cell: { h: 58, gap: 7, radius: 12, valueY: 29, labelY: 48 },
+      cell: { h: 52, gap: 7, radius: 12, valueY: 27, labelY: 44 },
+      /** 비행 시간과 맞은 횟수 줄 */
+      flight: { h: 21, y: 17 },
       /** 배운 스킬: 아이콘과 그 아래 단계 */
       skills: { size: 28, gap: 6, top: 9, levelY: 44, h: 50 },
       retry: rect(70, h - 138 - spare * 0.08, 220, 60),
@@ -96,9 +98,10 @@ export const createLayout = (h: number) => {
       fitting: { suit: { y: 57, size: 12.5 }, hair: { y: 70, size: 15 }, band: { y: 82, size: 19 }, face: { y: 101, size: 26 }, back: { y: 58, size: 12.5, turn: 2.75 } },
       pager: { width: world.width, turnPx: 46, settle: 14, edge: 0.3 },
       dots: { y: 433 + spare * 0.58, gap: 15, r: 3.6 },
-      info: { x: 14, y: 443 + spare * 0.62, w: 332, h: 70, radius: 14, nameY: 30, descY: 53, aloneY: 42 },
-      /** 가진 비행기의 능력: 왼쪽에 이름, 별, 지금 능력, 다음 능력. 오른쪽에 값과 강화 버튼 */
-      ability: { padX: 14, nameY: 23, descY: 43, nextY: 61, starGap: 17, starR: 7.5, priceY: 22, raise: { w: 86, h: 32, right: 10, y: 30 } },
+      /** 설명 칸. rowY는 줄 수마다의 글자 높이. 첫 줄은 이름과 값(또는 진행도), 다음 줄부터 이름표와 내용 */
+      info: { x: 14, y: 443 + spare * 0.62, w: 332, h: 70, radius: 14, padX: 14, labelGap: 8, rowY: [[42], [30, 53], [23, 43, 62]] },
+      /** 가진 비행기: 이름 옆의 별과, 값 아래의 강화 버튼 */
+      ability: { starGap: 17, starR: 7.5, raise: { w: 74, h: 32, right: 10, y: 30, gap: 7 } },
       go: { fill: theme.coral, stroke: theme.navy, textColor: theme.white, fontSize: 21, radius: 14, lift: 4 } satisfies ButtonStyle,
       action: rect(40, h - 78 - spare * 0.12, 170, 50),
       toTitle: rect(222, h - 78 - spare * 0.12, 98, 50),
@@ -185,7 +188,7 @@ export const createLayout = (h: number) => {
     },
     /** 씬 위에 뜨는 창의 공통 모양 */
     window: { dim: 0.6, radius: 22, titleY: 40, popSec: 0.16, popFrom: 0.9 },
-    pause: { panel: rect(48, h / 2 - 158, 264, 316), button: { x: 74, y: h / 2 - 98, w: 212, h: 50, gap: 11 } },
+    pause: { panel: rect(48, h / 2 - 170, 264, 340), flightY: 66, button: { x: 74, y: h / 2 - 86, w: 212, h: 50, gap: 11 } },
     settings: {
       panel: { x: 18, y: h / 2, w: 324 },
       /** 줄은 창 위 끝에서 재고, 조작부는 창 오른쪽 끝에서 잰다 */

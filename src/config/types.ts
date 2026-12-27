@@ -487,6 +487,8 @@ export interface ThemeDef {
   sky: string;
   coral: string;
   gold: string;
+  /** 흰 판 위에 적는 비행기 능력. 빨강은 적의 탄과 헷갈리므로 쓰지 않는다 */
+  ability: string;
   /** 흰 판 위 보조 글자 */
   muted: string;
   /** 비어 있는 막대, 하트 */

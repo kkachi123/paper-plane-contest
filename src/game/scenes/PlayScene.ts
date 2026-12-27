@@ -59,7 +59,7 @@ export class PlayScene implements IScene {
   constructor(private readonly ctx: GameContext) {
     const { config, layout, text } = ctx;
     this.buttons = new ButtonGroup(ctx.cues).add(new CanvasButton(() => layout().hud.pause, { icon: pauseIcon }, layout().secondaryButton), 'open', () => this.pause());
-    this.pauseWindow = new PauseWindow(ctx, { resume: () => this.resume(), retry: () => this.leave(SceneKeys.play), quit: () => this.leave(SceneKeys.result) });
+    this.pauseWindow = new PauseWindow(ctx, { resume: () => this.resume(), retry: () => this.leave(SceneKeys.play), quit: () => this.leave(SceneKeys.result) }, () => ({ sec: this.run.log.time, hits: this.run.recorder.hits }));
     this.countdown = new CountdownWindow(ctx, () => ctx.music.duck(false));
     this.hud = new Hud(config.theme, text, layout);
     this.overlay = new LevelUpOverlay(config.theme, text, layout, config.level, new GroupBars(config.theme, layout, config.skillRule.stagePoints), () => ctx.cues.play('pick'), () => ctx.cues.play('cards'));
@@ -229,7 +229,7 @@ export class PlayScene implements IScene {
   private result(): RunResult {
     const { log, skills, gold, boss, recorder } = this.run;
     return {
-      meters: log.meters, distance: log.distance, kills: log.kills, gold: gold.total, bosses: boss.defeated, record: recorder.record, skills: skills.summary(),
+      meters: log.meters, distance: log.distance, kills: log.kills, gold: gold.total, bosses: boss.defeated, record: recorder.record, sec: log.time, hits: recorder.hits, skills: skills.summary(),
     };
   }
 

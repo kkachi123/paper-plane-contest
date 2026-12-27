@@ -20,10 +20,11 @@ export abstract class BossRule implements IUnlockRule {
   protected abstract accepts(boss: BossRecord): boolean;
 }
 
-/** order번째 보스까지 모두 이기기 */
+/** order번째 보스까지 모두 이기기. 다가간 정도는 최고 거리로 보여 준다(meters는 그 보스가 있는 거리) */
 export class ClearBossRule extends BossRule {
-  progress({ marks }: UnlockContext): UnlockProgress | null {
-    return marks.reached > 0 ? { unit: 'boss', value: Math.min(this.order, marks.reached), goal: this.order } : null;
+  progress({ best }: UnlockContext): UnlockProgress {
+    const goal = num(this.def, 'meters');
+    return { unit: 'meters', value: Math.min(goal, best.value), goal };
   }
 
   protected accepts(): boolean {

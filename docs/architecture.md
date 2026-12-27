@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.19 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.19 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.19와 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다. MultiShotSkill과 Storm은 없앴습니다.
 
@@ -1579,6 +1579,7 @@ class BossRule {
 }
 class ClearBossRule {
   <<Serializable>>
+  +meters : int
 }
 class AtMostRule {
   <<Serializable>>
@@ -1587,6 +1588,7 @@ class AtMostRule {
 }
 class RunRecorder {
   <<C# 클래스>>
+  +Hits : int
   +Record : RunRecord
 }
 class RunRecord {
@@ -1595,7 +1597,6 @@ class RunRecord {
 }
 class BossMarks {
   <<C# 클래스>>
-  +Reached : int
   +At(order) BossRecord
 }
 class Wallet {

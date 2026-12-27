@@ -11,6 +11,9 @@ export const clock = (sec: number): string => {
   return [min > 0 ? `${min}분` : '', rest > 0 || min === 0 ? `${rest}초` : ''].filter((w) => w !== '').join(' ');
 };
 
+/** 이번 판의 비행 시간과 맞은 횟수. 코디 조건을 채웠는지 견줘 볼 수 있다 */
+export const flightText = (def: TextDef, sec: number, hits: number): string => def.flight.replace('{time}', timer(sec)).replace('{hits}', String(hits));
+
 /** 화면에 나오는 문구. 코드에 문자열을 박지 않는다. */
 export const text = {
   titleTop: '천하제일',
@@ -41,6 +44,8 @@ export const text = {
   newBest: '최고 기록이다!',
   toBest: '최고 기록까지',
   kills: '처치',
+  /** 일시정지 창과 결과 화면에 적는 이번 판의 기록 */
+  flight: '시간 {time} · 맞은 횟수 {hits}번',
   retry: '다시 던지기',
   toTitle: '처음으로',
   gold: '골드',
@@ -83,9 +88,12 @@ export const text = {
     slots: { plane: '비행기', band: '모자', suit: '옷', hair: '머리', face: '얼굴', back: '등' },
     unlock: '해금',
     raise: '강화',
-    next: '다음',
-    /** 조건에 얼마나 다가갔는지. 이름은 UnlockProgress의 unit */
-    now: { kills: '지금까지 {v}마리', meters: '최고 기록 {v}m', boss: '최고 기록 보스 {v}/{goal}번째', time: '가장 빠른 기록 {v}', hits: '가장 잘한 기록 {v}번 맞음', fightHits: '가장 잘한 기록 {v}번 맞음' },
+    /** 설명 칸의 줄 이름 */
+    lines: { ability: '능력', goal: '조건', next: '다음' },
+    /** 조건에 얼마나 다가갔는지. 이름은 UnlockProgress의 unit. 거리는 채웠는데 다른 것이 모자라면 가장 잘한 기록과 목표를 함께 적는다 */
+    now: { kills: '{v}/{goal}마리', meters: '{v}/{goal}m', time: '최고 {v} / 목표 {goal}', hits: '최소 {v}번 / 목표 {goal}번 이하', fightHits: '최소 {v}번 / 목표 {goal}번' },
+    /** 칸에 적는 짧은 말. 한 판에 채우는 조건은 눌러서 본다 */
+    tile: { kills: '보스 {v}/{goal}', meters: '{v}/{goal}m', oneRun: '한 판 도전' },
     /** 판이 끝나고 새로 얻은 것을 알릴 때 */
     earned: '새 코디: {name}',
     more: ' 외 {n}개',
@@ -119,7 +127,7 @@ export const text = {
     best: '최고 거리',
     runs: '던진 횟수',
     total: '지금까지 날아간 거리',
-    bosses: '쓰러뜨린 보스',
+    bosses: '처치한 보스',
     unknown: '???',
     times: '번',
   },

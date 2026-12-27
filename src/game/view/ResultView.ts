@@ -1,5 +1,5 @@
 import type { LayoutDef } from '../../config/layout.js';
-import type { TextDef } from '../../config/text.js';
+import { flightText, type TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { SettledRun } from '../records/RunSettlement.js';
@@ -8,7 +8,7 @@ import { label } from './label.js';
 
 const count = (n: number): string => n.toLocaleString('ko-KR');
 
-/** 한 판의 결과. 중요한 순서대로 크기를 나눈다: 거리와 최고 기록 → 골드·처치·보스 → 배운 스킬. */
+/** 한 판의 결과. 중요한 순서대로 크기를 나눈다: 거리와 최고 기록 → 골드·처치·보스 → 시간과 맞은 횟수 → 배운 스킬. */
 export class ResultView {
   constructor(
     private readonly theme: ThemeDef,
@@ -18,10 +18,11 @@ export class ResultView {
 
   render(r: Renderer, res: SettledRun): void {
     this.distance(r, res);
-    const { panel: p, cell, skills } = this.layout().result;
-    const h = p.pad * 2 + cell.h + (res.skills.length > 0 ? skills.h : 0);
+    const { result: { panel: p, cell, flight, skills }, type } = this.layout();
+    const h = p.pad * 2 + cell.h + flight.h + (res.skills.length > 0 ? skills.h : 0);
     r.roundRect(p.x, p.y, p.w, h, p.radius, this.theme.white, this.theme.navy, 3);
     this.cells(r, res);
+    r.text(flightText(this.text, res.sec, res.hits), p.x + p.w / 2, p.y + p.pad + cell.h + flight.y, { size: type.small, color: this.theme.navy, align: 'center' });
     this.skills(r, res);
   }
 
@@ -60,9 +61,9 @@ export class ResultView {
 
   private skills(r: Renderer, { skills }: SettledRun): void {
     const { theme: t, text } = this;
-    const { result: { panel: p, cell, skills: s }, type, centerX } = this.layout();
+    const { result: { panel: p, cell, flight, skills: s }, type, centerX } = this.layout();
     const left = centerX - (skills.length * (s.size + s.gap) - s.gap) / 2;
-    const top = p.y + p.pad + cell.h;
+    const top = p.y + p.pad + cell.h + flight.h;
     skills.forEach(({ badge: def, level, build }, i) => {
       const x = left + i * (s.size + s.gap);
       badge(r, t, def, x, top + s.top, s.size, build ? t.gold : t.navy);

@@ -1,5 +1,5 @@
 import type { ClosetItem, PlaneItem, WearSlot } from '../../config/closet.js';
-import { clock } from '../../config/text.js';
+import { timer } from '../../config/text.js';
 import type { Outfit } from '../../config/crowd.js';
 import { look } from '../../config/look.js';
 import type { Rect, Vec2 } from '../../core/math.js';
@@ -14,7 +14,12 @@ import { planeSprite, PlaneView } from '../stage/PlaneView.js';
 import { drawBursts } from '../stage/EffectView.js';
 import { poly, silhouette, stamp, starPoints } from '../stage/sprites.js';
 
-const SEPARATOR = ' · ';
+/** 설명 칸의 한 줄 */
+interface Line {
+  label: string;
+  words: string;
+  color: string;
+}
 
 /** 꾸미기 화면의 칸, 설명, 비행기 미리보기를 그린다. */
 export class ClosetView {
@@ -72,7 +77,7 @@ export class ClosetView {
     });
     const y = c.y + c.h - L.nameUp;
     if (!owned && item.unlock.kind === 'gold') priceTag(r, t, all, item.unlock.amount, x - coinWidth(r, all, item.unlock.amount, type.small) / 2, y, type.small, t.navy);
-    else r.text(owned ? item.name : item.unlock.kind === 'record' ? item.unlock.short : '', x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
+    else r.text(this.tileText(item), x, y, { size: type.small, color: owned ? t.navy : t.muted, align: 'center', maxWidth: c.w - 10 });
     if (worn) this.check(r, c);
     else if (closet.isNew(item)) this.newDot(r, c);
   }
@@ -104,83 +109,59 @@ export class ClosetView {
     return { x: info.x + info.w - b.right - b.w, y: info.y + b.y, w: b.w, h: b.h };
   }
 
-  /** 가진 비행기: 이름과 별, 지금 능력, 다음 단계에서 좋아지는 점과 값. */
-  private ability(r: Renderer, item: PlaneItem): void {
-    const { hangar, text, config: { theme: t } } = this.ctx;
-    const all = this.ctx.layout();
-    const { closet: { info: L, ability: A }, type } = all;
-    const next = hangar.next(item);
-    const button = this.raiseRect();
-    const left = L.x + A.padX;
-    const wide = (next ? button.x - A.padX / 2 : L.x + L.w - A.padX) - left;
-    const lower = next ? 0 : (A.nextY - A.descY) / 2;
-    r.text(item.name, left, L.y + A.nameY + lower / 2, { size: type.body, color: t.navy });
+  /** 설명 칸: 이름과 오른쪽 위의 필요한 것(값이나 진행도), 그 아래에 능력, 조건, 다음 단계. 어떤 것이든 같은 자리에 같은 모양으로 적는다. */
+  info(r: Renderer, item: ClosetItem): void {
+    const { closet, hangar, text: { closet: words }, config: { theme: t } } = this.ctx;
+    const { closet: { info: L, ability: A }, type } = this.ctx.layout();
+    const { unlock: u } = item;
+    r.roundRect(L.x, L.y, L.w, L.h, L.radius, t.white, t.navy, 3);
+    const locked = !closet.owns(item);
+    const next = item.slot === 'plane' && !locked ? hangar.next(item) : null;
+    const lines: Line[] = [];
+    if (item.slot === 'plane') lines.push({ label: words.lines.ability, words: (locked ? item.steps[0] : hangar.now(item)).desc, color: t.ability });
+    if (next) lines.push({ label: words.lines.next, words: next.gain, color: t.navy });
+    if (locked && u.kind === 'record') {
+      lines.push({ label: words.lines.goal, words: u.goal, color: t.navy });
+      if (u.note) lines.push({ label: '', words: u.note, color: t.muted });
+    }
+    const rows = L.rowY[lines.length];
+    const left = L.x + L.padX;
+    const right = L.x + L.w - L.padX;
+    const top = L.y + rows[0];
+    r.text(item.name, left, top, { size: type.body, color: t.navy });
+    const nameW = r.measure(item.name, type.body);
+    if (item.slot === 'plane' && !locked) this.stars(r, item, left + nameW, top);
+    const price = next?.cost ?? (locked && u.kind === 'gold' ? u.amount : null);
+    if (price !== null) priceTag(r, t, this.ctx.layout(), price, right - coinWidth(r, this.ctx.layout(), price, type.label), top, type.label, t.navy);
+    else if (locked) r.text(this.progress(item, words.now), right, top, { size: type.label, color: t.navy, align: 'right', maxWidth: right - left - nameW - L.padX });
+
+    // 강화 버튼이 있으면 그 앞까지만 쓴다
+    const end = next ? this.raiseRect().x - A.raise.gap : right;
+    const size = next ? type.small : type.label;
+    const indent = r.measure(words.lines.ability, size) + L.labelGap;
+    lines.forEach((line, i) => {
+      const y = L.y + rows[i + 1];
+      r.text(line.label, left, y, { size, color: t.muted });
+      r.text(line.words, left + indent, y, { size, color: line.color, maxWidth: end - left - indent });
+    });
+  }
+
+  /** 비행기 이름 옆에 강화한 만큼 채운 별. */
+  private stars(r: Renderer, item: PlaneItem, x: number, y: number): void {
+    const { hangar, config: { theme: t } } = this.ctx;
+    const { closet: { ability: A }, type } = this.ctx.layout();
     const g = r.ctx;
+    const level = hangar.level(item);
     for (let i = 1; i < item.steps.length; i++) {
       g.save();
-      g.translate(left + r.measure(item.name, type.body) + A.starGap * i, L.y + A.nameY + lower / 2 - type.body * 0.34);
+      g.translate(x + A.starGap * i, y - type.body * 0.34);
       g.rotate(-Math.PI / 2);
-      const level = hangar.level(item);
       const fresh = i === level && this.show.star !== 1;
       if (fresh) g.scale(Math.max(1, this.show.star), Math.max(1, this.show.star));
       poly(g, starPoints(5, A.starR + 2, A.starR / 2 + 2), t.navy);
       poly(g, starPoints(5, A.starR, A.starR / 2), i <= level && !(fresh && this.show.star === 0) ? t.gold : t.empty);
       g.restore();
     }
-    r.text(hangar.now(item).desc, left, L.y + A.descY + lower, { size: next ? type.small : type.label, color: t.coral, maxWidth: wide });
-    if (!next) return;
-    r.text(`${text.closet.next}: ${next.gain}`, left, L.y + A.nextY, { size: type.small, color: t.navy, maxWidth: wide });
-    priceTag(r, t, all, next.cost, button.x + (button.w - coinWidth(r, all, next.cost, type.label)) / 2, L.y + A.priceY, type.label, t.navy);
-  }
-
-  /** 이름, 능력, 해금하는 데 드는 값이나 조건. */
-  info(r: Renderer, item: ClosetItem): void {
-    const { closet, config: { theme: t } } = this.ctx;
-    const all = this.ctx.layout();
-    const { closet: { info: L }, type } = all;
-    r.roundRect(L.x, L.y, L.w, L.h, L.radius, t.white, t.navy, 3);
-    const locked = !closet.owns(item);
-    if (!locked && item.slot === 'plane') {
-      this.ability(r, item);
-      return;
-    }
-    if (locked && item.unlock.kind === 'record') {
-      this.goal(r, item, item.unlock.long);
-      return;
-    }
-    const price = locked && item.unlock.kind === 'gold' ? item.unlock.amount : null;
-    const words = item.slot === 'plane' ? item.steps[0].desc : '';
-    const alone = words === '' && price === null;
-    const x = L.x + L.w / 2;
-    r.text(item.name, x, L.y + (alone ? L.aloneY : L.nameY), { size: type.body, color: t.navy, align: 'center' });
-    const y = L.y + L.descY;
-    if (price === null) {
-      r.text(words, x, y, { size: type.label, color: t.coral, align: 'center', maxWidth: L.w - 20 });
-      return;
-    }
-    const lead = words === '' ? '' : `${words}${SEPARATOR}`;
-    const leadW = r.measure(lead, type.label);
-    const left = x - (leadW + coinWidth(r, all, price, type.label)) / 2;
-    r.text(lead, left, y, { size: type.label, color: t.coral });
-    priceTag(r, t, all, price, left + leadW, y, type.label, t.navy);
-  }
-
-  /** 기록으로 얻는 것: 이름, 조건, 얼마나 다가갔는지. 비행기는 능력을 이름 옆에 적는다. */
-  private goal(r: Renderer, item: ClosetItem, long: string): void {
-    const { theme: t } = this.ctx.config;
-    const { closet: { info: L, ability: A }, type } = this.ctx.layout();
-    const x = L.x + L.w / 2;
-    const wide = L.w - A.padX * 2;
-    const now = this.progress(item);
-    const drop = now === '' ? (A.nextY - A.descY) / 2 : 0;
-    if (item.slot === 'plane') {
-      const left = L.x + A.padX;
-      const nameW = r.measure(item.name, type.body) + A.padX;
-      r.text(item.name, left, L.y + A.nameY + drop / 2, { size: type.body, color: t.navy });
-      r.text(item.steps[0].desc, L.x + L.w - A.padX, L.y + A.nameY + drop / 2, { size: type.small, color: t.navy, align: 'right', maxWidth: wide - nameW });
-    } else r.text(item.name, x, L.y + A.nameY + drop / 2, { size: type.body, color: t.navy, align: 'center' });
-    r.text(long, x, L.y + A.descY + drop, { size: type.label, color: t.coral, align: 'center', maxWidth: wide });
-    if (now) r.text(now, x, L.y + A.nextY, { size: type.small, color: t.navy, align: 'center', maxWidth: wide });
   }
 
   /** 새로 얻은 것이 있다는 점. */
@@ -205,12 +186,18 @@ export class ClosetView {
     g.stroke();
   }
 
-  /** 조건에 얼마나 다가갔는지 적은 말. 아직 기록이 없으면 빈 글자. */
-  private progress(item: ClosetItem): string {
-    const { text, closet } = this.ctx;
-    const now = closet.progress(item);
+  /** 칸에 적는 글자: 가진 것은 이름, 쌓아서 얻는 것은 진행도, 한 판에 채우는 것은 그렇다는 말. */
+  private tileText(item: ClosetItem): string {
+    const { closet, text: { closet: words } } = this.ctx;
+    if (closet.owns(item) || item.unlock.kind !== 'record') return item.name;
+    return item.unlock.oneRun ? words.tile.oneRun : this.progress(item, words.tile);
+  }
+
+  /** 조건에 얼마나 다가갔는지. forms는 unit마다 적는 모양 */
+  private progress(item: ClosetItem, forms: Readonly<Record<string, string>>): string {
+    const now = this.ctx.closet.progress(item);
     if (!now) return '';
-    const value = now.unit === 'time' ? clock(now.value) : now.value.toLocaleString('ko-KR');
-    return text.closet.now[now.unit].replace('{v}', value).replace('{goal}', now.goal.toLocaleString('ko-KR'));
+    const show = (v: number): string => (now.unit === 'time' ? timer(v) : v.toLocaleString('ko-KR'));
+    return forms[now.unit].replace('{v}', show(now.value)).replace('{goal}', show(now.goal));
   }
 }

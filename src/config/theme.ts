@@ -8,6 +8,7 @@ export const theme: ThemeDef = {
   sky: '#dcecf7',
   coral: '#ff5d73',
   gold: '#ffcf3f',
+  ability: '#1f6fd1',
   muted: '#52657f',
   empty: '#b9c8d8',
   dim: 0.62,

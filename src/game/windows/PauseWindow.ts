@@ -1,5 +1,7 @@
 import type { UiMoment } from '../../config/feedback.js';
+import { flightText } from '../../config/text.js';
 import type { Rect } from '../../core/math.js';
+import type { Renderer } from '../../core/Renderer.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import type { GameContext } from '../GameContext.js';
 import { GameWindow } from './GameWindow.js';
@@ -16,7 +18,11 @@ export class PauseWindow extends GameWindow {
   /** 한 번 눌러 둔 버튼. 다시 누르면 실행한다 */
   private armed: keyof PauseActions | null = null;
 
-  constructor(ctx: GameContext, actions: PauseActions) {
+  constructor(
+    ctx: GameContext,
+    actions: PauseActions,
+    private readonly flight: () => { sec: number; hits: number },
+  ) {
     super(ctx, ctx.text.pause.title);
     const { layout, text } = ctx;
     const t = text.pause;
@@ -52,5 +58,11 @@ export class PauseWindow extends GameWindow {
 
   protected panel(): Rect {
     return this.ctx.layout().pause.panel;
+  }
+
+  protected override content(r: Renderer, p: Rect): void {
+    const { sec, hits } = this.flight();
+    const { pause, type } = this.ctx.layout();
+    r.text(flightText(this.ctx.text, sec, hits), p.x + p.w / 2, p.y + pause.flightY, { size: type.label, color: this.ctx.config.theme.muted, align: 'center' });
   }
 }
