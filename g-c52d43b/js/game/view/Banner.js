@@ -1,0 +1,30 @@
+import { label } from './label.js';
+/** 진화와 새 풍경 도착을 잠깐 크게 알리는 글자. */
+export class Banner {
+    constructor(theme, layout) {
+        this.theme = theme;
+        this.layout = layout;
+        this.left = 0;
+        this.main = '';
+        this.sub = '';
+    }
+    show(sub, main) {
+        this.sub = sub;
+        this.main = main;
+        this.left = this.layout().banner.showSec;
+    }
+    update(dt) {
+        this.left = Math.max(0, this.left - dt);
+    }
+    render(r) {
+        if (this.left <= 0)
+            return;
+        const { banner: b, type, centerX } = this.layout();
+        const age = b.showSec - this.left;
+        const rise = Math.max(0, 1 - age * 7) ** 2 * 26;
+        r.withAlpha(Math.min(1, age * 9, this.left * 4), () => {
+            label(r, this.theme, this.sub, centerX, b.y + rise, type.emphasis, { color: this.theme.gold });
+            label(r, this.theme, this.main, centerX, b.y + b.subGap + rise, type.score, { maxWidth: r.width - 40 });
+        });
+    }
+}

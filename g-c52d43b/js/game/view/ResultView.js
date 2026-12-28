@@ -1,0 +1,66 @@
+import { dexText, flightText } from '../../config/text.js';
+import { badge } from './badge.js';
+import { label } from './label.js';
+const count = (n) => n.toLocaleString('ko-KR');
+/** 한 판의 결과. 중요한 순서대로 크기를 나눈다: 거리와 최고 기록 → 골드·처치·보스 → 시간과 맞은 횟수 → 배운 스킬. */
+export class ResultView {
+    constructor(theme, text, layout) {
+        this.theme = theme;
+        this.text = text;
+        this.layout = layout;
+    }
+    render(r, res) {
+        this.distance(r, res);
+        const { result: { panel: p, cell, flight, skills }, type } = this.layout();
+        const h = p.pad * 2 + cell.h + flight.h + (res.skills.length > 0 ? skills.h : 0);
+        r.roundRect(p.x, p.y, p.w, h, p.radius, this.theme.white, this.theme.navy, 3);
+        this.cells(r, res);
+        r.text(flightText(this.text, res.sec, res.hits) + dexText(this.text, res.dexAdded), p.x + p.w / 2, p.y + p.pad + cell.h + flight.y, { size: type.small, color: this.theme.navy, align: 'center' });
+        this.skills(r, res);
+    }
+    distance(r, { meters, isNewBest, previousBest }) {
+        const { theme: t, text } = this;
+        const { result: L, type, centerX: cx } = this.layout();
+        const m = (n) => `${count(n)}${text.meter}`;
+        if (isNewBest)
+            label(r, t, text.finished, cx, L.headingY, type.distance, { color: t.gold });
+        label(r, t, m(meters), cx, L.distanceY, type.record, { maxWidth: r.width - 24 });
+        const b = L.bestBar;
+        const ratio = isNewBest ? 1 : meters / Math.max(1, previousBest);
+        r.roundRect(b.x, b.y, b.w, b.h, b.h / 2, t.white, t.navy, 3);
+        if (ratio > 0)
+            r.roundRect(b.x, b.y, Math.max(b.h, b.w * ratio), b.h, b.h / 2, isNewBest ? t.gold : t.coral, t.navy, 3);
+        if (isNewBest)
+            label(r, t, previousBest > 0 ? `${text.newBest} +${m(meters - previousBest)}` : text.newBest, cx, L.bestY, type.emphasis, { color: t.coral, outline: { color: t.white, width: 6 } });
+        else
+            label(r, t, `${text.toBest} ${m(previousBest - meters)}`, cx, L.bestY, type.body);
+    }
+    cells(r, res) {
+        const { theme: t, text } = this;
+        const { result: { panel: p, cell: c }, type } = this.layout();
+        const cells = [
+            { name: text.gold, value: `+${count(res.gold)}`, fill: t.gold },
+            { name: text.kills, value: count(res.kills), fill: t.sky },
+            { name: text.bosses, value: count(res.bosses.length), fill: t.sky },
+        ];
+        const w = (p.w - p.pad * 2 - c.gap * (cells.length - 1)) / cells.length;
+        cells.forEach(({ name, value, fill }, i) => {
+            const x = p.x + p.pad + i * (w + c.gap);
+            const y = p.y + p.pad;
+            r.roundRect(x, y, w, c.h, c.radius, fill);
+            r.text(value, x + w / 2, y + c.valueY, { size: type.score, color: t.navy, align: 'center', maxWidth: w - 10 });
+            r.text(name, x + w / 2, y + c.labelY, { size: type.small, color: t.navy, align: 'center' });
+        });
+    }
+    skills(r, { skills }) {
+        const { theme: t, text } = this;
+        const { result: { panel: p, cell, flight, skills: s }, type, centerX } = this.layout();
+        const left = centerX - (skills.length * (s.size + s.gap) - s.gap) / 2;
+        const top = p.y + p.pad + cell.h + flight.h;
+        skills.forEach(({ badge: def, level, build }, i) => {
+            const x = left + i * (s.size + s.gap);
+            badge(r, t, def, x, top + s.top, s.size, build ? t.gold : t.navy);
+            r.text(build ? `${level}${text.stage}` : `${text.lv}${level}`, x + s.size / 2, top + s.levelY + s.top, { size: type.small, color: t.navy, align: 'center' });
+        });
+    }
+}
