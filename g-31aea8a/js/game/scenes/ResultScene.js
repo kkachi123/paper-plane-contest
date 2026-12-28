@@ -1,0 +1,91 @@
+import { crowd } from '../../config/crowd.js';
+import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
+import { CanvasButton } from '../../core/ui/CanvasButton.js';
+import { poses } from '../character/poses.js';
+import { Reactions } from '../crowd/Reactions.js';
+import { confetti } from '../fx/confetti.js';
+import { FxSystem } from '../fx/FxSystem.js';
+import { ResultTalk } from '../records/ResultTalk.js';
+import { Scenery } from '../scenery/Scenery.js';
+import { emptyFrame } from '../stage/StageFrame.js';
+import { SpeechBubble } from '../view/SpeechBubble.js';
+import { ResultView } from '../view/ResultView.js';
+import { SceneKeys } from './SceneKeys.js';
+/** 이 화면에는 주인공 한 명뿐이다 */
+const HERO = 0;
+/** 해냈다는 얼굴로 V를 하며 날아간 거리를 보여 준다. */
+export class ResultScene {
+    constructor(ctx) {
+        this.ctx = ctx;
+        this.scenery = new Scenery();
+        this.reactions = new Reactions();
+        this.talk = new ResultTalk();
+        this.time = 0;
+        /** 강화소를 처음 알려 주는 중 */
+        this.showsUpgrade = false;
+        /** 새 기록으로 오른 순위. 서버가 답하기 전이거나 참가하지 않았으면 null */
+        this.place = null;
+        const { layout, text, scenes, upgrades } = ctx;
+        this.resultView = new ResultView(ctx.config.theme, text, layout);
+        this.bubble = new SpeechBubble(ctx.config.theme, layout);
+        this.buttons = new ButtonGroup(ctx.cues)
+            .add(new CanvasButton(() => layout().result.retry, text.retry, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play))
+            .add(new CanvasButton(() => this.upgradeSpot(), () => (upgrades.anyAffordable ? text.upgrade.buttonReady : text.upgrade.button), () => (upgrades.anyAffordable ? layout().goldButton : layout().secondaryButton)), 'tap', () => scenes.change(SceneKeys.upgrade))
+            .add(new CanvasButton(() => layout().result.toTitle, text.toTitle, layout().secondaryButton), 'tap', () => scenes.change(SceneKeys.title));
+    }
+    enter(data) {
+        this.result = data;
+        this.ctx.music.play(null);
+        this.ctx.cues.play(this.result.isNewBest ? 'record' : 'finish');
+        this.time = 0;
+        this.talk.start(this.result);
+        this.showsUpgrade = this.result.gold > 0 && this.ctx.tips.take('upgrade');
+        const { config, layout } = this.ctx;
+        this.fx = new FxSystem(config.fx, layout().hud.coinTo);
+        if (this.result.isNewBest)
+            confetti(this.fx, config.fx, config.world.width);
+        this.ctx.input.consumeTap();
+        this.askPlace(this.result);
+    }
+    /** 새 기록을 올리고 순위를 묻는다. 답이 오기 전에 화면을 떠났으면 버린다. */
+    askPlace(run) {
+        this.place = null;
+        void this.ctx.rank?.report().then((place) => {
+            if (this.result !== run || !run.isNewBest || !place)
+                return;
+            this.place = place;
+            this.talk.placed(place);
+        });
+    }
+    exit() {
+        this.reactions.clear();
+    }
+    update(dt) {
+        this.time += dt;
+        this.fx.update(dt);
+        const { input } = this.ctx;
+        input.consumeDragDelta();
+        this.reactions.update(dt);
+        const tap = input.consumeTap();
+        if (this.buttons.update(tap, input.pressing) || !tap)
+            return;
+        const { hero } = this.ctx.layout().result;
+        if (Math.abs(tap.x - hero.x) < hero.size * crowd.touchX && tap.y < hero.y && tap.y > hero.y - hero.size * crowd.touchUp)
+            this.ctx.cues.play(this.reactions.poke(HERO, 'winner').cue);
+    }
+    /** 강화소 버튼의 자리. 처음 알려 줄 때는 통통 튄다. */
+    upgradeSpot() {
+        const { upgrade, hop } = this.ctx.layout().result;
+        return this.showsUpgrade ? { ...upgrade, y: upgrade.y - Math.abs(Math.sin(this.time * hop.speed)) * hop.px } : upgrade;
+    }
+    render(r) {
+        const { result: L } = this.ctx.layout();
+        const res = this.result;
+        this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, swarm: res.isNewBest ? 1 : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
+        this.resultView.render(r, res, this.place);
+        this.buttons.render(r);
+        const line = this.reactions.of(HERO)?.line || this.talk.line(this.time);
+        if (line)
+            this.bubble.above(r, line, L.hero.x, L.hero.y - L.hero.size * L.speechUp);
+    }
+}
