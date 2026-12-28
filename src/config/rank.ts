@@ -1,19 +1,9 @@
-/** 랭킹 서버(Firebase)의 주소. 앱에 들어가는 공개 값이며 비밀이 아니다. 지키는 일은 server/firestore.rules가 한다. */
-export interface RankServerDef {
-  /** 비어 있으면 랭킹을 끈 채로 연다 */
-  project: string;
-  key: string;
-}
-
 /** 랭킹의 수치와 별명에 쓰는 낱말. check와 names는 서버 규칙(server/firestore.rules)에도 들어가므로, 고치면 서버에도 다시 올린다. */
 export const rank = {
-  server: { project: 'paper-plane-contest', key: 'AIzaSyCwZVNjJFaZMNctq4pkFBLuvNoljSQn7fM' } as RankServerDef,
   /** 보여 줄 순위의 수 */
   top: 30,
   /** 받아 온 순위를 다시 쓰는 시간(초). 자꾸 열어도 서버에 묻지 않게 한다 */
   freshSec: 60,
-  /** 서버의 답을 기다리는 시간(초) */
-  waitSec: 8,
   /** 서버가 받아 주는 기록. 가장 빠르게 난 판의 평균이 초속 59m라, 정상인 기록이 걸리지 않게 여유를 둔다 */
   check: {
     /** 평균 초속(m)의 한계 */

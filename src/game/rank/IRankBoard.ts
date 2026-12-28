@@ -30,6 +30,8 @@ export interface IRankBoard {
   top(count: number): Promise<RankRow[]>;
   /** 이 거리의 순위. 나보다 멀리 간 사람의 수 + 1 */
   placeOf(meters: number): Promise<number>;
-  /** 이름과 기록, 계정을 서버에서 지운다 */
+  /** 이 계정이 이미 올려 둔 것. 없으면 null */
+  mine(): Promise<Pick<RankRow, 'name' | 'meters'> | null>;
+  /** 이름과 기록을 서버에서 지운다 */
   leave(name: string): Promise<void>;
 }

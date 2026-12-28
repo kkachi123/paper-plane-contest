@@ -45,6 +45,11 @@ export class SceneManager {
     return this.u < 1;
   }
 
+  /** 다른 씬으로 가기로 했다 */
+  get isChanging(): boolean {
+    return this.pending !== null;
+  }
+
   get currentKey(): string {
     return this.key;
   }

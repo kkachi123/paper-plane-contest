@@ -46,6 +46,13 @@ export const createLayout = (h: number) => {
       /** 한 번 더 누르면 꺼진다는 말: 최고 기록 자리에 잠깐 뜬다 */
       leave: { sec: 2, y: h - 46, h: 32, padX: 18, textY: 21 },
     },
+    /** 로그인 화면. 풍경과 제목은 첫 화면의 배치를 쓴다 */
+    login: {
+      google: rect(50, h - 190 - spare * 0.08, 260, 54),
+      guest: rect(50, h - 122 - spare * 0.08, 260, 50),
+      noteY: h - 42 - spare * 0.08,
+      fontSize: 19,
+    },
     result: {
       headingY: 42 + spare * 0.08,
       distanceY: 114 + spare * 0.12,
@@ -242,8 +249,20 @@ export const createLayout = (h: number) => {
       footer: 84,
       close: { w: 130, h: 42 },
       versionGap: 14,
-      /** 랭킹에서 지우는 줄. 참가했을 때만 나온다 */
-      leaveRank: { h: 52, button: { w: 268, h: 40, fontSize: 16 } },
+      /** 계정 칸. 자리는 칸의 왼쪽 위에서 잰다 */
+      account: {
+        h: 118,
+        card: { x: 16, y: 2, w: 292, h: 104, radius: 14 },
+        textY: 28,
+        padX: 12,
+        mark: 16,
+        connect: rect(8, 46, 166, 40),
+        logout: rect(8, 46, 130, 40),
+        remove: rect(186, 46, 98, 40),
+        removeWide: rect(150, 46, 134, 40),
+        removeOnly: rect(8, 46, 276, 40),
+        fontSize: 16,
+      },
     },
     rank: {
       panel: rect(16, h / 2 - 296 + spare * 0.02, 328, 592),
@@ -264,6 +283,26 @@ export const createLayout = (h: number) => {
       noteY: 240,
       close: { x: 22, w: 84, h: 48, y: 260 },
       join: { x: 116, w: 174, h: 48, y: 260 },
+    },
+    /** 짧은 말과 버튼 하나뿐인 창 */
+    notice: { panel: rect(24, h / 2 - 100, 312, 200), lineY: 82, lineGap: 24, close: { w: 130, h: 44, bottom: 64 } },
+    pick: {
+      panel: rect(18, h / 2 - 256, 324, 512),
+      card: { x: 18, y: [60, 258], w: 288, h: 184, radius: 16, pad: 16 },
+      titleY: 30,
+      mark: 18,
+      /** 두 줄 두 칸 */
+      cell: { y: 62, gapX: 130, gapY: 32, valueX: 52 },
+      button: { x: 64, y: 122, w: 160, h: 42 },
+      noteY: 476,
+    },
+    removal: {
+      panel: rect(24, h / 2 - 130, 312, 260),
+      lineY: 82,
+      lineGap: 26,
+      noteY: 152,
+      close: rect(22, 184, 84, 48),
+      remove: rect(116, 184, 174, 48),
     },
     career: {
       panel: rect(18, h / 2 - 264, 324, 528),

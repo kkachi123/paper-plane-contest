@@ -4,14 +4,17 @@ import type { Renderer } from '../../core/Renderer.js';
 import type { SettingDef } from '../../core/settings/SettingsStore.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import type { IButton } from '../../core/ui/ButtonGroup.js';
+import type { Membership } from '../account/Membership.js';
 import type { GameContext } from '../GameContext.js';
-import type { RankClub } from '../rank/RankClub.js';
+import { googleIcon } from '../view/icons.js';
 import { GameWindow } from './GameWindow.js';
+import { LinkWindow } from './LinkWindow.js';
+import { RemoveWindow } from './RemoveWindow.js';
 
 /** 환경설정 창. 줄은 config/settings.ts를 그대로 따른다. */
 export class SettingsWindow extends GameWindow {
-  /** 랭킹에서 지우기: 한 번 누르면 armed, 다시 누르면 지운다 */
-  private leaving: 'idle' | 'armed' | 'busy' | 'failed' = 'idle';
+  /** 로그아웃: 서버에 저장하는 동안 busy, 저장하지 못하면 failed */
+  private leaving: 'idle' | 'busy' | 'failed' = 'idle';
 
   constructor(ctx: GameContext) {
     super(ctx, ctx.text.settings.title);
@@ -25,7 +28,7 @@ export class SettingsWindow extends GameWindow {
       this.buttons.add(new CanvasButton(() => this.stepRect(i, -1), text.settings.less, stepper), 'step', () => this.shift(def, -1));
       this.buttons.add(new CanvasButton(() => this.stepRect(i, 1), text.settings.more, stepper), 'step', () => this.shift(def, 1));
     });
-    if (ctx.rank) this.addLeave(ctx.rank);
+    if (ctx.members) this.addAccount(ctx.members);
     this.buttons.add(new CanvasButton(() => this.closeRect(), text.close, layout().secondaryButton), 'close', () => ctx.windows.close());
   }
 
@@ -34,42 +37,53 @@ export class SettingsWindow extends GameWindow {
     if (this.leaving !== 'busy') this.leaving = 'idle';
   }
 
-  /** 랭킹에서 내 기록 지우기. 참가했을 때만 보이고, 실수로 눌러도 괜찮게 두 번 눌러야 한다. */
-  private addLeave(club: RankClub): void {
-    const { layout, text } = this.ctx;
-    const faces = { idle: text.settings.leaveRank, armed: text.rank.leaveAgain, busy: text.rank.leaving, failed: text.rank.leaveFailed };
-    const button = new CanvasButton(
-      () => this.leaveRect(),
-      () => faces[this.leaving],
-      () => ({ ...(this.leaving === 'armed' ? layout().goldButton : layout().secondaryButton), fontSize: layout().settings.leaveRank.button.fontSize }),
-    );
-    this.buttons.add({ hit: (p) => club.name !== '' && button.hit(p), render: (r, pressed) => club.name !== '' && button.render(r, pressed) }, 'tap', () => {
-      if (this.leaving === 'busy') return 'limit';
-      if (this.leaving !== 'armed') {
-        this.leaving = 'armed';
-        return 'warn';
-      }
-      this.leaving = 'busy';
-      club.leave().then(
-        () => (this.leaving = 'idle'),
-        () => (this.leaving = 'failed'),
-      );
-    });
+  /** 계정 칸: 게스트면 구글 연결, 구글이면 로그아웃. 계정 삭제는 늘 있다. */
+  private addAccount(members: Membership): void {
+    const { ctx } = this;
+    const { layout, text, windows } = ctx;
+    const words = text.account;
+    const style = () => ({ ...layout().secondaryButton, fontSize: layout().settings.account.fontSize });
+    const only = (shows: () => boolean, button: CanvasButton): IButton => ({ hit: (p) => shows() && button.hit(p), render: (r, pressed) => shows() && button.render(r, pressed) });
+    const { account: L } = layout().settings;
+    const faces = { idle: words.logout, busy: words.leaving, failed: words.leaveFailed };
+    this.buttons
+      .add(only(() => members.canGoogle && !members.isGoogle, new CanvasButton(() => this.accountRect(L.connect), { icon: googleIcon, label: words.connect }, style)), 'open', () => windows.open(new LinkWindow(ctx, members)))
+      .add(only(() => members.isGoogle, new CanvasButton(() => this.accountRect(L.logout), () => faces[this.leaving], style)), 'tap', () => this.logout(members))
+      .add(new CanvasButton(() => this.accountRect(members.isGoogle ? L.removeWide : members.canGoogle ? L.remove : L.removeOnly), words.remove, style), 'open', () => (this.leaving === 'busy' ? 'limit' : windows.open(new RemoveWindow(ctx, members))));
   }
 
-  private get leaveHeight(): number {
-    return this.ctx.rank?.name ? this.ctx.layout().settings.leaveRank.h : 0;
+  private logout(members: Membership): UiMoment | void {
+    if (this.leaving === 'busy') return 'limit';
+    this.leaving = 'busy';
+    void members.logout().then((done) => (this.leaving = done ? 'busy' : 'failed'));
   }
 
-  private leaveRect(): Rect {
-    const { footer, leaveRank: { h, button } } = this.ctx.layout().settings;
+  private get accountHeight(): number {
+    return this.ctx.members ? this.ctx.layout().settings.account.h : 0;
+  }
+
+  /** 계정 칸 안에서 잰 자리를 화면의 자리로 바꾼다. */
+  private accountRect({ x, y, w, h }: Rect): Rect {
+    const { footer, account } = this.ctx.layout().settings;
     const p = this.panel();
-    return { x: p.x + (p.w - button.w) / 2, y: p.y + p.h - footer - h + 4, w: button.w, h: button.h };
+    return { x: p.x + account.card.x + x, y: p.y + p.h - footer - account.h + account.card.y + y, w, h };
+  }
+
+  private account(r: Renderer, members: Membership): void {
+    const { config: { theme: t }, layout, text } = this.ctx;
+    const { settings: { account: L }, type } = layout();
+    const c = this.accountRect({ x: 0, y: 0, w: L.card.w, h: L.card.h });
+    r.roundRect(c.x, c.y, c.w, c.h, L.card.radius, t.sky, t.navy, 2.5);
+    r.text(members.name || text.account.noName, c.x + L.padX, c.y + L.textY, { size: type.body, color: t.navy });
+    const who = members.isGoogle ? text.account.state[members.saveState] : text.account.guest;
+    const right = c.x + c.w - L.padX;
+    r.text(who, right, c.y + L.textY, { size: type.small, color: t.muted, align: 'right' });
+    if (members.isGoogle) googleIcon(r, right - r.measure(who, type.small) - L.mark, c.y + L.textY - 5, L.mark, t.navy);
   }
 
   protected panel(): Rect {
     const L = this.ctx.layout().settings;
-    const h = L.row.y + this.ctx.settings.defs.length * L.row.h + this.leaveHeight + L.footer;
+    const h = L.row.y + this.ctx.settings.defs.length * L.row.h + this.accountHeight + L.footer;
     return { x: L.panel.x, y: L.panel.y - h / 2, w: L.panel.w, h };
   }
 
@@ -81,6 +95,7 @@ export class SettingsWindow extends GameWindow {
       r.text(def.label, p.x + L.row.padX, this.rowY(i), { size: type.body, color: t.navy, baseline: 'middle' });
       if (def.steps.length > 2) this.bars(r, def, i);
     });
+    if (this.ctx.members) this.account(r, this.ctx.members);
     r.text(text.version, p.x + p.w / 2, p.y + p.h - L.versionGap, { size: type.small, color: t.muted, align: 'center' });
   }
 

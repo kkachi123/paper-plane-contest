@@ -1,7 +1,5 @@
+import { cloud as cloudDef } from './config/cloud.js';
 import { createConfig } from './config/index.js';
-import { closet as closetItems } from './config/closet.js';
-import { heroOutfit } from './config/crowd.js';
-import { dexRules } from './config/dex.js';
 import { uiFeedback } from './config/feedback.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
@@ -27,38 +25,33 @@ import { SceneManager } from './core/SceneManager.js';
 import { SettingsStore } from './core/settings/SettingsStore.js';
 import { BrowserStorage } from './core/storage/BrowserStorage.js';
 import type { IStorage } from './core/storage/IStorage.js';
+import { MemoryStorage } from './core/storage/MemoryStorage.js';
 import { WindowStack } from './core/ui/WindowStack.js';
+import type { IGoogleLogin } from './game/account/IGoogleLogin.js';
+import { Membership } from './game/account/Membership.js';
 import { AbilityRegistry } from './game/abilities/IAbility.js';
 import { registerAbilities } from './game/abilities/registerAbilities.js';
-import { Closet } from './game/closet/Closet.js';
-import { Hangar } from './game/closet/Hangar.js';
-import { UpgradeService } from './game/economy/UpgradeService.js';
-import { Wallet } from './game/economy/Wallet.js';
 import { BackKey } from './game/BackKey.js';
+import type { ICloud } from './game/cloud/ICloud.js';
+import { SaveBox } from './game/cloud/SaveBox.js';
+import { SaveKeeper } from './game/cloud/SaveKeeper.js';
 import type { GameContext } from './game/GameContext.js';
-import { Dex } from './game/dex/Dex.js';
-import { dexKey, dexPages } from './game/dex/dexPages.js';
-import { CollectRuleRegistry } from './game/dex/ICollectRule.js';
-import { registerCollectRules } from './game/dex/registerCollectRules.js';
+import { dexKey } from './game/dex/dexPages.js';
 import { TipBook } from './game/guide/TipBook.js';
 import { ItemRegistry } from './game/items/IItemEffect.js';
 import { registerItems } from './game/items/registerItems.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
-import type { IRankBoard } from './game/rank/IRankBoard.js';
+import { openProgress, summarize } from './game/openProgress.js';
 import { RankClub } from './game/rank/RankClub.js';
-import { BestRecord } from './game/records/BestRecord.js';
-import { BossMarks } from './game/records/BossMarks.js';
-import { Career } from './game/records/Career.js';
 import { bringSave, fillSave, resetSaves } from './game/records/openSave.js';
 import { importPlayLog } from './game/records/importPlayLog.js';
 import { RunCheckpoint } from './game/records/RunCheckpoint.js';
 import { RunSettlement } from './game/records/RunSettlement.js';
 import { ClosetScene } from './game/scenes/ClosetScene.js';
 import { DexScene } from './game/scenes/DexScene.js';
+import { LoginScene } from './game/scenes/LoginScene.js';
 import { PlayScene } from './game/scenes/PlayScene.js';
 import { ResultScene } from './game/scenes/ResultScene.js';
-import { registerUnlockRules } from './game/unlocks/registerUnlockRules.js';
-import { UnlockRuleRegistry } from './game/unlocks/IUnlockRule.js';
 import { SceneKeys } from './game/scenes/SceneKeys.js';
 import { TitleScene } from './game/scenes/TitleScene.js';
 import { UpgradeScene } from './game/scenes/UpgradeScene.js';
@@ -66,6 +59,8 @@ import { registerSkills, SkillRegistry } from './game/skills/SkillRegistry.js';
 import { registerShotFlights, ShotFlightRegistry } from './game/weapons/ShotFlightRegistry.js';
 import { registerShotPatterns, ShotPatternRegistry } from './game/weapons/ShotPatternRegistry.js';
 import { PaperCurtain } from './game/view/PaperCurtain.js';
+import { LinkWindow } from './game/windows/LinkWindow.js';
+import { RemoveWindow } from './game/windows/RemoveWindow.js';
 import { StageView } from './game/stage/StageView.js';
 
 const FONT_WAIT_MS = 1500;
@@ -80,8 +75,10 @@ export interface AppOptions {
   host?: IHost;
   /** false면 테스트용 저장이 켜져 있어도 진짜 저장으로 연다 */
   trial?: boolean;
-  /** 순위표를 잇는 일. 없거나 null을 주면 랭킹 없이 연다 */
-  board?: (storage: IStorage) => IRankBoard | null;
+  /** 서버를 잇는 일. 없거나 null을 주면 랭킹과 계정 없이 연다 */
+  cloud?: (storage: IStorage) => ICloud | null;
+  /** 구글 로그인 창. 없으면 게스트로만 한다 */
+  google?: IGoogleLogin | null;
   tools?: (config: GameConfig, storage: IStorage) => DevTools;
 }
 
@@ -92,14 +89,19 @@ const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
 };
 
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
-const boot = async ({ host, trial, board: createBoard, tools: createTools }: AppOptions & { host: IHost }): Promise<void> => {
+const boot = async ({ host, trial, cloud: createCloud, google = null, tools: createTools }: AppOptions & { host: IHost }): Promise<void> => {
   const config = createConfig();
   const mainSave = new BrowserStorage('note-pilot:');
   const trialSave = new BrowserStorage(testSave.prefix);
   resetSaves(mainSave, [trialSave], saveReset);
-  const storage = trial ? trialSave : mainSave;
+  const box = new SaveBox(mainSave, cloudDef.save);
+  const storage = trial ? trialSave : box;
   if (trial) bringSave(mainSave, trialSave, testSave);
   const tools = createTools?.(config, storage);
+  const cloud = createCloud?.(storage) ?? null;
+  const keeper = cloud && new SaveKeeper(cloud.saves, cloud.account, box, cloudDef.save, () => scenes.currentKey === SceneKeys.play);
+  // 다른 기기에서 이어 했으면 그 저장으로 시작한다. 글꼴을 기다리는 동안 함께 묻는다
+  const opening = keeper?.open();
   const canvas = element('ui', HTMLCanvasElement);
   const { width, minHeight, maxHeight, maxDt } = config.world;
 
@@ -108,23 +110,13 @@ const boot = async ({ host, trial, board: createBoard, tools: createTools }: App
   } catch {
     /* 글꼴을 못 불러와도 기본 글꼴로 진행 */
   }
+  await opening;
 
-  const wallet = new Wallet(storage);
-  const best = new BestRecord(storage);
-  const career = new Career(storage);
+  const progress = openProgress(config, storage);
+  const { wallet, best, career, marks, dex, upgrades, closet, hangar } = progress;
   const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
   importPlayLog(storage, career);
-  const marks = new BossMarks(storage);
-  const collectRules = new CollectRuleRegistry();
-  registerCollectRules(collectRules);
-  const dex = new Dex(dexPages(config, biomes, text), dexRules, collectRules, storage);
-  const unlockRules = new UnlockRuleRegistry();
-  registerUnlockRules(unlockRules);
-  const upgrades = new UpgradeService(config.upgrades, config.enhanceRule, storage, wallet);
-  const closet = new Closet(closetItems, heroOutfit, { career, best, marks, dex, upgrades }, unlockRules, storage, wallet);
-  const hangar = new Hangar(storage, wallet, (plane) => closet.owns(plane));
-  const board = createBoard?.(storage);
-  const rank = board ? new RankClub(board, storage, best, () => hangar.model(closet.lookPlane), rankDef) : null;
+  const rank = cloud ? new RankClub(cloud.board, storage, best, () => hangar.model(closet.lookPlane), rankDef) : null;
   const checkpoint = new RunCheckpoint(storage);
   const settlement = new RunSettlement(best, career, marks, wallet, closet, checkpoint);
   const recovered = settlement.recover();
@@ -167,6 +159,8 @@ const boot = async ({ host, trial, board: createBoard, tools: createTools }: App
   const items = new ItemRegistry();
   registerItems(items);
 
+  const members = cloud && keeper && rank ? new Membership({ cloud, keeper, box, club: rank, google, look: (data) => summarize(data === undefined ? progress : openProgress(config, new MemoryStorage(JSON.parse(data) as Record<string, unknown>))), restart: () => host.restart() }) : null;
+
   const ctx: GameContext = {
     renderer,
     stage,
@@ -187,6 +181,7 @@ const boot = async ({ host, trial, board: createBoard, tools: createTools }: App
     best,
     career,
     rank,
+    members,
     settlement,
     checkpoint,
     tips: new TipBook(storage),
@@ -201,12 +196,28 @@ const boot = async ({ host, trial, board: createBoard, tools: createTools }: App
   };
 
   scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, recovered)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx)).register(SceneKeys.dex, new DexScene(ctx));
-  scenes.change(SceneKeys.title);
+  if (members && rank) scenes.register(SceneKeys.login, new LoginScene(ctx, members, rank));
+  scenes.change(members && !members.started ? SceneKeys.login : SceneKeys.title);
+  const returned = google?.returned();
+  if (members && returned) windows.open(returned.errand === 'connect' ? new LinkWindow(ctx, members, returned.key) : new RemoveWindow(ctx, members, returned.key));
   tools?.attach(element('stage', HTMLElement), game);
-  host.onBack(new BackKey(scenes, windows, ctx.cues, SceneKeys.title).press);
+  host.onBack(new BackKey(scenes, windows, ctx.cues, SceneKeys.title, [SceneKeys.login]).press);
   game.start();
-  // 지난번에 올리지 못한 기록을 올린다
-  void rank?.report();
+  if (keeper && rank) keepInStep(keeper, rank, members?.isGoogle === true && !rank.name);
+};
+
+/** 저장과 기록을 서버와 맞춰 둔다: 지금, 인터넷이 다시 연결될 때, 화면을 떠날 때. recall이면 이 계정의 별명부터 받는다. */
+const keepInStep = (keeper: SaveKeeper, rank: RankClub, recall: boolean): void => {
+  const step = (): void => {
+    void keeper.flush();
+    void rank.report();
+  };
+  if (recall) void rank.recall().catch(() => undefined);
+  step();
+  window.addEventListener('online', step);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) void keeper.flush();
+  });
 };
 
 /** 게임을 연다. 실패하면 화면에 이유를 보여 준다. */

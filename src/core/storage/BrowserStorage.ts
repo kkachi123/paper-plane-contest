@@ -42,6 +42,18 @@ export class BrowserStorage implements IStorage {
     }
   }
 
+  /** 이 접두사로 저장한 것들의 이름. 사본은 세지 않는다. */
+  keys(): string[] {
+    let stored: string[] = [];
+    try {
+      stored = Object.keys(localStorage);
+    } catch {
+      /* 저장소를 쓸 수 없는 환경: 메모리에 둔 것만 센다 */
+    }
+    const mine = [...stored, ...this.memory.keys()].filter((k) => k.startsWith(this.prefix) && !k.endsWith(COPY));
+    return [...new Set(mine)].map((k) => k.slice(this.prefix.length));
+  }
+
   /** 이 접두사로 저장한 것을 사본까지 모두 지운다. */
   clear(): void {
     this.memory.clear();

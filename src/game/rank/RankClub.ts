@@ -75,9 +75,18 @@ export class RankClub {
     });
   }
 
+  /** 계정이 바뀌었다. 그 계정으로 이미 참가했으면 그 별명을 이어 쓴다. */
+  recall(): Promise<void> {
+    return this.next(async () => {
+      const mine = await this.board.mine();
+      this.keep(mine && { name: mine.name, sent: mine.meters });
+    });
+  }
+
+  /** 순위표에서 별명과 기록을 지운다. */
   leave(): Promise<void> {
     return this.next(async () => {
-      await this.board.leave(this.name);
+      if (this.name) await this.board.leave(this.name);
       this.keep(null);
     });
   }

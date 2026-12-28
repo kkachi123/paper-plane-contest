@@ -17,4 +17,8 @@ export class AndroidHost implements IHost {
   ready(): void {
     void splash.hide();
   }
+
+  restart(): void {
+    location.reload();
+  }
 }

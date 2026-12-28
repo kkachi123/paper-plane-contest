@@ -13,6 +13,7 @@ import type { SettingsStore } from '../core/settings/SettingsStore.js';
 import type { WindowStack } from '../core/ui/WindowStack.js';
 import type { AbilityRegistry } from './abilities/IAbility.js';
 import type { Closet } from './closet/Closet.js';
+import type { Membership } from './account/Membership.js';
 import type { Hangar } from './closet/Hangar.js';
 import type { UpgradeService } from './economy/UpgradeService.js';
 import type { Wallet } from './economy/Wallet.js';
@@ -60,6 +61,8 @@ export interface GameContext {
   career: Career;
   /** 랭킹. 서버를 쓸 수 없는 곳(웹 페이지)이면 null이고 버튼도 나오지 않는다 */
   rank: RankClub | null;
+  /** 누구로 하고 있는지. 서버를 쓸 수 없는 곳이면 null */
+  members: Membership | null;
   /** 끝난 판의 골드와 기록을 남긴다 */
   settlement: RunSettlement;
   /** 끝나지 않은 판을 적어 둔다 */
