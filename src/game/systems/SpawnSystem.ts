@@ -1,4 +1,4 @@
-import { lerp, type Vec2 } from '../../core/math.js';
+import { grown, lerp, type Vec2 } from '../../core/math.js';
 import type { EliteDef, EnemyRole, HeatStepDef, SpawnDef, SpawnPhase } from '../../config/types.js';
 import type { Difficulty, EnemyExtra, EntityFactory } from '../entities/EntityFactory.js';
 import type { Enemy } from '../entities/Enemy.js';
@@ -79,10 +79,7 @@ export class SpawnSystem {
   }
 
   difficulty(phase: SpawnPhase): Difficulty {
-    const { table, beyond } = this.def.hpByMap;
-    const last = table.length - 1;
-    const map = this.passed();
-    const hpMul = table[Math.min(map, last)] * beyond ** Math.max(0, map - last) * this.def.hpScale;
+    const hpMul = grown(this.def.hpByMap, this.passed()) * this.def.hpScale;
     return { hpMul, speedMul: phase.speedMul * this.def.speedScale, heat: this.heat() };
   }
 

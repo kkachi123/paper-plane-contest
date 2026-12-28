@@ -1,3 +1,4 @@
+import type { Growth } from '../core/math.js';
 import type { GroupDef } from './groups.js';
 import type { MomentumDef } from './momentum.js';
 import type { SquadRuleDef } from './squads.js';
@@ -187,19 +188,22 @@ export interface BossRuleDef {
   brake: number;
   /** 조절용 체력 배율 */
   hpScale: number;
-  /** 몇 번째로 만나는지에 따른 체력과 보상. 어느 보스든 같은 거리에서는 똑같이 세다 */
-  ladder: BossRank[];
-  /** 순서표가 끝나면 앞의 every줄을 되풀이하며, every번 만날 때마다 체력에 hpMul을 누적해서 곱한다 */
-  beyond: { every: number; hpMul: number };
+  /** 몇 번째로 만나는지에 따른 체력. 어느 보스든 같은 거리에서는 똑같이 세고, 새로 나오는 보스는 늘 앞 보스보다 세다 */
+  hpByTurn: Growth;
+  /** 몇 번째로 만나는지에 따른 보상. 끝나면 처음부터 되풀이한다 */
+  rewards: BossReward[];
   /** 여럿이 함께 나올 때 자리. 이 맵의 보스부터 차례로 선다 */
   together: BossSpot[];
 }
 
-/** 보스 한 마리의 체력과 보상. */
-export interface BossRank {
-  hp: number;
+export interface BossReward {
   xp: number;
   gold: number;
+}
+
+/** 보스 한 마리의 체력과 보상. */
+export interface BossRank extends BossReward {
+  hp: number;
 }
 
 /** 함께 나온 보스 하나의 자리. 서로 겹치지 않게 덜 흔들리고 높이를 달리한다. */
@@ -280,8 +284,8 @@ export interface SpawnDef {
   /** 시작하자마자 차례로 나오는 역할. 다 나오면 구간 표를 따른다 */
   opening: EnemyRole[];
   phases: SpawnPhase[];
-  /** 적 체력의 배율. 표의 n번째가 n번째 맵이고, 표가 끝나면 맵마다 beyond를 누적해서 곱한다 */
-  hpByMap: { table: readonly number[]; beyond: number };
+  /** 몇 번째 맵인지에 따른 적 체력의 배율 */
+  hpByMap: Growth;
   /** 조절용 전체 배율: 생성 간격 */
   intervalScale: number;
   /** 조절용 전체 배율: 적 체력 */

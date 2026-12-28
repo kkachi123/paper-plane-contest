@@ -1,16 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.27 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.28 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.27 수정 2에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.28에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 캐릭터는 감정, 화면은 정보 | ResultTalk, ResultView | 주인공의 말은 기분만 고르고, 새 코디의 수와 순위는 결과 화면의 글자가 맡음 |
-| 기분을 규칙 목록으로 | ResultTalk, config/resultTalk | 위에서부터 처음 맞는 기분 하나를 씀. 새 상황은 규칙 한 줄과 대사 한 줄이면 되고 화면 코드는 그대로 |
-| 순위는 늦게 와도 됨 | ResultTalk.Placed | 서버의 답이 오면 하던 말 뒤에 이어서 한마디를 붙임. 답이 없어도 화면은 똑같이 돌아감 |
+| 커지는 값의 셈을 한곳에 | Growth | "표를 따르다가, 끝나면 차례마다 곱하고, 최고치에서 멈춘다"를 한 번만 적음. 보스와 일반 몬스터의 체력이 같은 셈을 씀 |
+| 보스의 체력과 보상을 나눔 | BossRuleConfig, BossReward | 체력은 끝없이 늘고 보상은 여섯 가지를 되풀이함. 한 표에 묶여 있어서 바퀴가 바뀔 때 체력까지 처음으로 돌아가던 것을 나눠서 고침 |
+| 몬스터 체력의 최고치 | SpawnConfig | 멈추는 값은 데이터 한 칸. 바꿀 때 코드를 고치지 않음 |
 
 ## 구조 점검
 
@@ -744,10 +744,6 @@ class ItemView {
   +ShowRing(item, left)
 }
 ItemView ..> RunEvents : ItemTaken 구독
-cssClass "ResultTalk,MoodRule,ResultTalkConfig" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "ResultView" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -1086,8 +1082,7 @@ class SpawnConfig {
   <<ScriptableObject>>
   +opening : EnemyRole[]
   +phases : SpawnPhase[]
-  +hpByMap : float[]
-  +hpBeyond : float
+  +hpByMap : Growth
   +maxHolders : int
 }
 class SpawnPhase {
@@ -1182,9 +1177,15 @@ class EncounterConfig {
   +boss : EnemyConfig
   +again : HeatDef
 }
-class BossRank {
+class BossReward {
   <<Serializable>>
-  +hp, xp, gold : int
+  +xp, gold : int
+}
+class Growth {
+  <<Serializable>>
+  +table : float[]
+  +beyond, cap : float
+  +At(turn) float
 }
 class LandmarkConfig {
   <<Serializable>>
@@ -1195,9 +1196,8 @@ class LandmarkConfig {
 class BossRuleConfig {
   <<ScriptableObject>>
   +warnSec : float
-  +ladder : BossRank[]
-  +repeatEvery : int
-  +hpPerRepeat : float
+  +hpByTurn : Growth
+  +rewards : BossReward[]
   +together : BossSpot[]
 }
 class ShotPattern {
@@ -1327,7 +1327,9 @@ ShotFlight <|-- FireworkFlight
 ShotFlight <|-- BounceFlight
 ShotFlight <|-- StopGoFlight
 ShotFlight <|-- ChaseFlight
-BossRuleConfig *-- BossRank
+BossRuleConfig *-- BossReward
+BossRuleConfig *-- Growth : 보스 체력
+SpawnConfig *-- Growth : 몬스터 체력
 BiomeConfig *-- LandmarkConfig
 ShotPattern <|-- FanPattern
 ShotPattern <|-- RingPattern
@@ -1388,6 +1390,10 @@ Formation --> MovePattern : 떼가 함께 쓰는 이동
 Formation <|-- VeeFormation
 Formation <|-- RowsFormation
 Formation <|-- RingFormation
+cssClass "Growth,BossReward" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "BossRuleConfig,SpawnConfig" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑥ 성장과 기록
@@ -2515,6 +2521,7 @@ Wording ..> Dex : 이름 다시 찍기
 | Registry, MovePatternRegistry, SkillRegistry | 인스펙터에서 에셋 참조 연결, SkillConfig 하위 클래스 | 생략 |
 | EntityFactory (엘리트 배율, 공격 묶음 조립) | 프리팹과 오브젝트 풀, EliteConfig.Resolve | EnemySpawner, EliteConfig |
 | EnemyGunSystem, EnemyArsenal, EnemyGun | 쏘는 적 프리팹에 붙은 EnemyArsenal 컴포넌트 | 구조도 ① |
+| Growth, grown(core/math) | Growth | 구조도 ⑤ |
 | HeatRules, config/heat | HeatRules, HeatRuleConfig | 구조도 ①, ⑤ |
 | ShotPatternRegistry (fan, ring, 보스의 새 공격 6종) | ShotPattern (ScriptableObject)와 하위 클래스 | 구조도 ⑤ |
 | ShotFlightRegistry (swirl, comeback, firework, bounce, stopGo, chase) | ShotFlight (ScriptableObject)와 하위 클래스 | 구조도 ①, ⑤ |

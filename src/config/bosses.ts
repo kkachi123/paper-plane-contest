@@ -6,21 +6,15 @@ export const boss: BossRuleDef = {
   warnSec: 1.6,
   brake: 1.4,
   hpScale: 1,
-  ladder: [
-    { hp: 1100, xp: 20, gold: 25 },
-    { hp: 1700, xp: 32, gold: 40 },
-    { hp: 2200, xp: 46, gold: 60 },
-    { hp: 2900, xp: 64, gold: 85 },
-    { hp: 3800, xp: 84, gold: 115 },
-    { hp: 5200, xp: 110, gold: 150 },
-    { hp: 6800, xp: 20, gold: 25 },
-    { hp: 8400, xp: 32, gold: 40 },
-    { hp: 10200, xp: 46, gold: 60 },
-    { hp: 12500, xp: 64, gold: 85 },
-    { hp: 14500, xp: 84, gold: 115 },
-    { hp: 16500, xp: 110, gold: 150 },
+  hpByTurn: { table: [1100, 1700, 2200, 2900, 3800, 5200, 6800, 8400, 10200, 12500, 14500, 16500], beyond: 1.08 },
+  rewards: [
+    { xp: 20, gold: 25 },
+    { xp: 32, gold: 40 },
+    { xp: 46, gold: 60 },
+    { xp: 64, gold: 85 },
+    { xp: 84, gold: 115 },
+    { xp: 110, gold: 150 },
   ],
-  beyond: { every: 6, hpMul: 2.5 },
   together: [
     { x: 0.7, lift: 45, swayMul: 0.4, fireRateMul: 0.75 },
     { x: 0.3, lift: -15, swayMul: 0.4, fireRateMul: 0.75 },
@@ -30,7 +24,7 @@ export const boss: BossRuleDef = {
 const { width } = world;
 
 const common = {
-  // 체력과 보상은 몇 번째로 만나는지로 정한다(boss.ladder)
+  // 체력과 보상은 몇 번째로 만나는지로 정한다(boss.hpByTurn, boss.rewards)
   hp: 1,
   xp: 0,
   gold: 0,

@@ -1,6 +1,6 @@
 import type { BossRuleDef } from '../../config/types.js';
 import type { EventBus } from '../../core/EventBus.js';
-import { clamp } from '../../core/math.js';
+import { clamp, grown } from '../../core/math.js';
 import type { Enemy } from '../entities/Enemy.js';
 import type { EntityFactory } from '../entities/EntityFactory.js';
 import type { RunEvents } from '../RunEvents.js';
@@ -74,12 +74,10 @@ export class BossSystem {
       const section = this.cleared - i;
       const id = this.journey.encounter(section).boss;
       // 앞 맵의 보스는 앞서 만났을 때의 체력으로 다시 나온다
-      const { ladder, beyond, hpScale } = this.def;
-      const listed = section < ladder.length;
-      const rank = ladder[listed ? section : section % beyond.every];
-      const hpMul = hpScale * (listed ? 1 : beyond.hpMul ** Math.floor(section / beyond.every));
+      const { hpByTurn, rewards, hpScale } = this.def;
+      const rank = { ...rewards[section % rewards.length], hp: Math.round(grown(hpByTurn, section)) };
       const spot = count > 1 ? this.def.together[i % this.def.together.length] : null;
-      return this.factory.createEnemy(id, width * (spot?.x ?? 0.5), { hpMul, speedMul: 1, heat }, this.world.player, { rank, spot });
+      return this.factory.createEnemy(id, width * (spot?.x ?? 0.5), { hpMul: hpScale, speedMul: 1, heat }, this.world.player, { rank, spot });
     });
     for (const b of this.bosses) this.world.addEnemy(b);
     this.events.emit('bossArrived', {});
