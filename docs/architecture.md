@@ -1,16 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.27 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.27 수정 2 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.27 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.27 수정 2에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 문구를 그 자리에서 바꾸기 | Wording | 원래 문구와 그 자리를 기억해 두고 내용만 바꿔 적음. 문구를 쥐고 있는 쪽은 다시 받지 않아도 되고, 몇 번이고 오갈 수 있음 |
-| 화면을 덮은 사이에 바꾸기 | SceneLoader, LanguageChoice | 고르는 일과 바꾸는 때를 나눔. LanguageChoice는 고른 것만 알리고, 종이가 다 덮은 순간에 바꿈. 페이지를 다시 열지 않아 저장, 계정, 음악이 이어짐 |
-| 이름만 다시 적기 | Dex, SettingConfig, NameRule | 도감은 등록한 것을 그대로 두고 이름만 다시 찍음. 환경설정과 별명 뽑기는 쓸 때마다 지금 언어를 물음 |
+| 캐릭터는 감정, 화면은 정보 | ResultTalk, ResultView | 주인공의 말은 기분만 고르고, 새 코디의 수와 순위는 결과 화면의 글자가 맡음 |
+| 기분을 규칙 목록으로 | ResultTalk, config/resultTalk | 위에서부터 처음 맞는 기분 하나를 씀. 새 상황은 규칙 한 줄과 대사 한 줄이면 되고 화면 코드는 그대로 |
+| 순위는 늦게 와도 됨 | ResultTalk.Placed | 서버의 답이 오면 하던 말 뒤에 이어서 한마디를 붙임. 답이 없어도 화면은 똑같이 돌아감 |
 
 ## 구조 점검
 
@@ -463,8 +463,6 @@ class LanguageSwitch {
 }
 SettingsWindow --> LanguageSwitch : 첫 화면에서 열었을 때만
 LoginView --> LanguageSwitch
-cssClass "SceneLoader" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ③ 캐릭터와 연출
@@ -668,6 +666,27 @@ ReactionDirector --> ReactionConfig
 ReactionDirector ..> CharacterActor : 반응 동작
 ReactionDirector ..> SpeechBubbleView : 한마디
 ReactionDirector ..> CuePlayer : 소리와 진동
+class ResultTalk {
+  <<C# 클래스>>
+  -moods : MoodRule[]
+  +Begin(settledRun)
+  +Placed(place)
+  +Line(time) string
+}
+class MoodRule {
+  <<readonly struct>>
+  +mood : ResultMood
+  +when : Func~SettledRun, bool~
+}
+class ResultTalkConfig {
+  <<ScriptableObject>>
+  +from, sec : float
+  +topPlace : int
+  +lines : MoodLines[]
+}
+ResultView --> ResultTalk : 저절로 하는 한마디
+ResultTalk *-- MoodRule : 처음 맞는 기분 하나
+ResultTalk --> ResultTalkConfig
 LevelUpView ..> CuePlayer : 카드를 누른 순간
 class EnemyView {
   <<MonoBehaviour>>
@@ -725,6 +744,10 @@ class ItemView {
   +ShowRing(item, left)
 }
 ItemView ..> RunEvents : ItemTaken 구독
+cssClass "ResultTalk,MoodRule,ResultTalkConfig" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "ResultView" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ④ 스킬
@@ -2404,10 +2427,6 @@ LanguageChoice ..> SceneLoader : 고르면 화면을 덮기
 SceneLoader ..> Wording : 다 덮은 순간에 바꾸기
 Wording --> LanguageConfig
 Wording ..> Dex : 이름 다시 찍기
-cssClass "Wording" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "LanguageChoice,Phrasebook,SceneLoader,Dex,NameRule" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -2450,6 +2469,7 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | CharacterView, poses | 캐릭터 프리팹과 Animator 클립 | CharacterActor (클립 재생만) |
 | CheerSystem, CheerView, SpeechBubble | CheerDirector와 말풍선 UI | 구조도 ③ |
 | Reactions, config/reactions | ReactionDirector, ReactionConfig | 구조도 ③ |
+| ResultTalk, config/resultTalk | ResultTalk, ResultTalkConfig | 구조도 ③ |
 | badge, badgeArts, config/badges | BadgeConfig와 스프라이트 이미지 | 구조도 ④, ⑥ |
 | Crowd | CrowdDirector (캐릭터 프리팹 배치), LaunchDirector (Timeline 재생) | 구조도 ③ |
 | Closet, ClosetScene, config/closet | 같은 이름과 ScriptableObject | 구조도 ⑦ |

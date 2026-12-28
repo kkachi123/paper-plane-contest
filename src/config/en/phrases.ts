@@ -436,4 +436,10 @@ export const phrases: Phrases = {
   '너무 멋있어서 쓰러짐': 'Too cool to stand',
   '잠깐 충전 중': 'Recharging…',
   '아직 신기록 낼 힘 남았어!': 'I can still go farther!',
+  '오, 나 좀 멋있어지겠는데?': "Ooh, I'm gonna look so cool!",
+  '봤지? 이게 나야!': "See that? That's me!",
+  '하늘이 좁다 좁아!': 'The sky is too small for me!',
+  '바람이 잠깐 봐준 거야!': 'The wind got lucky!',
+  '다음엔 진짜 간다!': 'Next time, for real!',
+  '천하제일이 코앞이다!': 'Almost the world\'s best!',
 };

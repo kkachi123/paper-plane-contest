@@ -15,7 +15,6 @@ export const text: TextDef = {
     item: 'Catch the balloon!',
     momentum: "Don't get hit and you speed up!",
     group: 'Collect one type to unlock its build',
-    upgrade: 'Spend your gold to get stronger',
   },
   recovered: 'Saved your {n} gold from last time!',
   leave: 'Press again to exit',
@@ -77,8 +76,7 @@ export const text: TextDef = {
     lines: { ability: 'Perk', goal: 'Goal', next: 'Next' },
     now: { kills: '{v}/{goal} bosses', steps: '{v}/{goal}', share: '{v}/{goal}%', meters: '{v}/{goal}m', time: 'Best {v} / Goal {goal}', hits: 'Fewest hits {v} / Goal {goal}', fightHits: 'Fewest hits {v} / Goal {goal}' },
     tile: { kills: 'Boss {v}/{goal}', steps: 'Upgr. {v}/{goal}', share: 'Album {v}/{goal}%', meters: '{v}/{goal}m', oneRun: 'Special' },
-    earned: 'New style: {name}',
-    more: ' +{n} more',
+    earned: 'New style +{n}',
   },
   enhance: {
     success: 'Success!',
@@ -125,7 +123,7 @@ export const text: TextDef = {
     offline: ["Couldn't load the ranking", "Try again when you're online"],
     empty: 'Nobody here yet. Be the first!',
     noPlace: '-',
-    news: "I'm #{n} right now!",
+    placed: 'Rank #{n}',
     name: {
       title: 'Pick a Nickname',
       change: 'Change Nickname',
