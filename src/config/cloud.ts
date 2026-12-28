@@ -9,7 +9,7 @@ export interface ServerDef {
 
 /** 서버와 주고받는 일의 수치. maxLetters는 서버 규칙(server/firestore.rules)에도 들어가므로, 고치면 서버에도 다시 올린다. */
 export const cloud = {
-  server: { project: 'paper-plane-contest', key: 'AIzaSyCwZVNjJFaZMNctq4pkFBLuvNoljSQn7fM', google: '' } as ServerDef,
+  server: { project: 'paper-plane-contest', key: 'AIzaSyCwZVNjJFaZMNctq4pkFBLuvNoljSQn7fM', google: '373185035460-7ipesuc2dnm8utl68dikutmj4sa35arn.apps.googleusercontent.com' } as ServerDef,
   /** 서버의 답을 기다리는 시간(초) */
   waitSec: 8,
   save: {
