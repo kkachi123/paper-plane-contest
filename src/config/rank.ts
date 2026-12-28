@@ -7,7 +7,7 @@ export interface RankServerDef {
 
 /** 랭킹의 수치와 별명에 쓰는 낱말. check와 names는 서버 규칙(server/firestore.rules)에도 들어가므로, 고치면 서버에도 다시 올린다. */
 export const rank = {
-  server: { project: '', key: '' } as RankServerDef,
+  server: { project: 'paper-plane-contest', key: 'AIzaSyCwZVNjJFaZMNctq4pkFBLuvNoljSQn7fM' } as RankServerDef,
   /** 보여 줄 순위의 수 */
   top: 30,
   /** 받아 온 순위를 다시 쓰는 시간(초). 자꾸 열어도 서버에 묻지 않게 한다 */
