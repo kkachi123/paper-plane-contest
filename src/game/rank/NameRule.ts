@@ -15,7 +15,7 @@ export class NameRule {
   /** language: 별명을 뽑을 언어. 알아보는 일은 모든 언어로 한다 */
   constructor(
     readonly def: RankDef['names'],
-    private readonly language: string,
+    private readonly language: () => string,
   ) {
     this.joined = this.sets.map(({ first, second }) => new RegExp(`^(${first.join('|')})(${second.join('|')})\\d{2}$`, 'i'));
   }
@@ -27,7 +27,7 @@ export class NameRule {
 
   /** 별명을 하나 뽑는다. */
   draw(): string {
-    const { first, second } = this.def.drawn[this.language];
+    const { first, second } = this.def.drawn[this.language()];
     return `${pick(first)} ${pick(second)} ${two()}`;
   }
 

@@ -1,19 +1,16 @@
 # 천하제일 비행기 대회 구조도
 
-v0.27 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.27 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.27에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.27 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 언어 고르기 | LanguageChoice, config/languages | 직접 고른 언어, 기기의 언어, 그 밖의 언어 순서로 정하고 기기에만 적어 둠. 화면은 지금 언어가 무엇인지 모른 채 받은 문구만 그림 |
-| 언어 하나 더하기 | config/languages, config/en | 언어마다 문구 파일과 낱말집 파일. 목록에 한 줄을 더하면 고르는 버튼까지 저절로 늘어남 |
-| 데이터의 문구 옮기기 | Phrasebook, config/contents | 몬스터, 스킬, 대사는 원래 문구로 낱말집에서 찾음. 스킬과 몬스터 파일은 언어를 모름 |
-| 빠진 번역 막기 | scripts/words.mjs, TextDef | 빠진 문구, 남는 줄, 자리({n})가 어긋난 문구, 코드에 박힌 문구가 하나라도 있으면 빌드가 멈춤 |
-| 언어 버튼 하나를 두 곳에서 | LanguageSwitch | 환경설정과 로그인 화면이 같은 부품을 씀 |
-| 여러 언어의 별명 | NameRule, config/rank의 names.drawn | 뽑기는 지금 언어로, 알아보기는 모든 언어로. 서버 규칙도 같은 낱말로 만듦 |
+| 문구를 그 자리에서 바꾸기 | Wording | 원래 문구와 그 자리를 기억해 두고 내용만 바꿔 적음. 문구를 쥐고 있는 쪽은 다시 받지 않아도 되고, 몇 번이고 오갈 수 있음 |
+| 화면을 덮은 사이에 바꾸기 | SceneLoader, LanguageChoice | 고르는 일과 바꾸는 때를 나눔. LanguageChoice는 고른 것만 알리고, 종이가 다 덮은 순간에 바꿈. 페이지를 다시 열지 않아 저장, 계정, 음악이 이어짐 |
+| 이름만 다시 적기 | Dex, SettingConfig, NameRule | 도감은 등록한 것을 그대로 두고 이름만 다시 찍음. 환경설정과 별명 뽑기는 쓸 때마다 지금 언어를 물음 |
 
 ## 구조 점검
 
@@ -413,7 +410,7 @@ CountdownWindow --> CuePlayer : 셋 세는 소리
 CuePlayer --> UiFeedbackConfig
 class SceneLoader {
   <<MonoBehaviour>>
-  +Change(scene, cover)
+  +Change(scene, cover, between)
 }
 class ICurtain {
   <<interface>>
@@ -466,9 +463,7 @@ class LanguageSwitch {
 }
 SettingsWindow --> LanguageSwitch : 첫 화면에서 열었을 때만
 LoginView --> LanguageSwitch
-cssClass "LanguageSwitch" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "SettingsWindow,LoginView" changed
+cssClass "SceneLoader" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2203,8 +2198,6 @@ RankClub --> ISaveStore : 별명, 올린 거리
 IRankBoard <|.. FirestoreBoard
 FirestoreBoard --> Firestore : 읽고 쓰기
 FirestoreBoard --> IAccount : 내 번호
-cssClass "NameRule,RankConfig" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ## ⑪ 계정과 저장 보관
@@ -2350,7 +2343,7 @@ Firestore --> IAccount : 출입증
 
 ## ⑫ 언어
 
-켤 때 한 번 언어를 정하고 문구를 모두 그 언어로 바꿔 둡니다. 바꾸면 게임을 처음부터 다시 엽니다. 유니티에서는 Localization 패키지의 표(String Table)가 문구와 낱말집을 맡습니다.
+언어를 고르면 종이가 화면을 다 덮은 순간에 문구만 그 언어로 바꿔 적고 화면을 새로 만듭니다. 저장, 계정, 음악은 그대로 이어집니다. 유니티에서는 Localization 패키지의 표(String Table)가 문구와 낱말집을 맡습니다.
 
 ```mermaid
 classDiagram
@@ -2359,6 +2352,19 @@ class LanguageChoice {
   <<C# 클래스>>
   +Current : LanguageConfig
   +Choose(id) bool
+  +Chosen : event
+}
+class Wording {
+  <<C# 클래스>>
+  +Text : TextConfig
+  +Speak(language)
+}
+class SceneLoader {
+  <<MonoBehaviour>>
+}
+class Dex {
+  <<C# 클래스>>
+  +Reprint(pages)
 }
 class LanguageConfig {
   <<ScriptableObject>>
@@ -2394,9 +2400,13 @@ LanguageSwitch --> LanguageChoice : 고르기
 SettingsWindow --> LanguageSwitch
 LoginView --> LanguageSwitch
 NameRule ..> LanguageChoice : 별명을 뽑을 언어
-cssClass "LanguageChoice,LanguageConfig,Phrasebook,LanguageSwitch" added
+LanguageChoice ..> SceneLoader : 고르면 화면을 덮기
+SceneLoader ..> Wording : 다 덮은 순간에 바꾸기
+Wording --> LanguageConfig
+Wording ..> Dex : 이름 다시 찍기
+cssClass "Wording" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "SettingsWindow,LoginView,NameRule,TextConfig" changed
+cssClass "LanguageChoice,Phrasebook,SceneLoader,Dex,NameRule" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2408,6 +2418,7 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | Health, ResultScene | Health, ResultView | 구조도 ① |
 | WindowStack, GameWindow, PauseWindow, CountdownWindow, SettingsWindow, CareerWindow | 같은 이름(Canvas 프리팹) | 구조도 ② |
 | LanguageChoice, config/languages | LanguageChoice와 LanguageConfig. Localization 패키지의 Locale 고르기 | 구조도 ⑫ |
+| Wording | LocalizeStringEvent와 LocalizationSettings.SelectedLocaleChanged | Wording (구조도 ⑫) |
 | Phrasebook, config/en | Localization 패키지의 String Table | Phrasebook, TextConfig (구조도 ⑫) |
 | LanguageSwitch | 같은 이름(Canvas 프리팹) | 구조도 ②, ⑫ |
 | SettingsStore, config/settings | SettingsStore, SettingConfig. 음량은 AudioMixer | 구조도 ② |

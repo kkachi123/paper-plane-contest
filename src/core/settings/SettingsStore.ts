@@ -4,7 +4,8 @@ import type { IStorage } from '../storage/IStorage.js';
 /** 환경설정 항목 하나. 고른 칸의 배율을 target[key]의 원래 값에 곱한다. */
 export interface SettingDef {
   id: string;
-  label: string;
+  /** 이름은 언어를 바꾸면 달라지므로 쓸 때마다 묻는다 */
+  label: () => string;
   /** 칸마다 원래 값에 곱하는 배율. 첫 칸이 0이면 '끔', 두 칸뿐이면 켜고 끄는 항목이다 */
   steps: readonly number[];
   /** 처음 고른 칸 */

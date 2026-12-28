@@ -19,19 +19,33 @@ export class Dex {
   private readonly met: Map<string, number>;
 
   constructor(
-    readonly pages: DexPages,
+    private book: DexPages,
     defs: Readonly<Record<DexSort, CollectRuleDef>>,
     rules: CollectRuleRegistry,
     private readonly storage: IStorage,
     private readonly luck: () => number = Math.random,
   ) {
-    for (const entry of dexEntries(pages)) {
+    for (const entry of dexEntries(book)) {
       const def = defs[entry.sort];
       this.entries.set(entry.key, { entry, rule: rules.get(def.kind)(def) });
     }
     const saved = storage.get<DexSave | null>(KEY, null);
     this.got = new Set(saved?.got.filter((key) => this.entries.has(key)));
     this.met = new Map(Object.entries(saved?.met ?? {}));
+  }
+
+  /** 책에 늘어놓는 순서대로의 목록 */
+  get pages(): DexPages {
+    return this.book;
+  }
+
+  /** 이름만 바뀐 같은 목록으로 다시 찍는다. 등록한 것은 그대로다. */
+  reprint(pages: DexPages): void {
+    this.book = pages;
+    for (const entry of dexEntries(pages)) {
+      const found = this.entries.get(entry.key);
+      if (found) found.entry = entry;
+    }
   }
 
   get total(): number {

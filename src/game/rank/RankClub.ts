@@ -42,7 +42,7 @@ export class RankClub {
     readonly plane: () => string,
     private readonly def: RankDef,
     /** 별명을 뽑을 언어 */
-    language: string,
+    language: () => string,
   ) {
     this.names = new NameRule(def.names, language);
   }
