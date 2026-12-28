@@ -9,8 +9,10 @@ export const testSave = {
   mark: '2026-12-27',
   /** 게임을 켤 때마다 이만큼까지 채운다 */
   gold: 9_999_999,
-  /** 미리 열어 두는 것. 조건으로 얻는 것은 골드로 열 수 없어서 열어 두고, 골드로 사는 것은 직접 해금해 본다 */
-  unlock: ['record'],
-  /** 처음 열 때 진짜 저장에서 가져오는 것. 강화 단계는 가져오지 않아 0부터 시험한다 */
+  /** 미리 열어 두는 것: 골드로 사는 것(gold), 조건으로 얻는 것(record) */
+  unlock: ['gold', 'record'],
+  /** 켜면 강화, 비행기 능력, 도감을 모두 끝까지 채운다. 다 키웠을 때를 시험할 때 쓴다 */
+  full: true,
+  /** 처음 열 때 진짜 저장에서 가져오는 것. */
   bring: ['settings', 'tipsSeen', 'bestMeters', 'career', 'closetWorn', 'planeLook', 'dex'],
 } as const;

@@ -90,6 +90,11 @@ export class UpgradeService {
     for (const d of this.defs) stats[d.stat] += gainAt(d, this.level(d));
   }
 
+  /** 모두 끝까지 올린다(테스트용). */
+  fill(): void {
+    this.storage.set(LEVELS, Object.fromEntries(this.defs.map((d) => [d.id, d.steps.length])));
+  }
+
   clear(): void {
     this.storage.remove(LEVELS);
     this.storage.remove(FAILS);

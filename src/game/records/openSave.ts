@@ -2,8 +2,7 @@ import type { saveReset } from '../../config/saveReset.js';
 import type { testSave } from '../../config/testSave.js';
 import type { BrowserStorage } from '../../core/storage/BrowserStorage.js';
 import type { IStorage } from '../../core/storage/IStorage.js';
-import type { Closet } from '../closet/Closet.js';
-import type { Wallet } from '../economy/Wallet.js';
+import type { Progress } from '../openProgress.js';
 
 const OPENED = 'testOpened';
 const RESET = 'resetMark';
@@ -26,8 +25,13 @@ export const bringSave = (from: IStorage, to: BrowserStorage, { bring, mark }: t
   to.set(OPENED, mark);
 };
 
-/** 골드를 가득 채우고, 옷장에서 정해진 것을 연다. */
-export const fillSave = (wallet: Wallet, closet: Closet, { gold, unlock }: typeof testSave): void => {
+/** 골드를 가득 채우고 옷장에서 정해진 것을 연다. full이면 강화와 능력, 도감도 끝까지 채운다. */
+export const fillSave = ({ wallet, closet, upgrades, hangar, dex }: Progress, { gold, unlock, full }: typeof testSave): void => {
   if (wallet.gold < gold) wallet.add(gold - wallet.gold);
   closet.openAll(unlock);
+  if (!full) return;
+  upgrades.fill();
+  hangar.fill(closet.planes);
+  dex.fill();
+  closet.markAbilitiesSeen();
 };

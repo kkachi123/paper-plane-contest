@@ -41,6 +41,11 @@ export class Hangar {
     return true;
   }
 
+  /** 모두 끝까지 키운다(테스트용). */
+  fill(planes: readonly PlaneItem[]): void {
+    this.storage.set(LEVELS, Object.fromEntries(planes.map((p) => [p.id, p.steps.length - 1])));
+  }
+
   /** 처음부터 지금 단계까지 덧씌운 능력들. */
   abilities(plane: PlaneItem): AbilityDef[] {
     const all = new Map<string, AbilityDef>();

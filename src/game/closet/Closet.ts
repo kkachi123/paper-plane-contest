@@ -35,6 +35,10 @@ export class Closet {
     return this.items.filter((i) => i.slot === slot);
   }
 
+  get planes(): PlaneItem[] {
+    return this.items.filter((i) => i.slot === 'plane');
+  }
+
   owns(item: ClosetItem): boolean {
     const { unlock: u } = item;
     if (u.kind === 'free') return true;

@@ -84,6 +84,12 @@ export class Dex {
     this.save();
   }
 
+  /** 모두 등록한다(테스트용). */
+  fill(): void {
+    for (const key of this.entries.keys()) this.add(key);
+    this.save();
+  }
+
   /** 만난 횟수까지 적어 둔다. */
   save(): void {
     this.storage.set<DexSave>(KEY, { got: [...this.got], met: Object.fromEntries(this.met) });

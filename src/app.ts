@@ -140,7 +140,7 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
   // 도감이 생기기 전에 이긴 보스도 센다
   dex.bring(Object.fromEntries(Object.entries(career.data.bosses).map(([id, times]) => [dexKey.monster(id), times])));
   closet.collect();
-  if (trial) fillSave(wallet, closet, testSave);
+  if (trial) fillSave(progress, testSave);
 
   const renderer = new Renderer(canvas, element('frame', HTMLElement), { width, minHeight, maxHeight, maxDpr: look.maxDpr, font: config.theme.font });
   const stage = new StageView(element('view', HTMLCanvasElement), config, () => closet.outfit());
