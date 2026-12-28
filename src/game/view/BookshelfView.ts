@@ -127,9 +127,25 @@ export class BookshelfView {
     const mid = c.x + c.w / 2;
     const plate = { y: c.y + b.plateY, h: c.h - b.plateY * 2 - b.countH };
     r.roundRect(c.x + b.plateX, plate.y, c.w - b.plateX * 2, plate.h, 8, wood.paper, dark, 2);
-    const letters = [...text.dex.books[book]];
-    letters.forEach((ch, i) => r.text(ch, mid, plate.y + plate.h / 2 + (i - (letters.length - 1) / 2) * b.letterGap, { size: b.letter, color: t.navy, align: 'center', baseline: 'middle' }));
+    this.spineName(r, text.dex.books[book], mid, plate.y + plate.h / 2, plate.h);
     label(r, t, this.countText(book), mid, c.y + c.h - b.plateY - b.countH + b.countY, type.body, { maxWidth: c.w - 14 });
+  }
+
+  /** 책등의 이름. 언어에 따라 글자를 쌓거나 눕힌다. room: 이름이 들어갈 길이 */
+  private spineName(r: Renderer, name: string, x: number, y: number, room: number): void {
+    const { config: { theme: t }, language } = this.ctx;
+    const { letter, letterGap } = this.ctx.layout().dex.shelf.book;
+    const style = { size: letter, color: t.navy, align: 'center', baseline: 'middle' } as const;
+    if (language.current.spine === 'stack') {
+      const letters = [...name];
+      return letters.forEach((ch, i) => r.text(ch, x, y + (i - (letters.length - 1) / 2) * letterGap, style));
+    }
+    const g = r.ctx;
+    g.save();
+    g.translate(x, y);
+    g.rotate(Math.PI / 2);
+    r.text(name, 0, 0, { ...style, maxWidth: room - letter / 2 });
+    g.restore();
   }
 
   /** 앞표지. shade는 어두운 정도 */

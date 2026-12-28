@@ -9,6 +9,7 @@ import type { GameContext } from '../GameContext.js';
 import type { RankClub } from '../rank/RankClub.js';
 import { googleIcon } from '../view/icons.js';
 import { label } from '../view/label.js';
+import { LanguageSwitch } from '../view/LanguageSwitch.js';
 import { LeavePrompt } from '../view/LeavePrompt.js';
 import { LinkWindow } from '../windows/LinkWindow.js';
 import { RankNameWindow } from '../windows/RankNameWindow.js';
@@ -19,6 +20,7 @@ export class LoginScene implements IScene {
   private readonly yard: TitleYard;
   private readonly leave: LeavePrompt;
   private readonly buttons: ButtonGroup<UiMoment>;
+  private readonly languages: LanguageSwitch;
   private naming: RankNameWindow | null;
 
   constructor(
@@ -34,6 +36,8 @@ export class LoginScene implements IScene {
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().login.google, { icon: googleIcon, label: text.login.google }, style), 'open', () => windows.open(new LinkWindow(ctx, members)))
       .add(new CanvasButton(() => layout().login.guest, text.login.guest, style), 'tap', () => members.startAsGuest());
+    this.languages = new LanguageSwitch(ctx, () => layout().login.language);
+    this.languages.addTo(this.buttons);
   }
 
   enter(): void {
@@ -64,9 +68,10 @@ export class LoginScene implements IScene {
   render(r: Renderer): void {
     const { config: { theme: t }, layout, text } = this.ctx;
     const { login: L, type, centerX: cx } = layout();
-    this.yard.render(r);
+    this.yard.render(r, L.titleDrop);
     if (!this.members.started) {
       this.buttons.render(r);
+      this.languages.render(r);
       if (!this.leave.isOpen) label(r, t, text.login.note, cx, L.noteY, type.label);
     }
     this.leave.render(r);

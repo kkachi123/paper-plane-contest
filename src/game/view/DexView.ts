@@ -49,7 +49,12 @@ export class DexView {
     r.roundRect(c.x, c.y, c.w, c.h, L.radius, mine ? t.white : t.empty, picked ? t.coral : t.navy, picked ? 5 : 3);
     const x = c.x + c.w / 2;
     this.art(r, entry, mine, x, c.y + L.artY);
-    r.text(mine ? entry.name : words.unknown, x, c.y + c.h - L.nameUp, { size: type.small, color: mine ? t.navy : t.muted, align: 'center', maxWidth: c.w - L.padX * 2 });
+    const room = c.w - L.padX * 2;
+    const [name, color] = mine ? [entry.name, t.navy] : [words.unknown, t.muted];
+    // 많이 눌러야 들어가는 이름은 띄어쓰기에서 두 줄로 나눈다
+    const parts = name.split(' ');
+    const lines = parts.length > 1 && r.measure(name, type.small) * L.squeeze > room ? [parts.slice(0, -1).join(' '), parts[parts.length - 1]] : [name];
+    lines.forEach((line, i) => r.text(line, x, c.y + c.h - L.nameUp + (lines.length > 1 ? L.twoLines.down - (1 - i) * L.twoLines.gap : 0), { size: lines.length > 1 ? L.twoLines.size : type.small, color, align: 'center', maxWidth: room }));
   }
 
   /** 설명 칸: 이름과 만나는 곳, 그 아래에 소개. 아직 없으면 ???와 만나는 곳만 */

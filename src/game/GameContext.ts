@@ -19,6 +19,7 @@ import type { Hangar } from './closet/Hangar.js';
 import type { UpgradeService } from './economy/UpgradeService.js';
 import type { Wallet } from './economy/Wallet.js';
 import type { Dex } from './dex/Dex.js';
+import type { LanguageChoice } from './language/LanguageChoice.js';
 import type { TipBook } from './guide/TipBook.js';
 import type { ItemRegistry } from './items/IItemEffect.js';
 import type { MovePatternRegistry } from './movement/MovePatternRegistry.js';
@@ -47,6 +48,8 @@ export interface GameContext {
   /** 화면을 만질 때의 소리와 진동 */
   cues: CuePlayer<UiMoment>;
   settings: SettingsStore;
+  /** 지금 언어와 바꾸는 일 */
+  language: LanguageChoice;
   /** 씬 위에 뜨는 창(일시정지, 환경설정, 내 기록) */
   windows: WindowStack;
   wallet: Wallet;

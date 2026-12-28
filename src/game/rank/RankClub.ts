@@ -41,8 +41,10 @@ export class RankClub {
     /** 지금 보이는 비행기 모형의 id */
     readonly plane: () => string,
     private readonly def: RankDef,
+    /** 별명을 뽑을 언어 */
+    language: string,
   ) {
-    this.names = new NameRule(def.names);
+    this.names = new NameRule(def.names, language);
   }
 
   /** 참가하지 않았으면 빈 글자 */

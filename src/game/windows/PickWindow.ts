@@ -64,7 +64,7 @@ export class PickWindow extends GameWindow {
     const rows = [
       [pick.best, `${s.best.toLocaleString('ko-KR')}${text.meter}`],
       [pick.gold, s.gold.toLocaleString('ko-KR')],
-      [pick.planes, `${s.planes}${pick.plane}`],
+      [pick.planes, pick.plane.replace('{n}', String(s.planes))],
       [pick.dex, `${Math.floor(s.dex * 100)}%`],
     ];
     rows.forEach(([name, value], i) => {

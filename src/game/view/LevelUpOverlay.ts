@@ -1,5 +1,5 @@
 import type { LayoutDef } from '../../config/layout.js';
-import type { TextDef } from '../../config/text.js';
+import { stageText, type TextDef } from '../../config/text.js';
 import type { LevelDef, ThemeDef } from '../../config/types.js';
 import { clamp, pointInRect, type Rect, type Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
@@ -136,7 +136,7 @@ export class LevelUpOverlay {
   /** 빌드 스킬이 오르는 카드가 있으면 무엇이 달라지는지 미리 알린다. 여럿이면 번갈아 보여 준다. */
   private get preview(): string {
     const { text } = this;
-    const lines = this.offers.flatMap(({ group: g }) => g && g.raised > 0 ? [`${g.def.build.name} ${g.raised}${text.stage}: ${g.def.build.stages[g.raised - 1]}`] : []);
+    const lines = this.offers.flatMap(({ group: g }) => g && g.raised > 0 ? [`${g.def.build.name} ${stageText(text, g.raised)}: ${g.def.build.stages[g.raised - 1]}`] : []);
     const unique = [...new Set(lines)];
     return unique[Math.floor(this.clock / this.layout().levelUp.previewSec) % unique.length] ?? '';
   }

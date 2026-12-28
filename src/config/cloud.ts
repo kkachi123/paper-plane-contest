@@ -22,9 +22,9 @@ export const cloud = {
     /** 서버가 받아 주는 저장의 길이(글자) */
     maxLetters: 200_000,
     /** 서버에 올리지 않고 기기에만 두는 것 */
-    deviceOnly: ['settings', 'resetMark', 'openRun', 'guest', 'rank', 'started', 'cloud', 'touched', 'tuning', 'playLog'],
+    deviceOnly: ['settings', 'language', 'resetMark', 'openRun', 'guest', 'rank', 'started', 'cloud', 'touched', 'tuning', 'playLog'],
     /** 로그아웃하거나 계정을 지워도 기기에 남기는 것 */
-    stays: ['settings', 'resetMark'],
+    stays: ['settings', 'language', 'resetMark'],
   },
   /** 로그인한 지 이만큼(초) 지났으면 계정을 지우기 전에 다시 로그인하게 한다. 서버가 방금 로그인한 사람만 지우게 해 준다 */
   freshLoginSec: 240,

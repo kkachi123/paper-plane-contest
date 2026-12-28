@@ -1,5 +1,5 @@
 import type { LayoutDef } from '../../config/layout.js';
-import { dexText, flightText, type TextDef } from '../../config/text.js';
+import { dexText, flightText, stageText, type TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { SettledRun } from '../records/RunSettlement.js';
@@ -67,7 +67,7 @@ export class ResultView {
     skills.forEach(({ badge: def, level, build }, i) => {
       const x = left + i * (s.size + s.gap);
       badge(r, t, def, x, top + s.top, s.size, build ? t.gold : t.navy);
-      r.text(build ? `${level}${text.stage}` : `${text.lv}${level}`, x + s.size / 2, top + s.levelY + s.top, { size: type.small, color: t.navy, align: 'center' });
+      r.text(build ? stageText(text, level) : `${text.lv}${level}`, x + s.size / 2, top + s.levelY + s.top, { size: type.small, color: t.navy, align: 'center' });
     });
   }
 }

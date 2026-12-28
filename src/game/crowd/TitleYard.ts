@@ -38,7 +38,8 @@ export class TitleYard {
     this.reactions.clear();
   }
 
-  render(r: Renderer): void {
+  /** drop: 제목을 아래로 내리는 거리 */
+  render(r: Renderer, drop = 0): void {
     const { config: { theme: t }, stage, text } = this.ctx;
     const { title: L, type, centerX: cx } = this.ctx.layout();
     stage.render({
@@ -47,9 +48,10 @@ export class TitleYard {
       crowd: this.crowd.waiting(this.time, L.hero, L.crowd, this.reactions),
       flock: this.crowd.slipped(L.hero, L.crowd, this.reactions),
     });
-    label(r, t, text.titleTop, cx, L.topY, type.title, { color: t.gold });
-    label(r, t, text.titleBottom, cx, L.bottomY, type.title);
-    text.question.forEach((line, i) => label(r, t, line, cx, L.questionY + i * L.questionGap, type.body));
+    const { title: size } = this.ctx.language.current;
+    label(r, t, text.titleTop, cx, L.topY + drop, size.top, { color: t.gold });
+    label(r, t, text.titleBottom, cx, L.bottomY + drop, size.bottom);
+    text.question.forEach((line, i) => label(r, t, line, cx, L.questionY + drop + i * L.questionGap, type.body));
   }
 
   /** 아이들의 말. 버튼보다 위에 그린다. news는 아무도 말하지 않을 때 주인공이 하는 말이다. */

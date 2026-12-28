@@ -73,14 +73,11 @@ service cloud.firestore {
     function typed(name) {
       return name.matches('[가-힣a-zA-Z0-9]{2,8}')
         && !name.lower().replace('[0-9]', '').matches('.*(시발|씨발|시팔|씨팔|쉬발|씹|병신|븅신|빙신|지랄|좆|존나|졸라|새끼|쌔끼|개색|개쉑|썅|쌍년|미친놈|미친년|니미|니애미|느금|엠창|닥쳐|꺼져|섹스|섹시|보지|자지|강간|야동|창녀|창년|걸레|변태|몰카|포르노|딸딸이|자위|자살|살인|학살|뒤져|뒈져|일베|메갈|한남충|김치녀|맘충|짱깨|쪽바리|깜둥이|나치|히틀러|운영자|운영진|관리자|개발자|공식계정|fuck|fuk|shit|bitch|cunt|dick|penis|pussy|porn|sex|rape|nigg|faggot|whore|slut|nazi|hitler|admin).*')
-        && !name.matches('(용감한|졸린|신난|씩씩한|엉뚱한|재빠른|조용한|배고픈|느긋한|수줍은|똑똑한|튼튼한|명랑한|든든한|날쌘|반가운|포근한|상냥한|당당한|설레는|행복한|말랑한|반짝이는|춤추는|노래하는|달리는|하품하는|웃는|꿈꾸는|산책하는|부지런한|다정한|활기찬|폭신한|동그란|새콤한|달콤한|바삭한|전설의|번개손)(고양이|강아지|부엉이|펭귄|거북이|호랑이|다람쥐|토끼|사자|코알라|판다|수달|고래|돌고래|너구리|여우|사슴|참새|오리|앵무새|고슴도치|햄스터|알파카|기린|코끼리|두더지|떡볶이|붕어빵|만두|김밥|호떡|식빵|감자|고구마|옥수수|딸기|수박|단팥빵|솜사탕|도시락)[0-9]{2}');
+        && !name.lower().matches('((용감한|졸린|신난|씩씩한|엉뚱한|재빠른|조용한|배고픈|느긋한|수줍은|똑똑한|튼튼한|명랑한|든든한|날쌘|반가운|포근한|상냥한|당당한|설레는|행복한|말랑한|반짝이는|춤추는|노래하는|달리는|하품하는|웃는|꿈꾸는|산책하는|부지런한|다정한|활기찬|폭신한|동그란|새콤한|달콤한|바삭한|전설의|번개손)(고양이|강아지|부엉이|펭귄|거북이|호랑이|다람쥐|토끼|사자|코알라|판다|수달|고래|돌고래|너구리|여우|사슴|참새|오리|앵무새|고슴도치|햄스터|알파카|기린|코끼리|두더지|떡볶이|붕어빵|만두|김밥|호떡|식빵|감자|고구마|옥수수|딸기|수박|단팥빵|솜사탕|도시락)[0-9]{2}|(brave|sleepy|excited|gallant|quirky|speedy|quiet|hungry|relaxed|shy|clever|sturdy|cheery|trusty|nimble|friendly|cozy|gentle|proud|eager|happy|squishy|sparkly|dancing|singing|running|yawning|smiling|dreamy|roaming|busy|kind|lively|fluffy|round|zesty|sweet|crispy|mighty|turbo)(cat|puppy|owl|penguin|turtle|tiger|squirrel|rabbit|lion|koala|panda|otter|whale|dolphin|raccoon|fox|deer|sparrow|duck|parrot|hedgehog|hamster|alpaca|giraffe|elephant|mole|taco|donut|dumpling|pizza|pancake|toast|potato|pretzel|popcorn|berry|melon|bagel|cookie|waffle)[0-9]{2})');
     }
     // 게임이 뽑아 주는 별명인지 본다
     function drawn(name) {
-      let w = name.split(' ');
-      return w.size() == 3 && w[2].matches('[0-9]{2}')
-        && w[0] in ['용감한', '졸린', '신난', '씩씩한', '엉뚱한', '재빠른', '조용한', '배고픈', '느긋한', '수줍은', '똑똑한', '튼튼한', '명랑한', '든든한', '날쌘', '반가운', '포근한', '상냥한', '당당한', '설레는', '행복한', '말랑한', '반짝이는', '춤추는', '노래하는', '달리는', '하품하는', '웃는', '꿈꾸는', '산책하는', '부지런한', '다정한', '활기찬', '폭신한', '동그란', '새콤한', '달콤한', '바삭한', '전설의', '번개손']
-        && w[1] in ['고양이', '강아지', '부엉이', '펭귄', '거북이', '호랑이', '다람쥐', '토끼', '사자', '코알라', '판다', '수달', '고래', '돌고래', '너구리', '여우', '사슴', '참새', '오리', '앵무새', '고슴도치', '햄스터', '알파카', '기린', '코끼리', '두더지', '떡볶이', '붕어빵', '만두', '김밥', '호떡', '식빵', '감자', '고구마', '옥수수', '딸기', '수박', '단팥빵', '솜사탕', '도시락'];
+      return name.matches('((용감한|졸린|신난|씩씩한|엉뚱한|재빠른|조용한|배고픈|느긋한|수줍은|똑똑한|튼튼한|명랑한|든든한|날쌘|반가운|포근한|상냥한|당당한|설레는|행복한|말랑한|반짝이는|춤추는|노래하는|달리는|하품하는|웃는|꿈꾸는|산책하는|부지런한|다정한|활기찬|폭신한|동그란|새콤한|달콤한|바삭한|전설의|번개손) (고양이|강아지|부엉이|펭귄|거북이|호랑이|다람쥐|토끼|사자|코알라|판다|수달|고래|돌고래|너구리|여우|사슴|참새|오리|앵무새|고슴도치|햄스터|알파카|기린|코끼리|두더지|떡볶이|붕어빵|만두|김밥|호떡|식빵|감자|고구마|옥수수|딸기|수박|단팥빵|솜사탕|도시락) [0-9]{2}|(Brave|Sleepy|Excited|Gallant|Quirky|Speedy|Quiet|Hungry|Relaxed|Shy|Clever|Sturdy|Cheery|Trusty|Nimble|Friendly|Cozy|Gentle|Proud|Eager|Happy|Squishy|Sparkly|Dancing|Singing|Running|Yawning|Smiling|Dreamy|Roaming|Busy|Kind|Lively|Fluffy|Round|Zesty|Sweet|Crispy|Mighty|Turbo) (Cat|Puppy|Owl|Penguin|Turtle|Tiger|Squirrel|Rabbit|Lion|Koala|Panda|Otter|Whale|Dolphin|Raccoon|Fox|Deer|Sparrow|Duck|Parrot|Hedgehog|Hamster|Alpaca|Giraffe|Elephant|Mole|Taco|Donut|Dumpling|Pizza|Pancake|Toast|Potato|Pretzel|Popcorn|Berry|Melon|Bagel|Cookie|Waffle) [0-9]{2})');
     }
   }
 }

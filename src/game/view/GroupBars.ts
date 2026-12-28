@@ -16,7 +16,8 @@ export class GroupBars {
 
   render(r: Renderer, groups: readonly GroupState[]): void {
     const { theme: t } = this;
-    const { x, y, w, h, gap, nameW, cellGap, size, baseline } = this.layout().levelUp.groups;
+    const { x, y, w, h, gap, cellGap, size, baseline, ...L } = this.layout().levelUp.groups;
+    const nameW = Math.max(L.nameW, ...groups.map(({ def }) => r.measure(def.name, size) + L.nameGap));
     const each = (w - gap * (groups.length - 1)) / groups.length;
     groups.forEach(({ def, points }, i) => {
       const left = x + i * (each + gap);

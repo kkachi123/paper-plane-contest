@@ -1,3 +1,5 @@
+import type { release } from './version.js';
+
 /** 날고 있는 동안의 시간 표시(분:초). clock과 똑같이 올림해, 화면에 5:00이 보이면 아직 5분 안이다 */
 export const timer = (sec: number): string => {
   const whole = Math.ceil(sec);
@@ -11,18 +13,29 @@ export const clock = (sec: number): string => {
   return [min > 0 ? `${min}분` : '', rest > 0 || min === 0 ? `${rest}초` : ''].filter((w) => w !== '').join(' ');
 };
 
+/** 빌드 스킬의 단계: 2단계 */
+export const stageText = (def: TextDef, stage: number): string => def.stage.replace('{n}', String(stage));
+
 /** 이번 판에 도감에 등록한 수. 없으면 빈 글자 */
 export const dexText = (def: TextDef, added: number): string => (added > 0 ? ` · ${def.dex.run.replace('{n}', String(added))}` : '');
 
 /** 이번 판의 비행 시간과 맞은 횟수. 코디 조건을 채웠는지 견줘 볼 수 있다 */
 export const flightText = (def: TextDef, sec: number, hits: number): string => def.flight.replace('{time}', timer(sec)).replace('{hits}', String(hits));
 
-/** 화면에 나오는 문구. 코드에 문자열을 박지 않는다. */
+/** 화면에 적는 버전: v0.27, v0.27 수정 1 */
+export const versionText = (def: TextDef, { major, minor, fix }: typeof release): string =>
+  def.version.replace('{major}', String(major)).replace('{minor}', String(minor)) + (fix > 0 ? def.fixed.replace('{fix}', String(fix)) : '');
+
+/** 화면에 나오는 문구. 코드에 문자열을 박지 않는다. 다른 언어의 문구는 이 뼈대에 맞춰 따로 둔다(config/languages.ts). */
 export const text = {
   titleTop: '천하제일',
   titleBottom: '비행기 대회',
   question: ['나는 천하제일로 비행기를', '저 멀리 날릴 수 있을까?'],
-  version: 'v0.26 수정 1',
+  version: 'v{major}.{minor}',
+  /** 같은 버전을 고쳐서 다시 냈을 때 뒤에 붙인다 */
+  fixed: ' 수정 {fix}',
+  /** 게임을 열다가 멈췄을 때 */
+  openFailed: '게임을 열지 못했어요. 새로고침해도 같으면 다른 브라우저에서 열어 주세요. ({why})',
   /** 비행기를 던질 때마다 */
   guide: '손가락으로 끌어서 움직이세요',
   /** 처음 한 번만 나오는 안내 */
@@ -65,8 +78,8 @@ export const text = {
   skip: '넘기기',
   /** 분류가 없는 스킬의 카드에 적는 말 */
   noGroup: '능력치',
-  /** 빌드 스킬의 단계: 2단계 */
-  stage: '단계',
+  /** 빌드 스킬의 단계 */
+  stage: '{n}단계',
   buildOn: '빌드 완성!',
   buildUp: '빌드 강화!',
   ultimate: '천하제일 기술',
@@ -92,7 +105,7 @@ export const text = {
     start: '던지러 가기',
     max: '최고 단계',
     chance: '성공',
-    sureAfter: '번 안에 확정',
+    sureIn: '{n}번 안에 확정',
     sureNow: '이번에 확정!',
   },
   closet: {
@@ -117,10 +130,10 @@ export const text = {
   enhance: {
     success: '성공!',
     fail: '실패',
-    stage: '단계',
-    kept: '단계는 그대로',
-    nextOdds: '다음 성공 확률',
-    again: '한 번 더',
+    stage: '{n}단계',
+    kept: '단계는 그대로 {stage}',
+    nextOdds: '다음 성공 확률 {v}',
+    again: '한 번 더 {cost}',
     done: '확인',
   },
   dex: {
@@ -148,6 +161,9 @@ export const text = {
   },
   settings: {
     title: '환경설정',
+    language: '언어 / Language',
+    /** 줄의 이름. 키는 config/settings.ts의 id */
+    labels: { music: '배경음', sound: '효과음', drag: '드래그 감도', shake: '화면 흔들림', haptics: '진동' },
     on: '켬',
     off: '끔',
     less: '−',
@@ -222,7 +238,7 @@ export const text = {
       best: '최고',
       gold: '골드',
       planes: '비행기',
-      plane: '대',
+      plane: '{n}대',
       dex: '도감',
       use: '이걸로 하기',
       again: '한 번 더 누르기',
@@ -251,10 +267,14 @@ export const text = {
     total: '지금까지 날아간 거리',
     bosses: '처치한 보스',
     unknown: '???',
-    times: '번',
+    /** 던진 횟수와 보스마다 이긴 횟수 */
+    throws: '{n}번',
+    beaten: '{n}번',
   },
   close: '닫기',
 } as const;
 
-export type TextDef = typeof text;
+/** 문구 묶음의 뼈대: 항목은 같고 내용은 언어마다 다르다 */
+type Words<T> = T extends string ? string : { readonly [K in keyof T]: Words<T[K]> };
+export type TextDef = Words<typeof text>;
 export type TipId = keyof TextDef['tips'];

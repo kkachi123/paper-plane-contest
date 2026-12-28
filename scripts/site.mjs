@@ -10,7 +10,9 @@ const root = new URL('..', import.meta.url).pathname;
 const BRANCH = 'gh-pages';
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 
-const { text } = await import(join(root, 'dist-site/js/config/text.js'));
+const { text, versionText } = await import(join(root, 'dist-site/js/config/text.js'));
+const { release } = await import(join(root, 'dist-site/js/config/version.js'));
+const version = versionText(text, release);
 const id = git(root, 'rev-parse', '--short', 'HEAD');
 if (git(root, 'status', '--porcelain')) throw new Error('커밋하지 않은 것이 있다. 올린 게임과 소스가 같아야 한다');
 
@@ -32,10 +34,10 @@ try {
   writeFileSync(join(out, '.nojekyll'), '');
   git(out, 'add', '-A');
   if (git(out, 'status', '--porcelain')) {
-    git(out, 'commit', '-q', '-m', `${text.version} 웹 게임 (${id})`);
+    git(out, 'commit', '-q', '-m', `${version} 웹 게임 (${id})`);
     git(out, 'push', '-q', 'origin', `HEAD:refs/heads/${BRANCH}`);
   }
-  console.log(`published ${text.version} ${folder}`);
+  console.log(`published ${version} ${folder}`);
 } finally {
   git(root, 'worktree', 'remove', '--force', out);
 }

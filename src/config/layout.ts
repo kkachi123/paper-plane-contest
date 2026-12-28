@@ -52,6 +52,9 @@ export const createLayout = (h: number) => {
       guest: rect(50, h - 122 - spare * 0.08, 260, 50),
       noteY: h - 42 - spare * 0.08,
       fontSize: 19,
+      /** 언어를 고르는 자리. 제목은 그만큼 내린다 */
+      language: rect(206, 7, 142, 28),
+      titleDrop: 14,
     },
     result: {
       headingY: 42 + spare * 0.08,
@@ -150,7 +153,7 @@ export const createLayout = (h: number) => {
       /** 몇 개뿐인 줄은 이만큼으로 나눠 넓게 쓴다 */
       few: 3,
       row: { x: 20, y: 56 + spare * 0.12, w: 318, h: 110 + spare * 0.19, titleY: 15, tileY: 22, perPage: 3 },
-      tile: { h: 82 + spare * 0.13, gap: 6, radius: 13, padX: 4, artY: 35 + spare * 0.06, enemy: 15 + spare * 0.01, enemyDown: -1, badge: 41 + spare * 0.02, nameUp: 9 },
+      tile: { h: 82 + spare * 0.13, gap: 6, radius: 13, padX: 4, artY: 35 + spare * 0.06, enemy: 15 + spare * 0.01, enemyDown: -1, badge: 41 + spare * 0.02, nameUp: 9, /** 이름을 이만큼까지 눌러 한 줄에 적고, 넘으면 두 줄로 */ squeeze: 0.8, twoLines: { size: 12, gap: 12, down: 4 } },
       dotsY: 398 + spare * 0.72,
       info: { x: 20, y: 412 + spare * 0.75, w: 318, h: 66, radius: 14, padX: 14, nameY: 28, lineY: 52, /** 소개가 없을 때의 이름 */ aloneY: 39 },
       toTitle: rect(110, h - 86 - spare * 0.12, 140, 50),
@@ -184,6 +187,8 @@ export const createLayout = (h: number) => {
       cardRadius: 18,
       padX: 18,
       /** 아이콘은 이름 줄 왼쪽에 놓고, 종류와 이름은 그만큼 오른쪽으로 민다 */
+      /** 카드에서 이름과 레벨 사이 */
+      nameGap: 10,
       card: { h: 104, gap: 12, badge: { y: 13, size: 50, gap: 12 }, tagY: 26, nameY: 56, descY: 87 },
       /** 카드가 roomy장보다 많으면 납작한 카드로 바꾼다 */
       roomy: 3,
@@ -194,7 +199,7 @@ export const createLayout = (h: number) => {
       /** 빌드 스킬이 오르는 카드의 바탕색 */
       raisedFill: '#fff2c2',
       /** 분류마다 모은 점수: 제목 아래에 가로로 */
-      groups: { x: 24, y: 62 + spare * 0.16, w: 312, h: 13, gap: 12, nameW: 31, cellGap: 3, size: 15, baseline: 12 },
+      groups: { x: 24, y: 62 + spare * 0.16, w: 312, h: 13, gap: 12, nameW: 31, nameGap: 4, cellGap: 3, size: 15, baseline: 12 },
       /** 가진 스킬 칸: 주인공 왼쪽에 세로로 */
       slots: { x: 24, y: 86 + spare * 0.2, size: 22 + spare * 0.03, gap: 3 },
       again: rect(252, 92 + spare * 0.22, 84, 36),
@@ -240,10 +245,13 @@ export const createLayout = (h: number) => {
     /** 씬 위에 뜨는 창의 공통 모양 */
     window: { dim: 0.6, radius: 22, titleY: 40, popSec: 0.16, popFrom: 0.9 },
     pause: { panel: rect(48, h / 2 - 170, 264, 340), flightY: 66, button: { x: 74, y: h / 2 - 86, w: 212, h: 50, gap: 11 } },
+    /** 언어마다 한 칸인 버튼 */
+    languageSwitch: { radius: 11, fontSize: 15 },
     settings: {
       panel: { x: 18, y: h / 2, w: 324 },
       /** 줄은 창 위 끝에서 재고, 조작부는 창 오른쪽 끝에서 잰다 */
-      row: { y: 62, h: 54, padX: 20 },
+      row: { y: 60, h: 50, padX: 20 },
+      languageW: 144,
       stepper: { button: 40, fontSize: 28, bar: { w: 9, h: 20, gap: 4 }, gap: 9 },
       switch: { w: 66, h: 34, knob: 13 },
       footer: 84,

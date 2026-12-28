@@ -1,6 +1,8 @@
 import { cloud as cloudDef } from './config/cloud.js';
 import { createConfig } from './config/index.js';
 import { uiFeedback } from './config/feedback.js';
+import { contents } from './config/contents.js';
+import { languages, otherLanguage } from './config/languages.js';
 import { createLayout, type LayoutDef } from './config/layout.js';
 import { look } from './config/look.js';
 import { transition } from './config/transition.js';
@@ -9,7 +11,6 @@ import { createSettings } from './config/settings.js';
 import { rank as rankDef } from './config/rank.js';
 import { saveReset } from './config/saveReset.js';
 import { testSave } from './config/testSave.js';
-import { text } from './config/text.js';
 import type { GameConfig } from './config/types.js';
 import { AudioDevice } from './core/audio/AudioDevice.js';
 import { LoopMusic } from './core/audio/LoopMusic.js';
@@ -27,6 +28,7 @@ import { SettingsStore } from './core/settings/SettingsStore.js';
 import { BrowserStorage } from './core/storage/BrowserStorage.js';
 import type { IStorage } from './core/storage/IStorage.js';
 import { MemoryStorage } from './core/storage/MemoryStorage.js';
+import { Phrasebook } from './core/text/Phrasebook.js';
 import { WindowStack } from './core/ui/WindowStack.js';
 import type { IGoogleLogin } from './game/account/IGoogleLogin.js';
 import { Membership } from './game/account/Membership.js';
@@ -42,6 +44,7 @@ import { TipBook } from './game/guide/TipBook.js';
 import { ItemRegistry } from './game/items/IItemEffect.js';
 import { registerItems } from './game/items/registerItems.js';
 import { MovePatternRegistry, registerMovePatterns } from './game/movement/MovePatternRegistry.js';
+import { LanguageChoice } from './game/language/LanguageChoice.js';
 import { openProgress, summarize } from './game/openProgress.js';
 import { RankClub } from './game/rank/RankClub.js';
 import { bringSave, fillSave, resetSaves } from './game/records/openSave.js';
@@ -65,6 +68,8 @@ import { RemoveWindow } from './game/windows/RemoveWindow.js';
 import { StageView } from './game/stage/StageView.js';
 
 const FONT_WAIT_MS = 1500;
+/** 이 게임의 저장이 쓰는 앞말 */
+const SAVE = 'note-pilot:';
 
 /** 개발용 도구가 끼어드는 자리. 출시용 빌드에는 도구가 들어가지 않는다. */
 export interface DevTools {
@@ -90,9 +95,11 @@ const element = <T extends HTMLElement>(id: string, type: new () => T): T => {
 };
 
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
-const boot = async ({ host, trial, cloud: createCloud, google = null, tools: createTools }: AppOptions & { host: IHost }): Promise<void> => {
+const boot = async ({ host, trial, cloud: createCloud, google = null, tools: createTools, language }: AppOptions & { host: IHost; language: LanguageChoice }): Promise<void> => {
   const config = createConfig();
-  const mainSave = new BrowserStorage('note-pilot:');
+  const { text, phrases } = language.current;
+  if (phrases) new Phrasebook(phrases).relabel(contents(config));
+  const mainSave = new BrowserStorage(SAVE);
   const trialSave = new BrowserStorage(testSave.prefix);
   resetSaves(mainSave, [trialSave], saveReset);
   const box = new SaveBox(mainSave, cloudDef.save);
@@ -113,11 +120,11 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
   }
   await opening;
 
-  const progress = openProgress(config, storage);
+  const progress = openProgress(config, text, storage);
   const { wallet, best, career, marks, dex, upgrades, closet, hangar } = progress;
   const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
   importPlayLog(storage, career);
-  const rank = cloud ? new RankClub(cloud.board, storage, best, () => hangar.model(closet.lookPlane), rankDef) : null;
+  const rank = cloud ? new RankClub(cloud.board, storage, best, () => hangar.model(closet.lookPlane), rankDef, language.current.id) : null;
   const checkpoint = new RunCheckpoint(storage);
   const settlement = new RunSettlement(best, career, marks, wallet, closet, checkpoint);
   const recovered = settlement.recover();
@@ -143,7 +150,7 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
   const audio = new SynthAudio(config.sound, device);
   const music = new LoopMusic(config.music, new TrackRenderer(config.music), device);
   const haptics = new BrowserHaptics(config.haptics);
-  const settings = new SettingsStore(createSettings(config, { haptics: haptics.supported }), storage);
+  const settings = new SettingsStore(createSettings(config, { haptics: haptics.supported }, text.settings.labels), storage);
   settings.onChange(() => music.refreshVolume());
 
   const moves = new MovePatternRegistry();
@@ -160,7 +167,7 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
   const items = new ItemRegistry();
   registerItems(items);
 
-  const members = cloud && keeper && rank ? new Membership({ cloud, keeper, box, club: rank, google, look: (data) => summarize(data === undefined ? progress : openProgress(config, new MemoryStorage(JSON.parse(data) as Record<string, unknown>))), restart: () => host.restart() }) : null;
+  const members = cloud && keeper && rank ? new Membership({ cloud, keeper, box, club: rank, google, look: (data) => summarize(data === undefined ? progress : openProgress(config, text, new MemoryStorage(JSON.parse(data) as Record<string, unknown>))), restart: () => host.restart() }) : null;
 
   const ctx: GameContext = {
     renderer,
@@ -172,6 +179,7 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
     haptics,
     cues: new CuePlayer(uiFeedback, audio, haptics),
     settings,
+    language,
     windows,
     wallet,
     upgrades,
@@ -224,11 +232,16 @@ const keepInStep = (keeper: SaveKeeper, rank: RankClub, recall: boolean): void =
 
 /** 게임을 연다. 실패하면 화면에 이유를 보여 준다. */
 export const startApp = ({ host = new BrowserHost(), trial = testSave.on, ...rest }: AppOptions = {}): void => {
-  const opened = boot({ host, trial, ...rest }).catch((err: unknown) => {
+  const language = new LanguageChoice(languages, new BrowserStorage(SAVE), navigator.language, otherLanguage, () => host.restart());
+  const { id, text } = language.current;
+  document.documentElement.lang = id;
+  document.title = `${text.titleTop} ${text.titleBottom}`;
+  document.getElementById('ui')?.setAttribute('aria-label', document.title);
+  const opened = boot({ host, trial, language, ...rest }).catch((err: unknown) => {
     const box = document.getElementById('error');
     if (!box) return;
     box.hidden = false;
-    box.textContent = `게임을 열지 못했어요. 새로고침해도 같으면 다른 브라우저에서 열어 주세요. (${err instanceof Error ? err.message : String(err)})`;
+    box.textContent = text.openFailed.replace('{why}', err instanceof Error ? err.message : String(err));
   });
   void opened.then(() => host.ready());
 };

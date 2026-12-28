@@ -1,6 +1,7 @@
 import { boostFlair, type FlairDef } from '../../config/flairs.js';
 import { flight } from '../../config/flight.js';
 import type { UiMoment } from '../../config/feedback.js';
+import { stageText } from '../../config/text.js';
 import type { IScene } from '../../core/IScene.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
@@ -96,7 +97,7 @@ export class PlayScene implements IScene {
     });
     events.on('momentumRaised', ({ top }) => this.pickUp(top));
     events.on('momentumBroken', () => this.stall());
-    events.on('buildRaised', ({ group, stage }) => this.banner.show(stage === 1 ? text.buildOn : text.buildUp, `${group.build.name} ${stage}${text.stage}`));
+    events.on('buildRaised', ({ group, stage }) => this.banner.show(stage === 1 ? text.buildOn : text.buildUp, `${group.build.name} ${stageText(text, stage)}`));
     events.on('ultimateGained', ({ group }) => this.banner.show(`${text.ultimate}!`, group.ultimate.name));
     events.on('revived', () => this.banner.show('', text.revived));
     events.on('itemAppeared', () => {

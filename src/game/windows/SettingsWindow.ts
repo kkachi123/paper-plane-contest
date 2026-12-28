@@ -1,4 +1,6 @@
 import type { UiMoment } from '../../config/feedback.js';
+import { versionText } from '../../config/text.js';
+import { release } from '../../config/version.js';
 import { pointInRect, type Rect, type Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { SettingDef } from '../../core/settings/SettingsStore.js';
@@ -8,6 +10,7 @@ import type { Membership } from '../account/Membership.js';
 import type { GameContext } from '../GameContext.js';
 import type { RankClub } from '../rank/RankClub.js';
 import { googleIcon, pencilIcon } from '../view/icons.js';
+import { LanguageSwitch } from '../view/LanguageSwitch.js';
 import { GameWindow } from './GameWindow.js';
 import { LinkWindow } from './LinkWindow.js';
 import { RankNameWindow } from './RankNameWindow.js';
@@ -18,10 +21,15 @@ export class SettingsWindow extends GameWindow {
   /** 로그아웃: 서버에 저장하는 동안 busy, 저장하지 못하면 failed */
   private leaving: 'idle' | 'busy' | 'failed' = 'idle';
 
-  constructor(ctx: GameContext) {
+  /** 맨 위의 언어 줄. 판 도중에 연 창에는 없다 */
+  private readonly languages: LanguageSwitch | null;
+
+  constructor(ctx: GameContext, { language = false } = {}) {
     super(ctx, ctx.text.settings.title);
     const { layout, text, settings } = ctx;
     const stepper = () => ({ ...layout().secondaryButton, fontSize: layout().settings.stepper.fontSize });
+    this.languages = language ? new LanguageSwitch(ctx, () => this.languageRect()) : null;
+    this.languages?.addTo(this.buttons);
     settings.defs.forEach((def, i) => {
       if (def.steps.length === 2) {
         this.buttons.add({ hit: (p) => this.hitSwitch(p, i), render: (r) => this.switch(r, def, i) } satisfies IButton, 'switchOn', () => this.flip(def));
@@ -96,7 +104,7 @@ export class SettingsWindow extends GameWindow {
 
   protected panel(): Rect {
     const L = this.ctx.layout().settings;
-    const h = L.row.y + this.ctx.settings.defs.length * L.row.h + this.accountHeight + L.footer;
+    const h = L.row.y + (this.ctx.settings.defs.length + this.first) * L.row.h + this.accountHeight + L.footer;
     return { x: L.panel.x, y: L.panel.y - h / 2, w: L.panel.w, h };
   }
 
@@ -104,12 +112,16 @@ export class SettingsWindow extends GameWindow {
     const { config, layout, settings, text } = this.ctx;
     const t = config.theme;
     const { settings: L, type } = layout();
+    if (this.languages) {
+      r.text(text.settings.language, p.x + L.row.padX, this.rowY(-1), { size: type.body, color: t.navy, baseline: 'middle' });
+      this.languages.render(r);
+    }
     settings.defs.forEach((def, i) => {
       r.text(def.label, p.x + L.row.padX, this.rowY(i), { size: type.body, color: t.navy, baseline: 'middle' });
       if (def.steps.length > 2) this.bars(r, def, i);
     });
     if (this.ctx.members) this.account(r, this.ctx.members);
-    r.text(text.version, p.x + p.w / 2, p.y + p.h - L.versionGap, { size: type.small, color: t.muted, align: 'center' });
+    r.text(versionText(text, release), p.x + p.w / 2, p.y + p.h - L.versionGap, { size: type.small, color: t.muted, align: 'center' });
   }
 
   private shift(def: SettingDef, by: number): UiMoment {
@@ -126,10 +138,20 @@ export class SettingsWindow extends GameWindow {
     return on ? 'switchOff' : 'switchOn';
   }
 
+  /** 언어 줄이 맨 위를 쓰면 나머지는 한 줄씩 밀린다. */
+  private get first(): number {
+    return this.languages ? 1 : 0;
+  }
+
+  private languageRect(): Rect {
+    const { languageW: w, switch: { h } } = this.ctx.layout().settings;
+    return { x: this.right - w, y: this.rowY(-1) - h / 2, w, h };
+  }
+
   /** i번째 줄의 가운데 높이. */
   private rowY(i: number): number {
     const { row } = this.ctx.layout().settings;
-    return this.panel().y + row.y + (i + 0.5) * row.h;
+    return this.panel().y + row.y + (this.first + i + 0.5) * row.h;
   }
 
   private get right(): number {

@@ -8,13 +8,15 @@ const { rank } = await import(join(root, 'dist/js/config/rank.js'));
 const { cloud } = await import(join(root, 'dist/js/config/cloud.js'));
 const { bannedWords } = await import(join(root, 'dist/js/config/bannedWords.js'));
 const { check, names } = rank;
-const words = (list) => {
-  if (new Set(list).size !== list.length || list.some((w) => /\s|'/.test(w))) throw new Error('별명 낱말이 겹치거나 띄어쓰기가 있다');
-  return `[${list.map((w) => `'${w}'`).join(', ')}]`;
-};
 const any = (list) => `(${list.join('|')})`;
 if (bannedWords.some((w) => !/^[가-힣a-z]+$/.test(w))) throw new Error('쓸 수 없는 말은 한글과 영어 소문자로만 적는다');
-if ([...names.first, ...names.second].some((w) => bannedWords.some((b) => w.includes(b)))) throw new Error('뽑아 주는 별명에 쓸 수 없는 말이 있다');
+const sets = Object.values(names.drawn);
+for (const list of sets.flatMap(({ first, second }) => [first, second])) {
+  if (new Set(list).size !== list.length || list.some((w) => !/^[가-힣a-zA-Z]+$/.test(w))) throw new Error('별명 낱말이 겹치거나 글자가 아닌 것이 있다');
+}
+/** 언어마다의 별명 모양을 잇는다. gap: 낱말 사이 */
+const shapes = (of, gap) => any(sets.map(({ first, second }) => `${any(first.map(of))}${gap}${any(second.map(of))}${gap}[0-9]{2}`));
+if (sets.flatMap(({ first, second }) => [...first, ...second]).some((w) => bannedWords.some((b) => w.toLowerCase().includes(b)))) throw new Error('뽑아 주는 별명에 쓸 수 없는 말이 있다');
 
 const rules = `rules_version = '2';
 // scripts/rules.mjs가 src/config의 rank.ts와 cloud.ts로 만든 파일이다. 직접 고치지 않는다.
@@ -91,14 +93,11 @@ service cloud.firestore {
     function typed(name) {
       return name.matches('[가-힣a-zA-Z0-9]{${names.typed.min},${names.typed.max}}')
         && !name.lower().replace('[0-9]', '').matches('.*${any(bannedWords)}.*')
-        && !name.matches('${any(names.first)}${any(names.second)}[0-9]{2}');
+        && !name.lower().matches('${shapes((w) => w.toLowerCase(), '')}');
     }
     // 게임이 뽑아 주는 별명인지 본다
     function drawn(name) {
-      let w = name.split(' ');
-      return w.size() == 3 && w[2].matches('[0-9]{2}')
-        && w[0] in ${words(names.first)}
-        && w[1] in ${words(names.second)};
+      return name.matches('${shapes((w) => w, ' ')}');
     }
   }
 }

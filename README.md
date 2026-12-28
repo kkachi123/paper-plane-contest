@@ -1,10 +1,11 @@
-# 천하제일 비행기 대회
+# 천하제일 비행기 대회 (Paper Plane Showdown)
 
 "나는 천하제일로 비행기를 저 멀리 날릴 수 있을까?"
 
 운동장에서 종이비행기를 던져 얼마나 멀리 날아가는지 겨루는 세로 슈팅 게임입니다. 한 손으로 끌어서 피하고, 자동으로 쏘고, 레벨이 오르면 스킬 3개 중 하나를 고릅니다. 스킬 칸은 5개이고, 같은 분류(사격, 날씨, 무기)의 레벨을 모을수록 그 분류의 빌드 스킬이 강해집니다. 다섯 칸을 한 분류로 채워 모두 Lv 3까지 올리고 보스를 6마리 이기면 '천하제일 기술'이 열립니다. 맵 끝마다 보스가 길을 막고, 모은 골드로 다음 판을 위한 강화를 삽니다.
 
-- 상태: v0.26 수정 1. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
+- 상태: v0.27. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
+- 언어: 한국어, 영어. 기기의 언어로 열리고 환경설정에서 바꿈
 - 플레이: https://kkachi123.github.io/paper-plane-contest/ (휴대폰과 컴퓨터의 브라우저)
 - 테스트용: https://claude.ai/artifact/Mp3wKnsS3nT9o4WPJqTfir (만든 사람만 열 수 있고, 골드를 가득 채운 채 시작)
 - 개발기록: [CHANGELOG.md](CHANGELOG.md)
@@ -41,6 +42,7 @@ cd dist && python3 -m http.server 8000
 | 폴더 | 내용 |
 |---|---|
 | `src/config` | 수치, 문구, 적, 보스, 맵 출연표, 스킬, 강화, 효과음, 배경음 악보 등 모든 설정 데이터 |
+| `src/config/en` | 영어 문구(`text.ts`)와 데이터의 문구를 옮기는 낱말집(`phrases.ts`) |
 | `src/core` | 게임 루프, 입력, 저장, 효과음과 배경음, 진동, 화면 크기, 창과 버튼, 환경설정 저장 |
 | `src/game` | 게임 규칙, 스킬, 연출, 골드와 강화(`economy`), 강화소의 쪽(`upgrade`), 비행기와 코디(`closet`), 비행기 능력(`abilities`), 코디를 얻는 규칙(`unlocks`), 도감(`dex`), 기록(`records`), 랭킹(`rank`), 계정(`account`), 서버(`cloud`), 창(`windows`), 그리기(`stage`) |
 | `src/dev`, `dev` | 개발용 빌드에만 들어가는 수치 조절 판 |
@@ -49,7 +51,7 @@ cd dist && python3 -m http.server 8000
 | `server` | 랭킹과 저장을 두는 서버(Firebase)의 규칙과 여는 방법 |
 | `public` | 게임 페이지와 글꼴(Jua, SIL Open Font License) |
 | `docs` | 구조도 문서와 페이지 틀 |
-| `scripts` | 빌드 스크립트, 빌드할 때마다 모든 스킬·분류·천하제일 기술·아이템·비행기를 써 보고 도감 등록을 확인하는 콘텐츠 검사 |
+| `scripts` | 빌드 스크립트, 빌드할 때마다 모든 스킬·분류·천하제일 기술·아이템·비행기를 써 보고 도감 등록을 확인하는 콘텐츠 검사, 빠진 번역을 찾는 검사 |
 | `scripts/balance` | 사람처럼 날리는 가상 플레이어로 강화별 기대 거리를 재고 분석하는 도구. `bash scripts/balance/run.sh 폴더`로 다시 잰다 |
 | `docs/balance` | 버전마다 잰 판의 자료와 분석 결과 |
 
@@ -67,4 +69,6 @@ cd dist && python3 -m http.server 8000
 | 비행기 | `config/closet.ts`, 모습은 `planes.ts`와 `planeTiers.ts` | `game/abilities`에 클래스 하나, `registerAbilities`에 한 줄 |
 | 코디를 얻는 규칙 | `config/closet.ts`의 `rules` | 새 종류일 때만 `game/unlocks`에 클래스를 두고 `registerUnlockRules`에 한 줄 |
 | 도감 | 1탄을 낸 뒤 더하는 몬스터와 스킬은 2탄으로 나눔(퍼센트와 보상도 따로). 몬스터, 스킬, 아이템을 넣으면 저절로 들어감. 한 줄 소개는 `config/dex.ts`의 `dexLines` | 새 등록 규칙일 때만 `game/dex/registerCollectRules.ts`에 규칙 하나 |
+| 문구 | `config/text.ts`와 언어마다의 `text.ts`. 데이터에 적은 문구는 언어마다의 `phrases.ts`에 한 줄. 빠지면 빌드가 멈춤 | 없음 |
+| 새 언어 | `config/languages.ts`에 항목 하나와 문구 파일 둘, `config/rank.ts`의 `names.drawn`에 별명 낱말 | 없음 |
 | 새 아이콘, 새 탄 모습 | `config/badges.ts`, `config/effects.ts`의 `shots` | `game/view/badgeArts.ts`, `game/stage/figures`에 그림 하나와 `figures.ts`에 한 줄 |

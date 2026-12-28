@@ -43,7 +43,7 @@ export class CareerWindow extends GameWindow {
     const words = text.career;
     const rows = [
       [words.best, `${num(best.value)}${text.meter}`],
-      [words.runs, `${num(this.data.runs)}${words.times}`],
+      [words.runs, words.throws.replace('{n}', num(this.data.runs))],
       [words.total, `${num(this.data.meters)}${text.meter}`],
     ];
     rows.forEach(([name, value], i) => {
@@ -67,6 +67,6 @@ export class CareerWindow extends GameWindow {
     const y = p.y + L.y + Math.floor(i / L.columns) * L.cellH;
     stamp(r.ctx, enemySprite(def.shape, L.size, 0, 'boss', times ? null : t.empty), x, y);
     r.text(times ? def.name : text.career.unknown, x, y + L.nameY, { size: type.small, color: times ? t.navy : t.muted, align: 'center', maxWidth: L.cellW - 6 });
-    if (times) r.text(`${times}${text.career.times}`, x, y + L.timesY, { size: type.small, color: t.coral, align: 'center' });
+    if (times) r.text(text.career.beaten.replace('{n}', String(times)), x, y + L.timesY, { size: type.small, color: t.coral, align: 'center' });
   }
 }

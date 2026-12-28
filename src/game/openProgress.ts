@@ -2,7 +2,7 @@ import { closet as closetItems } from '../config/closet.js';
 import { heroOutfit } from '../config/crowd.js';
 import { dexRules } from '../config/dex.js';
 import { biomes } from '../config/scenery.js';
-import { text } from '../config/text.js';
+import type { TextDef } from '../config/text.js';
 import type { GameConfig } from '../config/types.js';
 import type { IStorage } from '../core/storage/IStorage.js';
 import { Closet } from './closet/Closet.js';
@@ -43,7 +43,7 @@ export interface ProgressSummary {
 }
 
 /** 저장소 하나에서 이어 할 것들을 연다. */
-export const openProgress = (config: GameConfig, storage: IStorage): Progress => {
+export const openProgress = (config: GameConfig, text: TextDef, storage: IStorage): Progress => {
   const wallet = new Wallet(storage);
   const best = new BestRecord(storage);
   const career = new Career(storage);

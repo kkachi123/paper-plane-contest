@@ -1,18 +1,19 @@
 # 천하제일 비행기 대회 구조도
 
-v0.26 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.27 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.26 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.27에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 별명의 규칙 | NameRule, config/bannedWords | 뽑기, 쓸 수 있는 글자, 쓸 수 없는 말을 한 곳에 둠. 서버 규칙도 같은 설정으로 만들어 게임과 서버의 판단이 어긋나지 않음 |
-| 글자 칸의 계약 | ITextInput, DomTextInput | 창은 글자 칸이라는 계약만 앎. 웹은 진짜 입력 칸을 겹치고, 유니티에서는 TMP_InputField로 갈아 끼움 |
-| 별명 창 하나로 정하기와 바꾸기 | RankNameWindow | 참가했는지에 따라 제목과 할 일만 다름. 창을 둘로 나누지 않음 |
-| 신고 | ReportWindow, RankClub, IRankBoard | 알리기는 서버에, 가리기는 내 저장에. 순위표 창은 가려진 사람인지 묻기만 함 |
-| 창이 닫힐 때 치우기 | IWindow, WindowStack | 어떤 길로 닫혀도 글자 칸이 화면에 남지 않음 |
+| 언어 고르기 | LanguageChoice, config/languages | 직접 고른 언어, 기기의 언어, 그 밖의 언어 순서로 정하고 기기에만 적어 둠. 화면은 지금 언어가 무엇인지 모른 채 받은 문구만 그림 |
+| 언어 하나 더하기 | config/languages, config/en | 언어마다 문구 파일과 낱말집 파일. 목록에 한 줄을 더하면 고르는 버튼까지 저절로 늘어남 |
+| 데이터의 문구 옮기기 | Phrasebook, config/contents | 몬스터, 스킬, 대사는 원래 문구로 낱말집에서 찾음. 스킬과 몬스터 파일은 언어를 모름 |
+| 빠진 번역 막기 | scripts/words.mjs, TextDef | 빠진 문구, 남는 줄, 자리({n})가 어긋난 문구, 코드에 박힌 문구가 하나라도 있으면 빌드가 멈춤 |
+| 언어 버튼 하나를 두 곳에서 | LanguageSwitch | 환경설정과 로그인 화면이 같은 부품을 씀 |
+| 여러 언어의 별명 | NameRule, config/rank의 names.drawn | 뽑기는 지금 언어로, 알아보기는 모든 언어로. 서버 규칙도 같은 낱말로 만듦 |
 
 ## 구조 점검
 
@@ -20,7 +21,7 @@ v0.26 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입�
 |---|---|---|
 | 하드코딩 없음 | 일부 예외 | 수치, 문구, 배치, 소리는 모두 `src/config`. 예외는 그림의 도형 치수와 자세 각도로, 유니티에서는 스프라이트와 애니메이션이 될 부분 |
 | 기존 클래스 수정 없이 추가(OCP) | 통과 | 스킬, 분류, 빌드 스킬, 천하제일 기술, 아이템, 비행기, 강화, 소리, 배경음, 환경설정 항목은 데이터만 추가. 처음 보는 동작이면 클래스 하나와 등록 한 줄을 더함 |
-| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 천하제일 기술, 아이템, 비행기를 하나씩 써 보고, 도감의 등록 규칙과 소개를 확인하고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤 |
+| 잘못 적은 데이터를 일찍 알기 | 통과 | 빌드할 때마다 `scripts/check.mjs`가 스킬, 분류, 천하제일 기술, 아이템, 비행기를 하나씩 써 보고, 도감의 등록 규칙과 소개를 확인하고, 이름이 틀리거나 값이 빠지면 빌드를 멈춤. 번역은 `scripts/words.mjs`가 확인 |
 | 클래스마다 책임 하나(SRP) | 통과 | 규칙, 창, 저장, 그리기, 손맛을 분리 |
 | 구체 기술에 매이지 않음(DIP) | 통과 | 소리, 배경음, 진동, 저장, 입력, 계정과 서버, 구글 로그인은 모두 계약(인터페이스)으로 사용 |
 | 중복 없음(DRY) | 통과 | 버튼을 누르고 소리 내는 처리는 ButtonGroup 하나. 창의 틀은 GameWindow 하나 |
@@ -459,9 +460,15 @@ SettingsWindow ..> RemoveWindow : 계정 삭제
 LinkWindow ..> PickWindow : 양쪽에 저장이 있을 때
 TitleView ..> RankNameWindow : 참가하기 전
 TitleView ..> RankWindow : 참가한 뒤
-cssClass "ReportWindow" added
+class LanguageSwitch {
+  <<MonoBehaviour>>
+  -rows : LanguageConfig
+}
+SettingsWindow --> LanguageSwitch : 첫 화면에서 열었을 때만
+LoginView --> LanguageSwitch
+cssClass "LanguageSwitch" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "RankNameWindow,RankWindow,SettingsWindow,WindowStack" changed
+cssClass "SettingsWindow,LoginView" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2196,9 +2203,7 @@ RankClub --> ISaveStore : 별명, 올린 거리
 IRankBoard <|.. FirestoreBoard
 FirestoreBoard --> Firestore : 읽고 쓰기
 FirestoreBoard --> IAccount : 내 번호
-cssClass "NameRule,BannedWords,ITextInput,TextInput,ReportWindow" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "RankClub,IRankBoard,FirestoreBoard,RankConfig,RankNameWindow,RankWindow" changed
+cssClass "NameRule,RankConfig" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2343,6 +2348,58 @@ FirestoreSave --> Firestore
 Firestore --> IAccount : 출입증
 ```
 
+## ⑫ 언어
+
+켤 때 한 번 언어를 정하고 문구를 모두 그 언어로 바꿔 둡니다. 바꾸면 게임을 처음부터 다시 엽니다. 유니티에서는 Localization 패키지의 표(String Table)가 문구와 낱말집을 맡습니다.
+
+```mermaid
+classDiagram
+direction TB
+class LanguageChoice {
+  <<C# 클래스>>
+  +Current : LanguageConfig
+  +Choose(id) bool
+}
+class LanguageConfig {
+  <<ScriptableObject>>
+  +Id : string
+  +Name : string
+  +Text : TextConfig
+  +TitleSize : Vector2
+}
+class TextConfig {
+  <<ScriptableObject>>
+}
+class Phrasebook {
+  <<ScriptableObject>>
+  +Find(phrase) string
+}
+class LanguageSwitch {
+  <<MonoBehaviour>>
+}
+class SettingsWindow {
+  <<MonoBehaviour>>
+}
+class LoginView {
+  <<MonoBehaviour>>
+}
+class ISaveStore {
+  <<interface>>
+}
+LanguageChoice o-- LanguageConfig : 고를 수 있는 언어
+LanguageConfig --> TextConfig : 버튼과 안내
+LanguageConfig --> Phrasebook : 몬스터, 스킬, 대사
+LanguageChoice --> ISaveStore : 이 기기에만 저장
+LanguageSwitch --> LanguageChoice : 고르기
+SettingsWindow --> LanguageSwitch
+LoginView --> LanguageSwitch
+NameRule ..> LanguageChoice : 별명을 뽑을 언어
+cssClass "LanguageChoice,LanguageConfig,Phrasebook,LanguageSwitch" added
+classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
+cssClass "SettingsWindow,LoginView,NameRule,TextConfig" changed
+classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
+```
+
 ## 웹 코드와 유니티 대응표
 
 | 웹 코드 | 유니티에서 | 구조도 |
@@ -2350,6 +2407,9 @@ Firestore --> IAccount : 출입증
 | PlayScene, Run | RunController | 구조도 ① |
 | Health, ResultScene | Health, ResultView | 구조도 ① |
 | WindowStack, GameWindow, PauseWindow, CountdownWindow, SettingsWindow, CareerWindow | 같은 이름(Canvas 프리팹) | 구조도 ② |
+| LanguageChoice, config/languages | LanguageChoice와 LanguageConfig. Localization 패키지의 Locale 고르기 | 구조도 ⑫ |
+| Phrasebook, config/en | Localization 패키지의 String Table | Phrasebook, TextConfig (구조도 ⑫) |
+| LanguageSwitch | 같은 이름(Canvas 프리팹) | 구조도 ②, ⑫ |
 | SettingsStore, config/settings | SettingsStore, SettingConfig. 음량은 AudioMixer | 구조도 ② |
 | TitleScene, SceneManager | TitleView, SceneManagement | 구조도 ② |
 | BackKey, IHost, AndroidHost, IScene의 onBack | BackKey, IHost, IBackTarget. 뒤로 가기는 Input System의 Cancel, 끄기는 Application.Quit | 구조도 ② |

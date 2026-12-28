@@ -1,5 +1,5 @@
 import type { LayoutDef } from '../../config/layout.js';
-import type { TextDef } from '../../config/text.js';
+import { stageText, type TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
@@ -28,8 +28,9 @@ export class SkillCard {
     const right = rect.x + rect.w - L.padX;
     badge(r, t, o.def.badge, edge, rect.y + C.badge.y, C.badge.size);
     r.text(`${o.group?.def.name ?? text.noGroup}${isNew ? ` · ${text.newSkill}` : ''}`, left, rect.y + C.tagY, { size: type.small, color: isNew ? t.coral : t.muted });
-    r.text(o.def.name, left, rect.y + C.nameY, { size: type.score, color: t.navy });
-    r.text(`${text.lv} ${isNew ? o.nextLevel : `${o.nextLevel - 1} → ${o.nextLevel}`}`, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
+    const level = `${text.lv} ${isNew ? o.nextLevel : `${o.nextLevel - 1} → ${o.nextLevel}`}`;
+    r.text(o.def.name, left, rect.y + C.nameY, { size: type.score, color: t.navy, maxWidth: right - left - r.measure(level, type.label) - L.nameGap });
+    r.text(level, right, rect.y + C.nameY, { size: type.label, color: t.muted, align: 'right' });
     r.text(o.def.desc, edge, rect.y + C.descY, { size: type.label, color: t.muted, maxWidth: right - edge - (o.group ? L.gainW : 0) });
     if (o.group) this.gain(r, o.group, right, rect.y + C.descY);
     // 끝이 없는 스킬은 점으로 셀 수 없어 단계 숫자만 보인다
@@ -46,6 +47,6 @@ export class SkillCard {
   private gain(r: Renderer, { def, from, to, raised }: NonNullable<SkillOffer['group']>, right: number, y: number): void {
     const { theme: t, text } = this;
     const { gainSize: size } = this.layout().levelUp;
-    r.text(raised > 0 ? `${def.name} ${raised}${text.stage}!` : `${def.name} ${from} → ${to}`, right, y, { size, color: raised > 0 ? t.coral : t.muted, align: 'right' });
+    r.text(raised > 0 ? `${def.name} ${stageText(text, raised)}!` : `${def.name} ${from} → ${to}`, right, y, { size, color: raised > 0 ? t.coral : t.muted, align: 'right' });
   }
 }

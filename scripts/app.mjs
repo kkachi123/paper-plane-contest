@@ -5,12 +5,11 @@ import { copyFileSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
-const { text } = await import(join(root, 'dist-app/js/config/text.js'));
+const { release: { major, minor, fix } } = await import(join(root, 'dist-app/js/config/version.js'));
 
-/** 'v0.24 수정 1' → 이름 '0.24.1', 번호 2401. 새 앱은 번호가 더 커야 덮어 설치된다 */
-const [, major, minor, fix = '0'] = text.version.match(/^v(\d+)\.(\d+)(?: 수정 (\d+))?$/);
+/** v0.24 수정 1 → 이름 '0.24.1', 번호 2401. 새 앱은 번호가 더 커야 덮어 설치된다 */
 const version = `${major}.${minor}.${fix}`;
-const code = Number(major) * 10000 + Number(minor) * 100 + Number(fix);
+const code = major * 10000 + minor * 100 + fix;
 
 const run = (file, args, cwd) => execFileSync(file, args, { cwd, stdio: 'inherit' });
 run('npx', ['cap', 'sync', 'android'], root);

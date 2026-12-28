@@ -119,7 +119,7 @@ export class EnhanceShow {
   private againLabel(): string {
     const { text, upgrades } = this.ctx;
     const step = this.result && upgrades.next(this.result.def);
-    return step ? `${text.enhance.again} ${step.cost.toLocaleString('ko-KR')}` : text.upgrade.max;
+    return step ? text.enhance.again.replace('{cost}', step.cost.toLocaleString('ko-KR')) : text.upgrade.max;
   }
 
   private newFx(): FxSystem {
@@ -179,14 +179,15 @@ export class EnhanceShow {
     const all = layout();
     const { enhance: L, type, centerX: cx } = all;
     const pop = 1 + Math.max(0, 0.5 - after * 4);
-    label(r, t, success ? text.enhance.success : `${this.show.failWord} ${text.enhance.fail}`, cx, L.resultY, type.heading * pop, { color: success ? t.gold : t.white });
+    label(r, t, success ? text.enhance.success : `${this.show.failWord} ${text.enhance.fail}`, cx, L.resultY, type.heading * pop, { color: success ? t.gold : t.white, maxWidth: r.width - 24 });
     const odds = upgrades.odds(def);
+    const stage = (n: number): string => text.enhance.stage.replace('{n}', String(n));
     if (success) {
-      label(r, t, `${level}${text.enhance.stage} → ${level + 1}${text.enhance.stage}`, cx, L.lineY, type.emphasis);
+      label(r, t, `${stage(level)} → ${stage(level + 1)}`, cx, L.lineY, type.emphasis);
       label(r, t, effectText(def, level + 1), cx, L.lineY + L.lineGap, type.body, { color: t.gold });
     } else if (odds) {
-      label(r, t, `${text.enhance.kept} ${level}${text.enhance.stage}`, cx, L.lineY, type.body);
-      label(r, t, `${text.enhance.nextOdds} ${percent(odds.base + odds.bonus)}`, cx, L.lineY + L.lineGap, type.body, { color: t.gold });
+      label(r, t, text.enhance.kept.replace('{stage}', stage(level)), cx, L.lineY, type.body);
+      label(r, t, text.enhance.nextOdds.replace('{v}', percent(odds.base + odds.bonus)), cx, L.lineY + L.lineGap, type.body, { color: t.gold });
     }
     goldLabel(r, t, all, wallet.gold, cx, L.goldY, type.body);
     r.withAlpha(after >= cfg.buttonsSec ? 1 : 0.5, () => this.buttons.render(r));

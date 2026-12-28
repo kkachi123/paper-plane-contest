@@ -37,7 +37,7 @@ export class TitleScene implements IScene {
     recovered: RunEarnings | null,
   ) {
     const { layout, text, scenes, windows } = ctx;
-    const settings = new SettingsWindow(ctx);
+    const settings = new SettingsWindow(ctx, { language: true });
     const career = new CareerWindow(ctx, bossOrder);
     this.buttons = new ButtonGroup(ctx.cues)
       .add(new CanvasButton(() => layout().title.start, text.start, layout().primaryButton), 'start', () => scenes.change(SceneKeys.play, undefined, { cover: false }))

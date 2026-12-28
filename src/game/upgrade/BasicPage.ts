@@ -99,7 +99,7 @@ export class BasicPage implements IUpgradePage {
     const chance = `${words.chance} ${percent(sure ? 1 : base)}`;
     r.text(chance, left, c.y + L.chanceY, { size: type.label, color: t.navy });
     if (bonus > 0 && !sure) r.text(`+${percent(bonus)}`, left + r.measure(chance, type.label) + 5, c.y + L.chanceY, { size: type.label, color: t.coral });
-    if (base < 1) r.text(sure ? words.sureNow : `${sureIn}${words.sureAfter}`, c.x + c.w - L.buy.right - L.buy.w / 2, c.y + L.sureY, { size: type.small, color: sure ? t.coral : t.muted, align: 'center', maxWidth: L.buy.w });
+    if (base < 1) r.text(sure ? words.sureNow : words.sureIn.replace('{n}', String(sureIn)), c.x + c.w - L.buy.right - L.buy.w / 2, c.y + L.sureY, { size: type.small, color: sure ? t.coral : t.muted, align: 'center', maxWidth: L.buy.w });
   }
 
   /** 단계 막대. 연출이 바뀌는 구간마다 나눠 그린다. */

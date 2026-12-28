@@ -1,5 +1,5 @@
 import type { LayoutDef } from '../../config/layout.js';
-import { timer, type TextDef } from '../../config/text.js';
+import { stageText, timer, type TextDef } from '../../config/text.js';
 import type { ThemeDef } from '../../config/types.js';
 import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
@@ -82,7 +82,7 @@ export class Hud {
       const x = right - size - (build ? column : 0);
       badge(r, t, s.badge, x, top, size, build && s.charge === undefined ? t.gold : t.navy);
       if (s.charge !== undefined) this.ready(r, { x, y: top, w: size, h: size }, s.charge);
-      else label(r, t, build ? `${s.level}${text.stage}` : `${text.lv}.${s.level}`, x + size / 2, top + levelY, levelSize);
+      else label(r, t, build ? stageText(text, s.level) : `${text.lv}.${s.level}`, x + size / 2, top + levelY, levelSize);
     })));
   }
 

@@ -7,6 +7,7 @@ import { execSync } from 'node:child_process';
 import { copyFileSync, cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { check } from './check.mjs';
+import { checkWords } from './words.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 
@@ -48,7 +49,7 @@ cpSync(join(root, 'public'), out, { recursive: true });
 for (const { folder } of Object.values(kinds)) if (folder && folder !== kind.folder) rmSync(join(out, 'js', folder), { recursive: true });
 if (kind.folder) edit(join(out, 'index.html'), (s) => s.replace('js/main.js', `js/${kind.folder}/main.js`));
 kind.dress(out);
-const problems = await check(join(out, 'js'));
+const problems = [...(await checkWords(join(out, 'js'))), ...(await check(join(out, 'js')))];
 if (problems.length > 0) {
   console.error(`콘텐츠 검사에서 걸린 것 ${problems.length}개\n${problems.join('\n')}`);
   process.exit(1);
