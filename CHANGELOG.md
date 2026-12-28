@@ -2,7 +2,7 @@
 
 버전마다 해 보고 느낀 점과 그에 따라 고친 내용을 적습니다. 버전 옆 링크를 누르면 그때의 소스를 볼 수 있습니다.
 
-## v0.27
+## v0.27 ([`c01a3ea`](https://github.com/kkachi123/paper-plane-contest/tree/c01a3eacb44b46243512c4c2e9e511cae845c42d))
 
 **요청한 것**: 한국어와 영어를 바꿔 가며 할 수 있게 하기. 영어 제목은 Paper Plane Showdown.
 
