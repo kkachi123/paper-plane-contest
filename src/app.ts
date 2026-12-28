@@ -80,7 +80,7 @@ export interface AppOptions {
   host?: IHost;
   /** false면 테스트용 저장이 켜져 있어도 진짜 저장으로 연다 */
   trial?: boolean;
-  /** 랭킹을 둘 서버. 없거나 null을 주면 랭킹 없이 연다 */
+  /** 순위표를 잇는 일. 없거나 null을 주면 랭킹 없이 연다 */
   board?: (storage: IStorage) => IRankBoard | null;
   tools?: (config: GameConfig, storage: IStorage) => DevTools;
 }

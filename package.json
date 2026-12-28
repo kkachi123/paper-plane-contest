@@ -8,6 +8,8 @@
     "build": "node scripts/build.mjs",
     "build:dev": "node scripts/build.mjs --dev",
     "build:app": "node scripts/build.mjs --app && node scripts/app.mjs",
+    "build:site": "node scripts/build.mjs --site",
+    "publish:site": "node scripts/site.mjs",
     "icons": "node scripts/icons.mjs",
     "build:docs": "npm run -s build && node scripts/rules.mjs && node scripts/behavior.mjs && node scripts/docs.mjs"
   },

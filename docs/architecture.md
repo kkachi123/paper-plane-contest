@@ -1,6 +1,6 @@
 # 천하제일 비행기 대회 구조도
 
-v0.25 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.25 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
 초록은 v0.25에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
@@ -2185,6 +2185,7 @@ classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 | unlocks/* (UnlockCondition, IUnlockRule, UnlockRuleRegistry) | `[SerializeReference] List<IUnlockRule>`를 가진 UnlockCondition. 등록 대신 인스펙터에서 규칙을 고름 | 구조도 ⑦ |
 | RunRecorder, RunRecord, BossMarks | 같은 이름의 C# 클래스 | 구조도 ⑦ |
 | RankClub, IRankBoard, config/rank | 같은 이름의 C# 클래스, RankConfig | 구조도 ⑩ |
+| android/main, site/main, openBoard | 빌드 대상(Android, WebGL)마다의 첫 씬. 같은 순위표를 이음 | 생략 |
 | FirestoreBoard, GuestAccount, core/net | Firebase Unity SDK(Auth, Firestore)를 쓰는 같은 이름의 클래스 | 구조도 ⑩ |
 | Scroller | ScrollRect | 생략 |
 | Dex, DexRecorder, dex/registerCollectRules | 같은 이름의 C# 클래스, `[SerializeReference]` ICollectRule | 구조도 ⑨ |

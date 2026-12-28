@@ -6,4 +6,5 @@ dist-docs/
 .DS_Store
 __pycache__/
 dist-app/
+dist-site/
 dist-apk/

@@ -4,8 +4,9 @@
 
 운동장에서 종이비행기를 던져 얼마나 멀리 날아가는지 겨루는 세로 슈팅 게임입니다. 한 손으로 끌어서 피하고, 자동으로 쏘고, 레벨이 오르면 스킬 3개 중 하나를 고릅니다. 스킬 칸은 5개이고, 같은 분류(사격, 날씨, 무기)의 레벨을 모을수록 그 분류의 빌드 스킬이 강해집니다. 다섯 칸을 한 분류로 채워 모두 Lv 3까지 올리고 보스를 6마리 이기면 '천하제일 기술'이 열립니다. 맵 끝마다 보스가 길을 막고, 모은 골드로 다음 판을 위한 강화를 삽니다.
 
-- 상태: v0.25. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
-- 플레이: https://claude.ai/artifact/Mp3wKnsS3nT9o4WPJqTfir (만든 사람만 열 수 있음)
+- 상태: v0.25 수정 1. 프로토타입(1차 마일스톤)을 마치고 플레이스토어 출시(v1.0)를 목표로 제작 중
+- 플레이: https://kkachi123.github.io/paper-plane-contest/ (휴대폰과 컴퓨터의 브라우저)
+- 테스트용: https://claude.ai/artifact/Mp3wKnsS3nT9o4WPJqTfir (만든 사람만 열 수 있고, 골드를 가득 채운 채 시작)
 - 개발기록: [CHANGELOG.md](CHANGELOG.md)
 - 구조도: [docs/architecture.md](docs/architecture.md) (유니티로 만든다고 가정한 클래스 구조)
 - 행동 패턴: [docs/behavior.md](docs/behavior.md) (몬스터와 보스의 상태 전이도. 게임 설정에서 만들어짐)
@@ -31,6 +32,8 @@ cd dist && python3 -m http.server 8000
 
 브라우저에서 `http://localhost:8000`을 엽니다. 타입 검사만 하려면 `npm run typecheck`를 씁니다. 밸런스를 만질 때는 수치 조절 판이 붙은 `npm run build:dev`(결과는 `dist-dev`)를 씁니다. 확대해서 보는 구조도 페이지는 `npm run build:docs`로 만듭니다.
 
+누구나 여는 웹 게임은 `npm run build:site`로 만들고, 커밋한 뒤 `npm run publish:site`로 `gh-pages` 가지에 올립니다(GitHub Pages).
+
 안드로이드 앱 파일은 `npm run build:app`으로 만듭니다(결과는 `dist-apk`). 안드로이드 SDK(플랫폼 36)와 JDK 21이 필요합니다. `android/app/test.keystore`는 시험용 앱에만 쓰는 서명이고, 스토어용 서명은 저장소에 넣지 않습니다. 아이콘과 시작 화면의 그림은 `npm run icons`로 다시 그립니다(Playwright 필요).
 
 ## 폴더
@@ -41,6 +44,7 @@ cd dist && python3 -m http.server 8000
 | `src/core` | 게임 루프, 입력, 저장, 효과음과 배경음, 진동, 화면 크기, 창과 버튼, 환경설정 저장 |
 | `src/game` | 게임 규칙, 스킬, 연출, 골드와 강화(`economy`), 강화소의 쪽(`upgrade`), 비행기와 코디(`closet`), 비행기 능력(`abilities`), 코디를 얻는 규칙(`unlocks`), 도감(`dex`), 기록(`records`), 랭킹(`rank`), 창(`windows`), 그리기(`stage`) |
 | `src/dev`, `dev` | 개발용 빌드에만 들어가는 수치 조절 판 |
+| `src/site` | 누구나 여는 웹 게임의 시작점 |
 | `src/android`, `app`, `android` | 앱에만 들어가는 연결 코드와 페이지, 안드로이드 프로젝트(Capacitor) |
 | `server` | 랭킹 서버(Firebase)의 규칙과 여는 방법 |
 | `public` | 게임 페이지와 글꼴(Jua, SIL Open Font License) |
