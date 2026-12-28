@@ -36,18 +36,4 @@ export class Phrasebook {
         }
         return null;
     }
-    /** 데이터 안의 문구를 모두 찾아 그 자리에서 바꾼다. 낱말집에 없는 것은 그대로 둔다. */
-    relabel(data, seen = new Set()) {
-        if (typeof data !== 'object' || data === null || seen.has(data))
-            return;
-        seen.add(data);
-        const box = data;
-        for (const key of Object.keys(box)) {
-            const value = box[key];
-            if (typeof value === 'string')
-                box[key] = this.find(value) ?? value;
-            else
-                this.relabel(value, seen);
-        }
-    }
 }

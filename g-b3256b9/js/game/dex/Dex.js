@@ -2,18 +2,31 @@ import { dexEntries } from './dexPages.js';
 const KEY = 'dex';
 /** 도감: 무엇을 등록했는지 기억한다. 언제 등록되는지는 규칙이, 어떻게 보이는지는 화면이 정한다. */
 export class Dex {
-    constructor(pages, defs, rules, storage, luck = Math.random) {
-        this.pages = pages;
+    constructor(book, defs, rules, storage, luck = Math.random) {
+        this.book = book;
         this.storage = storage;
         this.luck = luck;
         this.entries = new Map();
-        for (const entry of dexEntries(pages)) {
+        for (const entry of dexEntries(book)) {
             const def = defs[entry.sort];
             this.entries.set(entry.key, { entry, rule: rules.get(def.kind)(def) });
         }
         const saved = storage.get(KEY, null);
         this.got = new Set(saved?.got.filter((key) => this.entries.has(key)));
         this.met = new Map(Object.entries(saved?.met ?? {}));
+    }
+    /** 책에 늘어놓는 순서대로의 목록 */
+    get pages() {
+        return this.book;
+    }
+    /** 이름만 바뀐 같은 목록으로 다시 찍는다. 등록한 것은 그대로다. */
+    reprint(pages) {
+        this.book = pages;
+        for (const entry of dexEntries(pages)) {
+            const found = this.entries.get(entry.key);
+            if (found)
+                found.entry = entry;
+        }
     }
     get total() {
         return this.entries.size;

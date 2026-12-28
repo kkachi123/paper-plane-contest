@@ -20,8 +20,12 @@ export class SceneManager {
         this.scenes.register(key, scene);
         return this;
     }
-    change(key, data, { cover = true } = {}) {
-        this.pending = { key, data };
+    /** 등록한 씬을 모두 비운다. 새로 만든 씬으로 갈아 끼울 때 쓴다. */
+    clear() {
+        this.scenes = new Registry('scene');
+    }
+    change(key, data, { cover = true, between } = {}) {
+        this.pending = { key, data, between };
         if (cover && this.current)
             this.u = 0;
     }
@@ -41,9 +45,10 @@ export class SceneManager {
         this.u = this.u < 1 ? Math.min(1, this.u + dt / this.sec.cover) : Math.min(2, this.u + dt / this.sec.reveal);
         if (this.isCovering || !this.pending)
             return;
-        const { key, data } = this.pending;
+        const { key, data, between } = this.pending;
         this.pending = null;
         this.current?.exit();
+        between?.();
         this.key = key;
         this.current = this.scenes.get(key);
         this.current.enter(data);

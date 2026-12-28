@@ -101,7 +101,7 @@ export class SettingsWindow extends GameWindow {
             this.languages.render(r);
         }
         settings.defs.forEach((def, i) => {
-            r.text(def.label, p.x + L.row.padX, this.rowY(i), { size: type.body, color: t.navy, baseline: 'middle' });
+            r.text(def.label(), p.x + L.row.padX, this.rowY(i), { size: type.body, color: t.navy, baseline: 'middle' });
             if (def.steps.length > 2)
                 this.bars(r, def, i);
         });

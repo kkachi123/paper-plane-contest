@@ -5,6 +5,7 @@ import { poses } from '../character/poses.js';
 import { Reactions } from '../crowd/Reactions.js';
 import { confetti } from '../fx/confetti.js';
 import { FxSystem } from '../fx/FxSystem.js';
+import { ResultTalk } from '../records/ResultTalk.js';
 import { Scenery } from '../scenery/Scenery.js';
 import { emptyFrame } from '../stage/StageFrame.js';
 import { SpeechBubble } from '../view/SpeechBubble.js';
@@ -18,6 +19,7 @@ export class ResultScene {
         this.ctx = ctx;
         this.scenery = new Scenery();
         this.reactions = new Reactions();
+        this.talk = new ResultTalk();
         this.time = 0;
         /** 강화소를 처음 알려 주는 중 */
         this.showsUpgrade = false;
@@ -36,6 +38,7 @@ export class ResultScene {
         this.ctx.music.play(null);
         this.ctx.cues.play(this.result.isNewBest ? 'record' : 'finish');
         this.time = 0;
+        this.talk.start(this.result);
         this.showsUpgrade = this.result.gold > 0 && this.ctx.tips.take('upgrade');
         const { config, layout } = this.ctx;
         this.fx = new FxSystem(config.fx, layout().hud.coinTo);
@@ -48,8 +51,10 @@ export class ResultScene {
     askPlace(run) {
         this.place = null;
         void this.ctx.rank?.report().then((place) => {
-            if (this.result === run)
-                this.place = place;
+            if (this.result !== run || !run.isNewBest || !place)
+                return;
+            this.place = place;
+            this.talk.placed(place);
         });
     }
     exit() {
@@ -68,20 +73,6 @@ export class ResultScene {
         if (Math.abs(tap.x - hero.x) < hero.size * crowd.touchX && tap.y < hero.y && tap.y > hero.y - hero.size * crowd.touchUp)
             this.ctx.cues.play(this.reactions.poke(HERO, 'winner').cue);
     }
-    /** 지금 주인공이 할 말. 할 말이 둘이면 차례로 한다 */
-    get speech() {
-        const { tip } = this.ctx.layout().result;
-        const rank = this.place && this.result.isNewBest ? this.ctx.text.rank.news.replace('{n}', this.place.toLocaleString('ko-KR')) : '';
-        return this.time < tip.from ? '' : ([this.news, rank].filter(Boolean)[Math.floor((this.time - tip.from) / tip.sec)] ?? '');
-    }
-    /** 새로 얻은 코디가 먼저, 없으면 강화소 안내 */
-    get news() {
-        const { text } = this.ctx;
-        const [first, ...rest] = this.result.earned;
-        if (!first)
-            return this.showsUpgrade ? text.tips.upgrade : '';
-        return text.closet.earned.replace('{name}', first.name) + (rest.length > 0 ? text.closet.more.replace('{n}', String(rest.length)) : '');
-    }
     /** 강화소 버튼의 자리. 처음 알려 줄 때는 통통 튄다. */
     upgradeSpot() {
         const { upgrade, hop } = this.ctx.layout().result;
@@ -91,9 +82,9 @@ export class ResultScene {
         const { result: L } = this.ctx.layout();
         const res = this.result;
         this.ctx.stage.render({ ...emptyFrame(this.scenery), time: this.time, distance: res.distance, fx: this.fx.list, swarm: res.isNewBest ? 1 : 0, dim: this.ctx.config.theme.resultDim, actor: { ...L.hero, pose: this.reactions.pose(HERO, poses.victory(this.time)) } });
-        this.resultView.render(r, res);
+        this.resultView.render(r, res, this.place);
         this.buttons.render(r);
-        const line = this.reactions.of(HERO)?.line || this.speech;
+        const line = this.reactions.of(HERO)?.line || this.talk.line(this.time);
         if (line)
             this.bubble.above(r, line, L.hero.x, L.hero.y - L.hero.size * L.speechUp);
     }

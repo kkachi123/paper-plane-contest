@@ -1,4 +1,4 @@
-import { dexText, flightText, stageText } from '../../config/text.js';
+import { dexText, earnedText, flightText, placeText, stageText } from '../../config/text.js';
 import { badge } from './badge.js';
 import { label } from './label.js';
 const count = (n) => n.toLocaleString('ko-KR');
@@ -9,16 +9,17 @@ export class ResultView {
         this.text = text;
         this.layout = layout;
     }
-    render(r, res) {
-        this.distance(r, res);
+    /** place는 새 기록으로 오른 순위. 모르면 null */
+    render(r, res, place) {
+        this.distance(r, res, place);
         const { result: { panel: p, cell, flight, skills }, type } = this.layout();
         const h = p.pad * 2 + cell.h + flight.h + (res.skills.length > 0 ? skills.h : 0);
         r.roundRect(p.x, p.y, p.w, h, p.radius, this.theme.white, this.theme.navy, 3);
         this.cells(r, res);
-        r.text(flightText(this.text, res.sec, res.hits) + dexText(this.text, res.dexAdded), p.x + p.w / 2, p.y + p.pad + cell.h + flight.y, { size: type.small, color: this.theme.navy, align: 'center' });
+        r.text(flightText(this.text, res.sec, res.hits) + dexText(this.text, res.dexAdded) + earnedText(this.text, res.earned.length), p.x + p.w / 2, p.y + p.pad + cell.h + flight.y, { size: type.small, color: this.theme.navy, align: 'center', maxWidth: p.w - p.pad * 2 });
         this.skills(r, res);
     }
-    distance(r, { meters, isNewBest, previousBest }) {
+    distance(r, { meters, isNewBest, previousBest }, place) {
         const { theme: t, text } = this;
         const { result: L, type, centerX: cx } = this.layout();
         const m = (n) => `${count(n)}${text.meter}`;
@@ -31,7 +32,7 @@ export class ResultView {
         if (ratio > 0)
             r.roundRect(b.x, b.y, Math.max(b.h, b.w * ratio), b.h, b.h / 2, isNewBest ? t.gold : t.coral, t.navy, 3);
         if (isNewBest)
-            label(r, t, previousBest > 0 ? `${text.newBest} +${m(meters - previousBest)}` : text.newBest, cx, L.bestY, type.emphasis, { color: t.coral, outline: { color: t.white, width: 6 } });
+            label(r, t, (previousBest > 0 ? `${text.newBest} +${m(meters - previousBest)}` : text.newBest) + placeText(text, place), cx, L.bestY, type.emphasis, { color: t.coral, outline: { color: t.white, width: 6 }, maxWidth: r.width - 24 });
         else
             label(r, t, `${text.toBest} ${m(previousBest - meters)}`, cx, L.bestY, type.body);
     }
@@ -57,10 +58,12 @@ export class ResultView {
         const { result: { panel: p, cell, flight, skills: s }, type, centerX } = this.layout();
         const left = centerX - (skills.length * (s.size + s.gap) - s.gap) / 2;
         const top = p.y + p.pad + cell.h + flight.h;
-        skills.forEach(({ badge: def, level, build }, i) => {
+        skills.forEach(({ badge: def, level, build, charge }, i) => {
             const x = left + i * (s.size + s.gap);
             badge(r, t, def, x, top + s.top, s.size, build ? t.gold : t.navy);
-            r.text(build ? stageText(text, level) : `${text.lv}${level}`, x + s.size / 2, top + s.levelY + s.top, { size: type.small, color: t.navy, align: 'center' });
+            // 천하제일 기술은 단계가 없다
+            if (charge === undefined)
+                r.text(build ? stageText(text, level) : `${text.lv}${level}`, x + s.size / 2, top + s.levelY + s.top, { size: type.small, color: t.navy, align: 'center' });
         });
     }
 }

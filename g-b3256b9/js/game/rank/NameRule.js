@@ -14,7 +14,7 @@ export class NameRule {
     }
     /** 별명을 하나 뽑는다. */
     draw() {
-        const { first, second } = this.def.drawn[this.language];
+        const { first, second } = this.def.drawn[this.language()];
         return `${pick(first)} ${pick(second)} ${two()}`;
     }
     /** 게임이 뽑아 준 모양의 별명인지. 직접 쓴 별명에는 띄어쓰기가 없다 */

@@ -52,13 +52,13 @@ export const createLayout = (h) => {
             titleDrop: 14,
         },
         result: {
-            headingY: 42 + spare * 0.08,
-            distanceY: 114 + spare * 0.12,
+            headingY: 32 + spare * 0.08,
+            distanceY: 99 + spare * 0.12,
             /** 최고 기록에 얼마나 다가갔는지 */
-            bestBar: rect(60, 130 + spare * 0.14, 240, 13),
-            bestY: 168 + spare * 0.15,
-            hero: { x: cx, y: 308 + spare * 0.42, size: 33.5 + spare * 0.07 },
-            /** 말풍선 높이(머리 반지름 배수). 머리카락을 가리지 않게 바로 위에 띄운다 */
+            bestBar: rect(60, 112 + spare * 0.14, 240, 13),
+            bestY: 147 + spare * 0.15,
+            hero: { x: cx, y: 308 + spare * 0.42, size: 31 + spare * 0.07 },
+            /** 말풍선 높이(머리 반지름 배수). 머리카락과 기록 글자 사이에 띄운다 */
             speechUp: 3.75,
             panel: { x: 20, y: 314 + spare * 0.45, w: 320, radius: 18, pad: 9 },
             /** 골드, 처치, 보스 칸 */
@@ -72,8 +72,6 @@ export const createLayout = (h) => {
             toTitle: rect(184, h - 62 - spare * 0.05, 122, 42),
             /** 처음 안내할 때 강화소 버튼이 통통 튀는 높이(px)와 빠르기 */
             hop: { px: 7, speed: 5 },
-            /** 말풍선이 기록 글자 자리를 쓰므로, 기록을 먼저 보여 주고 이 시간(초) 동안만 말한다 */
-            tip: { from: 2, sec: 4.5 },
         },
         upgrade: {
             /** 골드가 많아도 겹치지 않게 왼쪽에 붙인다 */

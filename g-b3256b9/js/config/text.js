@@ -13,6 +13,10 @@ export const clock = (sec) => {
 export const stageText = (def, stage) => def.stage.replace('{n}', String(stage));
 /** 이번 판에 도감에 등록한 수. 없으면 빈 글자 */
 export const dexText = (def, added) => (added > 0 ? ` · ${def.dex.run.replace('{n}', String(added))}` : '');
+/** 이번 판에 새로 얻은 코디의 수. 없으면 빈 글자 */
+export const earnedText = (def, count) => (count > 0 ? ` · ${def.closet.earned.replace('{n}', String(count))}` : '');
+/** 새 기록으로 오른 순위. 모르면 빈 글자 */
+export const placeText = (def, place) => (place ? ` · ${def.rank.placed.replace('{n}', place.toLocaleString('ko-KR'))}` : '');
 /** 이번 판의 비행 시간과 맞은 횟수. 코디 조건을 채웠는지 견줘 볼 수 있다 */
 export const flightText = (def, sec, hits) => def.flight.replace('{time}', timer(sec)).replace('{hits}', String(hits));
 /** 화면에 적는 버전: v0.27, v0.27 수정 1 */
@@ -36,7 +40,6 @@ export const text = {
         item: '풍선을 잡아 봐요!',
         momentum: '안 맞을수록 빨라져요!',
         group: '같은 분류를 모으면 빌드 스킬이 켜져요',
-        upgrade: '모은 골드로 더 강해질 수 있어요',
     },
     /** 도중에 꺼진 판에서 번 것을 넣어 준 뒤 */
     recovered: '지난번에 번 {n}골드, 챙겨 뒀어!',
@@ -114,9 +117,8 @@ export const text = {
         now: { kills: '{v}/{goal}마리', steps: '{v}/{goal}단계', share: '{v}/{goal}%', meters: '{v}/{goal}m', time: '최고 {v} / 목표 {goal}', hits: '최소 {v}번 / 목표 {goal}번 이하', fightHits: '최소 {v}번 / 목표 {goal}번' },
         /** 칸에 적는 짧은 말. 한 판에 채우는 조건은 누르면 설명 칸에 나온다 */
         tile: { kills: '보스 {v}/{goal}', steps: '강화 {v}/{goal}', share: '도감 {v}/{goal}%', meters: '{v}/{goal}m', oneRun: '특수 조건' },
-        /** 판이 끝나고 새로 얻은 것을 알릴 때 */
-        earned: '새 코디: {name}',
-        more: ' 외 {n}개',
+        /** 결과 화면에 적는 이번 판에 얻은 수 */
+        earned: '새 코디 +{n}',
     },
     enhance: {
         success: '성공!',
@@ -166,8 +168,8 @@ export const text = {
         offline: ['랭킹을 불러오지 못했어요', '인터넷이 연결되면 다시 열어 주세요'],
         empty: '아직 아무도 없어요. 첫 번째가 되어 보세요!',
         noPlace: '-',
-        /** 새 기록을 세웠을 때 주인공이 하는 말 */
-        news: '지금 랭킹 {n}위야!',
+        /** 새 기록을 세웠을 때 기록 옆에 적는 순위 */
+        placed: '랭킹 {n}위',
         name: {
             title: '별명 정하기',
             change: '별명 바꾸기',

@@ -5,6 +5,7 @@ import { contents } from './config/contents.js';
 import { languages, otherLanguage } from './config/languages.js';
 import { createLayout } from './config/layout.js';
 import { look } from './config/look.js';
+import { text as baseText } from './config/text.js';
 import { transition } from './config/transition.js';
 import { biomes } from './config/scenery.js';
 import { createSettings } from './config/settings.js';
@@ -27,6 +28,7 @@ import { SettingsStore } from './core/settings/SettingsStore.js';
 import { BrowserStorage } from './core/storage/BrowserStorage.js';
 import { MemoryStorage } from './core/storage/MemoryStorage.js';
 import { Phrasebook } from './core/text/Phrasebook.js';
+import { Wording } from './core/text/Wording.js';
 import { WindowStack } from './core/ui/WindowStack.js';
 import { Membership } from './game/account/Membership.js';
 import { AbilityRegistry } from './game/abilities/IAbility.js';
@@ -34,7 +36,7 @@ import { registerAbilities } from './game/abilities/registerAbilities.js';
 import { BackKey } from './game/BackKey.js';
 import { SaveBox } from './game/cloud/SaveBox.js';
 import { SaveKeeper } from './game/cloud/SaveKeeper.js';
-import { dexKey } from './game/dex/dexPages.js';
+import { dexKey, dexPages } from './game/dex/dexPages.js';
 import { TipBook } from './game/guide/TipBook.js';
 import { ItemRegistry } from './game/items/IItemEffect.js';
 import { registerItems } from './game/items/registerItems.js';
@@ -73,9 +75,14 @@ const element = (id, type) => {
 /** 조립만 하는 곳(의존성 주입). 규칙이나 수치는 여기 두지 않는다. */
 const boot = async ({ host, trial, cloud: createCloud, google = null, tools: createTools, language }) => {
     const config = createConfig();
-    const { text, phrases } = language.current;
-    if (phrases)
-        new Phrasebook(phrases).relabel(contents(config));
+    const wording = new Wording(baseText, contents(config));
+    const { text } = wording;
+    const speak = () => {
+        const { text: words, phrases } = language.current;
+        wording.speak(words, phrases && new Phrasebook(phrases));
+        namePageIn(language.current);
+    };
+    speak();
     const mainSave = new BrowserStorage(SAVE);
     const trialSave = new BrowserStorage(testSave.prefix);
     resetSaves(mainSave, [trialSave], saveReset);
@@ -101,7 +108,7 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
     const { wallet, best, career, marks, dex, upgrades, closet, hangar } = progress;
     const bossOrder = biomes.map((b) => config.encounters[b.id].boss);
     importPlayLog(storage, career);
-    const rank = cloud ? new RankClub(cloud.board, storage, best, () => hangar.model(closet.lookPlane), rankDef, language.current.id) : null;
+    const rank = cloud ? new RankClub(cloud.board, storage, best, () => hangar.model(closet.lookPlane), rankDef, () => language.current.id) : null;
     const checkpoint = new RunCheckpoint(storage);
     const settlement = new RunSettlement(best, career, marks, wallet, closet, checkpoint);
     const recovered = settlement.recover();
@@ -175,9 +182,25 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
         shotPatterns,
         shotFlights,
     };
-    scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, recovered)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx)).register(SceneKeys.dex, new DexScene(ctx));
-    if (members && rank)
-        scenes.register(SceneKeys.login, new LoginScene(ctx, members, rank));
+    /** 화면들은 만들어질 때 문구를 받아 가므로, 언어를 바꾸면 새로 만든다 */
+    const openScenes = (news) => {
+        scenes.clear();
+        scenes.register(SceneKeys.title, new TitleScene(ctx, bossOrder, news)).register(SceneKeys.play, new PlayScene(ctx)).register(SceneKeys.result, new ResultScene(ctx)).register(SceneKeys.upgrade, new UpgradeScene(ctx)).register(SceneKeys.closet, new ClosetScene(ctx)).register(SceneKeys.dex, new DexScene(ctx));
+        if (members && rank)
+            scenes.register(SceneKeys.login, new LoginScene(ctx, members, rank));
+    };
+    openScenes(recovered);
+    // 종이가 화면을 다 덮은 사이에 문구를 바꾼다. 저장, 계정, 음악은 그대로 이어진다
+    language.onChoose((apply) => {
+        const between = () => {
+            apply();
+            speak();
+            dex.reprint(dexPages(config, biomes, text));
+            windows.clear();
+            openScenes(null);
+        };
+        scenes.change(scenes.currentKey, undefined, { between });
+    });
     scenes.change(members && !members.started ? SceneKeys.login : SceneKeys.title);
     const returned = google?.returned();
     if (members && returned)
@@ -203,19 +226,21 @@ const keepInStep = (keeper, rank, recall) => {
             void keeper.flush();
     });
 };
-/** 게임을 연다. 실패하면 화면에 이유를 보여 준다. */
-export const startApp = ({ host = new BrowserHost(), trial = testSave.on, ...rest } = {}) => {
-    const language = new LanguageChoice(languages, new BrowserStorage(SAVE), navigator.language, otherLanguage, () => host.restart());
-    const { id, text } = language.current;
+/** 페이지의 이름과 언어를 적는다. */
+const namePageIn = ({ id, text }) => {
     document.documentElement.lang = id;
     document.title = `${text.titleTop} ${text.titleBottom}`;
     document.getElementById('ui')?.setAttribute('aria-label', document.title);
+};
+/** 게임을 연다. 실패하면 화면에 이유를 보여 준다. */
+export const startApp = ({ host = new BrowserHost(), trial = testSave.on, ...rest } = {}) => {
+    const language = new LanguageChoice(languages, new BrowserStorage(SAVE), navigator.language, otherLanguage);
     const opened = boot({ host, trial, language, ...rest }).catch((err) => {
         const box = document.getElementById('error');
         if (!box)
             return;
         box.hidden = false;
-        box.textContent = text.openFailed.replace('{why}', err instanceof Error ? err.message : String(err));
+        box.textContent = language.current.text.openFailed.replace('{why}', err instanceof Error ? err.message : String(err));
     });
     void opened.then(() => host.ready());
 };
