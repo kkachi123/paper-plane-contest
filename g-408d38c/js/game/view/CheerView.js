@@ -1,0 +1,22 @@
+import { poses } from '../character/poses.js';
+import { SpeechBubble } from './SpeechBubble.js';
+/** 응원석: CheerSystem이 정한 자세와 대사를 화면에 옮긴다. */
+export class CheerView {
+    constructor(theme, layout) {
+        this.layout = layout;
+        this.bubble = new SpeechBubble(theme, layout);
+    }
+    actor(s) {
+        if (s.shown <= 0)
+            return null;
+        const { spot } = this.layout().cheer;
+        const hidden = (1 - s.shown) ** 2;
+        return { x: spot.x + spot.hideX * hidden, y: spot.y + spot.hideY * hidden, size: spot.size, pose: poses[s.pose](s.poseTime) };
+    }
+    render(r, s) {
+        if (s.shown < 0.8)
+            return;
+        const { bubble, spot } = this.layout().cheer;
+        this.bubble.render(r, s.line, spot.x + spot.size * 1.25 + bubble.gap, spot.y - spot.size * 2.5, s.loud ? 'loud' : 'calm');
+    }
+}
