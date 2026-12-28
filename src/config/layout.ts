@@ -256,6 +256,10 @@ export const createLayout = (h: number) => {
         textY: 28,
         padX: 12,
         mark: 16,
+        /** 별명과 연필. name은 누르는 자리 */
+        nameW: 148,
+        pencil: 18,
+        name: rect(4, 2, 188, 42),
         connect: rect(8, 46, 166, 40),
         logout: rect(8, 46, 130, 40),
         remove: rect(186, 46, 98, 40),
@@ -277,12 +281,24 @@ export const createLayout = (h: number) => {
     },
     rankName: {
       panel: rect(24, h / 2 - 168, 312, 336),
+      /** 키보드가 올라와 있는 동안 창의 위 끝 */
+      typingY: 24,
+      liftSec: 0.18,
       aboutY: 68,
-      name: { x: 22, y: 88, w: 268, h: 62, radius: 16, textY: 40 },
+      name: { x: 22, y: 88, w: 268, h: 62, radius: 16, textY: 40, textW: 196, pencilX: 26, pencil: 27, countX: 12, countY: 54 },
+      noteW: 284,
       redraw: { y: 166, w: 150, h: 42 },
       noteY: 240,
       close: { x: 22, w: 84, h: 48, y: 260 },
       join: { x: 116, w: 174, h: 48, y: 260 },
+    },
+    rankReport: {
+      panel: rect(24, h / 2 - 124, 312, 248),
+      name: { x: 22, y: 58, w: 268, h: 50, radius: 14, textY: 32 },
+      lineY: 134,
+      lineGap: 22,
+      close: rect(22, 176, 84, 48),
+      send: rect(116, 176, 174, 48),
     },
     /** 짧은 말과 버튼 하나뿐인 창 */
     notice: { panel: rect(24, h / 2 - 100, 312, 200), lineY: 82, lineGap: 24, close: { w: 130, h: 44, bottom: 64 } },

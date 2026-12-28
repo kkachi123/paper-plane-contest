@@ -1,19 +1,18 @@
 # 천하제일 비행기 대회 구조도
 
-v0.26 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
+v0.26 수정 1 기준. 유니티로 만든다고 가정한 클래스 구조입니다. 그리기, 게임 루프, 충돌 감지, 씬 전환처럼 엔진이 해 주는 부분은 뺐습니다. 지금의 웹 코드와는 [대응표](#웹-코드와-유니티-대응표)로 이어집니다. 몬스터와 보스의 상태 전이도는 [행동 패턴 구조도](behavior.md)에 있습니다.
 
-초록은 v0.26에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
+초록은 v0.26 수정 1에서 새로 생긴 클래스, 주황은 바뀐 클래스입니다.
 
 ## 이번 버전에서 바뀐 구조
 
 | 바뀐 점 | 클래스 | 왜 |
 | --- | --- | --- |
-| 서버의 계약 | ICloud, IAccount, ICloudSave | 게임은 계정, 저장, 순위표의 계약만 앎. 유니티로 옮기면 Firebase SDK를 쓰는 구현만 갈아 끼움 |
-| 저장을 묶는 상자 | SaveBox | 저장소를 감싸서 올릴 것만 한 덩어리로 묶음. 골드나 코디의 코드는 서버가 생긴 것을 모름 |
-| 저장 맞추기 | SaveKeeper | 언제 올릴지, 다른 기기가 먼저 올렸는지, 끊기면 어떻게 할지를 한 곳에서 정함 |
-| 누구로 하는지 | Membership | 게스트로 시작, 구글 연결, 로그아웃, 계정 삭제의 순서. 화면은 이것만 부름 |
-| 구글 로그인 창 | IGoogleLogin | 웹은 페이지를 다녀오고 앱은 창을 띄움. 다른 점은 구현 둘에만 있음 |
-| 이어 할 것들을 여는 일 | openProgress | 저장 하나를 열어 보는 일을 app에서 꺼냄. 고르기 창이 서버의 저장을 들여다볼 때도 같은 것을 씀 |
+| 별명의 규칙 | NameRule, config/bannedWords | 뽑기, 쓸 수 있는 글자, 쓸 수 없는 말을 한 곳에 둠. 서버 규칙도 같은 설정으로 만들어 게임과 서버의 판단이 어긋나지 않음 |
+| 글자 칸의 계약 | ITextInput, DomTextInput | 창은 글자 칸이라는 계약만 앎. 웹은 진짜 입력 칸을 겹치고, 유니티에서는 TMP_InputField로 갈아 끼움 |
+| 별명 창 하나로 정하기와 바꾸기 | RankNameWindow | 참가했는지에 따라 제목과 할 일만 다름. 창을 둘로 나누지 않음 |
+| 신고 | ReportWindow, RankClub, IRankBoard | 알리기는 서버에, 가리기는 내 저장에. 순위표 창은 가려진 사람인지 묻기만 함 |
+| 창이 닫힐 때 치우기 | IWindow, WindowStack | 어떤 길로 닫혀도 글자 칸이 화면에 남지 않음 |
 
 ## 구조 점검
 
@@ -450,14 +449,19 @@ IBackTarget <|.. LoginView
 LoginView --> SceneLoader : 처음 한 번만
 LoginView ..> LinkWindow : 구글로 계속하기
 LoginView ..> RankNameWindow : 별명 정하기
+class ReportWindow {
+  <<MonoBehaviour>>
+}
+SettingsWindow ..> RankNameWindow : 별명 바꾸기
+RankWindow ..> ReportWindow : 다른 사람의 줄
 SettingsWindow ..> LinkWindow : 구글 연결
 SettingsWindow ..> RemoveWindow : 계정 삭제
 LinkWindow ..> PickWindow : 양쪽에 저장이 있을 때
 TitleView ..> RankNameWindow : 참가하기 전
 TitleView ..> RankWindow : 참가한 뒤
-cssClass "LoginView,LinkWindow,PickWindow,RemoveWindow" added
+cssClass "ReportWindow" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "TitleView,SettingsWindow" changed
+cssClass "RankNameWindow,RankWindow,SettingsWindow,WindowStack" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2096,12 +2100,37 @@ direction TB
 class RankClub {
   <<C# 클래스>>
   +Name : string
-  +Draw() string
+  +RenameWait : int
   +Join(name) JoinResult
+  +Rename(name) RenameResult
+  +Flag(row)
+  +IsHidden(row) bool
   +Report() int?
   +Load() RankSheet
   +Recall()
   +Leave()
+}
+class NameRule {
+  <<C# 클래스>>
+  +Draw() string
+  +IsDrawn(name) bool
+  +Fault(name) NameFault?
+  +Numbered(name) string
+}
+class BannedWords {
+  <<ScriptableObject>>
+}
+class ITextInput {
+  <<interface>>
+  +Value : string
+  +Focused : bool
+  +Blur()
+}
+class TextInput {
+  <<MonoBehaviour>>
+}
+class ReportWindow {
+  <<MonoBehaviour>>
 }
 class IRankBoard {
   <<interface>>
@@ -2110,6 +2139,8 @@ class IRankBoard {
   +Top(count) RankRow[]
   +PlaceOf(meters) int
   +Mine() RankRow
+  +Rename(from, to) RenameResult
+  +Flag(row)
   +Leave(name)
 }
 class FirestoreBoard {
@@ -2147,7 +2178,14 @@ class BestRecord {
 class ISaveStore {
   <<interface>>
 }
-RankNameWindow --> RankClub : 별명 뽑기, 참가
+RankNameWindow --> RankClub : 참가, 별명 바꾸기
+RankNameWindow --> ITextInput : 직접 쓰기
+ITextInput <|.. TextInput
+RankClub --> NameRule
+NameRule --> RankConfig : 낱말, 글자 수
+NameRule --> BannedWords
+RankWindow ..> ReportWindow
+ReportWindow --> RankClub : 신고
 RankWindow --> RankClub : 순위 받기
 ResultView --> RankClub : 새 기록 올리고 순위 묻기
 Membership --> RankClub : 계정이 바뀌면 별명을 잇거나 지우기
@@ -2158,9 +2196,9 @@ RankClub --> ISaveStore : 별명, 올린 거리
 IRankBoard <|.. FirestoreBoard
 FirestoreBoard --> Firestore : 읽고 쓰기
 FirestoreBoard --> IAccount : 내 번호
-cssClass "Firestore,Membership,IAccount" added
+cssClass "NameRule,BannedWords,ITextInput,TextInput,ReportWindow" added
 classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "RankClub,IRankBoard,FirestoreBoard" changed
+cssClass "RankClub,IRankBoard,FirestoreBoard,RankConfig,RankNameWindow,RankWindow" changed
 classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
@@ -2241,10 +2279,6 @@ Membership --> RankClub : 별명 잇기, 지우기
 IGoogleLogin <|.. WebGoogleLogin
 IGoogleLogin <|.. AndroidGoogleLogin
 IAccount <|.. FirebaseAccount
-cssClass "Membership,IGoogleLogin,WebGoogleLogin,AndroidGoogleLogin,IAccount,FirebaseAccount,SaveKeeper,LoginView,LinkWindow,PickWindow,RemoveWindow" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
-cssClass "RankClub,SettingsWindow" changed
-classDef changed fill:#fdebd3,stroke:#c77712,color:#1b2a41
 ```
 
 ### 저장 맞추기
@@ -2307,8 +2341,6 @@ SaveKeeper --> CloudConfig
 ICloudSave <|.. FirestoreSave
 FirestoreSave --> Firestore
 Firestore --> IAccount : 출입증
-cssClass "SaveKeeper,SaveBox,ICloudSave,FirestoreSave,Firestore,IAccount,CloudConfig,Progress" added
-classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 ```
 
 ## 웹 코드와 유니티 대응표
@@ -2360,6 +2392,9 @@ classDef added fill:#dff3e4,stroke:#2f8f57,color:#1b2a41
 | openProgress | Progress | 구조도 ⑪ |
 | WebGoogleLogin, AndroidGoogleLogin, GoogleLoginPlugin.java | 같은 이름의 C# 클래스. 앱은 Google Sign-In Unity 플러그인으로 바꿀 수 있음 | 구조도 ⑪ |
 | LoginScene, TitleYard, LeavePrompt | LoginView. TitleYard는 두 씬이 함께 쓰는 프리팹 | 구조도 ② |
+| NameRule, config/bannedWords | NameRule, BannedWords | 구조도 ⑩ |
+| ITextInput, DomTextInput | ITextInput, TMP_InputField를 감싼 TextInput | 구조도 ⑩ |
+| RankNameWindow, RankWindow, ReportWindow | 같은 이름의 창 프리팹 | 구조도 ②, ⑩ |
 | Scroller | ScrollRect | 생략 |
 | Dex, DexRecorder, dex/registerCollectRules | 같은 이름의 C# 클래스, `[SerializeReference]` ICollectRule | 구조도 ⑨ |
 | dexPages, config/dex | DexCatalog와 DexEntryConfig | 구조도 ⑨ |

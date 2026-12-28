@@ -12,7 +12,7 @@ export abstract class GameWindow implements IWindow {
 
   constructor(
     protected readonly ctx: GameContext,
-    private readonly title: string,
+    private readonly title: string | (() => string),
   ) {
     this.buttons = new ButtonGroup(ctx.cues);
   }
@@ -47,7 +47,7 @@ export abstract class GameWindow implements IWindow {
     r.ctx.translate(-cx, -cy);
     r.roundRect(p.x, p.y + 6, p.w, p.h, L.radius, t.navy, t.navy, 4);
     r.roundRect(p.x, p.y, p.w, p.h, L.radius, t.white, t.navy, 4);
-    r.text(this.title, cx, p.y + L.titleY, { size: type.score, color: t.navy, align: 'center' });
+    r.text(typeof this.title === 'function' ? this.title() : this.title, cx, p.y + L.titleY, { size: type.score, color: t.navy, align: 'center' });
     this.content(r, p);
     this.buttons.render(r);
     r.ctx.restore();

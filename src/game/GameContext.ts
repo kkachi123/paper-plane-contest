@@ -7,6 +7,7 @@ import type { IMusic } from '../core/audio/IMusic.js';
 import type { CuePlayer } from '../core/feedback/CuePlayer.js';
 import type { IHaptics } from '../core/haptics/Haptics.js';
 import type { IInput } from '../core/input/IInput.js';
+import type { ITextInput } from '../core/input/ITextInput.js';
 import type { Renderer } from '../core/Renderer.js';
 import type { SceneManager } from '../core/SceneManager.js';
 import type { SettingsStore } from '../core/settings/SettingsStore.js';
@@ -38,6 +39,8 @@ export interface GameContext {
   /** 풍경, 비행기, 적, 캐릭터를 그리는 뒤쪽 무대 */
   stage: IStageView;
   input: IInput;
+  /** 키보드로 글자를 쓰는 칸 */
+  typing: ITextInput;
   audio: IAudio;
   music: IMusic;
   haptics: IHaptics;

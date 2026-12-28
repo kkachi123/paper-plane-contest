@@ -19,6 +19,7 @@ import { CuePlayer } from './core/feedback/CuePlayer.js';
 import { Game } from './core/Game.js';
 import { BrowserHost, type IHost } from './core/host/IHost.js';
 import { BrowserHaptics } from './core/haptics/Haptics.js';
+import { DomTextInput } from './core/input/DomTextInput.js';
 import { PointerInput } from './core/input/PointerInput.js';
 import { Renderer } from './core/Renderer.js';
 import { SceneManager } from './core/SceneManager.js';
@@ -165,6 +166,7 @@ const boot = async ({ host, trial, cloud: createCloud, google = null, tools: cre
     renderer,
     stage,
     input,
+    typing: new DomTextInput(element('frame', HTMLElement), element('stage', HTMLElement), width, config.theme.font),
     audio,
     music,
     haptics,

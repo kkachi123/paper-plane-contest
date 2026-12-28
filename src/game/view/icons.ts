@@ -1,3 +1,4 @@
+import { theme } from '../../config/theme.js';
 import type { Icon } from '../../core/ui/CanvasButton.js';
 
 /** 일시정지: 막대 두 개. */
@@ -74,5 +75,29 @@ export const googleIcon: Icon = (r, x, y, size) => {
     c.fillStyle = fill;
     c.fill(new Path2D(d));
   }
+  c.restore();
+};
+
+/** 연필: 고쳐 쓸 수 있다는 표시. 비스듬히 기운 26칸짜리 그림이다. */
+export const pencilIcon: Icon = (r, x, y, size, color) => {
+  const c = r.ctx;
+  c.save();
+  c.translate(x, y);
+  c.scale(size / 26, size / 26);
+  c.rotate(Math.PI / 4);
+  c.lineWidth = 2.4;
+  c.lineJoin = 'round';
+  c.strokeStyle = color;
+  const part = (fill: string, points: readonly (readonly [number, number])[]): void => {
+    c.beginPath();
+    for (const [px, py] of points) c.lineTo(px, py);
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    c.stroke();
+  };
+  part(theme.gold, [[-4, -9], [4, -9], [4, 6], [-4, 6]]);
+  part(theme.coral, [[-4, -13], [4, -13], [4, -9], [-4, -9]]);
+  part(theme.white, [[-4, 6], [4, 6], [0, 13]]);
   c.restore();
 };

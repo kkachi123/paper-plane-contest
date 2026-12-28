@@ -4,6 +4,7 @@ import type { Rect } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import { ButtonGroup } from '../../core/ui/ButtonGroup.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
+import type { IWindow } from '../../core/ui/WindowStack.js';
 import { TitleYard } from '../crowd/TitleYard.js';
 import type { GameContext } from '../GameContext.js';
 import type { RankClub } from '../rank/RankClub.js';
@@ -54,11 +55,12 @@ export class TitleScene implements IScene {
   /** 참가하기 전에는 별명 정하기를, 참가한 뒤에는 순위를 연다. */
   private addRank(club: RankClub): void {
     const { layout, windows } = this.ctx;
-    const board = new RankWindow(this.ctx, club);
-    const naming = new RankNameWindow(this.ctx, club, () => {
+    const swap = (to: IWindow): void => {
       windows.close();
-      windows.open(board);
-    });
+      windows.open(to);
+    };
+    const board: RankWindow = new RankWindow(this.ctx, club, () => swap(naming));
+    const naming: RankNameWindow = new RankNameWindow(this.ctx, club, () => swap(board));
     this.buttons.add(new CanvasButton(() => layout().title.rank, { icon: trophyIcon }, layout().secondaryButton), 'open', () => windows.open(club.name ? board : naming));
   }
 

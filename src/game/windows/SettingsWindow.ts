@@ -1,14 +1,16 @@
 import type { UiMoment } from '../../config/feedback.js';
-import type { Rect, Vec2 } from '../../core/math.js';
+import { pointInRect, type Rect, type Vec2 } from '../../core/math.js';
 import type { Renderer } from '../../core/Renderer.js';
 import type { SettingDef } from '../../core/settings/SettingsStore.js';
 import { CanvasButton } from '../../core/ui/CanvasButton.js';
 import type { IButton } from '../../core/ui/ButtonGroup.js';
 import type { Membership } from '../account/Membership.js';
 import type { GameContext } from '../GameContext.js';
-import { googleIcon } from '../view/icons.js';
+import type { RankClub } from '../rank/RankClub.js';
+import { googleIcon, pencilIcon } from '../view/icons.js';
 import { GameWindow } from './GameWindow.js';
 import { LinkWindow } from './LinkWindow.js';
+import { RankNameWindow } from './RankNameWindow.js';
 import { RemoveWindow } from './RemoveWindow.js';
 
 /** 환경설정 창. 줄은 config/settings.ts를 그대로 따른다. */
@@ -29,12 +31,21 @@ export class SettingsWindow extends GameWindow {
       this.buttons.add(new CanvasButton(() => this.stepRect(i, 1), text.settings.more, stepper), 'step', () => this.shift(def, 1));
     });
     if (ctx.members) this.addAccount(ctx.members);
+    if (ctx.rank) this.addNaming(ctx.rank);
     this.buttons.add(new CanvasButton(() => this.closeRect(), text.close, layout().secondaryButton), 'close', () => ctx.windows.close());
   }
 
   override onOpen(): void {
     super.onOpen();
     if (this.leaving !== 'busy') this.leaving = 'idle';
+  }
+
+  /** 계정 칸의 별명을 누르면 정하거나 바꾼다. */
+  private addNaming(club: RankClub): void {
+    const { layout, windows } = this.ctx;
+    const naming = new RankNameWindow(this.ctx, club, () => windows.close());
+    const name: IButton = { hit: (p) => p !== null && pointInRect(p, this.accountRect(layout().settings.account.name)), render: () => undefined };
+    this.buttons.add(name, 'open', () => (this.leaving === 'busy' ? 'limit' : windows.open(naming)));
   }
 
   /** 계정 칸: 게스트면 구글 연결, 구글이면 로그아웃. 계정 삭제는 늘 있다. */
@@ -74,7 +85,9 @@ export class SettingsWindow extends GameWindow {
     const { settings: { account: L }, type } = layout();
     const c = this.accountRect({ x: 0, y: 0, w: L.card.w, h: L.card.h });
     r.roundRect(c.x, c.y, c.w, c.h, L.card.radius, t.sky, t.navy, 2.5);
-    r.text(members.name || text.account.noName, c.x + L.padX, c.y + L.textY, { size: type.body, color: t.navy });
+    const name = members.name || text.account.noName;
+    r.text(name, c.x + L.padX, c.y + L.textY, { size: type.body, color: t.navy, maxWidth: L.nameW });
+    pencilIcon(r, c.x + L.padX + Math.min(L.nameW, r.measure(name, type.body)) + L.pencil, c.y + L.textY - 6, L.pencil, t.navy);
     const who = members.isGoogle ? text.account.state[members.saveState] : text.account.guest;
     const right = c.x + c.w - L.padX;
     r.text(who, right, c.y + L.textY, { size: type.small, color: t.muted, align: 'right' });
