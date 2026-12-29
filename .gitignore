@@ -7,4 +7,6 @@ dist-docs/
 __pycache__/
 dist-app/
 dist-site/
+dist-itch/
+dist-itch-zip/
 dist-apk/

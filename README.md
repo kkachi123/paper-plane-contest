@@ -35,6 +35,8 @@ cd dist && python3 -m http.server 8000
 
 누구나 여는 웹 게임은 `npm run build:site`로 만들고, 커밋한 뒤 `npm run publish:site`로 `gh-pages` 가지에 올립니다(GitHub Pages).
 
+itch.io에 올릴 파일은 `npm run build:itch`로 만듭니다(결과는 `dist-itch-zip`의 ZIP). itch.io는 게임을 자기 페이지 안의 창에 넣고 구글은 그런 창에서 로그인을 막으므로, 이 빌드는 구글 로그인 없이 게스트로만 엽니다.
+
 안드로이드 앱 파일은 `npm run build:app`으로 만듭니다(결과는 `dist-apk`). 안드로이드 SDK(플랫폼 36)와 JDK 21이 필요합니다. `android/app/test.keystore`는 시험용 앱에만 쓰는 서명이고, 스토어용 서명은 저장소에 넣지 않습니다. 아이콘과 시작 화면의 그림은 `npm run icons`로 다시 그립니다(Playwright 필요).
 
 ## 폴더
@@ -47,6 +49,7 @@ cd dist && python3 -m http.server 8000
 | `src/game` | 게임 규칙, 스킬, 연출, 골드와 강화(`economy`), 강화소의 쪽(`upgrade`), 비행기와 코디(`closet`), 비행기 능력(`abilities`), 코디를 얻는 규칙(`unlocks`), 도감(`dex`), 기록(`records`), 랭킹(`rank`), 계정(`account`), 서버(`cloud`), 창(`windows`), 그리기(`stage`) |
 | `src/dev`, `dev` | 개발용 빌드에만 들어가는 수치 조절 판 |
 | `src/site` | 누구나 여는 웹 게임의 시작점 |
+| `src/itch` | itch.io에 올리는 웹 게임의 시작점(게스트만) |
 | `src/android`, `app`, `android` | 앱에만 들어가는 연결 코드와 페이지, 안드로이드 프로젝트(Capacitor) |
 | `server` | 랭킹과 저장을 두는 서버(Firebase)의 규칙과 여는 방법 |
 | `public` | 게임 페이지와 글꼴(Jua, SIL Open Font License) |
