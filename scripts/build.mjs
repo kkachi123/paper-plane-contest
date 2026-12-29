@@ -2,6 +2,7 @@
 //   npm run build      출시용(dist/). 개발용 도구는 들어가지 않는다
 //   npm run build:dev  수치 조절 판이 있는 개발용(dist-dev/)
 //   npm run build:site 누구나 여는 웹 게임(dist-site/). 랭킹을 쓰고 테스트용 저장을 쓰지 않는다
+//   npm run build:itch itch.io에 올릴 것(dist-itch/)과 그 ZIP. 구글 로그인 없이 게스트로만 연다
 //   npm run build:app  안드로이드 앱에 담을 것(dist-app/). 이어서 앱 파일까지 만든다
 import { execSync } from 'node:child_process';
 import { copyFileSync, cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,6 +24,7 @@ const kinds = {
     },
   },
   site: { out: 'dist-site', folder: 'site', dress: (out) => edit(join(out, 'index.html'), plain) },
+  itch: { out: 'dist-itch', folder: 'itch', dress: (out) => edit(join(out, 'index.html'), plain) },
   app: {
     out: 'dist-app',
     folder: 'android',
